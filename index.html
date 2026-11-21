@@ -55,6 +55,16 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 #supplyRow{display:flex;align-items:baseline;gap:6px;padding-top:2px}
 #supply{font-family:var(--display);font-size:24px;font-weight:700;color:var(--signal);font-variant-numeric:tabular-nums}
 #income{font-size:12px;color:var(--mute)}
+#waveChips{display:flex;flex-wrap:wrap;gap:4px}
+#waveChips:empty{display:none}
+.wc{display:inline-flex;align-items:center;gap:4px;padding:2px 7px 2px 5px;border:1px solid var(--line);border-radius:999px;font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wc i{width:8px;height:8px;border-radius:50%;background:#e3623f;flex:none}
+.wc.air i{background:#ff9ac0;border-radius:2px;transform:rotate(45deg)}
+.wc.sup i{background:#c58cff}
+.wc.heal i{background:#7dffa0}
+.wc.more{color:var(--mute)}
+.wc.big{border-color:var(--hostile);color:var(--hostile);font-weight:600}
+.wc.big i{width:10px;height:10px}
 #status{font-size:13px;color:var(--fg);display:grid;gap:6px;border-top:1px solid var(--line);padding-top:8px}
 #launchBtn{background:var(--signal);color:#1c1406;border:0;border-radius:4px;padding:7px 10px;font-family:var(--display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
 #launchBtn:hover{filter:brightness(1.1)}
@@ -212,7 +222,8 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 #cardTip .ctS b{color:var(--ink,#e8eef0)}
 #unitCount{margin-left:auto;font-family:var(--display);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 #speedBtn{background:none;border:1px solid var(--line);border-radius:4px;padding:1px 7px;font-family:var(--display);font-size:10px;letter-spacing:.1em;color:var(--mute)}
-#speedBtn.fast{color:var(--signal);border-color:var(--signal)}
+#speedBtn.fast,#autoBtn.fast{color:var(--signal);border-color:var(--signal)}
+#autoBtn{background:none;border:1px solid var(--line);border-radius:4px;padding:1px 7px;font-family:var(--display);font-size:10px;letter-spacing:.1em;color:var(--mute)}
 #helpBtn{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(118px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 10px;font-family:var(--display);font-size:11px;letter-spacing:.08em;color:var(--mute)}
 .opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .mods{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
@@ -349,7 +360,8 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .gfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
 #gNote{font-size:13px;color:var(--ok)}
 @media (max-width:720px){ .gnav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px} .gnav button{flex:0 0 auto} .gbody{font-size:14px} }
-@media (max-width:720px) and (max-height:760px){ #stats #statusTxt{display:none} }
+@media (max-width:720px) and (max-height:760px){ #stats #statusTxt,#stats #waveChips{display:none} }
+@media (max-width:720px){ #waveChips{max-height:46px;overflow:hidden} .wc{font-size:10px;padding:1px 5px 1px 4px} }
 @media (max-width:1100px){ #help{display:none} }
 @media (max-height:860px){ #help{font-size:11px;line-height:1.42;padding:8px 10px} }
 @media (max-height:700px){ #help{display:none} }
@@ -423,12 +435,12 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
       <div id="perkTag" hidden></div>
       <div id="eventTag" hidden></div>
       <div id="supplyRow"><span id="supply">0</span><span class="lbl">supply</span><span id="income"></span><span id="unitCount"></span></div>
-      <div id="status"><span id="statusTxt"></span><button id="launchBtn" hidden>Launch now</button></div>
+      <div id="status"><span id="statusTxt"></span><div id="waveChips"></div><button id="launchBtn" hidden>Launch now</button></div>
     </div>
 
     <div id="mmWrap" class="panel">
       <canvas id="minimap" width="352" height="352"></canvas>
-      <div class="lbl"><span>Sector map</span><span style="display:flex;gap:4px"><button id="speedBtn" type="button" title="Game speed (F)">1&times;</button><button id="muteBtn" type="button">Sound on</button></span></div>
+      <div class="lbl"><span>Sector map</span><span style="display:flex;gap:4px"><button id="speedBtn" type="button" title="Game speed (F): 1x, 2x, 3x">1&times;</button><button id="autoBtn" type="button">Auto</button><button id="muteBtn" type="button">Sound on</button></span></div>
     </div>
 
     <div id="lookChip" class="panel" hidden><span id="lookName">Viewing</span><button id="lookBack" type="button">Back to rover</button></div>
@@ -477,7 +489,7 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
       <b>Drag</b> box-select units &nbsp; <b>Double-click</b> a unit to pick all of its type &nbsp; <b>Tab</b> all units<br>
       <b>Right-click</b> move units (<b>Shift</b> adds waypoints) &nbsp; <b>G</b> follow rover &nbsp; <b>\</b> hold ground<br>
       <b>U</b> upgrade (towers or units) &nbsp; <b>X</b> sell or dismiss<br>
-      <b>Space</b> launch wave &nbsp; <b>F</b> speed &nbsp; <b>P</b> pause<br>
+      <b>Space</b> launch wave &nbsp; <b>F</b> speed 1-3&times; &nbsp; <b>P</b> pause<br>
       <b>Z</b> airstrike &nbsp; <b>C</b> repair pulse &nbsp; <b>V</b> EMP<br>
       <b>M</b> sound &nbsp; <b>H</b> hide this panel<br>
       <b>P</b> pause for the <b>Field manual</b>
@@ -1924,7 +1936,7 @@ function waveCleared(){
     if(foeCore&&foeCore.dead&&S.rebuildAt&&S.wave>=S.rebuildAt){ clearFoeBase(); S.rebuilds++; buildFoeBase(S.lvl,1+0.5*S.rebuilds); S.rebuildAt=0; banner('Enemy HQ rebuilt','It is back, '+Math.round(50*S.rebuilds)+'% tougher than before.','hostile'); return; }
   }
   const bonus=Math.round((40+S.wave*10)*modSup()); S.supply+=bonus;
-  S.mode='inter'; S.inter=Math.max(22,30-S.wave*0.5)*(hasMod('blitz')?0.5:1);
+  S.mode='inter'; S.inter=Math.max(22,30-S.wave*0.5)*(hasMod('blitz')?0.5:1); S.interT=0;
   S.nextSpawns=pickSpawns();
   saveGame();
   banner('Wave '+S.wave+' held','+'+bonus+' supply. Next: '+S.nextSpawns.map(sp=>targetName(sp)).filter((v,i,a)=>a.indexOf(v)===i).join(', ')+'.','good');
@@ -3420,7 +3432,9 @@ function renderPauseRun(){
   if(S.mods&&S.mods.length) bits.push('Modifiers: '+S.mods.map(m=>MODS.find(x=>x[0]===m)[1]).join(', '));
   $('pauseRun').textContent=bits.filter(Boolean).join(' \u00b7 ');
 }
-function toggleSpeed(){ OPT.speed=OPT.speed===1?2:1; saveOpt(); renderSpeed(); }
+function toggleSpeed(){ const max=S.vs==='online'?2:3; OPT.speed=OPT.speed>=max?1:OPT.speed+1; saveOpt(); renderSpeed(); }
+function toggleAuto(){ OPT.auto=!OPT.auto; saveOpt(); renderAuto(); }
+function renderAuto(){ const b=$('autoBtn'); if(!b) return; b.classList.toggle('fast',!!OPT.auto); b.title=OPT.auto?'Auto-launch is on: the next wave starts 8 s after you hold one':'Auto-launch is off'; }
 function renderSpeed(){ const b=$('speedBtn'); b.innerHTML=OPT.speed+'&times;'; b.classList.toggle('fast',OPT.speed>1); }
 function toggleHelp(){ OPT.help=!OPT.help; saveOpt(); renderHelp(); }
 function renderHelp(){ $('help').hidden=!OPT.help; $('helpBtn').hidden=OPT.help; }
@@ -3430,6 +3444,7 @@ function renderOpts(){ renderMods(); renderDaily();
 }
 document.querySelectorAll('#diffSeg button').forEach(b=>b.addEventListener('click',()=>{ OPT.diff=b.dataset.d; saveOpt(); renderOpts(); }));
 $('speedBtn').addEventListener('click',e=>{e.currentTarget.blur(); toggleSpeed();});
+$('autoBtn').addEventListener('click',e=>{e.currentTarget.blur(); toggleAuto();}); renderAuto();
 $('helpBtn').addEventListener('click',e=>{e.currentTarget.blur(); toggleHelp();});
 // Graphics quality: resolution, shadows and weather. Low keeps older tablets smooth.
 const GFX={high:{dpr:2,shadow:2048,weather:1},medium:{dpr:1.5,shadow:1024,weather:0.6},low:{dpr:1,shadow:0,weather:0}};
@@ -3889,7 +3904,7 @@ function updateGame(dt){
   S.time+=dt;
   if(S.training) updateTraining(dt);
   else if(S.vs) updateVs(dt);
-  else if(S.mode==='inter'){ if(!S.perkOpen) S.inter-=dt; if(S.inter<=0) startWave(false); }
+  else if(S.mode==='inter'){ if(!S.perkOpen){ S.inter-=dt; S.interT=(S.interT||0)+dt; } if(S.inter<=0) startWave(false); else if(OPT.auto&&S.wave>=1&&S.interT>=8&&!S.perkOpen) startWave(true); }
   else if(S.mode==='wave'){
     if(S.queue.length){ S.spawnT-=dt; while(S.spawnT<=0&&S.queue.length){ const q=S.queue.shift(); spawnFoe(q.t,q.sp); S.spawnT+=S.spawnInterval; } }
     else if(enemies.length===0) waveCleared();
@@ -4077,6 +4092,22 @@ function drawMinimap(){
 
 // ---------------------------------------------------------------- HUD text
 const hudCache={};
+let chipKey='';
+let helpChkT=0;
+function fitHelp(){ const h=$('help'), st=$('stats'); if(!h||!st||!OPT.help) return; h.style.visibility='hidden'; h.style.display=''; const a=st.getBoundingClientRect(), b=h.getBoundingClientRect(); h.style.visibility=''; h.style.display=(b.height&&a.bottom+8>b.top)?'none':''; }
+function renderWaveChips(clear){
+  const box=$('waveChips'); if(!box) return;
+  if(clear||S.training||S.vs){ if(chipKey){ chipKey=''; box.innerHTML=''; } return; }
+  const w=S.wave+1, c=waveCounts(effN(w),S.lvl), boss=bossCount(w), col=LV().colossus===w;
+  if(hasMod('swarm')) for(const k in c) c[k]=Math.round(c[k]*1.5);
+  const items=Object.keys(c).filter(k=>c[k]>0).sort((a,b)=>c[b]-c[a]).map(k=>[k,c[k]]);
+  if(boss) items.unshift(['boss',boss]); if(col) items.unshift(['colossus',1]);
+  const MAXC=isTouch?4:6, extra=items.length>MAXC?items.splice(MAXC):[], more=extra.reduce((a,x)=>a+x[1],0);
+  const key=items.map(x=>x.join(':')).join('|'); if(key===chipKey) return; chipKey=key;
+  box.innerHTML=items.map(([k,n])=>{ const d=FOES[k]||{}, cls=k==='boss'||k==='colossus'?'big':d.fly?'air':k==='warden'?'sup':k==='mender'?'heal':'';
+    const nm=(FOE_NAMES[k]||[k,k])[n>1?1:0]; const tip=FOE_GUIDE[k]?FOE_GUIDE[k][1]:'';
+    return '<span class="wc '+cls+'" title="'+tip.replace(/"/g,'&quot;')+'"><i></i>'+n+' '+nm+'</span>'; }).join('')+(more?'<span class="wc more" title="'+extra.map(x=>x[1]+' '+(FOE_NAMES[x[0]]||[x[0],x[0]])[x[1]>1?1:0]).join(', ')+'">+'+more+' more</span>':'');
+}
 function setText(id,v){ if(hudCache[id]!==v){ hudCache[id]=v; $(id).textContent=v; } }
 let siteRows=[];
 function lookAt(x,z,name){ if(!(S.mode==='inter'||S.mode==='wave')) return; S.look={x,z}; $('lookName').textContent='Viewing '+name; $('lookChip').hidden=false; }
@@ -4093,6 +4124,7 @@ function buildSiteList(){
   for(const k in hudCache) delete hudCache[k];
 }
 function updateHud(){
+  if((helpChkT=(helpChkT+1)%45)===0) fitHelp();
   const L=LV();
   setText('lvlName',L.name); setText('lvlNo',S.endless?'Endless':'Level '+(S.lvl+1));
   setText('waveNum',L.endless?S.wave+(PROG.endlessBest?' \u00b7 best '+PROG.endlessBest:''):S.wave+' / '+L.waves);
@@ -4124,9 +4156,9 @@ function updateHud(){
   }
   else if(S.mode==='inter'){
     const tg=S.nextSpawns.map(sp=>targetName(sp)).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
-    setText('statusTxt','Wave '+(S.wave+1)+' in '+Math.ceil(S.inter)+' s: '+waveSummary()+'. Targets: '+tg+'.'); lb.hidden=false; setText('launchBtn','Launch now \u00b7 +'+Math.ceil(S.inter)*2);
+    setText('statusTxt','Wave '+(S.wave+1)+' in '+Math.ceil(S.inter)+' s'+(OPT.auto&&S.wave>=1?' (auto in '+Math.max(0,Math.ceil(8-(S.interT||0)))+' s)':'')+'. Targets: '+tg+'.'); renderWaveChips(); lb.hidden=false; setText('launchBtn','Launch now \u00b7 +'+Math.ceil(S.inter)*2);
   }
-  else if(S.mode==='wave'){ setText('statusTxt','Hostiles remaining: '+(enemies.length+S.queue.length)); lb.hidden=true; }
+  else if(S.mode==='wave'){ setText('statusTxt','Hostiles remaining: '+(enemies.length+S.queue.length)); lb.hidden=true; renderWaveChips(true); }
   refreshTray(); if(S.sel) refreshSel(false); refreshUnitPanel(false); refreshAbil(); updateTutorial();
 }
 
@@ -4137,9 +4169,10 @@ function frame(now){
   let dt=(now-last)/1000; last=now; dt=Math.min(dt,0.05);
   const playing=(S.mode==='inter'||S.mode==='wave')&&!S.paused;
   if(hurtFlash>0||hurtShown!==0){ hurtFlash=Math.max(0,hurtFlash-dt*1.6); const v=Math.round(hurtFlash*100)/100; if(v!==hurtShown){ hurtShown=v; hurtEl.style.opacity=v; } }
-  if(playing){ for(let i=0;i<OPT.speed;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
+  const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
+  if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); }
-  if(!S.paused){ updateFx(dt*(playing?OPT.speed:1)); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
