@@ -55,8 +55,12 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 #supplyRow{display:flex;align-items:baseline;gap:6px;padding-top:2px}
 #supply{font-family:var(--display);font-size:24px;font-weight:700;color:var(--signal);font-variant-numeric:tabular-nums}
 #income{font-size:12px;color:var(--mute)}
+#stats,#mmWrap,#sel,#unitPanel,#help,#abilBar,#perkPick{zoom:var(--hudZ,1)}
 #waveChips{display:flex;flex-wrap:wrap;gap:4px}
 #waveChips:empty{display:none}
+#waveAdvice{font-size:12px;line-height:1.4;color:var(--fg);border-left:2px solid var(--signal);padding:3px 0 3px 8px;background:rgba(240,178,58,.07)}
+#waveAdvice b{color:var(--signal);font-family:var(--display);letter-spacing:.06em;text-transform:uppercase;font-size:10.5px;margin-right:4px}
+#waveAdvice[hidden]{display:none}
 .wc{display:inline-flex;align-items:center;gap:4px;padding:2px 7px 2px 5px;border:1px solid var(--line);border-radius:999px;font-size:11.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wc i{width:8px;height:8px;border-radius:50%;background:#e3623f;flex:none}
 .wc.air i{background:#ff9ac0;border-radius:2px;transform:rotate(45deg)}
@@ -360,7 +364,8 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .gfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
 #gNote{font-size:13px;color:var(--ok)}
 @media (max-width:720px){ .gnav{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px} .gnav button{flex:0 0 auto} .gbody{font-size:14px} }
-@media (max-width:720px) and (max-height:760px){ #stats #statusTxt,#stats #waveChips{display:none} }
+@media (max-width:720px) and (max-height:760px){ #stats #statusTxt,#stats #waveChips,#stats #waveAdvice{display:none} }
+@media (max-width:720px){ #waveAdvice{font-size:10.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden} }
 @media (max-width:720px){ #waveChips{max-height:46px;overflow:hidden} .wc{font-size:10px;padding:1px 5px 1px 4px} }
 @media (max-width:1100px){ #help{display:none} }
 @media (max-height:860px){ #help{font-size:11px;line-height:1.42;padding:8px 10px} }
@@ -435,7 +440,7 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
       <div id="perkTag" hidden></div>
       <div id="eventTag" hidden></div>
       <div id="supplyRow"><span id="supply">0</span><span class="lbl">supply</span><span id="income"></span><span id="unitCount"></span></div>
-      <div id="status"><span id="statusTxt"></span><div id="waveChips"></div><button id="launchBtn" hidden>Launch now</button></div>
+      <div id="status"><span id="statusTxt"></span><div id="waveChips"></div><div id="waveAdvice" hidden></div><button id="launchBtn" hidden>Launch now</button></div>
     </div>
 
     <div id="mmWrap" class="panel">
@@ -519,7 +524,7 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <div id="dailyCard"></div>
       <div class="levels" id="levels"></div>
-      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button></span><span id="diffNote"></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
+      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button></span><span id="diffNote"></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
       <div class="mods"><span class="lbl">Modifiers</span><span class="chips" id="modChips"></span><span id="modNote"></span></div>
       <div class="brief">
         <div><b>Deploy close</b>You can only build inside the rover's ring, 22 m at first and wider as your rover improves. Drive to each site you need to hold.</div>
@@ -3458,6 +3463,9 @@ function applyGfx(){
   const ps=document.getElementById('pauseSound'), pp=document.getElementById('pauseSpeed'); if(ps) ps.textContent=SOUND_LABEL_P[OPT.sound]||'Sound: all'; if(pp) pp.textContent='Speed '+OPT.speed+'\u00d7';
 }
 const SOUND_LABEL_P={all:'Sound: all',fx:'Effects only',off:'Muted'};
+function applyHud(){ const z={s:0.88,m:1,l:1.18}[OPT.hud||'m']||1; document.documentElement.style.setProperty('--hudZ',z); document.querySelectorAll('#hudSeg button').forEach(b=>b.classList.toggle('on',b.dataset.h===(OPT.hud||'m'))); }
+document.querySelectorAll('#hudSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.hud=b.dataset.h; saveOpt(); applyHud(); }));
+applyHud();
 document.querySelectorAll('#gfxSeg button,.gfxSegAny button').forEach(b=>b.addEventListener('click',()=>{ OPT.gfx=b.dataset.g; saveOpt(); applyGfx(); }));
 $('pauseSound').addEventListener('click',e=>{ e.currentTarget.blur(); initAudio(); toggleMute(); applyGfx(); });
 $('pauseSpeed').addEventListener('click',e=>{ e.currentTarget.blur(); toggleSpeed(); applyGfx(); });
@@ -4092,18 +4100,36 @@ function drawMinimap(){
 
 // ---------------------------------------------------------------- HUD text
 const hudCache={};
+// Advisor: one tip per break, about the biggest threat in the next wave you have no answer for yet.
+const ADVICE=[
+  {need:c=>(c.bomber||0)+(c.carrier||0)>0, have:['flak','silo','rail','stinger','gunship'], say:(c)=>((c.bomber||0)+(c.carrier||0))+' heavy flyers are coming and nothing here is built to bring them down.'},
+  {need:c=>(c.phantom||0)+(c.burrower||0)>0, have:['radar','frost','drone','jammer'], say:(c)=>'Hidden hostiles are coming ('+[c.phantom?c.phantom+' phantoms':'',c.burrower?c.burrower+' burrowers':''].filter(Boolean).join(', ')+'). You have nothing that reveals them.'},
+  {need:c=>(c.juggernaut||0)+(c.colossus||0)>0, have:['mortar','tesla','rail','silo','tank','rocket','spear','sniper','mortarcrew'], say:()=>'Armoured hostiles are coming. Small arms only do half damage to them.'},
+  {need:c=>(c.mender||0)>0, have:['rail','silo','sniper','commando','stinger'], say:c=>c.mender+' Menders will heal the rest of the wave. Pick them off from long range.'},
+  {need:c=>(c.siege||0)>=3, have:['mortar','rail','silo','tank','mortarcrew'], say:c=>c.siege+' siege crawlers will shell you from 25 m, beyond your basic guns.'},
+  {need:c=>(c.stalker||0)>=3&&units.length>0, have:['bulwark','shock','repair','sentry'], say:c=>c.stalker+' Stalkers will hunt your squads. Keep them near guns.'},
+];
+function advice(c){
+  if(S.training||S.vs) return '';
+  const own=new Set(structures.filter(st=>st.alive&&!st.isSite).map(st=>st.type).concat(units.filter(u=>u.alive).map(u=>u.type)));
+  for(const a of ADVICE){ if(!a.need(c)||a.have.some(t=>own.has(t))) continue;
+    const opts=a.have.filter(t=>BUILD[t]&&unlocked(t)).slice(0,3); if(!opts.length) continue;
+    return a.say(c)+' Try '+opts.map(t=>BUILD[t].name+(isTouch?'':' ('+BUILD[t].key+')')).join(', ')+'.'; }
+  return '';
+}
 let chipKey='';
 let helpChkT=0;
 function fitHelp(){ const h=$('help'), st=$('stats'); if(!h||!st||!OPT.help) return; h.style.visibility='hidden'; h.style.display=''; const a=st.getBoundingClientRect(), b=h.getBoundingClientRect(); h.style.visibility=''; h.style.display=(b.height&&a.bottom+8>b.top)?'none':''; }
 function renderWaveChips(clear){
   const box=$('waveChips'); if(!box) return;
-  if(clear||S.training||S.vs){ if(chipKey){ chipKey=''; box.innerHTML=''; } return; }
+  if(clear||S.training||S.vs){ if(chipKey){ chipKey=''; box.innerHTML=''; $('waveAdvice').hidden=true; } return; }
   const w=S.wave+1, c=waveCounts(effN(w),S.lvl), boss=bossCount(w), col=LV().colossus===w;
   if(hasMod('swarm')) for(const k in c) c[k]=Math.round(c[k]*1.5);
   const items=Object.keys(c).filter(k=>c[k]>0).sort((a,b)=>c[b]-c[a]).map(k=>[k,c[k]]);
   if(boss) items.unshift(['boss',boss]); if(col) items.unshift(['colossus',1]);
   const MAXC=isTouch?4:6, extra=items.length>MAXC?items.splice(MAXC):[], more=extra.reduce((a,x)=>a+x[1],0);
-  const key=items.map(x=>x.join(':')).join('|'); if(key===chipKey) return; chipKey=key;
+  const own=structures.length*100+units.length, key=items.map(x=>x.join(':')).join('|')+'#'+own; if(key===chipKey) return; chipKey=key;
+  const cc={}; items.forEach(([k,n])=>cc[k]=n); extra.forEach(([k,n])=>cc[k]=n); const adv=advice(cc), ab=$('waveAdvice'); ab.hidden=!adv; ab.innerHTML=adv?'<b>Advisor</b> '+adv:'';
   box.innerHTML=items.map(([k,n])=>{ const d=FOES[k]||{}, cls=k==='boss'||k==='colossus'?'big':d.fly?'air':k==='warden'?'sup':k==='mender'?'heal':'';
     const nm=(FOE_NAMES[k]||[k,k])[n>1?1:0]; const tip=FOE_GUIDE[k]?FOE_GUIDE[k][1]:'';
     return '<span class="wc '+cls+'" title="'+tip.replace(/"/g,'&quot;')+'"><i></i>'+n+' '+nm+'</span>'; }).join('')+(more?'<span class="wc more" title="'+extra.map(x=>x[1]+' '+(FOE_NAMES[x[0]]||[x[0],x[0]])[x[1]>1?1:0]).join(', ')+'">+'+more+' more</span>':'');
