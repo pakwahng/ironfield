@@ -1,24 +1,26 @@
 # Ironfield Vanguard
 
-A hard 3D open-field defence game that runs in the browser. Drive your rover across the battlefield, deploy towers and troops where you stand, and hold your outposts against hostiles that come from every direction.
+![Ironfield Vanguard: towers and squads defend a base against raiders](art/banner.jpg)
+
+A 3D open-field defence game that runs in the browser, made by Lachlan and Pak. Drive your rover across the battlefield, deploy towers and squads where you stand, and hold your outposts against raiders that come from every direction.
 
 **Play:** https://pakwahng.github.io/ironfield/
 
 ## Features
 
-- Ten-level campaign with a different map and twist on each level
-- Endless mode with a saved best score
-- Versus against an AI commander
-- Fourteen structures and units, including shield generators, gunships and tanks that improve on higher levels
-- Rover abilities: airstrike, repair pulse and EMP
-- Interactive Boot Camp training, plus a Field manual for reference
+- Twelve-level campaign, each map with its own sites, weather and twist, ending with the Colossus
+- Endless mode, a daily op with streaks, and online or vs-AI Versus
+- Twelve structures and seventeen squads, with tank and rover marks that improve on higher levels
+- Commander perks, challenge modifiers and battlefield events, so no two runs play the same
+- Abilities (airstrike, repair pulse, EMP), waypoints, patrols and a wave advisor
+- Interactive Boot Camp, a Field manual, medals and a service record
 - Keyboard, mouse and touch controls
 
 ## Running it
 
-It is a single `index.html` file with no build step. Open it in a modern browser with an internet connection; the 3D engine (three.js r128) and fonts load from public CDNs.
+It is a single `index.html` file with no build step. Open it in a modern browser with an internet connection; the 3D engine (three.js r128) and fonts load from public CDNs. The pictures in `art/` are rendered from the game itself.
 
-Online versus works here too: matches connect through the relay on games.pak.id.au, with no sign-in needed.
+Online versus connects through the relay on games.pak.id.au, with no sign-in needed.
 
 ## Updating
 

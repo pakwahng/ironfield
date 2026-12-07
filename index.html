@@ -6,8 +6,16 @@
 <title>Ironfield Vanguard</title>
 <meta name="description" content="A hard 3D open-field defence game. Drive your rover across the battlefield, deploy towers and troops, and hold your outposts against waves from every direction.">
 <meta property="og:title" content="Ironfield Vanguard">
-<meta property="og:description" content="A hard 3D open-field defence game: ten levels, endless mode and versus against an AI commander.">
+<meta property="og:description" content="A 3D open-field defence game by Lachlan and Pak: twelve levels, daily ops, endless mode and online versus.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://pakwahng.github.io/ironfield/">
+<meta property="og:image" content="https://pakwahng.github.io/ironfield/art/banner.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ironfield Vanguard: towers and squads defend a base against raiders">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Lachlan and Pak">
+<link rel="icon" href="art/icon.png">
 <meta name="theme-color" content="#141a21">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141a21'/%3E%3Cpath d='M6 22h20M9 22v-6h14v6M16 16l7-7' stroke='%235fd1c1' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -264,6 +272,8 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 @media (max-width:560px){ #dailyCard{grid-template-columns:1fr} }
 .lvlHead{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:var(--mute)}
 #pauseRun{margin:0;color:var(--mute);font-size:14px}
+#menu .credit{margin:-6px 0 0;font-family:var(--display);font-size:13px;letter-spacing:.08em;color:var(--mute)}
+#menu .credit b{color:var(--fg);font-weight:600}
 #modNote{flex-basis:100%;font-size:12px;color:var(--mute);line-height:1.5}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:5px;overflow:hidden}
 .seg button{background:transparent;border:0;border-right:1px solid var(--line);padding:7px 12px;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--mute)}
@@ -521,6 +531,7 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
       <div class="eyebrow">Open-field defence &middot; Sector 7 campaign</div>
       <h1>Ironfield <span>Vanguard</span></h1>
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
+      <p class="credit">Made by <b>Lachlan</b> and <b>Pak</b></p>
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <div id="dailyCard"></div>
       <div class="levels" id="levels"></div>
