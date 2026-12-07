@@ -2,7 +2,7 @@
 
 ![Ironfield Vanguard: towers and squads defend a base against raiders](art/banner.jpg)
 
-A 3D open-field defence game that runs in the browser, made by Lachlan and Pak. Drive your rover across the battlefield, deploy towers and squads where you stand, and hold your outposts against raiders that come from every direction.
+A 3D open-field defence game that runs in the browser, made by Lachie and Pak. Drive your rover across the battlefield, deploy towers and squads where you stand, and hold your outposts against raiders that come from every direction.
 
 **Play:** https://pakwahng.github.io/ironfield/
 
