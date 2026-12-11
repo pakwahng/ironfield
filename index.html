@@ -301,6 +301,16 @@ body.fps #ctrlDock{left:auto;right:calc(16px + env(safe-area-inset-right,0px));b
 body.fps.touch #fireBtn{display:block;width:76px;height:76px;border-radius:50%}
 body.fps #camBtns #camL,body.fps #camBtns #camR{display:none}
 @media (max-width:720px){ #ctrlDock{left:auto;right:calc(12px + env(safe-area-inset-right,0px));bottom:auto;top:calc(176px + env(safe-area-inset-top,0px))} #ctrlHint{font-size:11px;gap:2px;top:calc(176px + env(safe-area-inset-top,0px));bottom:auto;left:auto;right:calc(12px + env(safe-area-inset-right,0px));transform:none;flex-direction:column;align-items:flex-end;white-space:normal;max-width:170px;text-align:right} body.fps #ctrlDock{top:auto;bottom:calc(200px + env(safe-area-inset-bottom,0px))} }
+.garNote{}
+body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.photo #hurt{display:none!important}
+#photoHint{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;padding:7px 14px;border-radius:999px;background:rgba(10,14,18,.7);color:#e7e9e2;font-size:12.5px;transition:opacity .6s}
+#photoHint[hidden]{display:none}
+#photoHint.fade{opacity:0}
+.garNote{color:var(--mute)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:5px 12px 5px 5px;font-family:var(--display);font-size:12.5px}
+.sw i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.35)}
+.sw.on{border-color:var(--signal);box-shadow:0 0 0 1px var(--signal) inset}
 #sandbox .sheet>p{color:var(--mute);max-width:640px}
 .sbRow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:14px 0}
 .sbMaps{display:flex;flex-wrap:wrap;gap:6px}
@@ -317,6 +327,8 @@ body.fps #camBtns #camL,body.fps #camBtns #camR{display:none}
 .sbL select{flex:1;max-width:190px;background:var(--panel-solid);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:5px 6px;font:inherit}
 .seg.sm button{padding:4px 8px;font-size:11px}
 .sbBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sbBtns.three{grid-template-columns:1fr 1fr 1fr}
+#sbPlace.on{border-color:var(--signal);color:var(--signal)}
 .sbBtns button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--fg);border-radius:5px;padding:7px 6px;font-family:var(--display);font-size:12px;font-weight:600}
 .sbBtns button:hover{border-color:var(--ally)}
 .sbChk{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--fg)}
@@ -520,7 +532,7 @@ body.fps #camBtns #camL,body.fps #camBtns #camR{display:none}
       <label class="sbL">Hostile<select id="sbType"></select></label>
       <div class="sbL">How many<span class="seg sm" id="sbCount"><button type="button" data-v="1" class="on">1</button><button type="button" data-v="5">5</button><button type="button" data-v="10">10</button><button type="button" data-v="25">25</button></span></div>
       <div class="sbL">Strength<span class="seg sm" id="sbStr"><button type="button" data-v="1" class="on">Wave 1</button><button type="button" data-v="8">Wave 8</button><button type="button" data-v="16">Wave 16</button></span></div>
-      <div class="sbBtns"><button type="button" id="sbSpawnNear">Spawn ahead</button><button type="button" id="sbSpawnEdge">Spawn at the edge</button></div>
+      <div class="sbBtns three"><button type="button" id="sbSpawnNear">Spawn ahead</button><button type="button" id="sbSpawnEdge">At the edge</button><button type="button" id="sbPlace">Click to place</button></div>
       <div class="sbBtns"><button type="button" id="sbWave">Launch a wave</button><button type="button" id="sbClear">Clear hostiles</button></div>
       <div class="sbBtns"><button type="button" id="sbCash">+1000 supply</button><button type="button" id="sbHeal">Repair everything</button></div>
       <label class="sbChk"><input type="checkbox" id="sbSafeChk" checked> Sites can't fall</label>
@@ -612,6 +624,15 @@ body.fps #camBtns #camL,body.fps #camBtns #camR{display:none}
 
   <div id="hurt"></div>
   <div id="toast" class="panel" role="status" aria-live="polite"><div class="medalDisc">&#9733;</div><div><span>Medal earned</span><b id="toastName"></b><span id="toastDesc"></span></div></div>
+  <div id="garage" class="screen" hidden>
+    <div class="sheet">
+      <div class="gtop"><div><div class="eyebrow">Paint shop</div><h1>Gar<span>age</span></h1></div><button class="go" id="garageClose" type="button">Done</button></div>
+      <p class="garNote">Pick the paint for your rover, tanks, squads and towers. The battlefield behind updates as you choose.</p>
+      <div class="sbRow"><span class="lbl">Hull</span><div class="swatches" id="swHull"></div></div>
+      <div class="sbRow"><span class="lbl">Stripes and glow</span><div class="swatches" id="swAcc"></div></div>
+    </div>
+  </div>
+  <div id="photoHint" hidden>Photo mode: drag to turn, wheel to zoom. Press any key or tap here to leave.</div>
   <div id="sandbox" class="screen" hidden>
     <div class="sheet">
       <div class="gtop"><div><div class="eyebrow">Free play</div><h1>Sand<span>box</span></h1></div><button class="go" id="sbClose" type="button">Back</button></div>
@@ -638,7 +659,7 @@ body.fps #camBtns #camL,body.fps #camBtns #camR{display:none}
       <h1>Ironfield <span>Vanguard</span></h1>
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
       <p class="credit">Made by <b>Lachie</b> and <b>Pak</b></p>
-      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
+      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="garageBtn" type="button">Garage</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <div id="dailyCard"></div>
       <div class="levels" id="levels"></div>
       <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button></span><span id="diffNote"></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
@@ -661,7 +682,7 @@ body.fps #camBtns #camL,body.fps #camBtns #camR{display:none}
       <h1>Holding <span>position</span></h1>
       <p id="pauseRun" class="pauseRun"></p>
       <div class="opts"><span class="lbl">Graphics</span><span class="seg gfxSegAny"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span><button class="go alt" id="pauseSound" type="button" style="padding:7px 12px;font-size:12px">Sound</button><button class="go alt" id="pauseSpeed" type="button" style="padding:7px 12px;font-size:12px">Speed</button></div>
-      <div class="btnRow"><button class="go" id="resumeBtn" type="button">Resume</button><button class="go alt" id="pauseGuide" type="button">Field manual</button><button class="go alt" id="quitBtn" type="button">Level select</button></div>
+      <div class="btnRow"><button class="go" id="resumeBtn" type="button">Resume</button><button class="go alt" id="pauseGuide" type="button">Field manual</button><button class="go alt" id="photoBtn" type="button">Photo mode</button><button class="go alt" id="quitBtn" type="button">Level select</button></div>
     </div>
   </div>
 
@@ -1147,6 +1168,11 @@ const MODS=[
   ['noabil','No air support','Airstrike, repair pulse and EMP are switched off.'],
   ['glass','Glass rover','Your rover has half its hull.'],
 ];
+// Garage: paint for your rover, vehicles, towers and squads.
+const PAINT_HULL={sand:['Desert sand',0xd2c9ab],grey:['Battle grey',0x9aa3a8],olive:['Olive drab',0x8f9868],navy:['Navy',0x6a7f9e],snow:['Arctic white',0xe8ecee],rust:['Rust',0xb07a55]};
+const PAINT_ACC={teal:['Teal',0x5fd1c1],blue:['Sky blue',0x5fa8ff],lime:['Lime',0x9be35a],gold:['Gold',0xf0c03a],pink:['Pink',0xff8ad8],purple:['Purple',0xb58cff]};
+OPT.paint=Object.assign({hull:'sand',acc:'teal'},OPT.paint||{}); if(!PAINT_HULL[OPT.paint.hull]) OPT.paint.hull='sand'; if(!PAINT_ACC[OPT.paint.acc]) OPT.paint.acc='teal';
+function applyPaint(){ if(typeof M==='undefined') return; M.hull.color.setHex(PAINT_HULL[OPT.paint.hull][1]); const a=PAINT_ACC[OPT.paint.acc][1]; M.ally.color.setHex(a); M.ally.emissive.setHex(a); }
 if(!Array.isArray(OPT.mods)) OPT.mods=[]; OPT.mods=OPT.mods.filter(m=>MODS.some(x=>x[0]===m));
 const hasMod=m=>!!(S.mods&&S.mods.includes(m));
 // Commander perks: pick one of three at the start of a campaign or Endless run.
@@ -1999,6 +2025,7 @@ function startLevel(i,endless,vs,training){
   setupLevel(i,endless); const L=LV();
   Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0},aiming:false,strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
+  S.sbPlace=false; S.photo=false; document.body.classList.remove('photo');
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
   S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   RT=roverTier(); BUILD_R=RT.reach; applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
@@ -2813,6 +2840,7 @@ glCanvas.addEventListener('pointerdown',e=>{
   if(S.ctrl!=='rover'){
     if(e.pointerType==='touch'){ isTouch=true; showTouch(); lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}; glCanvas.setPointerCapture(e.pointerId); return; }
     if(document.pointerLockElement!==glCanvas){ try{ glCanvas.requestPointerLock(); }catch(err){} lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY,mouse:true}; }
+    if(S.sbPlace&&e.button===0&&document.pointerLockElement===glCanvas){ const h=castAim(ctrlEye(),aimDir(),200); const g=h.ground||h.end; sbSpawn('at',g.x,g.z); return; }
     if(e.button===0){ fireHold=true; manualFire(); }
     if(e.button===2) S.zoom=true;
     return;
@@ -2841,7 +2869,8 @@ glCanvas.addEventListener('pointerup',e=>{
       else { mouseNDC=ndcFrom(e); clickAt(mouseNDC,{x:e.clientX,y:e.clientY,shift:drag.shift}); }
     }
     else if(drag.right&&!drag.moved&&(S.mode==='inter'||S.mode==='wave')){
-      if(S.build){ setBuild(null); }
+      if(S.sbPlace){ S.sbPlace=false; $('sbPlace').classList.remove('on'); }
+      else if(S.build){ setBuild(null); }
       else if(S.aiming){ S.aiming=false; }
       else if(selUnits.length){ const p=pickGround(ndcFrom(e)); if(p) orderMove(p.x,p.z,e.shiftKey); }
       else if(S.sel){ select(null); }
@@ -2945,6 +2974,7 @@ function placeCheck(type,x,z,rot){
 }
 let lastUnitClick={u:null,t:0};
 function clickAt(ndc,sc){
+  if(S.sbPlace){ const p=pickGround(ndc); if(p) sbSpawn('at',p.x,p.z); return; }
   if(S.aiming){ const p=pickGround(ndc); if(p) useAbility('strike',p.x,p.z); return; }
   if(!S.build&&sc){ const u=unitAtScreen(sc.x,sc.y); if(u){ const now=performance.now(), dbl=lastUnitClick.u&&lastUnitClick.u.type===u.type&&now-lastUnitClick.t<380; lastUnitClick={u,t:now};
     if(dbl){ setUnitSel(units.filter(o=>o.alive&&o.type===u.type),!!sc.shift); floatText(u.x,H(u.x,u.z)+u.def.barY+1.5,u.z,'All '+selUnits.length+' selected',COL.ally); return; }
@@ -3613,7 +3643,7 @@ const GUIDE=[
     <ul><li><b>Look and shoot</b>: click the battlefield to aim with the mouse, then click to fire. ${kb('W')}${kb('A')}${kb('S')}${kb('D')} move, ${kb('Shift')} runs. On touch, drag to look and hold <b>Fire</b>.</li>
       <li><b>Weapons</b>: press ${kb('1')} to ${kb('5')}, ${kb('Q')} or roll the mouse wheel to switch (on touch, tap <b>Weapon</b> or a slot). ${FOOT_WEAPONS.map(w=>'<b>'+w.name+'</b>: '+w.desc).join(' ')} Rockets and grenades refill slowly, and fully from any supply crate, which also heals you. A white X on the crosshair means a hit, a red one a kill, and a red arc shows where damage is coming from.</li>
       <li><b>Squads</b>: press ${kb('G')} on foot to call every squad to follow you, and again to have them hold. Squads set to follow escort whatever you are in or on.</li>
-      <li><b>Get in</b>: walk up to a Titan Tank, Strider Mech, Spear Hovertank or Jammer Truck and press ${kb('Enter')} or ${kb('E')} to drive it. Walk up to a Sentry Gun, Mortar Pit, Rail Cannon, Flak Battery, Tesla Coil or Missile Silo to man it. Manned weapons reach further and hit a quarter harder.</li>
+      <li><b>Get in</b>: walk up to a Titan Tank, Strider Mech, Spear Hovertank, Jammer Truck, Gunship or Scout Drone and press ${kb('Enter')} or ${kb('E')} to drive it. Walk up to a Sentry Gun, Mortar Pit, Rail Cannon, Flak Battery, Tesla Coil or Missile Silo to man it. Manned weapons reach further and hit a quarter harder.</li>
       <li><b>Get out</b>: ${kb('Enter')} or ${kb('E')} again. Walk back to the rover and press ${kb('Enter')} to take command again.</li>
       <li><b>Careful</b>: on foot you have 150 health. If you go down, medics drag you back to the rover and you must wait 10 s to get out again. If your ride is destroyed, you bail out.</li></ul>`},
   {id:'modes',name:'Modes and perks',html:()=>`
@@ -3668,7 +3698,7 @@ $('gPrev').addEventListener('click',()=>{ if(gIdx>0){ gIdx--; renderGuide(); } }
 $('gNext').addEventListener('click',()=>{ if(gIdx<GUIDE.length-1){ gIdx++; renderGuide(); } });
 $('tutReset').addEventListener('click',()=>{ $('guide').hidden=true; S.paused=false; $('pause').hidden=true; startTraining(); });
 window.addEventListener('keydown',e=>{ if($('guide').hidden) return; if(e.code==='Escape'){ e.stopImmediatePropagation(); closeGuide(); } else if(e.code==='ArrowRight'&&gIdx<GUIDE.length-1){ gIdx++; renderGuide(); } else if(e.code==='ArrowLeft'&&gIdx>0){ gIdx--; renderGuide(); } },true);
-function togglePause(){ if(S.mode!=='inter'&&S.mode!=='wave') return; if(!$('guide').hidden) return; S.paused=!S.paused; $('pause').hidden=!S.paused; if(S.paused) renderPauseRun(); }
+function togglePause(){ if(S.photo) return; if(S.mode!=='inter'&&S.mode!=='wave') return; if(!$('guide').hidden) return; S.paused=!S.paused; $('pause').hidden=!S.paused; if(S.paused) renderPauseRun(); }
 function renderPauseRun(){
   const bits=[]; const L=LV();
   bits.push(S.vs?'Versus':S.training?'Boot Camp':S.daily?'Daily op: '+L.name:S.endless?'Endless: '+L.name:'Level '+(S.lvl+1)+': '+L.name);
@@ -4180,8 +4210,8 @@ const camLook=new THREE.Vector3();
 // The commander can leave the rover and fight in first person, climb into tanks and mechs, or man a turret.
 // Building, squad orders and abilities stay in the rover: it is the command vehicle.
 const cmd={x:0,z:0,hp:150,maxHp:150,alive:false,radius:0.6,isCmd:true,lastHit:99,cd:0};
-const VEH_ENTER=['tank','strider','spear','jammer'], TUR_ENTER=['sentry','mortar','rail','flak','tesla','silo'];
-const WEAPON={foot:'hit',sentry:'hit',flak:'hit',rail:'rail',tesla:'zap',strider:'hit2',spear:'beam',tank:'shell',mortar:'shell',silo:'shell',jammer:null};
+const VEH_ENTER=['tank','strider','spear','jammer','gunship','drone'], TUR_ENTER=['sentry','mortar','rail','flak','tesla','silo'];
+const WEAPON={gunship:'hit2',drone:'hit',foot:'hit',sentry:'hit',flak:'hit',rail:'rail',tesla:'zap',strider:'hit2',spear:'beam',tank:'shell',mortar:'shell',silo:'shell',jammer:null};
 const aim={y:0,p:0}; let fireHold=false, lookDrag=null, gunVM=null, ctrlKey='';
 S.ctrl='rover'; S.ctrlObj=null;
 const inRover=()=>S.ctrl==='rover';
@@ -4246,7 +4276,7 @@ function ctrlEye(){
   const d=aimDir(), o=S.ctrlObj;
   if(S.ctrl==='foot') return {x:cmd.x,y:H(cmd.x,cmd.z)+1.7+(cmd.moving&&!S.zoom&&!REDUCED?Math.sin(cmd.bob||0)*0.06:0),z:cmd.z};
   if(S.ctrl==='tur'){ const h=Math.max(2.6,(o.def.barY||4)*0.85); return {x:o.x+d.x*1.6,y:H(o.x,o.z)+h,z:o.z+d.z*1.6}; }
-  const back=7+o.radius*2.2, up=3.2+o.radius*1.1, fx=-Math.sin(aim.y), fz=-Math.cos(aim.y);
+  const back=7+o.radius*2.2, up=3.2+o.radius*1.1+(o.def.fly?FLY_H+1:0), fx=-Math.sin(aim.y), fz=-Math.cos(aim.y);
   const e={x:o.x-fx*back,y:H(o.x,o.z)+up,z:o.z-fz*back}; e.y=Math.max(e.y,H(e.x,e.z)+1.2); return e;
 }
 // Commander's weapons on foot. Rockets and grenades use ammo that refills slowly and from supply crates.
@@ -4359,10 +4389,10 @@ function updateCtrl(dt){
   } else if(S.ctrl==='veh'){
     const sp=o.def.speed*1.15*((keys.ShiftLeft||keys.ShiftRight||boostHold)?1.35:1);
     o.x=clamp(o.x+(rx*ix+fx*iy)*sp*dt,-MAP,MAP); o.z=clamp(o.z+(rz*ix+fz*iy)*sp*dt,-MAP,MAP);
-    for(const st of structures){ if(!st.alive) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } }
-    for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } }
+    if(!o.def.fly){ for(const st of structures){ if(!st.alive) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } }
+    for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } } }
     o.yaw=angLerp(o.yaw,aim.y,dt*8); o.head.rotation.y=angLerp(o.head.rotation.y,aim.y-o.yaw,dt*14);
-    o.g.position.set(o.x,H(o.x,o.z),o.z); o.g.rotation.y=o.yaw; o.postX=o.x; o.postZ=o.z;
+    o.g.position.set(o.x,H(o.x,o.z)+(o.def.fly?FLY_H+1+Math.sin(S.time*2)*0.2:0),o.z); o.g.rotation.y=o.yaw; if(o.g.userData.rotors) for(const r of o.g.userData.rotors) r.rotation.y+=dt*40; o.postX=o.x; o.postZ=o.z;
     o.lastHit+=dt; if(o.spCd>0) o.spCd-=dt; if(o.ocT>0) o.ocT-=dt; if(o.fortT>0) o.fortT-=dt;
   } else if(S.ctrl==='tur'){ if(o.head) o.head.rotation.y=aim.y; }
   if(fireHold) manualFire();
@@ -4631,6 +4661,25 @@ function buildSiteList(){
   }
   for(const k in hudCache) delete hudCache[k];
 }
+(function garageSetup(){
+  const mk=(boxId,set,key)=>{ const box=$(boxId); for(const k in set){ const b=document.createElement('button'); b.type='button'; b.className='sw'+(OPT.paint[key]===k?' on':''); b.innerHTML='<i style="background:#'+set[k][1].toString(16).padStart(6,'0')+'"></i>'+set[k][0];
+    b.addEventListener('click',()=>{ OPT.paint[key]=k; saveOpt(); applyPaint(); box.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b)); sfx('order'); }); box.appendChild(b); } };
+  mk('swHull',PAINT_HULL,'hull'); mk('swAcc',PAINT_ACC,'acc');
+  $('garageBtn').addEventListener('click',()=>{ initAudio(); $('menu').hidden=true; $('garage').hidden=false; });
+  $('garageClose').addEventListener('click',()=>{ $('garage').hidden=true; $('menu').hidden=false; });
+  applyPaint();
+})();
+let photoDrag=null, photoT=0;
+function enterPhoto(){ if(!S.paused) return; document.body.classList.add('photo'); S.photo=true; const h=$('photoHint'); h.hidden=false; h.classList.remove('fade'); clearTimeout(photoT); photoT=setTimeout(()=>h.classList.add('fade'),2600); }
+function exitPhoto(){ if(!S.photo) return; S.photo=false; document.body.classList.remove('photo'); $('photoHint').hidden=true; }
+$('photoBtn').addEventListener('click',e=>{ e.currentTarget.blur(); enterPhoto(); });
+$('photoHint').addEventListener('click',exitPhoto);
+window.addEventListener('keydown',e=>{ if(S.photo){ e.stopImmediatePropagation(); e.preventDefault(); exitPhoto(); } },true);
+glCanvas.addEventListener('pointerdown',e=>{ if(!S.photo) return; e.stopImmediatePropagation(); photoDrag={x:e.clientX,y:e.clientY,t:performance.now(),moved:false}; },true);
+window.addEventListener('pointermove',e=>{ if(!S.photo||!photoDrag) return; const dx=e.clientX-photoDrag.x, dy=e.clientY-photoDrag.y; photoDrag.x=e.clientX; photoDrag.y=e.clientY; if(Math.abs(dx)+Math.abs(dy)>2) photoDrag.moved=true;
+  if(S.ctrl&&S.ctrl!=='rover'){ aim.y-=dx*0.005; aim.p=clamp(aim.p-dy*0.005,-1.2,1); } else { camYaw-=dx*0.006; camYawT=camYaw; camPitch=clamp(camPitch+dy*0.004,0.2,1.4); } });
+window.addEventListener('pointerup',e=>{ if(!S.photo||!photoDrag) return; const tap=!photoDrag.moved&&performance.now()-photoDrag.t<300; photoDrag=null; if(tap) exitPhoto(); });
+glCanvas.addEventListener('wheel',e=>{ if(!S.photo) return; e.stopImmediatePropagation(); e.preventDefault(); camDist=camDistT=clamp(camDist*(1+Math.sign(e.deltaY)*0.1),10,140); },{capture:true,passive:false});
 function startSandbox(cfg){ lastSandbox=cfg; sandboxCfg=cfg; $('sandbox').hidden=true; startLevel(cfg.map); }
 (function sandboxSetup(){
   const cfg={map:0,supply:'rich',hq:1,waves:0};
@@ -4646,16 +4695,17 @@ function renderSbPanel(){
   const sel=$('sbType'); if(!sel.options.length){ Object.keys(FOES).filter(k=>k!=='aegis'&&k!=='mite').forEach(k=>{ const o=document.createElement('option'); o.value=k; const n=k==='boss'?'Warlord (boss)':(FOE_NAMES[k]||[k])[0]; o.textContent=n.charAt(0).toUpperCase()+n.slice(1); sel.appendChild(o); }); sel.value=SB.type; }
   $('sbSafeChk').checked=!!S.sbSafe; $('sbWaveChk').checked=!!S.sbWaves; $('sbInfChk').checked=!!S.sbInf;
 }
-function sbSpawn(where){
+function sbSpawn(where,px,pz){
   if(!S.sandbox) return; const n=SB.count, w0=S.wave; S.wave=Math.max(S.wave,SB.str-1)||SB.str-1;
   const fwdYaw=S.ctrl&&S.ctrl!=='rover'?aim.y:camYaw, c=(S.ctrl&&S.ctrl!=='rover'&&ctrlPos())||player;
   for(let i=0;i<n;i++){
-    let x,z; if(where==='near'){ const d=32+Math.random()*10, a=fwdYaw+rand(-0.35,0.35); x=c.x-Math.sin(a)*d; z=c.z-Math.cos(a)*d; }
+    let x,z; if(where==='at'){ const a=Math.random()*TAU, r=n>1?Math.sqrt(Math.random())*Math.min(12,2+n*0.5):0; x=px+Math.cos(a)*r; z=pz+Math.sin(a)*r; }
+    else if(where==='near'){ const d=32+Math.random()*10, a=fwdYaw+rand(-0.35,0.35); x=c.x-Math.sin(a)*d; z=c.z-Math.cos(a)*d; }
     else { const sp=LV().spawns[Math.floor(Math.random()*LV().spawns.length)], a=spawnRad(sp)+rand(-0.15,0.15), r=SPAWN_R-30+rand(-8,8); x=Math.sin(a)*r; z=-Math.cos(a)*r; }
     makeFoe(SB.type,clamp(x,-MAP,MAP),clamp(z,-MAP,MAP),sites[0]);
   }
   S.wave=w0; if(S.mode==='inter'&&!S.sbWaves){ S.mode='wave'; S.queue=[]; S.spawns=[]; }
-  sfx('alarm'); const nm=$('sbType').selectedOptions[0].textContent; floatText(c.x,H(c.x,c.z)+4,c.z,n+' \u00d7 '+nm+(where==='near'?' ahead':' at the edge'),COL.hostile);
+  sfx('alarm'); const nm=$('sbType').selectedOptions[0].textContent; const fx_=where==='at'?px:c.x, fz_=where==='at'?pz:c.z; floatText(fx_,H(fx_,fz_)+4,fz_,n+' \u00d7 '+nm+(where==='near'?' ahead':where==='at'?'':' at the edge'),COL.hostile);
 }
 (function sandboxTools(){
   $('sbBtn').addEventListener('click',e=>{ e.currentTarget.blur(); $('sbPanel').hidden=!$('sbPanel').hidden; if(!$('sbPanel').hidden){ renderSbPanel(); if(document.pointerLockElement) document.exitPointerLock(); } });
@@ -4665,6 +4715,7 @@ function sbSpawn(where){
   seg('sbCount','count'); seg('sbStr','str');
   $('sbSpawnNear').addEventListener('click',e=>{ e.currentTarget.blur(); sbSpawn('near'); });
   $('sbSpawnEdge').addEventListener('click',e=>{ e.currentTarget.blur(); sbSpawn('edge'); });
+  $('sbPlace').addEventListener('click',e=>{ e.currentTarget.blur(); S.sbPlace=!S.sbPlace; $('sbPlace').classList.toggle('on',S.sbPlace); if(S.sbPlace){ setBuild(null); $('sbPanel').hidden=true; banner('Place hostiles',(S.ctrl&&S.ctrl!=='rover')?'Aim at the ground and click to drop them there.':'Click the ground to drop them there. Right-click to stop.',''); } });
   $('sbWave').addEventListener('click',e=>{ e.currentTarget.blur(); if(S.mode==='inter') startWave(true); else { S.queue=S.queue.concat(waveList(effN(S.wave+1),0,false,false).map((t,i)=>({t,sp:LV().spawns[i%LV().spawns.length]}))); banner('Extra wave','More hostiles are on the way.','hostile'); } });
   $('sbClear').addEventListener('click',e=>{ e.currentTarget.blur(); for(const en of enemies.slice()) if(!en.dead){ en.dead=true; scene.remove(en.g); } enemies.length=0; S.queue=[]; sfx('order'); });
   $('sbCash').addEventListener('click',e=>{ e.currentTarget.blur(); S.supply+=1000; sfx('pickup'); });
