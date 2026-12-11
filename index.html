@@ -301,6 +301,27 @@ body.fps #ctrlDock{left:auto;right:calc(16px + env(safe-area-inset-right,0px));b
 body.fps.touch #fireBtn{display:block;width:76px;height:76px;border-radius:50%}
 body.fps #camBtns #camL,body.fps #camBtns #camR{display:none}
 @media (max-width:720px){ #ctrlDock{left:auto;right:calc(12px + env(safe-area-inset-right,0px));bottom:auto;top:calc(176px + env(safe-area-inset-top,0px))} #ctrlHint{font-size:11px;gap:2px;top:calc(176px + env(safe-area-inset-top,0px));bottom:auto;left:auto;right:calc(12px + env(safe-area-inset-right,0px));transform:none;flex-direction:column;align-items:flex-end;white-space:normal;max-width:170px;text-align:right} body.fps #ctrlDock{top:auto;bottom:calc(200px + env(safe-area-inset-bottom,0px))} }
+#sandbox .sheet>p{color:var(--mute);max-width:640px}
+.sbRow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:14px 0}
+.sbMaps{display:flex;flex-wrap:wrap;gap:6px}
+.sbMaps button{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:6px;padding:7px 11px;font-family:var(--display);font-size:12.5px}
+.sbMaps button.on{border-color:var(--ally);color:var(--ally);background:rgba(95,209,193,.12)}
+#sbBtn{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(240px + env(safe-area-inset-top,0px));z-index:5;border:1px solid var(--signal);background:var(--panel);color:var(--signal);border-radius:6px;padding:6px 14px;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.06em;zoom:var(--hudZ,1)}
+#sbBtn[hidden]{display:none}
+#sbPanel{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(276px + env(safe-area-inset-top,0px));z-index:8;width:330px;display:grid;gap:8px;padding:12px 14px;zoom:var(--hudZ,1)}
+#sbPanel[hidden]{display:none}
+.sbHead{display:flex;justify-content:space-between;align-items:center}
+.sbHead b{font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--signal);font-size:13px}
+.sbHead button{background:none;border:0;color:var(--mute);font-size:20px;line-height:1}
+.sbL{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}
+.sbL select{flex:1;max-width:190px;background:var(--panel-solid);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:5px 6px;font:inherit}
+.seg.sm button{padding:4px 8px;font-size:11px}
+.sbBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sbBtns button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--fg);border-radius:5px;padding:7px 6px;font-family:var(--display);font-size:12px;font-weight:600}
+.sbBtns button:hover{border-color:var(--ally)}
+.sbChk{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--fg)}
+
+@media (max-width:720px){ #sbBtn{top:auto;bottom:calc(104px + env(safe-area-inset-bottom,0px));padding:5px 9px;font-size:11px} #sbPanel{top:calc(12px + env(safe-area-inset-top,0px));right:auto;left:calc(12px + env(safe-area-inset-left,0px));width:calc(100vw - 48px);max-height:calc(100vh - 220px);overflow:auto} }
 #bossBar{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(520px,calc(100vw - 460px));z-index:6;padding:8px 12px;background:var(--panel);border:1px solid var(--hostile);border-radius:6px;zoom:var(--hudZ,1)}
 #bossBar[hidden]{display:none}
 .bbTop{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:5px}
@@ -493,6 +514,19 @@ body.fps #camBtns #camL,body.fps #camBtns #camR{display:none}
   <canvas id="overlay"></canvas>
 
   <div id="hud" hidden>
+    <button id="sbBtn" type="button" hidden>Sandbox tools</button>
+    <div id="sbPanel" class="panel" hidden>
+      <div class="sbHead"><b>Sandbox tools</b><button type="button" id="sbHide" aria-label="Close">&times;</button></div>
+      <label class="sbL">Hostile<select id="sbType"></select></label>
+      <div class="sbL">How many<span class="seg sm" id="sbCount"><button type="button" data-v="1" class="on">1</button><button type="button" data-v="5">5</button><button type="button" data-v="10">10</button><button type="button" data-v="25">25</button></span></div>
+      <div class="sbL">Strength<span class="seg sm" id="sbStr"><button type="button" data-v="1" class="on">Wave 1</button><button type="button" data-v="8">Wave 8</button><button type="button" data-v="16">Wave 16</button></span></div>
+      <div class="sbBtns"><button type="button" id="sbSpawnNear">Spawn ahead</button><button type="button" id="sbSpawnEdge">Spawn at the edge</button></div>
+      <div class="sbBtns"><button type="button" id="sbWave">Launch a wave</button><button type="button" id="sbClear">Clear hostiles</button></div>
+      <div class="sbBtns"><button type="button" id="sbCash">+1000 supply</button><button type="button" id="sbHeal">Repair everything</button></div>
+      <label class="sbChk"><input type="checkbox" id="sbSafeChk" checked> Sites can't fall</label>
+      <label class="sbChk"><input type="checkbox" id="sbWaveChk"> Waves every break</label>
+      <label class="sbChk"><input type="checkbox" id="sbInfChk"> Unlimited supply</label>
+    </div>
     <div id="xhair" aria-hidden="true"></div>
     <div id="hitMark" aria-hidden="true"></div>
     <div id="dmgDir" aria-hidden="true"></div>
@@ -578,6 +612,17 @@ body.fps #camBtns #camL,body.fps #camBtns #camR{display:none}
 
   <div id="hurt"></div>
   <div id="toast" class="panel" role="status" aria-live="polite"><div class="medalDisc">&#9733;</div><div><span>Medal earned</span><b id="toastName"></b><span id="toastDesc"></span></div></div>
+  <div id="sandbox" class="screen" hidden>
+    <div class="sheet">
+      <div class="gtop"><div><div class="eyebrow">Free play</div><h1>Sand<span>box</span></h1></div><button class="go" id="sbClose" type="button">Back</button></div>
+      <p>Every structure, squad and vehicle is unlocked. Spawn any hostile where you like, try out tactics, and play with the commander on foot. No medals, no saves, no pressure.</p>
+      <div class="sbRow"><span class="lbl">Map</span><div class="sbMaps" id="sbMaps"></div></div>
+      <div class="sbRow"><span class="lbl">Supply</span><span class="seg" id="sbSupply"><button type="button" data-v="normal">Normal</button><button type="button" data-v="rich" class="on">Rich (5000)</button><button type="button" data-v="inf">Unlimited</button></span></div>
+      <div class="sbRow"><span class="lbl">Enemy HQ</span><span class="seg" id="sbHq"><button type="button" data-v="1" class="on">On</button><button type="button" data-v="0">Off</button></span></div>
+      <div class="sbRow"><span class="lbl">Waves</span><span class="seg" id="sbWaves"><button type="button" data-v="0" class="on">Off, I spawn them</button><button type="button" data-v="1">On, every break</button></span></div>
+      <div class="btnRow"><button class="go" id="sbStart" type="button">Start sandbox</button></div>
+    </div>
+  </div>
   <div id="medals" class="screen" hidden>
     <div class="sheet">
       <div class="gtop"><div><div class="eyebrow" id="medalCount">Medals</div><h1>Medal <span>case</span></h1></div><button class="go" id="medalsClose" type="button">Close</button></div>
@@ -593,7 +638,7 @@ body.fps #camBtns #camL,body.fps #camBtns #camR{display:none}
       <h1>Ironfield <span>Vanguard</span></h1>
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
       <p class="credit">Made by <b>Lachie</b> and <b>Pak</b></p>
-      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
+      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <div id="dailyCard"></div>
       <div class="levels" id="levels"></div>
       <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button></span><span id="diffNote"></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
@@ -1055,9 +1100,9 @@ const ROVER_TIERS=[
 ];
 const ROVER_UNLOCK={3:'Ranger Rover (Mk II)',6:'Vanguard Rover (Mk III)'};
 let RT=ROVER_TIERS[0];
-function roverTier(){ if(S.training) return ROVER_TIERS[0]; if(S.vs) return ROVER_TIERS[1]; return S.endless||S.lvl>=6?ROVER_TIERS[2]:S.lvl>=3?ROVER_TIERS[1]:ROVER_TIERS[0]; }
+function roverTier(){ if(S.training) return ROVER_TIERS[0]; if(S.sandbox) return ROVER_TIERS[2]; if(S.vs) return ROVER_TIERS[1]; return S.endless||S.lvl>=6?ROVER_TIERS[2]:S.lvl>=3?ROVER_TIERS[1]:ROVER_TIERS[0]; }
 const TANK_UNLOCK={4:'Bulwark Tank (Mk II)',6:'Titan Tank (Mk III)'};
-function tankTier(){ return S.endless||S.lvl>=6?TANK_TIERS[2]:S.lvl>=4?TANK_TIERS[1]:TANK_TIERS[0]; }
+function tankTier(){ return S.sandbox||S.endless||S.lvl>=6?TANK_TIERS[2]:S.lvl>=4?TANK_TIERS[1]:TANK_TIERS[0]; }
 function applyTankTier(){
   const t=tankTier(); if(BUILD.tank.mk===t.mk) return;
   delete BUILD.tank.twin; delete BUILD.tank.coax; Object.assign(BUILD.tank,t);
@@ -1815,7 +1860,9 @@ try{ const raw=localStorage.getItem('ifv-campaign'); if(raw){ const p=JSON.parse
 // players who cleared the old last level get the levels added after it
 for(const k in PROG.stars) if(PROG.stars[k]>0) PROG.unlocked=Math.max(PROG.unlocked,+k+2);
 function saveProg(){ try{localStorage.setItem('ifv-campaign',JSON.stringify(PROG));}catch(e){} }
-const LV=()=>S.training?TRAINDEF:S.vs?VSDEF:S.endless?ENDLESS:LEVELS[S.lvl];
+// Sandbox: any map, everything unlocked, spawn what you like, no game over unless you allow it.
+let SANDBOX=null, sandboxCfg=null, lastSandbox=null;
+const LV=()=>S.training?TRAINDEF:S.vs?VSDEF:S.sandbox?SANDBOX:S.endless?ENDLESS:LEVELS[S.lvl];
 const focus=new THREE.Vector3(0,0,14);
 let camYaw=0.6, camPitch=0.92, camDist=52, camYawT=0.6, camDistT=52;
 
@@ -1843,7 +1890,7 @@ function setupLevel(i,endless){
   S.endless=!!endless; S.lvl=S.training?0:(S.vs||endless)?4:i; const L=LV();
   clearWorld(); buildTerrain(L);
   L.sites.forEach((d,k)=>{ const s=addStructure(k===0?'hq':'outpost',d.x,d.z,k===0?0:Math.atan2(d.x,d.z),d.name); if(k===0) hq=s; s.idx=k; });
-  if(!S.vs&&!S.training) buildFoeBase(S.lvl);
+  if(!S.vs&&!S.training&&!(S.sandbox&&!S.sbCfg.hq)) buildFoeBase(S.lvl);
   focus.set(hq.x,0,hq.z);
 }
 const MEDALS=[
@@ -1871,6 +1918,7 @@ const MEDALS=[
 ];
 let toastT=0;
 function award(id){
+  if(S.sandbox) return;
   PROG.medals=PROG.medals||{}; if(PROG.medals[id]) return;
   const m=MEDALS.find(x=>x[0]===id); if(!m) return;
   PROG.medals[id]=new Date().toISOString().slice(0,10); saveProg();
@@ -1878,7 +1926,7 @@ function award(id){
   const t=$('toast'); t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),4200); sfx('pickup');
 }
 function career(){ PROG.career=PROG.career||{kills:0,wins:0,losses:0,time:0,built:0,waves:0,dep:{}}; return PROG.career; }
-function logRun(won){ if(S.training||S.vs) return; const c=career(); c.kills+=S.kills||0; c.built+=S.built||0; c.time+=Math.floor(S.time||0); c.waves+=Math.max(0,won?S.wave:S.wave-1); if(won) c.wins++; else c.losses++; saveProg(); }
+function logRun(won){ if(S.training||S.vs||S.sandbox) return; const c=career(); c.kills+=S.kills||0; c.built+=S.built||0; c.time+=Math.floor(S.time||0); c.waves+=Math.max(0,won?S.wave:S.wave-1); if(won) c.wins++; else c.losses++; saveProg(); }
 function renderCareer(){
   const c=career(), el=$('careerBox'); if(!el) return;
   const fav=(pred)=>{ let b=null,bn=0; for(const t in c.dep){ if(BUILD[t]&&pred(BUILD[t])&&c.dep[t]>bn){bn=c.dep[t];b=t;} } return b?BUILD[b].name+' ('+bn+')':'None yet'; };
@@ -1903,6 +1951,7 @@ let restoring=false;
 function loadSave(){ try{ const sv=JSON.parse(localStorage.getItem(SAVE_KEY)||'null'); return sv&&sv.v===1?sv:null; }catch(e){ return null; } }
 function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} renderContinue(); }
 function saveGame(){
+  if(S.sandbox) return;
   if(S.daily) return;
   if(S.vs||S.training) return;
   const sv={v:1,lvl:S.lvl,endless:!!S.endless,diff:OPT.diff,perk:S.perk||null,mods:(S.mods||[]).slice(),wave:S.wave,supply:Math.floor(S.supply),lost:S.lost,kills:S.kills,built:S.built,time:Math.floor(S.time),
@@ -1944,7 +1993,9 @@ function continueGame(){
 function startLevel(i,endless,vs,training){
   initAudio();
   S.vs=vs||null; S.training=!!training; trainStop();
-  if(!restoring&&!vs&&!training&&!dailyRun) clearSave();
+  S.sandbox=!!(sandboxCfg&&!vs&&!training); S.sbCfg=S.sandbox?sandboxCfg:null; sandboxCfg=null;
+  if(S.sandbox){ const B=LEVELS[i]; SANDBOX=Object.assign({},B,{name:'Sandbox: '+B.name,sandbox:true,towers:ORDER.filter(t=>BUILD[t]),waves:Infinity,bosses:[],colossus:0,tyrant:0,allow:99,supply:B.supply}); S.sbWaves=!!S.sbCfg.waves; S.sbSafe=true; S.sbInf=S.sbCfg.supply==='inf'; }
+  if(!restoring&&!vs&&!training&&!dailyRun&&!S.sandbox) clearSave();
   setupLevel(i,endless); const L=LV();
   Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0},aiming:false,strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
@@ -1956,14 +2007,15 @@ function startLevel(i,endless,vs,training){
   focus.set(player.x,0,player.z);
   for(let k=0;k<3;k++) spawnCrate(40,140);
   S.nextSpawns=pickSpawns();
-  ['menu','over','pause','win'].forEach(id=>$(id).hidden=true); $('hud').hidden=false;
+  ['menu','over','pause','win','sandbox'].forEach(id=>$(id).hidden=true); $('hud').hidden=false;
   buildSiteList(); setBuild(null); select(null); refreshTray();
   applyTankTier();
   const fresh=S.endless?[]:L.towers.filter(t=>TOWER_LEVEL[t]===i+1&&i>0).map(t=>BUILD[t].name);
   if(!S.endless&&TANK_UNLOCK[i]) fresh.push(TANK_UNLOCK[i]);
   if(!S.endless&&!vs&&!training&&ROVER_UNLOCK[i]) fresh.push(ROVER_UNLOCK[i]);
   startTutorial(); showPerkTag();
-  if(!vs&&!training&&!restoring&&!S.daily&&(i>0||S.endless)) openPerkPick();
+  if(!vs&&!training&&!restoring&&!S.daily&&!S.sandbox&&(i>0||S.endless)) openPerkPick();
+  if(S.sandbox){ S.supply=S.sbCfg.supply==='rich'?5000:S.sbCfg.supply==='inf'?99999:S.supply; $('sbBtn').hidden=false; renderSbPanel(); } else { $('sbBtn').hidden=true; $('sbPanel').hidden=true; }
   if(!S.training) banner((S.daily?'Daily op: ':S.endless?'Endless: ':'Level '+(i+1)+': ')+L.name,(fresh.length?'New: '+fresh.join(', ')+'. ':'')+'First contact in 40 s. Enemy HQ lies '+compass(Math.atan2(L.foe.x-hq.x,-(L.foe.z-hq.z)))+'. '+(L.allow?'You can lose '+L.allow+' outpost'+(L.allow>1?'s':'')+'.':'Hold every site.'),'');
 }
 
@@ -2163,6 +2215,7 @@ function hurtTarget(t,dmg){
     t.lastHit=0;
     if(t.warnT<=0&&Math.hypot(t.x-player.x,t.z-player.z)>45){ t.warnT=14; banner(t.name+' under attack',compass(Math.atan2(t.x-player.x,-(t.z-player.z)))+' of you, '+Math.round(Math.hypot(t.x-player.x,t.z-player.z))+' m away.','hostile'); sfx('alarm'); }
   }
+  if(t.hp<=0&&S.sandbox&&S.sbSafe&&t.isSite) t.hp=1;
   if(t.hp<=0) destroyStructure(t);
 }
 // Ruins: a destroyed tower leaves a marker. Click it, or press T, to rebuild everything in reach.
@@ -3568,6 +3621,7 @@ const GUIDE=[
     <ul><li><b>Campaign</b>: twelve levels. Each one unlocks the next and adds new structures, squads, tank and rover marks.</li>
       <li><b>Endless</b>: opens after Level 3. Waves never stop and the enemy HQ rebuilds stronger.</li>
       <li><b>Daily op</b>: the card above the level list. One level a day from the ones you have unlocked, with two modifiers and a set perk. Win days in a row to build a streak.</li>
+      <li><b>Sandbox</b>: free play on any map with everything unlocked. Spawn any hostile, including the bosses, add supply, start waves when you like. No medals or saves.</li>
       <li><b>Versus</b>: race a friend online or the computer. Modifiers and perks are off so it stays fair.</li></ul>
     <h3>Commander perks</h3>
     <p>From Level 2 on, and in Endless, you pick one of three perks before the first wave. The countdown waits while you choose.</p>
@@ -3662,7 +3716,7 @@ function renderSound(){ $('muteBtn').textContent=SOUND_LABEL[OPT.sound]||'Sound:
 $('muteBtn').addEventListener('click',e=>{e.currentTarget.blur(); initAudio(); toggleMute();});
 renderSound();
 $('resumeBtn').addEventListener('click',togglePause);
-$('againBtn').addEventListener('click',()=>{ if(S.vs) vsRematch(); else if(S.daily) startDaily(); else startLevel(S.lvl,S.endless); });
+$('againBtn').addEventListener('click',()=>{ if(S.vs) vsRematch(); else if(S.sandbox&&lastSandbox) startSandbox(lastSandbox); else if(S.daily) startDaily(); else startLevel(S.lvl,S.endless); });
 $('nextBtn').addEventListener('click',()=>{ if(S.training){ startLevel(0); return; } if(S.vs) vsRematch(); else startLevel(Math.min(S.lvl+1,LEVELS.length-1)); });
 ['overLvls','winLvls','quitBtn'].forEach(id=>$(id).addEventListener('click',()=>{ const wasVs=S.vs; showMenu(); if(wasVs==='online') vsLeave(); }));
 function showMenu(){
@@ -4108,7 +4162,7 @@ function updateGame(dt){
   S.time+=dt;
   if(S.training) updateTraining(dt);
   else if(S.vs) updateVs(dt);
-  else if(S.mode==='inter'){ if(!S.perkOpen){ S.inter-=dt; S.interT=(S.interT||0)+dt; } if(S.inter<=0) startWave(false); else if(OPT.auto&&S.wave>=1&&S.interT>=8&&!S.perkOpen) startWave(true); }
+  else if(S.mode==='inter'){ if(S.sandbox&&!S.sbWaves){ S.inter=Math.max(S.inter,5); } else if(!S.perkOpen){ S.inter-=dt; S.interT=(S.interT||0)+dt; } if(S.sbInf) S.supply=Math.max(S.supply,99999); if(S.inter<=0) startWave(false); else if(OPT.auto&&S.wave>=1&&S.interT>=8&&!S.perkOpen) startWave(true); }
   else if(S.mode==='wave'){
     if(S.queue.length){ S.spawnT-=dt; while(S.spawnT<=0&&S.queue.length){ const q=S.queue.shift(); spawnFoe(q.t,q.sp); S.spawnT+=S.spawnInterval; } }
     else if(enemies.length===0) waveCleared();
@@ -4577,6 +4631,48 @@ function buildSiteList(){
   }
   for(const k in hudCache) delete hudCache[k];
 }
+function startSandbox(cfg){ lastSandbox=cfg; sandboxCfg=cfg; $('sandbox').hidden=true; startLevel(cfg.map); }
+(function sandboxSetup(){
+  const cfg={map:0,supply:'rich',hq:1,waves:0};
+  const maps=$('sbMaps'); LEVELS.forEach((L,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=(i+1)+'. '+L.name; if(i===0) b.className='on'; b.addEventListener('click',()=>{ cfg.map=i; maps.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }); maps.appendChild(b); });
+  const seg=(id,key,num)=>$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ cfg[key]=num?+b.dataset.v:b.dataset.v; $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }));
+  seg('sbSupply','supply'); seg('sbHq','hq',1); seg('sbWaves','waves',1);
+  $('sandboxBtn').addEventListener('click',()=>{ initAudio(); $('menu').hidden=true; $('sandbox').hidden=false; });
+  $('sbClose').addEventListener('click',()=>{ $('sandbox').hidden=true; $('menu').hidden=false; });
+  $('sbStart').addEventListener('click',()=>startSandbox(Object.assign({},cfg)));
+})();
+const SB={type:'grunt',count:1,str:1};
+function renderSbPanel(){
+  const sel=$('sbType'); if(!sel.options.length){ Object.keys(FOES).filter(k=>k!=='aegis'&&k!=='mite').forEach(k=>{ const o=document.createElement('option'); o.value=k; const n=k==='boss'?'Warlord (boss)':(FOE_NAMES[k]||[k])[0]; o.textContent=n.charAt(0).toUpperCase()+n.slice(1); sel.appendChild(o); }); sel.value=SB.type; }
+  $('sbSafeChk').checked=!!S.sbSafe; $('sbWaveChk').checked=!!S.sbWaves; $('sbInfChk').checked=!!S.sbInf;
+}
+function sbSpawn(where){
+  if(!S.sandbox) return; const n=SB.count, w0=S.wave; S.wave=Math.max(S.wave,SB.str-1)||SB.str-1;
+  const fwdYaw=S.ctrl&&S.ctrl!=='rover'?aim.y:camYaw, c=(S.ctrl&&S.ctrl!=='rover'&&ctrlPos())||player;
+  for(let i=0;i<n;i++){
+    let x,z; if(where==='near'){ const d=32+Math.random()*10, a=fwdYaw+rand(-0.35,0.35); x=c.x-Math.sin(a)*d; z=c.z-Math.cos(a)*d; }
+    else { const sp=LV().spawns[Math.floor(Math.random()*LV().spawns.length)], a=spawnRad(sp)+rand(-0.15,0.15), r=SPAWN_R-30+rand(-8,8); x=Math.sin(a)*r; z=-Math.cos(a)*r; }
+    makeFoe(SB.type,clamp(x,-MAP,MAP),clamp(z,-MAP,MAP),sites[0]);
+  }
+  S.wave=w0; if(S.mode==='inter'&&!S.sbWaves){ S.mode='wave'; S.queue=[]; S.spawns=[]; }
+  sfx('alarm'); const nm=$('sbType').selectedOptions[0].textContent; floatText(c.x,H(c.x,c.z)+4,c.z,n+' \u00d7 '+nm+(where==='near'?' ahead':' at the edge'),COL.hostile);
+}
+(function sandboxTools(){
+  $('sbBtn').addEventListener('click',e=>{ e.currentTarget.blur(); $('sbPanel').hidden=!$('sbPanel').hidden; if(!$('sbPanel').hidden){ renderSbPanel(); if(document.pointerLockElement) document.exitPointerLock(); } });
+  $('sbHide').addEventListener('click',()=>{ $('sbPanel').hidden=true; });
+  $('sbType').addEventListener('change',e=>{ SB.type=e.target.value; });
+  const seg=(id,key)=>$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); SB[key]=+b.dataset.v; $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }));
+  seg('sbCount','count'); seg('sbStr','str');
+  $('sbSpawnNear').addEventListener('click',e=>{ e.currentTarget.blur(); sbSpawn('near'); });
+  $('sbSpawnEdge').addEventListener('click',e=>{ e.currentTarget.blur(); sbSpawn('edge'); });
+  $('sbWave').addEventListener('click',e=>{ e.currentTarget.blur(); if(S.mode==='inter') startWave(true); else { S.queue=S.queue.concat(waveList(effN(S.wave+1),0,false,false).map((t,i)=>({t,sp:LV().spawns[i%LV().spawns.length]}))); banner('Extra wave','More hostiles are on the way.','hostile'); } });
+  $('sbClear').addEventListener('click',e=>{ e.currentTarget.blur(); for(const en of enemies.slice()) if(!en.dead){ en.dead=true; scene.remove(en.g); } enemies.length=0; S.queue=[]; sfx('order'); });
+  $('sbCash').addEventListener('click',e=>{ e.currentTarget.blur(); S.supply+=1000; sfx('pickup'); });
+  $('sbHeal').addEventListener('click',e=>{ e.currentTarget.blur(); for(const st of structures) if(st.alive) st.hp=st.maxHp; for(const u of units) if(u.alive) u.hp=u.maxHp; if(player.alive) player.hp=player.maxHp; cmd.hp=cmd.maxHp; sfx('order'); });
+  $('sbSafeChk').addEventListener('change',e=>{ S.sbSafe=e.target.checked; });
+  $('sbWaveChk').addEventListener('change',e=>{ S.sbWaves=e.target.checked; S.inter=Math.max(S.inter,20); });
+  $('sbInfChk').addEventListener('change',e=>{ S.sbInf=e.target.checked; });
+})();
 function updateBossBar(){
   const bb=$('bossBar'); if(!bb) return;
   let b=null; for(const e of enemies){ if(e.dead||!e.def.big) continue; if(!b||e.type==='tyrant'||(b.type==='boss'&&e.type==='colossus')) b=e; }
@@ -4588,11 +4684,12 @@ function updateBossBar(){
   bb.classList.toggle('shield',!!b.shieldOn); bb.classList.toggle('rage',!!b.enraged);
 }
 function updateHud(){
+  if(S.sandbox&&S.sbInf) S.supply=Math.max(S.supply,99999);
   updateBossBar();
   if((helpChkT=(helpChkT+1)%45)===0) fitHelp();
   const L=LV();
-  setText('lvlName',L.name); setText('lvlNo',S.endless?'Endless':'Level '+(S.lvl+1));
-  setText('waveNum',L.endless?S.wave+(PROG.endlessBest?' \u00b7 best '+PROG.endlessBest:''):S.wave+' / '+L.waves);
+  setText('lvlName',L.name); setText('lvlNo',S.sandbox?'Sandbox':S.endless?'Endless':'Level '+(S.lvl+1));
+  setText('waveNum',S.sandbox?String(S.wave):L.endless?S.wave+(PROG.endlessBest?' \u00b7 best '+PROG.endlessBest:''):S.wave+' / '+L.waves);
   let held=0;
   for(const r of siteRows){
     const s=r.s, f=s.alive?s.hp/s.maxHp:0; if(s.alive) held++;
@@ -4600,7 +4697,7 @@ function updateHud(){
     const st=!s.alive?'lost':s.lastHit<3?'hit':'';
     if(st!==r.state){ r.state=st; r.row.className='site'+(st?' '+st:''); }
   }
-  setText('sitesTxt',held+' / '+sites.length+(L.allow?' \u00b7 may lose '+Math.max(0,L.allow-S.lost):''));
+  setText('sitesTxt',held+' / '+sites.length+(L.allow&&!S.sandbox?' \u00b7 may lose '+Math.max(0,L.allow-S.lost):''));
   if(foeCore){
     const ff=foeCore.dead?0:foeCore.hp/foeCore.maxHp; $('foeBar').style.width=(ff*100).toFixed(1)+'%';
     const np=foeStructs.filter(o=>o.kind==='pylon'&&!o.dead).length;
@@ -4611,7 +4708,7 @@ function updateHud(){
   setText('income','+'+(1.0+pumpIncome).toFixed(1)+'/s');
   setText('unitCount','Units '+units.length+'/'+unitCap());
   const lb=$('launchBtn');
-  $('foeTxt').parentElement.parentElement.hidden=!!(S.vs||S.training);
+  $('foeTxt').parentElement.parentElement.hidden=!!(S.vs||S.training||(S.sandbox&&!foeCore));
   if(S.training){ setText('lvlNo','Training'); setText('waveNum',(trIdx+1)+' / '+TSTEPS.length); setText('statusTxt','Follow the training card at the top.'); lb.hidden=true; }
   else if(S.vs){
     setText('lvlNo',S.vs==='ai'?'Vs AI':'Online'); setText('waveNum',String(S.wave));
@@ -4621,7 +4718,7 @@ function updateHud(){
   }
   else if(S.mode==='inter'){
     const tg=S.nextSpawns.map(sp=>targetName(sp)).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
-    setText('statusTxt','Wave '+(S.wave+1)+' in '+Math.ceil(S.inter)+' s'+(OPT.auto&&S.wave>=1?' (auto in '+Math.max(0,Math.ceil(8-(S.interT||0)))+' s)':'')+'. Targets: '+tg+'.'); renderWaveChips(); lb.hidden=false; setText('launchBtn','Launch now \u00b7 +'+Math.ceil(S.inter)*2);
+    if(S.sandbox&&!S.sbWaves) setText('statusTxt','Sandbox: waves are off. Use the tools, or Launch now for a wave.'); else setText('statusTxt','Wave '+(S.wave+1)+' in '+Math.ceil(S.inter)+' s'+(OPT.auto&&S.wave>=1?' (auto in '+Math.max(0,Math.ceil(8-(S.interT||0)))+' s)':'')+'. Targets: '+tg+'.'); renderWaveChips(); lb.hidden=false; setText('launchBtn','Launch now \u00b7 +'+Math.ceil(S.inter)*2);
   }
   else if(S.mode==='wave'){ setText('statusTxt','Hostiles remaining: '+(enemies.length+S.queue.length)); lb.hidden=true; renderWaveChips(true); }
   refreshTray(); if(S.sel) refreshSel(false); refreshUnitPanel(false); refreshAbil(); updateTutorial();

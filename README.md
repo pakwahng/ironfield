@@ -9,7 +9,7 @@ A 3D open-field defence game that runs in the browser, made by Lachie and Pak. D
 ## Features
 
 - Twelve-level campaign, each map with its own sites, weather and twist, ending with the Colossus
-- Endless mode, a daily op with streaks, and online or vs-AI Versus
+- Endless mode, a daily op with streaks, a sandbox for free play, and online or vs-AI Versus
 - Twelve structures and seventeen squads, with tank and rover marks that improve on higher levels
 - Commander perks, challenge modifiers and battlefield events, so no two runs play the same
 - Leave the rover to fight on foot in first person, drive tanks and mechs, or man your turrets
