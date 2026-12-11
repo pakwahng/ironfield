@@ -260,6 +260,16 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 @media (max-width:560px){ .pkCards{grid-template-columns:1fr;gap:6px} #perkPick{top:auto;bottom:12px;transform:translateX(-50%);padding:12px} .pkCard{grid-template-columns:22px 1fr;column-gap:10px;row-gap:2px;padding:9px 10px} .pkCard svg{width:22px;height:22px;grid-row:span 2} .pkCard span{font-size:11.5px} .pkNote{display:none} }
 #perkTag{margin-top:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 #perkTag b{color:var(--signal)}
+#bossBar{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(520px,calc(100vw - 460px));z-index:6;padding:8px 12px;background:var(--panel);border:1px solid var(--hostile);border-radius:6px;zoom:var(--hudZ,1)}
+#bossBar[hidden]{display:none}
+.bbTop{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:5px}
+#bossName{font-family:var(--display);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--hostile)}
+#bossPhase{font-size:11.5px;color:var(--mute)}
+.bbBar{height:10px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+#bossFill{display:block;height:100%;background:linear-gradient(90deg,#b8442c,#e3623f);transition:width .2s}
+#bossBar.shield #bossFill{background:linear-gradient(90deg,#c97a4a,#ffb070)}
+#bossBar.rage #bossFill{background:linear-gradient(90deg,#ff3a2a,#ff8a3a)}
+@media (max-width:720px){ #bossBar{top:auto;bottom:calc(112px + env(safe-area-inset-bottom,0px));width:calc(100vw - 120px);padding:6px 9px} #bossName{font-size:11px} #bossPhase{font-size:10px} }
 #eventTag{margin-top:4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 #eventTag b{color:var(--hostile)}
 @media (max-width:720px){ #eventTag{font-size:9.5px;margin-top:2px} }
@@ -442,6 +452,7 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
   <canvas id="overlay"></canvas>
 
   <div id="hud" hidden>
+    <div id="bossBar" hidden><div class="bbTop"><b id="bossName">Boss</b><span id="bossPhase"></span></div><div class="bbBar"><i id="bossFill"></i></div></div>
     <div id="perkPick" hidden><div class="eyebrow">Choose a commander perk</div><div class="pkCards"></div><div class="pkNote">The countdown waits while you choose. The perk lasts for this run.</div></div>
     <div id="stats" class="panel">
       <div id="lvlTitle"><span id="lvlName">Dry Creek</span><span class="lbl" id="lvlNo">Level 1</span></div>
@@ -720,7 +731,7 @@ const LEVELS=[
    ter:{ox:7300,oz:-3100,amp:0.9,cA:0x4c5a4a,cB:0x66705a,sky:0x3a4450,weather:'rain'},
    sites:[{name:'Command HQ',x:0,z:10},{name:'Relay Alpha',x:150,z:-120},{name:'Relay Bravo',x:170,z:120},{name:'Relay Charlie',x:-160,z:120}],
    spawns:[{a:40,to:1},{a:70,to:1},{a:110,to:2},{a:140,to:2},{a:220,to:3},{a:250,to:3},{a:0,to:0},{a:180,to:0}],k0:2,kStep:2},
-  {name:'Iron Heart',foe:{x:0,z:235},blurb:'The last battle. Their forge-heart HQ, Menders everywhere, and the Colossus marches on the final wave.',towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],waves:16,off:6,supply:1150,allow:1,bosses:[6,11],colossus:16,foeHp:2.1,
+  {name:'Iron Heart',foe:{x:0,z:235},blurb:'The last battle. Their forge-heart HQ, Menders everywhere, the Colossus on wave 11 and the Iron Tyrant on the final wave.',towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],waves:16,off:6,supply:1150,allow:1,bosses:[6],colossus:11,tyrant:16,foeHp:2.1,
    mix:{mender:1.4,juggernaut:1.4,stalker:1.3,phantom:1.3,carrier:1.3,burrower:1.2},
    ter:{ox:-6100,oz:-5200,amp:1.3,cA:0x2e2526,cB:0x4a3029,sky:0x140c0e,night:true,weather:'embers'},
    sites:[{name:'Command HQ',x:0,z:-20},{name:'Forge North',x:-40,z:-195},{name:'Forge East',x:180,z:-40},{name:'Forge West',x:-180,z:-30},{name:'Ember Ridge',x:150,z:160}],
@@ -1012,10 +1023,11 @@ const UNIT_CAP=12, UNIT_CAP_MAX=20;
 function unitCap(){ return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
 const OUTDEF={name:'Outpost',hp:2200,radius:4.4,barY:9};
-const FOE_NAMES={grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],bomber:['bomber','bombers'],boss:['boss','bosses']};
+const FOE_NAMES={grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],bomber:['bomber','bombers'],boss:['boss','bosses']};
 const FOE_TIPS={
   sapper:['Sappers sighted','They sprint at your structures and blow up. Kill them before they arrive.'],
   warden:['Wardens sighted','Their purple field halves damage to every hostile inside it. Kill the Warden first, or use Tesla Coils.'],
+  tyrant:['The Iron Tyrant is coming','Their final war machine. It shields itself behind Aegis drones at two thirds health, and goes into a rage at one third. Bring everything.'],
   colossus:['The Colossus is coming','Their last war machine. Armour blunts small arms, it shells anything near, and it summons Stalkers. Hit it with everything.'],
   bomber:['Bombers sighted','Heavy flyers that cross every wall to bomb your towers. They ignore troops. Flak, Stingers, the Missile Silo and gunships bring them down.'],
   mender:['Menders sighted','Their green field repairs every hostile inside it. Snipers, Commandos and Rail Cannons can pick them off from range.'],
@@ -1172,6 +1184,8 @@ const FOES={
   runner:{hp:30,speed:9.5,dmg:7,rate:0.6,range:1.2,atk:'melee',reward:4,r:0.6,aggro:16,barY:1.8},
   brute:{hp:300,speed:3.2,dmg:42,rate:1.5,range:1.8,atk:'melee',cleave:3,reward:18,r:1.4,aggro:16,barY:4.1},
   siege:{hp:120,speed:3.6,dmg:32,rate:3.0,range:25,atk:'shell',splash:3.5,reward:14,r:1.3,aggro:34,barY:3.3},
+  tyrant:{hp:5500,speed:1.6,dmg:170,rate:2.2,range:5,atk:'melee',cleave:7.5,barrage:4,reward:1500,r:5,aggro:30,barY:15,armour:0.6,big:true},
+  aegis:{hp:220,speed:0,dmg:0,rate:99,range:1,atk:'none',reward:40,r:1.3,aggro:0,barY:4.2},
   colossus:{hp:4500,speed:1.9,dmg:140,rate:2.4,range:3.8,atk:'melee',cleave:6.5,barrage:4.5,summon:12,reward:500,r:3.8,aggro:28,barY:11,armour:0.7,big:true},
   boss:{big:true,hp:2600,speed:2.4,dmg:95,rate:2,range:2.8,atk:'melee',cleave:5,barrage:6,reward:150,r:2.8,aggro:22,barY:7.5},
   sapper:{hp:65,speed:8.5,dmg:170,rate:0.3,range:1.2,atk:'blast',reward:8,r:0.7,aggro:70,barY:2.2,sapper:true,blast:6},
@@ -1349,6 +1363,21 @@ function modelFoe(type){
   } else if(type==='mite'){
     const c=part(G.cone4,M.foeDark,0.4,0.9,0.4,0,0.4,0,body); c.rotation.x=-Math.PI/2;
     part(G.box,M.foeGlow,0.3,0.08,0.05,0,0.45,-0.45,body);
+  } else if(type==='tyrant'){
+    for(let i=0;i<6;i++){ const a=i/6*TAU+TAU/12, x=Math.cos(a)*3.6, z=Math.sin(a)*3.2;
+      const leg=part(G.box,M.foeDark,1.1,6.4,1.1,x,3.2,z,body); leg.rotation.z=-Math.cos(a)*0.22; leg.rotation.x=Math.sin(a)*0.22;
+      part(G.box,M.foe,1.8,0.7,1.8,x*1.25,0.35,z*1.25,body); }
+    part(G.box,M.foeDark,8.2,1.2,7.0,0,6.6,0,body); part(G.box,M.boss,7.0,3.6,6.0,0,8.8,0,body);
+    part(G.box,M.foe,4.4,2.6,3.8,0,11.9,0.4,body); part(G.box,M.foeGlow,3.0,0.4,0.12,0,12.1,-1.52,body).castShadow=false;
+    const core=part(G.ico,M.bossGlow,1.6,1.6,1.6,0,8.8,-3.1,body); core.castShadow=false; body.userData.core=core;
+    for(const sd of [-1,1]){ part(G.box,M.foeDark,1.3,1.3,6.0,sd*4.4,9.2,-1.6,body); part(G.box,M.foeGlow,0.8,0.8,0.12,sd*4.4,9.2,-4.62,body).castShadow=false; part(G.box,M.foe,1.8,2.0,2.0,sd*4.4,9.2,1.6,body); }
+    for(let i=0;i<5;i++){ const sp=part(G.cone6,M.foeDark,0.6,3.0,0.6,-2.4+i*1.2,14.2,1.2,body); sp.rotation.x=0.35; }
+    for(let i=0;i<4;i++){ part(G.cone6,M.foeGlow,0.35,1.4,0.35,-1.5+i,13.6,-1.0,body).castShadow=false; }
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(1,24,14),new THREE.MeshBasicMaterial({color:0xff7a4a,transparent:true,opacity:0.18,depthWrite:false,side:THREE.DoubleSide}));
+    dome.scale.setScalar(9); dome.position.y=7; dome.visible=false; body.add(dome); body.userData.dome=dome;
+  } else if(type==='aegis'){
+    const d=part(G.ico,M.foe,1.2,1.6,1.2,0,3.6,0,body); part(G.ico,M.foeGlow,0.6,0.6,0.6,0,3.6,0,body).castShadow=false;
+    for(let i=0;i<3;i++){ const a=i/3*TAU; part(G.box,M.foeDark,0.2,0.2,1.6,Math.cos(a)*0.9,3.6,Math.sin(a)*0.9,body).rotation.y=-a; }
   } else if(type==='colossus'){
     for(const [x,z] of [[-2.2,-1.8],[2.2,-1.8],[-2.2,1.8],[2.2,1.8]]){ part(G.box,M.foeDark,1.0,5.2,1.0,x,2.6,z,body); part(G.box,M.foe,1.6,0.6,1.8,x,0.3,z-0.2,body); }
     part(G.box,M.boss,5.6,3.0,5.0,0,6.4,0,body); part(G.box,M.foeDark,6.2,0.8,5.6,0,4.9,0,body);
@@ -1783,6 +1812,7 @@ const MEDALS=[
   ['ironwill','Iron will','Reach wave 20 in Endless.'],
   ['campaign','Sector secured','Clear all twelve campaign levels.'],
   ['giantslayer','Giant slayer','Bring down the Colossus.'],
+  ['tyrant','Tyrant toppled','Defeat the Iron Tyrant on Iron Heart.'],
   ['dailyop','Daily duty','Win a daily op.'],
   ['onduty','On duty','Win daily ops three days running.'],
   ['daredevil','Daredevil','Win a level with three or more modifiers on.'],
@@ -1927,15 +1957,17 @@ function waveSummary(){
   const parts=[]; for(const k in c) if(c[k]) parts.push(c[k]+' '+FOE_NAMES[k][c[k]>1?1:0]);
   if(boss) parts.push(boss+' '+FOE_NAMES.boss[boss>1?1:0]);
   if(LV().colossus===w) parts.push('THE COLOSSUS');
+  if(LV().tyrant===w) parts.push('THE IRON TYRANT');
   return parts.join(', ');
 }
-function waveList(n,boss,colossus){
+function waveList(n,boss,colossus,tyrant){
   const c=waveCounts(n,S.lvl), L=[];
   for(const k in c) for(let i=0;i<c[k];i++) L.push(k);
   if(hasMod('swarm')){ const n0=L.length, extra=Math.round(n0*0.5); for(let i=0;i<extra;i++) L.push(L[Math.floor(Math.random()*n0)]); }
   for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]];}
   if(boss) for(let i=0;i<boss;i++) L.push('boss');
   if(colossus) L.push('colossus');
+  if(tyrant) L.push('tyrant');
   return L;
 }
 // Level 1 coaching: each tip advances when the player has done the thing it asks for.
@@ -1958,7 +1990,7 @@ function startWave(early){
   const L=LV();
   S.wave++; S.mode='wave'; S.spawns=S.nextSpawns;
   const n=effN(S.wave), bc=bossCount(S.wave);
-  const list=waveList(n,bc,LV().colossus===S.wave);
+  const list=waveList(n,bc,LV().colossus===S.wave,LV().tyrant===S.wave);
   S.queue=list.map((t,i)=>({t,sp:S.spawns[i%S.spawns.length]}));
   if(foeCore&&!foeCore.dead){
     const tgt=baseTarget(), cnt=2+Math.floor(S.wave/2);
@@ -2035,16 +2067,30 @@ const sellValue=s=>Math.round(s.spent*0.5);
 
 // ---------------------------------------------------------------- damage
 function y0Of(e){ return H(e.x,e.z)+(e.def.fly?FLY_H:e.def.r); }
+function tyrantPhase(e){
+  const f=e.hp/e.maxHp;
+  if(!e.ph2&&f<=0.66){ e.ph2=true; e.shieldOn=true; e.hp=Math.max(e.hp,e.maxHp*0.66);
+    for(let i=0;i<3;i++){ makeFoe('aegis',e.x,e.z,e.home); const a=enemies[enemies.length-1]; a.master=e; a.orb=i/3*TAU; }
+    banner('Iron Tyrant: shield up','Three Aegis drones hold up its shield. Destroy them to hurt it again.','hostile'); sfx('alarm'); addShake(0.4,e.x,e.z); }
+  else if(e.ph2&&!e.ph3&&!e.shieldOn&&f<=0.33){ e.ph3=true; e.enraged=true;
+    e.def=Object.assign({},e.def,{speed:e.def.speed*1.7,barrage:2.4,summon:11,rate:e.def.rate*0.7});
+    banner('Iron Tyrant: enraged','It moves faster, shells more often and calls in Stalkers. Finish it!','hostile'); sfx('alarm'); addShake(0.5,e.x,e.z);
+    if(e.body&&e.body.userData.core) e.body.userData.core.scale.setScalar(1.5); }
+}
 function hurtEnemy(e,dmg,pierce,small){
-  if(e.dead) return; if(e.burrowed) surface(e); if(small&&e.def.armour) dmg*=e.def.armour; if(e.def.cloak) e.revealT=2.5; if(!pierce&&e.warded>0) dmg*=0.5; e.hp-=dmg; e.flash=0.08;
+  if(e.dead) return;
+  if(e.shieldOn){ e.flash=0.05; if(!(e.msgT>0)){ e.msgT=1.2; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Shielded: destroy the Aegis drones',COL.hostile); } return; } if(e.burrowed) surface(e); if(small&&e.def.armour) dmg*=e.def.armour; if(e.def.cloak) e.revealT=2.5; if(!pierce&&e.warded>0) dmg*=0.5; e.hp-=dmg; e.flash=0.08; if(e.type==='tyrant'&&e.hp>0) tyrantPhase(e);
   if(e.hp<=0){
     e.dead=true; S.kills++; S.supply+=e.def.reward;
     if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
       if(!S.training){ if(curSrc.type==='commando'&&curSrc.kills>=10) award('ghost'); if(curSrc.type==='stinger'&&e.type==='carrier') award('skyguard'); } }
-    shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='colossus'?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
+    shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:e.type==='colossus'?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
     if(e.def.brood) for(let k=0;k<e.def.brood;k++) pendingSpawns.push({t:'mite',x:e.x+rand(-1.6,1.6),z:e.z+rand(-1.6,1.6),home:e.home});
     const y=H(e.x,e.z);
     boom(e.x,y+e.def.r,e.z,e.def.r*2.2,0xff8a4a,0.4); sfx(e.def.big?'boom':'die',e.x,e.z); if(e.type==='colossus'&&!S.training) award('giantslayer');
+    if(e.type==='tyrant'){ if(!S.training) award('tyrant'); for(const a of enemies) if(a.master===e&&!a.dead){ a.hp=0.01; hurtEnemy(a,1,true); }
+      for(let k=0;k<8;k++) setTimeout(()=>{ boom(e.x+rand(-7,7),y+rand(2,12),e.z+rand(-7,7),rand(4,8),0xffa050,0.5); sfx('boom',e.x,e.z); },k*180);
+      addShake(0.8,e.x,e.z); banner('The Iron Tyrant has fallen','Its forge-heart army is breaking. Hold on to the end of the wave.','good'); }
     if(e.def.reward>=10) floatText(e.x,y+e.def.barY,e.z,'+'+e.def.reward,COL.signal);
     scene.remove(e.g);
   }
@@ -2581,7 +2627,7 @@ function useAbility(k,x,z){
     pulse(px,pz,R,COL.ok); pulse(px,pz,R*0.6,COL.ok); floatText(px,H(px,pz)+4,pz,'Repair pulse',COL.ok); sfx('clear');
   } else if(k==='emp'){
     let n=0;
-    for(const e of enemies){ if(e.dead) continue; if(Math.hypot(e.x-px,e.z-pz)<R){ e.stunT=e.type==='colossus'?0.8:e.def.big||e.type==='juggernaut'||e.type==='carrier'?1.5:3.5; e.revealT=5; if(e.burrowed) surface(e); n++; } }
+    for(const e of enemies){ if(e.dead) continue; if(Math.hypot(e.x-px,e.z-pz)<R){ e.stunT=e.type==='tyrant'?(e.enraged?0.6:0.4):e.type==='colossus'?0.8:e.def.big||e.type==='juggernaut'||e.type==='carrier'?1.5:3.5; e.revealT=5; if(e.burrowed) surface(e); n++; } }
     for(const f of foeStructs){ if(!f.dead&&f.kind==='turret'&&Math.hypot(f.x-px,f.z-pz)<R+4) f.stunT=6; }
     pulse(px,pz,R,0x9fd8ff); pulse(px,pz,R*0.5,0x9fd8ff); floatText(px,H(px,pz)+4,pz,n?n+' hostiles stunned':'EMP burst',0x9fd8ff); sfx('zap'); sfx('frost');
   }
@@ -3303,10 +3349,12 @@ const FOE_GUIDE={
   burrower:['melee','Tunnels underground, untouchable, then bursts up beside a structure with a cleaving strike.','Overlapping guns, Frost to slow it once up. EMP or any splash damage forces it to surface.'],
   carrier:['air','Heavy flyer. Launches three wasp drones every 7 s and keeps its distance.','Rail Cannon, Flak, Rocket Squads, gunships. Kill it fast or the drones pile up.'],
   phantom:['melee','Cloaked raider. Invisible until it is within 12 m of your forces, or until hit.','Frost Pylons, mortar splash and EMP reveal it. Then anything can kill it.'],
+  tyrant:['melee','The final boss of Iron Heart. Three phases: it advances and shells your base, then hides behind a shield held up by three Aegis drones, then goes into a rage, moving faster, shelling more often and calling in Stalkers.','When the shield goes up, kill the Aegis drones fast. Rail Cannons, Missile Silos, tanks, Spear beams and Marked shots. Save EMP and airstrikes for the rage.'],
+  aegis:['none','Floating shield drone that orbits the Iron Tyrant. While any Aegis drone is alive, the Tyrant cannot be hurt.','Anything that hits air or ground. Sentries, Flak, Stingers and Rail Cannons.'],
   colossus:['melee','A towering war machine on the last wave of Iron Heart. Huge hull, armour that blunts small arms, a fast shell barrage, and it calls in Stalkers every 12 s.','Everything you have: Rail Cannons, tanks, Spear beams, airstrikes and EMP. Keep squads spread out and kill the Stalkers it summons.'],
   boss:['melee','Every 5th wave or so. Cleaving melee plus a three-shell barrage every 6 s.','Rail Cannon, tanks, airstrike, EMP to buy time. Keep troops spread out.'],
 };
-const FOE_FIRST={bomber:'Level 7',colossus:'Level 12',mender:'Level 4',stalker:'Level 5',burrower:'Level 7',carrier:'Level 8',grunt:'Level 1',runner:'Level 1',brute:'Level 1',siege:'Level 1',sapper:'Level 1',warden:'Level 1',wasp:'Level 2',brood:'Level 2',juggernaut:'Level 6',phantom:'Level 6',boss:'Level 3'};
+const FOE_FIRST={tyrant:'Level 12',aegis:'Level 12',bomber:'Level 7',colossus:'Level 12',mender:'Level 4',stalker:'Level 5',burrower:'Level 7',carrier:'Level 8',grunt:'Level 1',runner:'Level 1',brute:'Level 1',siege:'Level 1',sapper:'Level 1',warden:'Level 1',wasp:'Level 2',brood:'Level 2',juggernaut:'Level 6',phantom:'Level 6',boss:'Level 3'};
 const GUIDE=[
   {id:'goal',name:'Goal',html:()=>`
     <h2>Hold the line</h2>
@@ -3863,6 +3911,11 @@ function updateEnemies(dt){
   for(const e of enemies){
     if(e.dead) continue;
     const d=e.def;
+    if(e.msgT>0) e.msgT-=dt;
+    if(e.type==='aegis'){ const m=e.master; if(!m||m.dead){ e.hp=0.01; hurtEnemy(e,1,true); continue; }
+      e.orb+=dt*0.5; e.px=e.x; e.pz=e.z; e.x=m.x+Math.cos(e.orb)*9; e.z=m.z+Math.sin(e.orb)*9; e.walking=false; e.g.position.set(e.x,H(e.x,e.z),e.z); e.g.rotation.y+=dt*2; continue; }
+    if(e.shieldOn&&!enemies.some(a=>a.master===e&&!a.dead&&a.type==='aegis')){ e.shieldOn=false; banner('Shield down','The Iron Tyrant is open to fire again.','good'); tyrantPhase(e); }
+    if(e.body&&e.body.userData.dome) e.body.userData.dome.visible=!!e.shieldOn;
     if(e.stunT>0&&e.def.cloak){ e.revealT=Math.max(e.revealT||0,0.5); }
     if(e.burnT>0){ e.burnT-=dt; curSrc=e.burnSrc&&e.burnSrc.alive?e.burnSrc:null; hurtEnemy(e,e.burnDps*dt,false,true); curSrc=null; if(e.dead) continue; if(Math.random()<dt*5) boom(e.x,H(e.x,e.z)+e.def.r+0.4,e.z,0.7,0xff7a2a,0.18); }
     if(e.burrowed){ if(e.spotT>0){ e.spotT-=dt; e.cloaked=false; } else e.cloaked=true; }
@@ -4040,7 +4093,7 @@ function drawOverlay(){
   drawRoutes();
   for(const u of units){ if(u.hp<u.maxHp||selUnits.includes(u)) hpBar(u.x,H(u.x,u.z)+u.def.barY+(u.def.fly?FLY_H+1:0),u.z,u.hp/u.maxHp,26,'#5fd1c1'); }
   if(boxSel){ octx.strokeStyle='rgba(95,209,193,.9)'; octx.fillStyle='rgba(95,209,193,.12)'; octx.lineWidth=1.5; const x=Math.min(boxSel.x0,boxSel.x1), y=Math.min(boxSel.y0,boxSel.y1), w=Math.abs(boxSel.x1-boxSel.x0), h=Math.abs(boxSel.y1-boxSel.y0); octx.fillRect(x,y,w,h); octx.strokeRect(x,y,w,h); }
-  for(const e of enemies){ if(e.cloaked) continue; if(e.hp<e.maxHp||e.def.big||e.type==='juggernaut') hpBar(e.x,H(e.x,e.z)+e.def.barY+(e.def.fly?FLY_H:0),e.z,e.hp/e.maxHp,e.type==='colossus'?110:e.def.big?70:Math.max(22,e.def.r*24),'#e3623f'); }
+  for(const e of enemies){ if(e.cloaked) continue; if(e.hp<e.maxHp||e.def.big||e.type==='juggernaut') hpBar(e.x,H(e.x,e.z)+e.def.barY+(e.def.fly?FLY_H:0),e.z,e.hp/e.maxHp,e.type==='tyrant'?140:e.type==='colossus'?110:e.def.big?70:Math.max(22,e.def.r*24),'#e3623f'); }
   for(const s of structures){
     if(s.hp<s.maxHp) hpBar(s.x,H(s.x,s.z)+s.def.barY*(1+0.09*(s.level-1)),s.z,s.hp/s.maxHp,s.isHQ?80:36,s.repairing>0?'#93d36c':'#5fd1c1');
   }
@@ -4136,7 +4189,7 @@ function drawMinimap(){
     c.beginPath(); if(s.isHQ){ c.rect(x-r,z-r,r*2,r*2); } else { c.moveTo(x,z-r); c.lineTo(x+r,z); c.lineTo(x,z+r); c.lineTo(x-r,z); c.closePath(); } c.fill();
     c.strokeStyle='#1b232c'; c.lineWidth=2; c.stroke();
   }
-  for(const e of enemies){ if(e.cloaked) continue; const r=e.type==='colossus'?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; c.fillStyle=e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
+  for(const e of enemies){ if(e.cloaked) continue; const r=e.type==='tyrant'?10:e.type==='aegis'?4:e.type==='colossus'?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; c.fillStyle=e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
   for(const u of units){ const hit=u.lastHit<1.5&&Math.sin(S.time*14)>0; c.fillStyle=hit?'#e3623f':selUnits.includes(u)?'#ffffff':'#5fd1c1'; c.beginPath(); c.arc(X(u.x),Z(u.z),u.type==='tank'?4.5:3.5,0,TAU); c.fill(); if(u.lastHit<1.5){ c.strokeStyle='rgba(227,98,63,.7)'; c.lineWidth=1.2; c.beginPath(); c.arc(X(u.x),Z(u.z),6+((S.time*8)%4),0,TAU); c.stroke(); } }
   if(player.alive){
     const px=X(player.x), pz=Z(player.z);
@@ -4153,7 +4206,7 @@ const hudCache={};
 const ADVICE=[
   {need:c=>(c.bomber||0)+(c.carrier||0)>0, have:['flak','silo','rail','stinger','gunship'], say:(c)=>((c.bomber||0)+(c.carrier||0))+' heavy flyers are coming and nothing here is built to bring them down.'},
   {need:c=>(c.phantom||0)+(c.burrower||0)>0, have:['radar','frost','drone','jammer'], say:(c)=>'Hidden hostiles are coming ('+[c.phantom?c.phantom+' phantoms':'',c.burrower?c.burrower+' burrowers':''].filter(Boolean).join(', ')+'). You have nothing that reveals them.'},
-  {need:c=>(c.juggernaut||0)+(c.colossus||0)>0, have:['mortar','tesla','rail','silo','tank','rocket','spear','sniper','mortarcrew'], say:()=>'Armoured hostiles are coming. Small arms only do half damage to them.'},
+  {need:c=>(c.juggernaut||0)+(c.colossus||0)+(c.tyrant||0)>0, have:['mortar','tesla','rail','silo','tank','rocket','spear','sniper','mortarcrew'], say:()=>'Armoured hostiles are coming. Small arms only do half damage to them.'},
   {need:c=>(c.mender||0)>0, have:['rail','silo','sniper','commando','stinger'], say:c=>c.mender+' Menders will heal the rest of the wave. Pick them off from long range.'},
   {need:c=>(c.siege||0)>=3, have:['mortar','rail','silo','tank','mortarcrew'], say:c=>c.siege+' siege crawlers will shell you from 25 m, beyond your basic guns.'},
   {need:c=>(c.stalker||0)>=3&&units.length>0, have:['bulwark','shock','repair','sentry'], say:c=>c.stalker+' Stalkers will hunt your squads. Keep them near guns.'},
@@ -4172,14 +4225,14 @@ function fitHelp(){ const h=$('help'), st=$('stats'); if(!h||!st||!OPT.help) ret
 function renderWaveChips(clear){
   const box=$('waveChips'); if(!box) return;
   if(clear||S.training||S.vs){ if(chipKey){ chipKey=''; box.innerHTML=''; $('waveAdvice').hidden=true; } return; }
-  const w=S.wave+1, c=waveCounts(effN(w),S.lvl), boss=bossCount(w), col=LV().colossus===w;
+  const w=S.wave+1, c=waveCounts(effN(w),S.lvl), boss=bossCount(w), col=LV().colossus===w, tyr=LV().tyrant===w;
   if(hasMod('swarm')) for(const k in c) c[k]=Math.round(c[k]*1.5);
   const items=Object.keys(c).filter(k=>c[k]>0).sort((a,b)=>c[b]-c[a]).map(k=>[k,c[k]]);
-  if(boss) items.unshift(['boss',boss]); if(col) items.unshift(['colossus',1]);
+  if(boss) items.unshift(['boss',boss]); if(col) items.unshift(['colossus',1]); if(tyr) items.unshift(['tyrant',1]);
   const MAXC=isTouch?4:6, extra=items.length>MAXC?items.splice(MAXC):[], more=extra.reduce((a,x)=>a+x[1],0);
   const own=structures.length*100+units.length, key=items.map(x=>x.join(':')).join('|')+'#'+own; if(key===chipKey) return; chipKey=key;
   const cc={}; items.forEach(([k,n])=>cc[k]=n); extra.forEach(([k,n])=>cc[k]=n); const adv=advice(cc), ab=$('waveAdvice'); ab.hidden=!adv; ab.innerHTML=adv?'<b>Advisor</b> '+adv:'';
-  box.innerHTML=items.map(([k,n])=>{ const d=FOES[k]||{}, cls=k==='boss'||k==='colossus'?'big':d.fly?'air':k==='warden'?'sup':k==='mender'?'heal':'';
+  box.innerHTML=items.map(([k,n])=>{ const d=FOES[k]||{}, cls=k==='boss'||k==='colossus'||k==='tyrant'?'big':d.fly?'air':k==='warden'?'sup':k==='mender'?'heal':'';
     const nm=(FOE_NAMES[k]||[k,k])[n>1?1:0]; const tip=FOE_GUIDE[k]?FOE_GUIDE[k][1]:'';
     return '<span class="wc '+cls+'" title="'+tip.replace(/"/g,'&quot;')+'"><i></i>'+n+' '+nm+'</span>'; }).join('')+(more?'<span class="wc more" title="'+extra.map(x=>x[1]+' '+(FOE_NAMES[x[0]]||[x[0],x[0]])[x[1]>1?1:0]).join(', ')+'">+'+more+' more</span>':'');
 }
@@ -4198,7 +4251,18 @@ function buildSiteList(){
   }
   for(const k in hudCache) delete hudCache[k];
 }
+function updateBossBar(){
+  const bb=$('bossBar'); if(!bb) return;
+  let b=null; for(const e of enemies){ if(e.dead||!e.def.big) continue; if(!b||e.type==='tyrant'||(b.type==='boss'&&e.type==='colossus')) b=e; }
+  bb.hidden=!b; if(!b) return;
+  const nm=(FOE_NAMES[b.type]||[b.type])[0]; setText('bossName',b.type==='boss'?'Warlord':nm);
+  const ae=b.shieldOn?enemies.filter(a=>a.master===b&&!a.dead).length:0;
+  setText('bossPhase',b.type!=='tyrant'?Math.ceil(b.hp/b.maxHp*100)+'%':b.shieldOn?'Shielded: '+ae+' Aegis drone'+(ae===1?'':'s')+' left':b.enraged?'Phase 3: enraged':b.ph2?'Phase 2':'Phase 1: advancing');
+  $('bossFill').style.width=(Math.max(0,b.hp/b.maxHp)*100).toFixed(1)+'%';
+  bb.classList.toggle('shield',!!b.shieldOn); bb.classList.toggle('rage',!!b.enraged);
+}
 function updateHud(){
+  updateBossBar();
   if((helpChkT=(helpChkT+1)%45)===0) fitHelp();
   const L=LV();
   setText('lvlName',L.name); setText('lvlNo',S.endless?'Endless':'Level '+(S.lvl+1));
