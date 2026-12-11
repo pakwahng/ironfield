@@ -260,6 +260,23 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 @media (max-width:560px){ .pkCards{grid-template-columns:1fr;gap:6px} #perkPick{top:auto;bottom:12px;transform:translateX(-50%);padding:12px} .pkCard{grid-template-columns:22px 1fr;column-gap:10px;row-gap:2px;padding:9px 10px} .pkCard svg{width:22px;height:22px;grid-row:span 2} .pkCard span{font-size:11.5px} .pkNote{display:none} }
 #perkTag{margin-top:6px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 #perkTag b{color:var(--signal)}
+#xhair{display:none;position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;z-index:7}
+#xhair::before,#xhair::after{content:'';position:absolute;background:rgba(255,255,255,.85);box-shadow:0 0 2px rgba(0,0,0,.8)}
+#xhair::before{left:10px;top:0;width:2px;height:22px}#xhair::after{top:10px;left:0;height:2px;width:22px}
+body.fps #xhair{display:block}
+body.fps #tray,body.fps #abilBar,body.fps #unitPanel,body.fps #sel,body.fps #help,body.fps #tip{display:none!important}
+#ctrlHint{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:14px;align-items:baseline;padding:8px 14px;font-size:13px;white-space:nowrap;zoom:var(--hudZ,1)}
+#ctrlHint[hidden]{display:none}
+#ctrlHint b{font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ally)}
+#ctrlHint span{color:var(--mute)}
+#ctrlDock{position:absolute;left:calc(50% + 196px);bottom:calc(126px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;zoom:var(--hudZ,1)}
+#ctrlDock button{border:1px solid var(--ally);background:var(--panel);color:var(--ally);border-radius:6px;padding:8px 12px;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.06em}
+#ctrlDock button:disabled{opacity:.45;border-color:var(--line);color:var(--mute)}
+#fireBtn{display:none;border-color:var(--hostile)!important;color:var(--hostile)!important}
+body.fps #ctrlDock{left:auto;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+body.fps.touch #fireBtn{display:block;width:76px;height:76px;border-radius:50%}
+body.fps #camBtns #camL,body.fps #camBtns #camR{display:none}
+@media (max-width:720px){ #ctrlDock{left:auto;right:calc(12px + env(safe-area-inset-right,0px));bottom:auto;top:calc(176px + env(safe-area-inset-top,0px))} #ctrlHint{font-size:11px;gap:2px;top:calc(176px + env(safe-area-inset-top,0px));bottom:auto;left:auto;right:calc(12px + env(safe-area-inset-right,0px));transform:none;flex-direction:column;align-items:flex-end;white-space:normal;max-width:170px;text-align:right} body.fps #ctrlDock{top:auto;bottom:calc(200px + env(safe-area-inset-bottom,0px))} }
 #bossBar{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(520px,calc(100vw - 460px));z-index:6;padding:8px 12px;background:var(--panel);border:1px solid var(--hostile);border-radius:6px;zoom:var(--hudZ,1)}
 #bossBar[hidden]{display:none}
 .bbTop{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:5px}
@@ -452,6 +469,9 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
   <canvas id="overlay"></canvas>
 
   <div id="hud" hidden>
+    <div id="xhair" aria-hidden="true"></div>
+    <div id="ctrlHint" class="panel" hidden></div>
+    <div id="ctrlDock"><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button></div>
     <div id="bossBar" hidden><div class="bbTop"><b id="bossName">Boss</b><span id="bossPhase"></span></div><div class="bbBar"><i id="bossFill"></i></div></div>
     <div id="perkPick" hidden><div class="eyebrow">Choose a commander perk</div><div class="pkCards"></div><div class="pkNote">The countdown waits while you choose. The perk lasts for this run.</div></div>
     <div id="stats" class="panel">
@@ -515,7 +535,7 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
       <b>Click</b> deploy or select &nbsp; <b>R</b> rotate barricade<br>
       <b>Right-click</b> cancel placing &nbsp; <b>T</b> rebuild ruins<br>
       <b>Drag</b> box-select units &nbsp; <b>Double-click</b> a unit to pick all of its type &nbsp; <b>Tab</b> all units<br>
-      <b>Right-click</b> move units (<b>Shift</b> adds waypoints) &nbsp; <b>G</b> follow rover &nbsp; <b>\</b> hold ground &nbsp; <b>`</b> squad special<br>
+      <b>Right-click</b> move units (<b>Shift</b> adds waypoints) &nbsp; <b>Enter</b> get out of the rover, or in and out of vehicles and turrets &nbsp; <b>G</b> follow rover &nbsp; <b>\</b> hold ground &nbsp; <b>`</b> squad special<br>
       <b>U</b> upgrade (towers or units) &nbsp; <b>X</b> sell or dismiss<br>
       <b>Space</b> launch wave &nbsp; <b>F</b> speed 1-3&times; &nbsp; <b>P</b> pause<br>
       <b>Z</b> airstrike &nbsp; <b>C</b> repair pulse &nbsp; <b>V</b> EMP<br>
@@ -1899,6 +1919,7 @@ function startLevel(i,endless,vs,training){
   if(!restoring&&!vs&&!training&&!dailyRun) clearSave();
   setupLevel(i,endless); const L=LV();
   Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0},aiming:false,strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
+  S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; setFpsView(false); if(!gunVM) gunVM=makeGunVM();
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
   S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   RT=roverTier(); BUILD_R=RT.reach; applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
@@ -2096,6 +2117,7 @@ function hurtEnemy(e,dmg,pierce,small){
   }
 }
 function hurtTarget(t,dmg){
+  if(t===cmd){ if(!cmd.alive||S.ctrl!=='foot') return; cmd.hp-=dmg; cmd.lastHit=0; hurtFlash=Math.min(1,hurtFlash+dmg/25); sfx('hit',cmd.x,cmd.z); if(cmd.hp<=0) cmdDown(); return; }
   if(t===player){ if(!player.alive) return; player.hp-=dmg; player.lastHit=0; hurtFlash=Math.min(1,hurtFlash+dmg/35); sfx('hit',player.x,player.z); if(player.hp<=0) killPlayer(); return; }
   if(!t.alive) return;
   if(t.isUnit){ if(t.def.guard) dmg*=t.def.guard; if(t.fortT>0) dmg*=0.1; t.hp-=dmg; t.hit=0.1; t.lastHit=0; sfx('hit',t.x,t.z); if(t.hp<=0) killUnit(t); return; }
@@ -2138,6 +2160,7 @@ function rebuildAll(){
   if(n){ sfx('build'); floatText(player.x,H(player.x,player.z)+4,player.z,'Rebuilt '+n,COL.ally); } else { sfx('deny'); floatText(player.x,H(player.x,player.z)+4,player.z,'Not enough supply',COL.hostile); }
 }
 function destroyStructure(s){
+  if(s===S.ctrlObj) ejectFrom(s,'Your '+s.def.name+' was destroyed.');
   if(!s.isSite&&BUILD[s.type]&&(S.mode==='inter'||S.mode==='wave')) addRuin(s);
   s.alive=false; scene.remove(s.g); if(s.dome){ scene.remove(s.dome); s.dome.geometry.dispose(); } shatter(s.x,H(s.x,s.z)+1.5,s.z,s.isSite?18:8,s.isSite?M.hullDark:M.hull,s.isSite?3:1.6);
   boom(s.x,H(s.x,s.z)+1.5,s.z,s.isSite?14:5,0xffb060,s.isSite?1.2:0.6); sfx('boom',s.x,s.z);
@@ -2390,6 +2413,7 @@ function addUnit(type,x,z){
   return u;
 }
 function killUnit(u){
+  if(u===S.ctrlObj) ejectFrom(u,'Your '+u.def.name+' was destroyed.');
   u.alive=false; scene.remove(u.g); shatter(u.x,H(u.x,u.z)+1,u.z,6,M.hull,1.3); boom(u.x,H(u.x,u.z)+1,u.z,3.5,0xffb060,0.5); sfx('boom',u.x,u.z);
   floatText(u.x,H(u.x,u.z)+3,u.z,u.def.name+' lost',COL.hostile);
   units=units.filter(o=>o!==u); selUnits=selUnits.filter(o=>o!==u); reslotFollowers(); refreshUnitPanel(true);
@@ -2449,6 +2473,7 @@ function unitsInBox(b){
 function updateUnits(dt){
   for(const u of units){
     if(!u.alive) continue;
+    if(u===S.ctrlObj) continue;
     const d=u.def, ground=(u.type==='tank'||u.type==='pyro'||u.type==='mortarcrew'||u.type==='demo'||u.type==='spear')?1:0;
     u.lastHit+=dt; if(u.seenT>0) u.seenT-=dt; if(u.spCd>0) u.spCd-=dt; if(u.ocT>0) u.ocT-=dt; if(u.fortT>0) u.fortT-=dt;
     u.scan-=dt;
@@ -2586,6 +2611,9 @@ function togglePatrol(){ if(!selUnits.length) return; const all=selUnits.every(u
 $('patrolBtn').addEventListener('click',e=>{e.currentTarget.blur(); togglePatrol();});
 function toggleHold(){ if(!selUnits.length) return; const all=selUnits.every(u=>u.hold); selUnits.forEach(u=>{ u.hold=!all; if(u.hold) u.chase=null; }); refreshUnitPanel(true); }
 $('specBtn').addEventListener('click',e=>{e.currentTarget.blur(); useSpecial(selUnits);});
+$('ctrlBtn').addEventListener('click',e=>{ e.currentTarget.blur(); toggleCtrl(); });
+$('fireBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); fireHold=true; manualFire(); });
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('fireBtn').addEventListener(ev,()=>{ fireHold=false; }));
 $('holdBtn').addEventListener('click',e=>{e.currentTarget.blur(); toggleHold();});
 $('allBtn').addEventListener('click',e=>{e.currentTarget.blur(); setUnitSel(units.slice());});
 $('dismissBtn').addEventListener('click',e=>{e.currentTarget.blur(); dismissUnits();});
@@ -2608,6 +2636,7 @@ const ABIL={
 const aimRing=makeRing(COL.signal,0.85); aimRing.visible=false;
 function useAbility(k,x,z){
   if(!(S.mode==='inter'||S.mode==='wave')||S.paused) return;
+  if(S.ctrl!=='rover'){ sfx('deny'); banner('Call it from the rover','Abilities are radioed from the command vehicle. Get back in first.',''); return; }
   if(hasMod('noabil')){ sfx('deny'); floatText(player.x,H(player.x,player.z)+4,player.z,'No air support: modifier is on',COL.hostile); S.aiming=false; return; }
   if(!player.alive){ sfx('deny'); floatText(hq.x,H(hq.x,hq.z)+14,hq.z,'Abilities need the rover',COL.hostile); return; }
   if(S.cd[k]>0){ sfx('deny'); return; }
@@ -2693,11 +2722,18 @@ glCanvas.addEventListener('contextmenu',e=>e.preventDefault());
 glCanvas.addEventListener('pointerdown',e=>{
   initAudio();
   if(S.mode!=='inter'&&S.mode!=='wave') return;
+  if(S.ctrl!=='rover'){
+    if(e.pointerType==='touch'){ isTouch=true; showTouch(); lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}; glCanvas.setPointerCapture(e.pointerId); return; }
+    if(document.pointerLockElement!==glCanvas){ try{ glCanvas.requestPointerLock(); }catch(err){} lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY,mouse:true}; }
+    if(e.button===0){ fireHold=true; manualFire(); }
+    return;
+  }
   if(e.pointerType==='touch'){ isTouch=true; showTouch(); drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,touch:true,moved:false}; glCanvas.setPointerCapture(e.pointerId); return; }
   if(e.button===2||e.button===1){ drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,touch:false,right:e.button===2,moved:false}; glCanvas.setPointerCapture(e.pointerId); return; }
   if(e.button===0){ mouseNDC=ndcFrom(e); if(S.build){ clickAt(mouseNDC,null); return; } drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,left:true,moved:false,shift:e.shiftKey}; glCanvas.setPointerCapture(e.pointerId); }
 });
 glCanvas.addEventListener('pointermove',e=>{
+  if(S.ctrl!=='rover'){ if(lookDrag&&lookDrag.id===e.pointerId&&document.pointerLockElement!==glCanvas){ const dx=e.clientX-lookDrag.x, dy=e.clientY-lookDrag.y; lookDrag.x=e.clientX; lookDrag.y=e.clientY; if(Math.abs(dx)+Math.abs(dy)>2) lookDrag.moved=true; aim.y-=dx*(lookDrag.mouse?0.004:0.006); aim.p=clamp(aim.p-dy*(lookDrag.mouse?0.004:0.006),-1.2,1.0); } return; }
   if(e.pointerType!=='touch'){ mouseNDC=ndcFrom(e); mouseIn=true; }
   if(drag&&drag.id===e.pointerId){
     const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
@@ -2708,6 +2744,7 @@ glCanvas.addEventListener('pointermove',e=>{
   }
 });
 glCanvas.addEventListener('pointerup',e=>{
+  if(S.ctrl!=='rover'){ if(lookDrag&&lookDrag.id===e.pointerId){ if(!lookDrag.mouse&&!lookDrag.moved) manualFire(); lookDrag=null; } if(e.button===0||e.pointerType!=='touch') fireHold=false; return; }
   if(drag&&drag.id===e.pointerId){
     if(drag.touch&&!drag.moved){ mouseNDC=ndcFrom(e); clickAt(mouseNDC,{x:e.clientX,y:e.clientY,touch:true}); }
     else if(drag.left){
@@ -2725,6 +2762,8 @@ glCanvas.addEventListener('pointerup',e=>{
 });
 glCanvas.addEventListener('pointerleave',()=>{mouseIn=false;});
 glCanvas.addEventListener('pointercancel',()=>{drag=null; boxSel=null;});
+document.addEventListener('mousemove',e=>{ if(document.pointerLockElement===glCanvas&&S.ctrl!=='rover'){ aim.y-=e.movementX*0.0024; aim.p=clamp(aim.p-e.movementY*0.0024,-1.2,1.0); } });
+document.addEventListener('mouseup',e=>{ if(e.button===0) fireHold=false; });
 glCanvas.addEventListener('wheel',e=>{e.preventDefault(); camDistT=clamp(camDistT*(1+Math.sign(e.deltaY)*0.12),22,110);},{passive:false});
 
 window.addEventListener('keydown',e=>{
@@ -2732,6 +2771,8 @@ window.addEventListener('keydown',e=>{
   if(S.mode!=='inter'&&S.mode!=='wave') return;
   const k=e.code;
   if(k==='Enter'&&e.target&&e.target.tagName==='BUTTON') e.preventDefault();
+  if(!S.paused&&!S.perkOpen&&(k==='Enter'||k==='NumpadEnter'||(k==='KeyE'&&S.ctrl!=='rover'))){ e.preventDefault(); toggleCtrl(); return; }
+  if(S.ctrl!=='rover'&&!['Escape','KeyP','KeyM','KeyF','KeyH','Space'].includes(k)) return;
   if(S.perkOpen&&/^Digit[123]$/.test(k)){ const c=document.querySelectorAll('.pkCard')[+k.slice(5)-1]; if(c){ c.click(); e.preventDefault(); return; } }
   if(e.shiftKey&&k in SHIFT_IDX){const i=SHIFT_IDX[k]; if(ORDER[i]) setBuild(S.build===ORDER[i]?null:ORDER[i]);}
   else if(k in KEY_IDX){const i=KEY_IDX[k]; if(ORDER[i]) setBuild(S.build===ORDER[i]?null:ORDER[i]);}
@@ -2768,7 +2809,7 @@ function joyMove(e){
   const L=Math.hypot(dx,dy); if(L>1){dx/=L;dy/=L;}
   joy.x=dx; joy.y=dy; knob.style.transform='translate('+dx*35+'px,'+dy*35+'px)';
 }
-function showTouch(){ joyEl.hidden=false; $('camBtns').hidden=false; }
+function showTouch(){ joyEl.hidden=false; $('camBtns').hidden=false; document.body.classList.add('touch'); }
 if(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches){ isTouch=true; showTouch(); }
 let camHold=0, boostHold=false;
 { const bb=$('boostBtn'); bb.addEventListener('pointerdown',e=>{e.preventDefault(); boostHold=true;}); ['pointerup','pointerleave','pointercancel'].forEach(ev=>bb.addEventListener(ev,()=>{boostHold=false;})); }
@@ -2788,6 +2829,7 @@ function getGhost(type){
 function unlocked(t){ return LV().towers.includes(t); }
 function setBuild(type){
   hideCardTip();
+  if(type&&S.ctrl&&S.ctrl!=='rover'){ sfx('deny'); floatText(cmd.x||player.x,H(player.x,player.z)+3,cmd.z||player.z,'Get back in the rover to build',COL.signal); type=null; }
   if(type) S.aiming=false;
   if(type&&!unlocked(type)){ sfx('deny'); banner(BUILD[type].name+' is locked','It unlocks in Level '+TOWER_LEVEL[type]+'.',''); type=null; }
   S.build=type; for(const k in ghosts) ghosts[k].visible=false;
@@ -3474,6 +3516,13 @@ const GUIDE=[
     <div class="gwrap"><table class="gtable"><thead><tr><th>Raid</th><th>Troops</th><th>Cost</th><th>Unlocks</th><th>Income</th></tr></thead><tbody>${rows}</tbody></table></div>
     <h3>Vs AI commander</h3>
     <p>Practise offline against a computer rival that builds up and raids you more and more often. Your raids wear down its HQ, and its defences harden as the match goes on.</p>`; }},
+  {id:'foot',name:'On foot',html:()=>`
+    <h2>Leave the rover</h2>
+    <p>Press ${kb('Enter')} (or <b>Get out</b>) and your commander climbs out to fight in first person. The rover stays parked and keeps shooting, but it is your command vehicle: <b>building, squad orders and abilities only work from inside it</b>.</p>
+    <ul><li><b>Look and shoot</b>: click the battlefield to aim with the mouse, then click to fire. ${kb('W')}${kb('A')}${kb('S')}${kb('D')} move, ${kb('Shift')} runs. On touch, drag to look and hold <b>Fire</b>.</li>
+      <li><b>Get in</b>: walk up to a Titan Tank, Strider Mech, Spear Hovertank or Jammer Truck and press ${kb('Enter')} or ${kb('E')} to drive it. Walk up to a Sentry Gun, Mortar Pit, Rail Cannon, Flak Battery, Tesla Coil or Missile Silo to man it. Manned weapons reach further and hit a quarter harder.</li>
+      <li><b>Get out</b>: ${kb('Enter')} or ${kb('E')} again. Walk back to the rover and press ${kb('Enter')} to take command again.</li>
+      <li><b>Careful</b>: on foot you have 150 health. If you go down, medics drag you back to the rover and you must wait 10 s to get out again. If your ride is destroyed, you bail out.</li></ul>`},
   {id:'modes',name:'Modes and perks',html:()=>`
     <h2>Ways to play</h2>
     <ul><li><b>Campaign</b>: twelve levels. Each one unlocks the next and adds new structures, squads, tank and rover marks.</li>
@@ -3619,9 +3668,10 @@ function updatePlayer(dt){
   }
   const fx_=-Math.sin(camYaw), fz=-Math.cos(camYaw), rx=Math.cos(camYaw), rz=-Math.sin(camYaw);
   let ix=0,iy=0;
+  if(S.ctrl==='rover'){
   if(keys.KeyW||keys.ArrowUp) iy+=1; if(keys.KeyS||keys.ArrowDown) iy-=1;
   if(keys.KeyD||keys.ArrowRight) ix+=1; if(keys.KeyA||keys.ArrowLeft) ix-=1;
-  ix+=joy.x; iy-=joy.y;
+  ix+=joy.x; iy-=joy.y; }
   if(S.look&&(ix||iy)) endLook();
   const L=Math.hypot(ix,iy); if(L>1){ix/=L;iy/=L;}
   const SPEED=(keys.ShiftLeft||keys.ShiftRight||boostHold)?RT.boost:RT.speed, mx=(rx*ix+fx_*iy)*SPEED, mz=(rz*ix+fz*iy)*SPEED;
@@ -3701,6 +3751,7 @@ function updateStructures(dt){
       if(t&&!t.dead&&s.cd<=0){ s.cd=s.isHQ?0.5:0.6; tracer(s.x,y+(s.isHQ?10:5),s.z,t.x,tY(t),t.z,0xffe2a0); hurtEnemy(t,s.isHQ?9:6,false,true); sfx('shot',s.x,s.z); }
       continue;
     }
+    if(s===S.ctrlObj) continue;
     if(s.type==='sentry'){
       s.scan-=dt; if(s.scan<=0){s.scan=0.2; s.tgt=towerTarget(s,sRange(s),0,false);}
       const t=s.tgt; s.cd-=dt;
@@ -3837,6 +3888,7 @@ function updateProjectiles(dt){
         for(const st of structures.slice()){ if(st.alive){ const d=cpoint(st,p.tx,p.tz).d; if(d<R) hurtTarget(st,p.data.dmg*(1-0.4*clamp(d/R,0,1))); } }
         for(const u of units.slice()){ if(u.alive&&!u.def.fly){ const d=Math.hypot(u.x-p.tx,u.z-p.tz)-u.radius; if(d<R) hurtTarget(u,p.data.dmg*(1-0.4*clamp(d/R,0,1))); } }
         if(player.alive){ const d=Math.hypot(player.x-p.tx,player.z-p.tz)-player.radius; if(d<R) hurtTarget(player,p.data.dmg*(1-0.4*clamp(d/R,0,1))); }
+        if(cmd.alive&&S.ctrl==='foot'){ const d=Math.hypot(cmd.x-p.tx,cmd.z-p.tz); if(d<R) hurtTarget(cmd,p.data.dmg*(1-0.4*clamp(d/R,0,1))); }
         boom(p.tx,p.ty,p.tz,(p.data.splash||3)*0.9,0xff6a3d,0.35); sfx('boom',p.tx,p.tz);
       }
     }
@@ -3860,6 +3912,7 @@ function chooseTarget(e){
     if(tb) return tb;
     let best=null,bd=d.aggro;
     if(player.alive){ const pd=Math.hypot(player.x-e.x,player.z-e.z)-player.radius; if(pd<bd){bd=pd;best=player;} }
+    if(cmd.alive&&S.ctrl==='foot'){ const cd=Math.hypot(cmd.x-e.x,cmd.z-e.z)-cmd.radius; if(cd<bd){bd=cd;best=cmd;} }
     for(const u of units){ if(u.def.fly&&d.atk==='melee') continue; const dd=Math.hypot(u.x-e.x,u.z-e.z)-u.radius; if(u.def.stealth&&!(u.seenT>0)&&dd>3) continue; if(dd<bd){bd=dd;best=u;} }
     for(const s of structures){ if(s.isSite) continue; const c=cpoint(s,e.x,e.z).d; if(c<bd){bd=c;best=s;} }
     if(best) return best;
@@ -3900,6 +3953,7 @@ function sapperBlast(e){
   for(const s of structures.slice()){ if(s.alive&&cpoint(s,e.x,e.z).d<R) hurtTarget(s,dmg); }
   for(const u of units.slice()){ if(u.alive&&Math.hypot(u.x-e.x,u.z-e.z)<R+u.radius) hurtTarget(u,dmg*0.4); }
   if(player.alive&&Math.hypot(player.x-e.x,player.z-e.z)<R+player.radius) hurtTarget(player,dmg*0.4);
+  if(cmd.alive&&S.ctrl==='foot'&&Math.hypot(cmd.x-e.x,cmd.z-e.z)<R) hurtTarget(cmd,dmg*0.4);
 }
 function updateEnemies(dt){
   // warden fields: anything inside takes half damage for a moment
@@ -4021,13 +4075,174 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*1.0*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
 // ---------------------------------------------------------------- camera, ghost, rings
 const camLook=new THREE.Vector3();
+
+// ---------------------------------------------------------------- on foot and in vehicles
+// The commander can leave the rover and fight in first person, climb into tanks and mechs, or man a turret.
+// Building, squad orders and abilities stay in the rover: it is the command vehicle.
+const cmd={x:0,z:0,hp:150,maxHp:150,alive:false,radius:0.6,isCmd:true,lastHit:99,cd:0};
+const VEH_ENTER=['tank','strider','spear','jammer'], TUR_ENTER=['sentry','mortar','rail','flak','tesla','silo'];
+const WEAPON={foot:'hit',sentry:'hit',flak:'hit',rail:'rail',tesla:'zap',strider:'hit2',spear:'beam',tank:'shell',mortar:'shell',silo:'shell',jammer:null};
+const aim={y:0,p:0}; let fireHold=false, lookDrag=null, gunVM=null, ctrlKey='';
+S.ctrl='rover'; S.ctrlObj=null;
+const inRover=()=>S.ctrl==='rover';
+function aimDir(){ const c=Math.cos(aim.p); return {x:-Math.sin(aim.y)*c,y:Math.sin(aim.p),z:-Math.cos(aim.y)*c}; }
+function ctrlPos(){ const o=S.ctrlObj; return S.ctrl==='foot'?cmd:o; }
+function ctrlName(){ return S.ctrl==='foot'?'Commander':S.ctrlObj?S.ctrlObj.def.name:''; }
+function nearestEnterable(){
+  let best=null,bd=1e9; const x=cmd.x,z=cmd.z;
+  if(player.alive){ const d=Math.hypot(player.x-x,player.z-z)-player.radius; if(d<4&&d<bd){bd=d;best={kind:'rover',obj:player,name:RT.name};} }
+  for(const u of units){ if(!u.alive||!VEH_ENTER.includes(u.type)) continue; const d=Math.hypot(u.x-x,u.z-z)-u.radius; if(d<3.5&&d<bd){bd=d;best={kind:'veh',obj:u,name:u.def.name};} }
+  for(const st of structures){ if(!st.alive||st.isSite||!TUR_ENTER.includes(st.type)) continue; const d=Math.hypot(st.x-x,st.z-z)-st.radius; if(d<3&&d<bd){bd=d;best={kind:'tur',obj:st,name:st.def.name};} }
+  return best;
+}
+function setFpsView(on){
+  document.body.classList.toggle('fps',on);
+  camera.fov=on?70:50; camera.near=on?0.1:0.5; camera.updateProjectionMatrix();
+  if(!on&&document.pointerLockElement) document.exitPointerLock();
+  if(gunVM) gunVM.visible=on&&S.ctrl==='foot';
+  fireHold=false;
+}
+function placeCmdBeside(o){ const r=(o.radius||2)+2.2, a=aim.y+Math.PI/2; cmd.x=clamp(o.x+Math.cos(a)*r,-MAP,MAP); cmd.z=clamp(o.z-Math.sin(a)*r,-MAP,MAP); }
+function leaveRover(){
+  if(S.training){ banner('Stay in the rover','Boot Camp keeps you in the rover.',''); return; }
+  if(!player.alive) return;
+  if(S.exitLockT>S.time){ sfx('deny'); floatText(player.x,H(player.x,player.z)+4,player.z,'Commander recovering: '+Math.ceil(S.exitLockT-S.time)+' s',COL.hostile); return; }
+  aim.y=camYaw; aim.p=-0.05; placeCmdBeside(player); cmd.alive=true; cmd.lastHit=99;
+  S.ctrl='foot'; S.ctrlObj=null; setBuild(null); select(null); setUnitSel([]); S.aiming=false; setFpsView(true); sfx('order');
+  PROG.seen=PROG.seen||{}; if(!PROG.seen.fps){ PROG.seen.fps=1; saveProg(); banner('On foot',(isTouch?'Drag to look, tap or hold Fire to shoot. ':'Click to aim with the mouse, then click to shoot. WASD moves, Shift runs. ')+'Walk up to a tank, mech or turret and press Get in. Building and squad orders only work from the rover.','good'); }
+}
+function enterThing(t){
+  if(t.kind==='rover'){ S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; setFpsView(false); camYawT=camYaw=aim.y; sfx('order'); return; }
+  S.ctrl=t.kind; S.ctrlObj=t.obj; cmd.alive=false; if(gunVM) gunVM.visible=false; t.obj.mcd=0; sfx('order');
+  floatText(t.obj.x,H(t.obj.x,t.obj.z)+(t.obj.def.barY||3)+1.5,t.obj.z,'Manned: '+t.obj.def.name,COL.ally);
+}
+function leaveThing(){ const o=S.ctrlObj; if(o){ placeCmdBeside(o); if(o.isUnit){ o.postX=o.x; o.postZ=o.z; o.mode='guard'; o.chase=null; } }
+  S.ctrl='foot'; S.ctrlObj=null; cmd.alive=true; if(gunVM) gunVM.visible=true; sfx('order'); }
+function toggleCtrl(){
+  if(S.mode!=='inter'&&S.mode!=='wave') return;
+  if(S.ctrl==='rover') leaveRover();
+  else if(S.ctrl==='foot'){ const t=nearestEnterable(); if(t) enterThing(t); else { sfx('deny'); floatText(cmd.x,H(cmd.x,cmd.z)+2.5,cmd.z,'Nothing to get into here',COL.signal); } }
+  else leaveThing();
+}
+function ejectFrom(o,why){ if(S.ctrlObj!==o) return; placeCmdBeside(o); S.ctrl='foot'; S.ctrlObj=null; cmd.alive=true; cmd.hp=Math.max(30,cmd.hp*0.6); if(gunVM) gunVM.visible=true; banner('Bailed out',why,'hostile'); }
+function cmdDown(){
+  cmd.alive=false; S.ctrl='rover'; S.ctrlObj=null; setFpsView(false); cmd.hp=cmd.maxHp; S.exitLockT=S.time+10;
+  banner('Commander down','Medics pulled you back to the rover. You can get out again in 10 s.','hostile'); sfx('lost');
+}
+function castAim(eye,dir,range){
+  let best=null,ba=range;
+  const test=(t,cx,cy,cz,r)=>{ const vx=cx-eye.x,vy=cy-eye.y,vz=cz-eye.z, along=vx*dir.x+vy*dir.y+vz*dir.z; if(along<=0||along>ba) return;
+    const px=vx-dir.x*along,py=vy-dir.y*along,pz=vz-dir.z*along; if(px*px+py*py+pz*pz<r*r){ ba=along; best=t; } };
+  for(const e of enemies){ if(e.dead||e.cloaked) continue; test(e,e.x,tY(e),e.z,(e.def.r||1)+0.7+Math.min(1.5,Math.hypot(e.x-eye.x,e.z-eye.z)*0.012)); }
+  for(const f of foeStructs){ if(f.dead||f.type==='wall') continue; test(f,f.x,H(f.x,f.z)+(f.def.barY||4)*0.45,f.z,(f.radius||2)+0.5); }
+  let gp=null; for(let t=1;t<Math.min(ba,range);t+=1.2){ const x=eye.x+dir.x*t,y=eye.y+dir.y*t,z=eye.z+dir.z*t; if(y<H(x,z)){ gp={x,y:H(x,z),z,along:t}; break; } }
+  if(gp&&best&&gp.along<ba-1) best=null;
+  const end=best?{x:best.x,y:best.isFoe?H(best.x,best.z)+(best.def.barY||4)*0.45:tY(best),z:best.z}:gp?gp:{x:eye.x+dir.x*range,y:eye.y+dir.y*range,z:eye.z+dir.z*range};
+  return {t:best,end,ground:gp};
+}
+function ctrlEye(){
+  const d=aimDir(), o=S.ctrlObj;
+  if(S.ctrl==='foot') return {x:cmd.x,y:H(cmd.x,cmd.z)+1.7,z:cmd.z};
+  if(S.ctrl==='tur'){ const h=Math.max(2.6,(o.def.barY||4)*0.85); return {x:o.x+d.x*1.6,y:H(o.x,o.z)+h,z:o.z+d.z*1.6}; }
+  const back=7+o.radius*2.2, up=3.2+o.radius*1.1, fx=-Math.sin(aim.y), fz=-Math.cos(aim.y);
+  const e={x:o.x-fx*back,y:H(o.x,o.z)+up,z:o.z-fz*back}; e.y=Math.max(e.y,H(e.x,e.z)+1.2); return e;
+}
+function manualFire(){
+  if(S.ctrl==='rover'||(S.ctrl!=='foot'&&!S.ctrlObj)||(S.mode!=='inter'&&S.mode!=='wave')) return;
+  const o=S.ctrl==='foot'?null:S.ctrlObj, type=o?o.type:'foot', kind=WEAPON[type];
+  if(!kind){ if(!(S.ctrlHintT>S.time)){ S.ctrlHintT=S.time+2; floatText(o.x,H(o.x,o.z)+4,o.z,'No gun: its aura slows hostiles',COL.signal); } return; }
+  const src=o||cmd; if((src.mcd||0)>0) return;
+  const eye=ctrlEye(), dir=aimDir();
+  const dmg=o?(o.isUnit?uDmg(o):sDmg(o))*1.25:9+RT.mk*3*(pk('armour')?1.5:1);
+  const range=o?(o.isUnit?uRange(o):sRange(o))*1.35+10:70, rate=o?o.def.rate*(o.ocT>0?0.5:1):0.13;
+  src.mcd=rate;
+  const hit=castAim(eye,dir,range), t=hit.t, end=hit.end;
+  const mz={x:eye.x+dir.x*1.2-Math.cos(aim.y)*(o?0:0.25),y:eye.y+dir.y*1.2-(o?0.4:0.25),z:eye.z+dir.z*1.2+Math.sin(aim.y)*(o?0:0.25)};
+  curSrc=o||player;
+  if(kind==='hit'||kind==='hit2'){
+    for(let k=0;k<(kind==='hit2'||(o&&o.def.twin)?2:1);k++) tracer(mz.x,mz.y,mz.z,end.x+rand(-0.2,0.2),end.y,end.z+rand(-0.2,0.2),o?0xffe2a0:COL.ally);
+    if(t) hurtHostile(t,dmg*(kind==='hit2'?2:1)*(o&&o.def.twin?2:1),true); else boom(end.x,end.y+0.2,end.z,0.6,0xd8c8a0,0.12);
+    sfx(o?'shot':'pshot',src.x,src.z);
+    if(!o&&gunVM){ gunVM.userData.kick=1; }
+  } else if(kind==='rail'){
+    for(let k=0;k<3;k++) tracer(mz.x,mz.y+k*0.05,mz.z,end.x,end.y,end.z,0x9ff4ff); boom(end.x,end.y,end.z,2.4,0x9ff4ff,0.3); if(t) hurtHostile(t,dmg); sfx('rail',src.x,src.z); addShake(0.12,src.x,src.z);
+  } else if(kind==='zap'){
+    if(t&&!t.isFoe){ zap(mz.x,mz.y,mz.z,end.x,end.y,end.z); hurtEnemy(t,dmg,true); let prev=t; for(let k=0;k<2;k++){ let nb=null,nd=64; for(const e of enemies){ if(e.dead||e.cloaked||e===prev||e===t) continue; const dd=(e.x-prev.x)**2+(e.z-prev.z)**2; if(dd<nd){nd=dd;nb=e;} } if(!nb) break; zap(prev.x,tY(prev),prev.z,nb.x,tY(nb),nb.z); hurtEnemy(nb,dmg*0.7,true); prev=nb; } }
+    else zap(mz.x,mz.y,mz.z,end.x,end.y,end.z);
+    sfx('zap',src.x,src.z);
+  } else if(kind==='beam'){
+    tracer(mz.x,mz.y,mz.z,end.x,end.y,end.z,0x9fe8ff); tracer(mz.x,mz.y+0.05,mz.z,end.x,end.y,end.z,0xffffff);
+    for(const e of enemies){ if(e.dead||e.cloaked) continue; const vx=e.x-eye.x,vy=tY(e)-eye.y,vz=e.z-eye.z, al=vx*dir.x+vy*dir.y+vz*dir.z; if(al<0||al>range) continue; const px=vx-dir.x*al,py=vy-dir.y*al,pz=vz-dir.z*al; if(Math.hypot(px,py,pz)<1.8+e.def.r){ hurtEnemy(e,dmg,true); boom(e.x,tY(e),e.z,0.8,0x9fe8ff,0.15); } }
+    if(t&&t.isFoe) hurtFoe(t,dmg); sfx('rail',src.x,src.z);
+  } else if(kind==='shell'){
+    const g=t?{x:t.x,z:t.z}:hit.ground?{x:hit.ground.x,z:hit.ground.z}:{x:end.x,z:end.z}, dist=Math.hypot(g.x-src.x,g.z-src.z), dur=0.5+dist*0.02;
+    const sh=o.type==='silo'?2:1; for(let k=0;k<(o.def.twin?2:1);k++) fireShell(mz.x,mz.y,mz.z,g.x+(k?rand(-1,1):0),g.z+(k?rand(-1,1):0),dur,(o.type==='tank'?1.5:6+dist*0.2)*sh,'ally',{dmg,splash:o.def.splash||3,src:o,air:o.type==='silo'});
+    sfx('thump',src.x,src.z); addShake(0.06,src.x,src.z);
+  }
+  curSrc=null;
+}
+function updateCtrl(dt){
+  if(S.ctrl==='rover'){ setText('ctrlBtn',isTouch?'Get out':'Get out ⏎'); $('ctrlHint').hidden=true; return; }
+  const o=S.ctrlObj;
+  if(S.ctrl!=='foot'&&(!o||!o.alive)){ ejectFrom(o||{x:cmd.x,z:cmd.z,radius:1},'Your ride was destroyed.'); return; }
+  if(cmd.mcd>0) cmd.mcd-=dt; if(o&&o.mcd>0) o.mcd-=dt;
+  // look: arrow keys turn too, for keyboards without a mouse
+  if(keys.ArrowLeft) aim.y+=dt*1.8; if(keys.ArrowRight) aim.y-=dt*1.8;
+  let ix=0,iy=0;
+  if(keys.KeyW||keys.ArrowUp) iy+=1; if(keys.KeyS||keys.ArrowDown) iy-=1; if(keys.KeyD) ix+=1; if(keys.KeyA) ix-=1;
+  ix+=joy.x; iy-=joy.y; const L=Math.hypot(ix,iy); if(L>1){ix/=L;iy/=L;}
+  const fx=-Math.sin(aim.y), fz=-Math.cos(aim.y), rx=Math.cos(aim.y), rz=-Math.sin(aim.y);
+  if(S.ctrl==='foot'){
+    const sp=(keys.ShiftLeft||keys.ShiftRight||boostHold)?12:7.5;
+    cmd.x=clamp(cmd.x+(rx*ix+fx*iy)*sp*dt,-MAP,MAP); cmd.z=clamp(cmd.z+(rz*ix+fz*iy)*sp*dt,-MAP,MAP);
+    for(const st of structures){ if(!st.alive) continue; const c=cpoint(st,cmd.x,cmd.z); if(c.d<cmd.radius){ const p=cmd.radius-c.d; cmd.x+=c.nx*p; cmd.z+=c.nz*p; } }
+    for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,cmd.x,cmd.z); if(c.d<cmd.radius){ const p=cmd.radius-c.d; cmd.x+=c.nx*p; cmd.z+=c.nz*p; } }
+    cmd.lastHit+=dt; if(cmd.lastHit>4) cmd.hp=Math.min(cmd.maxHp,cmd.hp+6*dt);
+    // pick up crates on foot too
+    for(let i=crates.length-1;i>=0;i--){ const cr=crates[i]; if(Math.hypot(cr.x-cmd.x,cr.z-cmd.z)<3){ S.supply+=cr.value; S.crates=(S.crates||0)+1; floatText(cr.x,H(cr.x,cr.z)+3,cr.z,'+'+cr.value+' supply',COL.signal); sfx('pickup'); scene.remove(cr.g); crates.splice(i,1); } }
+  } else if(S.ctrl==='veh'){
+    const sp=o.def.speed*1.15*((keys.ShiftLeft||keys.ShiftRight||boostHold)?1.35:1);
+    o.x=clamp(o.x+(rx*ix+fx*iy)*sp*dt,-MAP,MAP); o.z=clamp(o.z+(rz*ix+fz*iy)*sp*dt,-MAP,MAP);
+    for(const st of structures){ if(!st.alive) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } }
+    for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } }
+    o.yaw=angLerp(o.yaw,aim.y,dt*8); o.head.rotation.y=angLerp(o.head.rotation.y,aim.y-o.yaw,dt*14);
+    o.g.position.set(o.x,H(o.x,o.z),o.z); o.g.rotation.y=o.yaw; o.postX=o.x; o.postZ=o.z;
+    o.lastHit+=dt; if(o.spCd>0) o.spCd-=dt; if(o.ocT>0) o.ocT-=dt; if(o.fortT>0) o.fortT-=dt;
+  } else if(S.ctrl==='tur'){ if(o.head) o.head.rotation.y=aim.y; }
+  if(fireHold) manualFire();
+  // hint panel
+  const near=S.ctrl==='foot'?nearestEnterable():null;
+  const hp=S.ctrl==='foot'?'Health '+Math.ceil(cmd.hp)+' / '+cmd.maxHp:'Hull '+Math.ceil(o.hp/o.maxHp*100)+'%';
+  const act=S.ctrl==='foot'?(near?(isTouch?'Get in: ':'Enter: get in ')+near.name:'Walk up to a vehicle, turret or the rover to get in'):(isTouch?'Get out':'Enter: get out');
+  const key=S.ctrl+'|'+hp+'|'+act;
+  if(key!==ctrlKey){ ctrlKey=key; $('ctrlHint').hidden=false; $('ctrlHint').innerHTML='<b>'+(S.ctrl==='foot'?'On foot':S.ctrl==='veh'?'Driving '+o.def.name:'Manning '+o.def.name)+'</b><span>'+hp+'</span><span>'+act+'</span>'; }
+  setText('ctrlBtn',S.ctrl==='foot'?(near?'Get in':'Get in'):'Get out');
+  $('ctrlBtn').disabled=S.ctrl==='foot'&&!near;
+  if(gunVM&&gunVM.visible){ const k=gunVM.userData.kick||0; gunVM.position.set(0.3,-0.27,-0.62+k*0.04); gunVM.userData.kick=Math.max(0,k-dt*10); }
+}
+function fpsCamera(dt){
+  const e=ctrlEye(), d=aimDir();
+  camera.position.set(e.x,e.y,e.z); camLook.set(e.x+d.x*20,e.y+d.y*20,e.z+d.z*20); camera.lookAt(camLook);
+  if(shakeAmt>0){ camera.position.x+=rand(-1,1)*shakeAmt*0.4; camera.position.y+=rand(-1,1)*shakeAmt*0.4; shakeAmt=Math.max(0,shakeAmt-dt*3); }
+  const c=ctrlPos(); focus.set(c.x,H(c.x,c.z),c.z);
+  skyDome.position.copy(camera.position);
+  sun.position.set(focus.x+70,focus.y+110,focus.z+45); sun.target.position.copy(focus); sun.target.updateMatrixWorld();
+}
+function makeGunVM(){
+  const g=new THREE.Group();
+  const p=(geo,mat,sx,sy,sz,x,y,z)=>{ const m=new THREE.Mesh(geo,mat); m.scale.set(sx,sy,sz); m.position.set(x,y,z); g.add(m); return m; };
+  p(G.box,M.hullDark,0.09,0.11,0.55,0,0,0); p(G.box,M.steel,0.035,0.035,0.4,0,0.02,-0.42); p(G.box,M.hull,0.07,0.16,0.08,0,-0.1,0.08); p(G.box,M.ally,0.092,0.02,0.2,0,0.065,-0.05);
+  g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.renderOrder=10; } });
+  g.scale.setScalar(0.5); camera.add(g); if(!camera.parent) scene.add(camera); g.visible=false; return g;
+}
 function updateCamera(dt){
+  if(S.ctrl&&S.ctrl!=='rover'&&S.mode!=='menu'){ fpsCamera(dt); return; }
   if(keys.KeyQ) camYawT+=dt*1.8; if(keys.KeyE) camYawT-=dt*1.8; camYawT+=camHold*dt*1.8;
   camYaw+=(camYawT-camYaw)*(1-Math.exp(-dt*10));
   camDist+=(camDistT-camDist)*(1-Math.exp(-dt*8));
@@ -4305,6 +4520,7 @@ function updateHud(){
 let last=performance.now(); const hurtEl=$('hurt');
 function frame(now){
   requestAnimationFrame(frame);
+  if(document.pointerLockElement&&(S.paused||(S.mode!=='inter'&&S.mode!=='wave')||S.ctrl==='rover')) document.exitPointerLock();
   let dt=(now-last)/1000; last=now; dt=Math.min(dt,0.05);
   const playing=(S.mode==='inter'||S.mode==='wave')&&!S.paused;
   if(hurtFlash>0||hurtShown!==0){ hurtFlash=Math.max(0,hurtFlash-dt*1.6); const v=Math.round(hurtFlash*100)/100; if(v!==hurtShown){ hurtShown=v; hurtEl.style.opacity=v; } }

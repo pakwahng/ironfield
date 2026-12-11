@@ -12,6 +12,7 @@ A 3D open-field defence game that runs in the browser, made by Lachie and Pak. D
 - Endless mode, a daily op with streaks, and online or vs-AI Versus
 - Twelve structures and seventeen squads, with tank and rover marks that improve on higher levels
 - Commander perks, challenge modifiers and battlefield events, so no two runs play the same
+- Leave the rover to fight on foot in first person, drive tanks and mechs, or man your turrets
 - Abilities (airstrike, repair pulse, EMP), waypoints, patrols and a wave advisor
 - Interactive Boot Camp, a Field manual, medals and a service record
 - Keyboard, mouse and touch controls
