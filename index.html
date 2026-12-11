@@ -272,6 +272,20 @@ body.fps #tray,body.fps #abilBar,body.fps #unitPanel,body.fps #sel,body.fps #hel
 #ctrlDock{position:absolute;left:calc(50% + 196px);bottom:calc(126px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;zoom:var(--hudZ,1)}
 #ctrlDock button{border:1px solid var(--ally);background:var(--panel);color:var(--ally);border-radius:6px;padding:8px 12px;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.06em}
 #ctrlDock button:disabled{opacity:.45;border-color:var(--line);color:var(--mute)}
+#weapBar{position:absolute;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:5px;zoom:var(--hudZ,1)}
+#weapBar[hidden]{display:none}
+.wslot{position:relative;display:grid;gap:1px;justify-items:start;min-width:84px;padding:6px 10px 6px 9px;background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--mute);text-align:left}
+.wslot b{font-family:var(--display);font-size:12px;letter-spacing:.04em;color:var(--fg)}
+.wslot span{font-size:11px;font-variant-numeric:tabular-nums}
+.wslot kbd{position:absolute;top:4px;right:6px;font-size:9px;color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:0 4px}
+.wslot.on{border-color:var(--ally);background:rgba(95,209,193,.14)}
+.wslot.on b{color:var(--ally)}
+.wslot.empty span{color:var(--hostile)}
+#scope{display:none;position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 32vmin,rgba(0,0,0,.92) 32.4vmin)}
+body.scoped #scope{display:block}
+#weapBtn{display:none}
+body.fps.touch #weapBtn{display:block}
+@media (max-width:720px){ #weapBar{bottom:auto;top:calc(250px + env(safe-area-inset-top,0px));left:auto;right:calc(12px + env(safe-area-inset-right,0px));transform:none;flex-direction:column;gap:3px} .wslot{min-width:0;padding:4px 8px} .wslot b{font-size:10.5px} .wslot span{font-size:10px} }
 #fireBtn{display:none;border-color:var(--hostile)!important;color:var(--hostile)!important}
 body.fps #ctrlDock{left:auto;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 body.fps.touch #fireBtn{display:block;width:76px;height:76px;border-radius:50%}
@@ -471,7 +485,9 @@ body.fps #camBtns #camL,body.fps #camBtns #camR{display:none}
   <div id="hud" hidden>
     <div id="xhair" aria-hidden="true"></div>
     <div id="ctrlHint" class="panel" hidden></div>
-    <div id="ctrlDock"><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button></div>
+    <div id="weapBar" hidden></div>
+    <div id="scope" aria-hidden="true"></div>
+    <div id="ctrlDock"><button id="weapBtn" type="button">Weapon</button><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button></div>
     <div id="bossBar" hidden><div class="bbTop"><b id="bossName">Boss</b><span id="bossPhase"></span></div><div class="bbBar"><i id="bossFill"></i></div></div>
     <div id="perkPick" hidden><div class="eyebrow">Choose a commander perk</div><div class="pkCards"></div><div class="pkNote">The countdown waits while you choose. The perk lasts for this run.</div></div>
     <div id="stats" class="panel">
@@ -1919,7 +1935,7 @@ function startLevel(i,endless,vs,training){
   if(!restoring&&!vs&&!training&&!dailyRun) clearSave();
   setupLevel(i,endless); const L=LV();
   Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0},aiming:false,strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
-  S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; setFpsView(false); if(!gunVM) gunVM=makeGunVM();
+  S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
   S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   RT=roverTier(); BUILD_R=RT.reach; applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
@@ -2612,6 +2628,7 @@ $('patrolBtn').addEventListener('click',e=>{e.currentTarget.blur(); togglePatrol
 function toggleHold(){ if(!selUnits.length) return; const all=selUnits.every(u=>u.hold); selUnits.forEach(u=>{ u.hold=!all; if(u.hold) u.chase=null; }); refreshUnitPanel(true); }
 $('specBtn').addEventListener('click',e=>{e.currentTarget.blur(); useSpecial(selUnits);});
 $('ctrlBtn').addEventListener('click',e=>{ e.currentTarget.blur(); toggleCtrl(); });
+$('weapBtn').addEventListener('click',e=>{ e.currentTarget.blur(); cycleWeapon(1); });
 $('fireBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); fireHold=true; manualFire(); });
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('fireBtn').addEventListener(ev,()=>{ fireHold=false; }));
 $('holdBtn').addEventListener('click',e=>{e.currentTarget.blur(); toggleHold();});
@@ -2726,6 +2743,7 @@ glCanvas.addEventListener('pointerdown',e=>{
     if(e.pointerType==='touch'){ isTouch=true; showTouch(); lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}; glCanvas.setPointerCapture(e.pointerId); return; }
     if(document.pointerLockElement!==glCanvas){ try{ glCanvas.requestPointerLock(); }catch(err){} lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY,mouse:true}; }
     if(e.button===0){ fireHold=true; manualFire(); }
+    if(e.button===2) S.zoom=true;
     return;
   }
   if(e.pointerType==='touch'){ isTouch=true; showTouch(); drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,touch:true,moved:false}; glCanvas.setPointerCapture(e.pointerId); return; }
@@ -2763,8 +2781,8 @@ glCanvas.addEventListener('pointerup',e=>{
 glCanvas.addEventListener('pointerleave',()=>{mouseIn=false;});
 glCanvas.addEventListener('pointercancel',()=>{drag=null; boxSel=null;});
 document.addEventListener('mousemove',e=>{ if(document.pointerLockElement===glCanvas&&S.ctrl!=='rover'){ aim.y-=e.movementX*0.0024; aim.p=clamp(aim.p-e.movementY*0.0024,-1.2,1.0); } });
-document.addEventListener('mouseup',e=>{ if(e.button===0) fireHold=false; });
-glCanvas.addEventListener('wheel',e=>{e.preventDefault(); camDistT=clamp(camDistT*(1+Math.sign(e.deltaY)*0.12),22,110);},{passive:false});
+document.addEventListener('mouseup',e=>{ if(e.button===0) fireHold=false; if(e.button===2) S.zoom=false; });
+glCanvas.addEventListener('wheel',e=>{e.preventDefault(); if(S.ctrl==='foot'){ if(!(S.wheelT>performance.now())){ S.wheelT=performance.now()+120; cycleWeapon(e.deltaY>0?1:-1); } return; } if(S.ctrl!=='rover') return; camDistT=clamp(camDistT*(1+Math.sign(e.deltaY)*0.12),22,110);},{passive:false});
 
 window.addEventListener('keydown',e=>{
   keys[e.code]=true;
@@ -2772,6 +2790,7 @@ window.addEventListener('keydown',e=>{
   const k=e.code;
   if(k==='Enter'&&e.target&&e.target.tagName==='BUTTON') e.preventDefault();
   if(!S.paused&&!S.perkOpen&&(k==='Enter'||k==='NumpadEnter'||(k==='KeyE'&&S.ctrl!=='rover'))){ e.preventDefault(); toggleCtrl(); return; }
+  if(S.ctrl==='foot'){ if(/^Digit[1-5]$/.test(k)){ setWeapon(FOOT_WEAPONS[+k.slice(5)-1].id); return; } if(k==='KeyQ'){ cycleWeapon(1); return; } }
   if(S.ctrl!=='rover'&&!['Escape','KeyP','KeyM','KeyF','KeyH','Space'].includes(k)) return;
   if(S.perkOpen&&/^Digit[123]$/.test(k)){ const c=document.querySelectorAll('.pkCard')[+k.slice(5)-1]; if(c){ c.click(); e.preventDefault(); return; } }
   if(e.shiftKey&&k in SHIFT_IDX){const i=SHIFT_IDX[k]; if(ORDER[i]) setBuild(S.build===ORDER[i]?null:ORDER[i]);}
@@ -3520,6 +3539,7 @@ const GUIDE=[
     <h2>Leave the rover</h2>
     <p>Press ${kb('Enter')} (or <b>Get out</b>) and your commander climbs out to fight in first person. The rover stays parked and keeps shooting, but it is your command vehicle: <b>building, squad orders and abilities only work from inside it</b>.</p>
     <ul><li><b>Look and shoot</b>: click the battlefield to aim with the mouse, then click to fire. ${kb('W')}${kb('A')}${kb('S')}${kb('D')} move, ${kb('Shift')} runs. On touch, drag to look and hold <b>Fire</b>.</li>
+      <li><b>Weapons</b>: press ${kb('1')} to ${kb('5')}, ${kb('Q')} or roll the mouse wheel to switch (on touch, tap <b>Weapon</b> or a slot). ${FOOT_WEAPONS.map(w=>'<b>'+w.name+'</b>: '+w.desc).join(' ')} Rockets and grenades refill slowly, and fully from any supply crate.</li>
       <li><b>Get in</b>: walk up to a Titan Tank, Strider Mech, Spear Hovertank or Jammer Truck and press ${kb('Enter')} or ${kb('E')} to drive it. Walk up to a Sentry Gun, Mortar Pit, Rail Cannon, Flak Battery, Tesla Coil or Missile Silo to man it. Manned weapons reach further and hit a quarter harder.</li>
       <li><b>Get out</b>: ${kb('Enter')} or ${kb('E')} again. Walk back to the rover and press ${kb('Enter')} to take command again.</li>
       <li><b>Careful</b>: on foot you have 150 health. If you go down, medics drag you back to the rover and you must wait 10 s to get out again. If your ride is destroyed, you bail out.</li></ul>`},
@@ -4102,6 +4122,7 @@ function nearestEnterable(){
   return best;
 }
 function setFpsView(on){
+  S.zoom=false; document.body.classList.remove('scoped'); if(!on){ const wb=$('weapBar'); if(wb) wb.hidden=true; weapKey=''; }
   document.body.classList.toggle('fps',on);
   camera.fov=on?70:50; camera.near=on?0.1:0.5; camera.updateProjectionMatrix();
   if(!on&&document.pointerLockElement) document.exitPointerLock();
@@ -4109,11 +4130,12 @@ function setFpsView(on){
   fireHold=false;
 }
 function placeCmdBeside(o){ const r=(o.radius||2)+2.2, a=aim.y+Math.PI/2; cmd.x=clamp(o.x+Math.cos(a)*r,-MAP,MAP); cmd.z=clamp(o.z-Math.sin(a)*r,-MAP,MAP); }
+function resetWeapons(){ cmd.weap='rifle'; cmd.ammo={rocket:6,grenade:4}; cmd.refillT={rocket:0,grenade:0}; weapKey=''; }
 function leaveRover(){
   if(S.training){ banner('Stay in the rover','Boot Camp keeps you in the rover.',''); return; }
   if(!player.alive) return;
   if(S.exitLockT>S.time){ sfx('deny'); floatText(player.x,H(player.x,player.z)+4,player.z,'Commander recovering: '+Math.ceil(S.exitLockT-S.time)+' s',COL.hostile); return; }
-  aim.y=camYaw; aim.p=-0.05; placeCmdBeside(player); cmd.alive=true; cmd.lastHit=99;
+  aim.y=camYaw; aim.p=-0.05; placeCmdBeside(player); cmd.alive=true; cmd.lastHit=99; weapKey=''; showWeaponVM();
   S.ctrl='foot'; S.ctrlObj=null; setBuild(null); select(null); setUnitSel([]); S.aiming=false; setFpsView(true); sfx('order');
   PROG.seen=PROG.seen||{}; if(!PROG.seen.fps){ PROG.seen.fps=1; saveProg(); banner('On foot',(isTouch?'Drag to look, tap or hold Fire to shoot. ':'Click to aim with the mouse, then click to shoot. WASD moves, Shift runs. ')+'Walk up to a tank, mech or turret and press Get in. Building and squad orders only work from the rover.','good'); }
 }
@@ -4123,7 +4145,7 @@ function enterThing(t){
   floatText(t.obj.x,H(t.obj.x,t.obj.z)+(t.obj.def.barY||3)+1.5,t.obj.z,'Manned: '+t.obj.def.name,COL.ally);
 }
 function leaveThing(){ const o=S.ctrlObj; if(o){ placeCmdBeside(o); if(o.isUnit){ o.postX=o.x; o.postZ=o.z; o.mode='guard'; o.chase=null; } }
-  S.ctrl='foot'; S.ctrlObj=null; cmd.alive=true; if(gunVM) gunVM.visible=true; sfx('order'); }
+  S.ctrl='foot'; S.ctrlObj=null; cmd.alive=true; if(gunVM) gunVM.visible=true; weapKey=''; sfx('order'); }
 function toggleCtrl(){
   if(S.mode!=='inter'&&S.mode!=='wave') return;
   if(S.ctrl==='rover') leaveRover();
@@ -4153,7 +4175,50 @@ function ctrlEye(){
   const back=7+o.radius*2.2, up=3.2+o.radius*1.1, fx=-Math.sin(aim.y), fz=-Math.cos(aim.y);
   const e={x:o.x-fx*back,y:H(o.x,o.z)+up,z:o.z-fz*back}; e.y=Math.max(e.y,H(e.x,e.z)+1.2); return e;
 }
+// Commander's weapons on foot. Rockets and grenades use ammo that refills slowly and from supply crates.
+const FOOT_WEAPONS=[
+  {id:'rifle',name:'Rifle',rate:0.13,range:70,desc:'Fast and accurate.'},
+  {id:'shotgun',name:'Shotgun',rate:0.75,range:24,pellets:8,desc:'Eight pellets at close range.'},
+  {id:'rocket',name:'Rockets',rate:1.4,range:90,ammo:6,refill:7,splash:4,desc:'Explodes on impact. Hits air too.'},
+  {id:'grenade',name:'Grenades',rate:0.9,range:32,ammo:4,refill:9,splash:5,desc:'Lobbed in an arc, big blast.'},
+  {id:'marksman',name:'Marksman',rate:1.3,range:140,desc:'Long shot that ignores armour. Right-click to zoom.'},
+];
+const FW=id=>FOOT_WEAPONS.find(w=>w.id===id);
+cmd.weap='rifle'; cmd.ammo={rocket:6,grenade:4}; cmd.refillT={rocket:0,grenade:0};
+let weapKey='';
+function setWeapon(id){
+  if(!FW(id)||S.ctrl!=='foot') return; if(cmd.weap===id) return;
+  cmd.weap=id; cmd.mcd=Math.max(cmd.mcd||0,0.25); sfx('order'); showWeaponVM(); renderWeapBar();
+}
+function cycleWeapon(dir){ const i=FOOT_WEAPONS.findIndex(w=>w.id===cmd.weap); setWeapon(FOOT_WEAPONS[(i+dir+FOOT_WEAPONS.length)%FOOT_WEAPONS.length].id); }
+function renderWeapBar(){
+  const el=$('weapBar'); if(!el) return; const on=S.ctrl==='foot'; el.hidden=!on; if(!on) return;
+  const key=cmd.weap+'|'+cmd.ammo.rocket+'|'+cmd.ammo.grenade; if(key===weapKey) return; weapKey=key;
+  el.innerHTML=FOOT_WEAPONS.map((w,i)=>'<button type="button" class="wslot'+(w.id===cmd.weap?' on':'')+(w.ammo&&!cmd.ammo[w.id]?' empty':'')+'" data-w="'+w.id+'" title="'+w.desc+'">'+(isTouch?'':'<kbd>'+(i+1)+'</kbd>')+'<b>'+w.name+'</b>'+(w.ammo?'<span>'+cmd.ammo[w.id]+' / '+w.ammo+'</span>':'<span>&infin;</span>')+'</button>').join('');
+  el.querySelectorAll('.wslot').forEach(b=>b.addEventListener('click',e=>{ e.currentTarget.blur(); setWeapon(b.dataset.w); }));
+}
+function footFire(){
+  const w=FW(cmd.weap); if((cmd.mcd||0)>0) return;
+  if(w.ammo&&cmd.ammo[w.id]<=0){ cmd.mcd=0.4; sfx('deny'); if(!(S.ctrlHintT>S.time)){ S.ctrlHintT=S.time+1.5; floatText(cmd.x,H(cmd.x,cmd.z)+2.4,cmd.z,'Out of '+w.name.toLowerCase()+': it refills over time',COL.signal); } return; }
+  cmd.mcd=w.rate; const eye=ctrlEye(), dir=aimDir(), mk=RT.mk, arm=pk('armour')?1.5:1;
+  const mz={x:eye.x+dir.x*1.2-Math.cos(aim.y)*0.25,y:eye.y+dir.y*1.2-0.25,z:eye.z+dir.z*1.2+Math.sin(aim.y)*0.25};
+  curSrc=player; if(gunVM) gunVM.userData.kick=w.id==='rifle'?1:2.2;
+  if(w.id==='rifle'){ const h=castAim(eye,dir,w.range); tracer(mz.x,mz.y,mz.z,h.end.x,h.end.y,h.end.z,COL.ally); if(h.t) hurtHostile(h.t,(9+mk*3)*arm,true); else boom(h.end.x,h.end.y+0.2,h.end.z,0.6,0xd8c8a0,0.12); sfx('pshot',cmd.x,cmd.z); }
+  else if(w.id==='shotgun'){ for(let i=0;i<w.pellets;i++){ const sy=aim.y+rand(-0.07,0.07), sp=aim.p+rand(-0.05,0.05), c=Math.cos(sp), d={x:-Math.sin(sy)*c,y:Math.sin(sp),z:-Math.cos(sy)*c};
+      const h=castAim(eye,d,w.range); tracer(mz.x,mz.y,mz.z,h.end.x,h.end.y,h.end.z,0xffd28a); if(h.t) hurtHostile(h.t,(7+mk*2.5)*arm,true); }
+    sfx('thump',cmd.x,cmd.z); addShake(0.05,cmd.x,cmd.z); }
+  else if(w.id==='rocket'||w.id==='grenade'){ cmd.ammo[w.id]--; const h=castAim(eye,dir,w.range); let tx=h.end.x, tz=h.end.z;
+    const dist=Math.hypot(tx-cmd.x,tz-cmd.z); if(dist>w.range){ const k=w.range/dist; tx=cmd.x+(tx-cmd.x)*k; tz=cmd.z+(tz-cmd.z)*k; }
+    const dd=Math.max(3,Math.min(w.range,dist));
+    if(w.id==='rocket'){ fireShell(mz.x,mz.y,mz.z,tx,tz,0.25+dd*0.012,0.6,'ally',{dmg:(70+mk*22)*arm,splash:w.splash,src:player,air:true}); tracer(mz.x,mz.y,mz.z,mz.x+dir.x*4,mz.y+dir.y*4,mz.z+dir.z*4,0xffb060); sfx('thump',cmd.x,cmd.z); }
+    else { fireShell(mz.x,mz.y,mz.z,tx,tz,0.55+dd*0.03,4+dd*0.25,'ally',{dmg:(60+mk*20)*arm,splash:w.splash,src:player}); sfx('order',cmd.x,cmd.z); }
+    renderWeapBar(); }
+  else if(w.id==='marksman'){ const h=castAim(eye,dir,w.range); for(let k=0;k<2;k++) tracer(mz.x,mz.y+k*0.03,mz.z,h.end.x,h.end.y,h.end.z,0xffffff);
+    if(h.t) hurtHostile(h.t,(55+mk*25)*arm); boom(h.end.x,h.end.y,h.end.z,1.2,0xe8f6ff,0.2); sfx('rail',cmd.x,cmd.z); addShake(0.05,cmd.x,cmd.z); }
+  curSrc=null;
+}
 function manualFire(){
+  if(S.ctrl==='foot'&&(S.mode==='inter'||S.mode==='wave')){ footFire(); return; }
   if(S.ctrl==='rover'||(S.ctrl!=='foot'&&!S.ctrlObj)||(S.mode!=='inter'&&S.mode!=='wave')) return;
   const o=S.ctrl==='foot'?null:S.ctrlObj, type=o?o.type:'foot', kind=WEAPON[type];
   if(!kind){ if(!(S.ctrlHintT>S.time)){ S.ctrlHintT=S.time+2; floatText(o.x,H(o.x,o.z)+4,o.z,'No gun: its aura slows hostiles',COL.signal); } return; }
@@ -4204,8 +4269,10 @@ function updateCtrl(dt){
     for(const st of structures){ if(!st.alive) continue; const c=cpoint(st,cmd.x,cmd.z); if(c.d<cmd.radius){ const p=cmd.radius-c.d; cmd.x+=c.nx*p; cmd.z+=c.nz*p; } }
     for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,cmd.x,cmd.z); if(c.d<cmd.radius){ const p=cmd.radius-c.d; cmd.x+=c.nx*p; cmd.z+=c.nz*p; } }
     cmd.lastHit+=dt; if(cmd.lastHit>4) cmd.hp=Math.min(cmd.maxHp,cmd.hp+6*dt);
+    for(const w of FOOT_WEAPONS){ if(!w.ammo||cmd.ammo[w.id]>=w.ammo) continue; cmd.refillT[w.id]+=dt; if(cmd.refillT[w.id]>=w.refill){ cmd.refillT[w.id]=0; cmd.ammo[w.id]++; } }
+    renderWeapBar();
     // pick up crates on foot too
-    for(let i=crates.length-1;i>=0;i--){ const cr=crates[i]; if(Math.hypot(cr.x-cmd.x,cr.z-cmd.z)<3){ S.supply+=cr.value; S.crates=(S.crates||0)+1; floatText(cr.x,H(cr.x,cr.z)+3,cr.z,'+'+cr.value+' supply',COL.signal); sfx('pickup'); scene.remove(cr.g); crates.splice(i,1); } }
+    for(let i=crates.length-1;i>=0;i--){ const cr=crates[i]; if(Math.hypot(cr.x-cmd.x,cr.z-cmd.z)<3){ S.supply+=cr.value; S.crates=(S.crates||0)+1; floatText(cr.x,H(cr.x,cr.z)+3,cr.z,'+'+cr.value+' supply',COL.signal); for(const w of FOOT_WEAPONS) if(w.ammo) cmd.ammo[w.id]=w.ammo; floatText(cr.x,H(cr.x,cr.z)+4.2,cr.z,'Ammo refilled',COL.ally); sfx('pickup'); scene.remove(cr.g); crates.splice(i,1); } }
   } else if(S.ctrl==='veh'){
     const sp=o.def.speed*1.15*((keys.ShiftLeft||keys.ShiftRight||boostHold)?1.35:1);
     o.x=clamp(o.x+(rx*ix+fx*iy)*sp*dt,-MAP,MAP); o.z=clamp(o.z+(rz*ix+fz*iy)*sp*dt,-MAP,MAP);
@@ -4224,9 +4291,13 @@ function updateCtrl(dt){
   if(key!==ctrlKey){ ctrlKey=key; $('ctrlHint').hidden=false; $('ctrlHint').innerHTML='<b>'+(S.ctrl==='foot'?'On foot':S.ctrl==='veh'?'Driving '+o.def.name:'Manning '+o.def.name)+'</b><span>'+hp+'</span><span>'+act+'</span>'; }
   setText('ctrlBtn',S.ctrl==='foot'?(near?'Get in':'Get in'):'Get out');
   $('ctrlBtn').disabled=S.ctrl==='foot'&&!near;
-  if(gunVM&&gunVM.visible){ const k=gunVM.userData.kick||0; gunVM.position.set(0.3,-0.27,-0.62+k*0.04); gunVM.userData.kick=Math.max(0,k-dt*10); }
+  if(S.ctrl!=='foot'){ const wb=$('weapBar'); if(wb&&!wb.hidden){ wb.hidden=true; weapKey=''; } }
+  if(gunVM&&gunVM.visible){ const k=gunVM.userData.kick||0; gunVM.position.set(0.3,-0.27+k*0.012,-0.62+k*0.04); gunVM.userData.kick=Math.max(0,k-dt*10); }
 }
 function fpsCamera(dt){
+  const fz=S.ctrl==='foot'&&S.zoom?(cmd.weap==='marksman'?26:48):S.ctrl!=='rover'&&S.zoom?45:70; if(Math.abs(camera.fov-fz)>0.2){ camera.fov+=(fz-camera.fov)*Math.min(1,dt*14); camera.updateProjectionMatrix(); }
+  if(gunVM) gunVM.visible=S.ctrl==='foot'&&!(S.zoom&&cmd.weap==='marksman');
+  document.body.classList.toggle('scoped',S.ctrl==='foot'&&!!S.zoom&&cmd.weap==='marksman');
   const e=ctrlEye(), d=aimDir();
   camera.position.set(e.x,e.y,e.z); camLook.set(e.x+d.x*20,e.y+d.y*20,e.z+d.z*20); camera.lookAt(camLook);
   if(shakeAmt>0){ camera.position.x+=rand(-1,1)*shakeAmt*0.4; camera.position.y+=rand(-1,1)*shakeAmt*0.4; shakeAmt=Math.max(0,shakeAmt-dt*3); }
@@ -4234,12 +4305,20 @@ function fpsCamera(dt){
   skyDome.position.copy(camera.position);
   sun.position.set(focus.x+70,focus.y+110,focus.z+45); sun.target.position.copy(focus); sun.target.updateMatrixWorld();
 }
+function showWeaponVM(){ if(!gunVM||!gunVM.userData.vm) return; for(const k in gunVM.userData.vm) gunVM.userData.vm[k].visible=k===cmd.weap; }
 function makeGunVM(){
   const g=new THREE.Group();
   const p=(geo,mat,sx,sy,sz,x,y,z)=>{ const m=new THREE.Mesh(geo,mat); m.scale.set(sx,sy,sz); m.position.set(x,y,z); g.add(m); return m; };
-  p(G.box,M.hullDark,0.09,0.11,0.55,0,0,0); p(G.box,M.steel,0.035,0.035,0.4,0,0.02,-0.42); p(G.box,M.hull,0.07,0.16,0.08,0,-0.1,0.08); p(G.box,M.ally,0.092,0.02,0.2,0,0.065,-0.05);
+  const vm={}, grp=id=>{ const h=new THREE.Group(); g.add(h); vm[id]=h; return h; };
+  const q=(h,geo,mat,sx,sy,sz,x,y,z)=>{ const m=new THREE.Mesh(geo,mat); m.scale.set(sx,sy,sz); m.position.set(x,y,z); h.add(m); return m; };
+  let h=grp('rifle'); q(h,G.box,M.hullDark,0.09,0.11,0.55,0,0,0); q(h,G.box,M.steel,0.035,0.035,0.4,0,0.02,-0.42); q(h,G.box,M.hull,0.07,0.16,0.08,0,-0.1,0.08); q(h,G.box,M.ally,0.092,0.02,0.2,0,0.065,-0.05);
+  h=grp('shotgun'); q(h,G.box,M.hullDark,0.12,0.12,0.5,0,0,0); for(const sx of [-0.03,0.03]) q(h,G.box,M.steel,0.05,0.05,0.42,sx,0.03,-0.38); q(h,G.box,M.sand,0.1,0.06,0.2,0,-0.06,-0.2); q(h,G.box,M.hull,0.08,0.15,0.08,0,-0.1,0.1);
+  h=grp('rocket'); { const t=q(h,G.cyl,M.hull,0.16,0.85,0.16,0,0.03,-0.15); t.rotation.x=Math.PI/2; const n=q(h,G.cyl,M.amber,0.17,0.08,0.17,0,0.03,-0.58); n.rotation.x=Math.PI/2; } q(h,G.box,M.hullDark,0.06,0.15,0.08,0,-0.12,0.02); q(h,G.box,M.ally,0.04,0.06,0.12,0.09,0.1,-0.05);
+  h=grp('grenade'); q(h,G.ico,M.hullDark,0.12,0.13,0.12,0,0,-0.12); q(h,G.box,M.steel,0.03,0.05,0.03,0,0.13,-0.12); q(h,G.box,M.ally,0.13,0.02,0.13,0,0,-0.12); q(h,G.box,M.hull,0.09,0.09,0.2,-0.02,-0.12,0.05);
+  h=grp('marksman'); q(h,G.box,M.hullDark,0.08,0.1,0.7,0,0,-0.05); q(h,G.box,M.steel,0.03,0.03,0.5,0,0.02,-0.62); { const sc=q(h,G.cyl,M.steel,0.06,0.28,0.06,0,0.1,-0.1); sc.rotation.x=Math.PI/2; } q(h,G.box,M.ally,0.02,0.02,0.02,0,0.1,-0.25); q(h,G.box,M.hull,0.07,0.15,0.08,0,-0.1,0.12);
+  g.userData.vm=vm;
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.renderOrder=10; } });
-  g.scale.setScalar(0.5); camera.add(g); if(!camera.parent) scene.add(camera); g.visible=false; return g;
+  g.scale.setScalar(0.5); camera.add(g); if(!camera.parent) scene.add(camera); g.visible=false; setTimeout(showWeaponVM,0); return g;
 }
 function updateCamera(dt){
   if(S.ctrl&&S.ctrl!=='rover'&&S.mode!=='menu'){ fpsCamera(dt); return; }
