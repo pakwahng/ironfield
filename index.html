@@ -354,6 +354,11 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
 #opTag{margin-top:4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 #opTag b{color:var(--signal)}
 @media (max-width:720px){ #eventTag{font-size:9.5px;margin-top:2px} }
+#newsCard{margin:4px 0 12px;border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:13px;color:var(--mute)}
+#newsCard summary{cursor:pointer;color:var(--fg)}
+#newsCard summary .eyebrow{color:var(--ally);margin-right:8px}
+#newsCard ul{margin:8px 0 2px;padding-left:18px;display:grid;gap:4px}
+#newsCard b{color:var(--fg)}
 #rankCard{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;margin:4px 0 10px;font-size:12.5px;color:var(--mute)}
 #rankCard>div:first-child{display:grid}
 #rankCard b{font-family:var(--display);font-size:16px;color:var(--fg)}
@@ -683,10 +688,19 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
       <p class="credit">Made by <b>Lachie</b> and <b>Pak</b></p>
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="garageBtn" type="button">Garage</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
+      <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
+        <ul>
+          <li><b>Get out of the rover</b> (Enter) and fight in first person with five weapons, jump with Space, and call a quad bike with B.</li>
+          <li><b>Drive and fly</b> your tanks, mechs, hovertanks, gunships and drones, or man your turrets.</li>
+          <li><b>Sandbox</b>: any map, everything unlocked, spawn any hostile, change the sky and weather, save layouts.</li>
+          <li><b>Side ops</b>: destroy convoys and gun nests, rescue downed pilots for bonus supply.</li>
+          <li><b>Commander rank</b>: earn XP every battle and unlock new paint in the <b>Garage</b>.</li>
+          <li><b>Elites</b> with glowing rings, <b>squad specials</b> (the ` key), and the <b>Iron Tyrant</b> on the last level.</li>
+        </ul></details>
       <div id="rankCard"></div>
       <div id="dailyCard"></div>
       <div class="levels" id="levels"></div>
-      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button></span><span id="diffNote"></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
+      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
       <div class="mods"><span class="lbl">Modifiers</span><span class="chips" id="modChips"></span><span id="modNote"></span></div>
       <div class="brief">
         <div><b>Deploy close</b>You can only build inside the rover's ring, 22 m at first and wider as your rover improves. Drive to each site you need to hold.</div>
@@ -705,6 +719,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <div class="eyebrow">Paused</div>
       <h1>Holding <span>position</span></h1>
       <p id="pauseRun" class="pauseRun"></p>
+      <div class="opts"><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span></div>
       <div class="opts"><span class="lbl">Graphics</span><span class="seg gfxSegAny"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span><button class="go alt" id="pauseSound" type="button" style="padding:7px 12px;font-size:12px">Sound</button><button class="go alt" id="pauseSpeed" type="button" style="padding:7px 12px;font-size:12px">Speed</button></div>
       <div class="btnRow"><button class="go" id="resumeBtn" type="button">Resume</button><button class="go alt" id="pauseGuide" type="button">Field manual</button><button class="go alt" id="photoBtn" type="button">Photo mode</button><button class="go alt" id="quitBtn" type="button">Level select</button></div>
     </div>
@@ -2933,7 +2948,7 @@ glCanvas.addEventListener('pointerdown',e=>{
   if(e.button===0){ mouseNDC=ndcFrom(e); if(S.build){ clickAt(mouseNDC,null); return; } drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,left:true,moved:false,shift:e.shiftKey}; glCanvas.setPointerCapture(e.pointerId); }
 });
 glCanvas.addEventListener('pointermove',e=>{
-  if(S.ctrl!=='rover'){ if(lookDrag&&lookDrag.id===e.pointerId&&document.pointerLockElement!==glCanvas){ const dx=e.clientX-lookDrag.x, dy=e.clientY-lookDrag.y; lookDrag.x=e.clientX; lookDrag.y=e.clientY; if(Math.abs(dx)+Math.abs(dy)>2) lookDrag.moved=true; aim.y-=dx*(lookDrag.mouse?0.004:0.006); aim.p=clamp(aim.p-dy*(lookDrag.mouse?0.004:0.006),-1.2,1.0); } return; }
+  if(S.ctrl!=='rover'){ if(lookDrag&&lookDrag.id===e.pointerId&&document.pointerLockElement!==glCanvas){ const dx=e.clientX-lookDrag.x, dy=e.clientY-lookDrag.y; lookDrag.x=e.clientX; lookDrag.y=e.clientY; if(Math.abs(dx)+Math.abs(dy)>2) lookDrag.moved=true; aim.y-=dx*(lookDrag.mouse?0.004:0.006)*aimSens(); aim.p=clamp(aim.p-dy*(lookDrag.mouse?0.004:0.006)*aimSens()*(OPT.invert?-1:1),-1.2,1.0); } return; }
   if(e.pointerType!=='touch'){ mouseNDC=ndcFrom(e); mouseIn=true; }
   if(drag&&drag.id===e.pointerId){
     const dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
@@ -2963,7 +2978,7 @@ glCanvas.addEventListener('pointerup',e=>{
 });
 glCanvas.addEventListener('pointerleave',()=>{mouseIn=false;});
 glCanvas.addEventListener('pointercancel',()=>{drag=null; boxSel=null;});
-document.addEventListener('mousemove',e=>{ if(document.pointerLockElement===glCanvas&&S.ctrl!=='rover'){ aim.y-=e.movementX*0.0024; aim.p=clamp(aim.p-e.movementY*0.0024,-1.2,1.0); } });
+document.addEventListener('mousemove',e=>{ if(document.pointerLockElement===glCanvas&&S.ctrl!=='rover'){ aim.y-=e.movementX*0.0024*aimSens(); aim.p=clamp(aim.p-e.movementY*0.0024*aimSens()*(OPT.invert?-1:1),-1.2,1.0); } });
 document.addEventListener('mouseup',e=>{ if(e.button===0) fireHold=false; if(e.button===2) S.zoom=false; });
 glCanvas.addEventListener('wheel',e=>{e.preventDefault(); if(S.ctrl==='foot'){ if(!(S.wheelT>performance.now())){ S.wheelT=performance.now()+120; cycleWeapon(e.deltaY>0?1:-1); } return; } if(S.ctrl!=='rover') return; camDistT=clamp(camDistT*(1+Math.sign(e.deltaY)*0.12),22,110);},{passive:false});
 
@@ -3788,7 +3803,7 @@ $('gPrev').addEventListener('click',()=>{ if(gIdx>0){ gIdx--; renderGuide(); } }
 $('gNext').addEventListener('click',()=>{ if(gIdx<GUIDE.length-1){ gIdx++; renderGuide(); } });
 $('tutReset').addEventListener('click',()=>{ $('guide').hidden=true; S.paused=false; $('pause').hidden=true; startTraining(); });
 window.addEventListener('keydown',e=>{ if($('guide').hidden) return; if(e.code==='Escape'){ e.stopImmediatePropagation(); closeGuide(); } else if(e.code==='ArrowRight'&&gIdx<GUIDE.length-1){ gIdx++; renderGuide(); } else if(e.code==='ArrowLeft'&&gIdx>0){ gIdx--; renderGuide(); } },true);
-function togglePause(){ if(S.photo) return; if(S.mode!=='inter'&&S.mode!=='wave') return; if(!$('guide').hidden) return; S.paused=!S.paused; $('pause').hidden=!S.paused; if(S.paused) renderPauseRun(); }
+function togglePause(){ renderAimOpts(); if(S.photo) return; if(S.mode!=='inter'&&S.mode!=='wave') return; if(!$('guide').hidden) return; S.paused=!S.paused; $('pause').hidden=!S.paused; if(S.paused) renderPauseRun(); }
 function renderPauseRun(){
   const bits=[]; const L=LV();
   bits.push(S.vs?'Versus':S.training?'Boot Camp':S.daily?'Daily op: '+L.name:S.endless?'Endless: '+L.name:'Level '+(S.lvl+1)+': '+L.name);
@@ -3803,7 +3818,10 @@ function renderAuto(){ const b=$('autoBtn'); if(!b) return; b.classList.toggle('
 function renderSpeed(){ const b=$('speedBtn'); b.innerHTML=OPT.speed+'&times;'; b.classList.toggle('fast',OPT.speed>1); }
 function toggleHelp(){ OPT.help=!OPT.help; saveOpt(); renderHelp(); }
 function renderHelp(){ $('help').hidden=!OPT.help; $('helpBtn').hidden=OPT.help; }
-function renderOpts(){ renderMods(); renderDaily(); renderRank();
+const aimSens=()=>({slow:0.6,normal:1,fast:1.6})[OPT.sens||'normal']||1;
+function renderAimOpts(){ document.querySelectorAll('.sensSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===(OPT.sens||'normal'))); document.querySelectorAll('.invSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.i==='1')===!!OPT.invert)); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.sensSeg button,.invSeg button'); if(!b) return; b.blur(); if(b.dataset.s) OPT.sens=b.dataset.s; if(b.dataset.i) OPT.invert=b.dataset.i==='1'; saveOpt(); renderAimOpts(); });
+function renderOpts(){ renderMods(); renderDaily(); renderRank(); renderAimOpts();
   document.querySelectorAll('#diffSeg button').forEach(b=>b.classList.toggle('on',b.dataset.d===OPT.diff));
   $('diffNote').textContent=DIFFS[OPT.diff].note;
 }
