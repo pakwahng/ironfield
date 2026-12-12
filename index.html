@@ -347,6 +347,8 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
 @media (max-width:720px){ #bossBar{top:auto;bottom:calc(112px + env(safe-area-inset-bottom,0px));width:calc(100vw - 120px);padding:6px 9px} #bossName{font-size:11px} #bossPhase{font-size:10px} }
 #eventTag{margin-top:4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 #eventTag b{color:var(--hostile)}
+#opTag{margin-top:4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+#opTag b{color:var(--signal)}
 @media (max-width:720px){ #eventTag{font-size:9.5px;margin-top:2px} }
 #dailyCard{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;margin:4px 0 14px;padding:12px 14px;border:1px solid rgba(240,178,58,.45);border-radius:8px;background:rgba(240,178,58,.06)}
 #dailyCard .dHead{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px}
@@ -565,6 +567,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <div class="meter"><div class="lbl"><span id="roverName">Rover hull</span><span id="pTxt">100%</span></div><div class="bar"><i id="pBar"></i></div></div>
       <div id="perkTag" hidden></div>
       <div id="eventTag" hidden></div>
+      <div id="opTag" hidden></div>
       <div id="supplyRow"><span id="supply">0</span><span class="lbl">supply</span><span id="income"></span><span id="unitCount"></span></div>
       <div id="status"><span id="statusTxt"></span><div id="waveChips"></div><div id="waveAdvice" hidden></div><button id="launchBtn" hidden>Launch now</button></div>
     </div>
@@ -1146,7 +1149,7 @@ const UNIT_CAP=12, UNIT_CAP_MAX=20;
 function unitCap(){ if(S.sandbox) return 60; return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
 const OUTDEF={name:'Outpost',hp:2200,radius:4.4,barY:9};
-const FOE_NAMES={grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],bomber:['bomber','bombers'],boss:['boss','bosses']};
+const FOE_NAMES={grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],bomber:['bomber','bombers'],boss:['boss','bosses']};
 const FOE_TIPS={
   sapper:['Sappers sighted','They sprint at your structures and blow up. Kill them before they arrive.'],
   warden:['Wardens sighted','Their purple field halves damage to every hostile inside it. Kill the Warden first, or use Tesla Coils.'],
@@ -1313,6 +1316,7 @@ const FOES={
   brute:{hp:300,speed:3.2,dmg:42,rate:1.5,range:1.8,atk:'melee',cleave:3,reward:18,r:1.4,aggro:16,barY:4.1},
   siege:{hp:120,speed:3.6,dmg:32,rate:3.0,range:25,atk:'shell',splash:3.5,reward:14,r:1.3,aggro:34,barY:3.3},
   tyrant:{hp:5500,speed:1.6,dmg:170,rate:2.2,range:5,atk:'melee',cleave:7.5,barrage:4,reward:1500,r:5,aggro:30,barY:15,armour:0.6,big:true},
+  convoy:{hp:420,speed:5.5,dmg:0,rate:99,range:1,atk:'none',reward:0,r:1.6,aggro:0,barY:3.8},
   aegis:{hp:220,speed:0,dmg:0,rate:99,range:1,atk:'none',reward:40,r:1.3,aggro:0,barY:4.2},
   colossus:{hp:4500,speed:1.9,dmg:140,rate:2.4,range:3.8,atk:'melee',cleave:6.5,barrage:4.5,summon:12,reward:500,r:3.8,aggro:28,barY:11,armour:0.7,big:true},
   boss:{big:true,hp:2600,speed:2.4,dmg:95,rate:2,range:2.8,atk:'melee',cleave:5,barrage:6,reward:150,r:2.8,aggro:22,barY:7.5},
@@ -1503,6 +1507,10 @@ function modelFoe(type){
     for(let i=0;i<4;i++){ part(G.cone6,M.foeGlow,0.35,1.4,0.35,-1.5+i,13.6,-1.0,body).castShadow=false; }
     const dome=new THREE.Mesh(new THREE.SphereGeometry(1,24,14),new THREE.MeshBasicMaterial({color:0xff7a4a,transparent:true,opacity:0.18,depthWrite:false,side:THREE.DoubleSide}));
     dome.scale.setScalar(9); dome.position.y=7; dome.visible=false; body.add(dome); body.userData.dome=dome;
+  } else if(type==='convoy'){
+    part(G.box,M.foeDark,2.0,0.9,4.6,0,0.9,0,body); part(G.box,M.foe,1.9,1.4,1.4,0,1.9,-1.55,body); part(G.box,M.foeGlow,1.4,0.18,0.06,0,2.2,-2.27,body).castShadow=false;
+    for(let i=0;i<3;i++) part(G.box,i%2?M.amber:M.sand,1.6,0.9,0.9,0,1.85,0.2+i*1.0,body);
+    for(const [x,z] of [[-1.05,-1.5],[1.05,-1.5],[-1.05,0.4],[1.05,0.4],[-1.05,1.6],[1.05,1.6]]) part(G.cyl,M.hullDark,0.75,0.4,0.75,x,0.4,z,body).rotation.z=Math.PI/2;
   } else if(type==='aegis'){
     const d=part(G.ico,M.foe,1.2,1.6,1.2,0,3.6,0,body); part(G.ico,M.foeGlow,0.6,0.6,0.6,0,3.6,0,body).castShadow=false;
     for(let i=0;i<3;i++){ const a=i/3*TAU; part(G.box,M.foeDark,0.2,0.2,1.6,Math.cos(a)*0.9,3.6,Math.sin(a)*0.9,body).rotation.y=-a; }
@@ -1945,6 +1953,7 @@ const MEDALS=[
   ['tyrant','Tyrant toppled','Defeat the Iron Tyrant on Iron Heart.'],
   ['dailyop','Daily duty','Win a daily op.'],
   ['onduty','On duty','Win daily ops three days running.'],
+  ['sideops','Special operations','Complete five side ops.'],
   ['daredevil','Daredevil','Win a level with three or more modifiers on.'],
   ['combined','Combined arms','Field six different unit types at once.'],
   ['ghost','Ghost','Score 10 kills with a single Commando.'],
@@ -2034,6 +2043,7 @@ function startLevel(i,endless,vs,training){
   setupLevel(i,endless); const L=LV();
   Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0},aiming:false,strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
+  S.op=null; if(opMark){ scene.remove(opMark); opMark=null; } opKey='';
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
   S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
@@ -2137,6 +2147,7 @@ function startWave(early){
   S.spawnInterval=Math.max(0.18,(10+S.wave)/S.queue.length);
   S.spawnT=0;
   const lines=S.spawns.map(sp=>compass(spawnRad(sp))+' toward '+targetName(sp)), evTxt=rollEvent();
+  if(!S.op&&!S.vs&&!S.training&&!S.sandbox&&(S.lvl>=2||S.endless)&&S.wave>=3&&S.wave%4===3) setTimeout(()=>{ if(S.mode==='wave'&&!S.op) startOp(); },4500);
   banner('Wave '+S.wave+(L.endless?'':' of '+L.waves)+(S.event?' \u00b7 '+EVENTS[S.event][0]:''),evTxt+(bc?'Heavy contact. ':'')+lines.join(' \u00b7 '),'hostile');
   sfx('alarm');
   // first sighting of a new hostile type gets a short briefing
@@ -2184,7 +2195,7 @@ function makeFoe(type,x,z,home){
   const hp=Math.round(def.hp*scale*DF().hp*modHp());
   const _n0=enemies.length;
   enemies.push({burrowed:!!def.burrow,cloaked:!!def.burrow,cT:def.carrier||0,type,def,g:mdl.g,body:mdl.body,x,z,px:x,pz:z,vx:0,vz:0,hp,maxHp:hp,cd:rand(0,def.rate),tgt:null,home:home,retarget:0,slowT:0,slowMul:1,flash:0,bob:Math.random()*TAU,dead:false,yaw:0});
-  const ne=enemies[_n0]; if(ne&&!def.big&&type!=='aegis'&&type!=='mite'){
+  const ne=enemies[_n0]; if(ne&&!def.big&&type!=='aegis'&&type!=='mite'&&type!=='convoy'){
     const trait=forceElite==='random'?Object.keys(ELITES)[Math.floor(Math.random()*4)]:forceElite&&ELITES[forceElite]?forceElite:(!S.training&&!S.vs&&!S.sandbox&&(S.lvl>=5||S.endless)&&Math.random()<0.06)?Object.keys(ELITES)[Math.floor(Math.random()*4)]:null;
     if(trait) makeElite(ne,trait); }
 }
@@ -2236,6 +2247,7 @@ function hurtEnemy(e,dmg,pierce,small){
   if(e.shieldOn){ e.flash=0.05; if(!(e.msgT>0)){ e.msgT=1.2; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Shielded: destroy the Aegis drones',COL.hostile); } return; } if(e.burrowed) surface(e); if(small&&e.def.armour) dmg*=e.def.armour; if(e.def.cloak) e.revealT=2.5; if(!pierce&&e.warded>0) dmg*=0.5; e.hp-=dmg; e.flash=0.08; if(e.type==='tyrant'&&e.hp>0) tyrantPhase(e);
   if(e.hp<=0){
     e.dead=true; S.kills++; S.supply+=e.def.reward;
+    if(e.type==='convoy'&&S.op&&S.op.kind==='convoy') opEnd(true);
     if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
     if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
       if(!S.training){ if(curSrc.type==='commando'&&curSrc.kills>=10) award('ghost'); if(curSrc.type==='stinger'&&e.type==='carrier') award('skyguard'); } }
@@ -3687,6 +3699,8 @@ const GUIDE=[
     <h3>Battlefield events</h3>
     <p>From Level 3 on, about one wave in three brings an event. It is named in the wave banner and on the stats panel, and lasts until the wave is held.</p>
     <div class="gwrap"><table class="gtable"><thead><tr><th>Event</th><th>Effect</th></tr></thead><tbody>${Object.values(EVENTS).map(e=>'<tr><td class="nm">'+e[0]+'</td><td>'+e[1]+'</td></tr>').join('')}</tbody></table></div>
+    <h3>Side ops</h3>
+    <p>From Level 3 on, waves 3, 7, 11 and 15 can bring an optional side op, shown in gold on the screen and the sector map. <b>Destroy the convoy</b>: an enemy supply truck crosses the map, stop it before it escapes. <b>Rescue the pilot</b>: get out of the rover and reach the downed pilot on foot within two minutes. You get bonus supply, and a rescued pilot brings a free Gunship.</p>
     <h3>Elites</h3>
     <p>From Level 6 on, and in Endless, about one raider in twenty is an elite with a glowing ring. They pay triple supply. ${Object.values(ELITES).map(x=>'<b>'+x[0]+'</b>: '+x[2]).join(' ')}</p>
     <h3>Modifiers</h3>
@@ -4120,6 +4134,9 @@ function updateEnemies(dt){
     if(e.dead) continue;
     const d=e.def;
     if(e.msgT>0) e.msgT-=dt;
+    if(e.type==='convoy'){ const dx=e.dest.x-e.x, dz=e.dest.z-e.z, L=Math.hypot(dx,dz)||1; const sp=d.speed*(e.slowT>0?e.slowMul:1)*(e.stunT>0?0:1); if(e.slowT>0) e.slowT-=dt; if(e.stunT>0) e.stunT-=dt;
+      e.px=e.x; e.pz=e.z; e.x+=dx/L*sp*dt; e.z+=dz/L*sp*dt; e.walking=true; e.g.position.set(e.x,H(e.x,e.z),e.z); e.g.rotation.y=yawTo(dx,dz);
+      if(L<6){ e.dead=true; scene.remove(e.g); opEnd(false,'The convoy got away.'); } continue; }
     if(e.elite==='regen'&&e.hp<e.maxHp){ e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.04*dt); }
     if(e.eliteRing) e.eliteRing.rotation.y+=dt*2;
     if(S.sbFreeze&&S.sandbox){ e.walking=false; continue; }
@@ -4232,7 +4249,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*1.0*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
@@ -4334,6 +4351,46 @@ function renderWeapBar(){
   el.innerHTML=FOOT_WEAPONS.map((w,i)=>'<button type="button" class="wslot'+(w.id===cmd.weap?' on':'')+(w.ammo&&!cmd.ammo[w.id]?' empty':'')+'" data-w="'+w.id+'" title="'+w.desc+'">'+(isTouch?'':'<kbd>'+(i+1)+'</kbd>')+'<b>'+w.name+'</b>'+(w.ammo?'<span>'+cmd.ammo[w.id]+' / '+w.ammo+'</span>':'<span>&infin;</span>')+'</button>').join('');
   el.querySelectorAll('.wslot').forEach(b=>b.addEventListener('click',e=>{ e.currentTarget.blur(); setWeapon(b.dataset.w); }));
 }
+// Side ops: optional missions on some waves. Destroy a convoy, or rescue a downed pilot on foot.
+let opMark=null;
+function startOp(){
+  const kind=Math.random()<0.5?'convoy':'pilot';
+  if(kind==='convoy'){
+    const a=Math.random()*TAU, b=a+Math.PI+rand(-0.5,0.5), R=MAP-14;
+    makeFoe('convoy',Math.sin(a)*R,-Math.cos(a)*R,sites[0]); const e=enemies[enemies.length-1]; e.dest={x:Math.sin(b)*R,z:-Math.cos(b)*R};
+    S.op={kind,e,reward:250+S.wave*25};
+    banner('Side op: stop the convoy','An enemy supply convoy is crossing the map. Destroy it before it escapes for +'+S.op.reward+' supply.','');
+  } else {
+    let x,z,tries=0; do{ const a=Math.random()*TAU, r=rand(60,150); x=clamp(hq.x+Math.sin(a)*r,-MAP+20,MAP-20); z=clamp(hq.z-Math.cos(a)*r,-MAP+20,MAP-20); tries++; } while(tries<20&&structures.some(st=>Math.hypot(st.x-x,st.z-z)<12));
+    S.op={kind,x,z,t:120,hold:0,reward:200+S.wave*20};
+    const g=new THREE.Group(); const beam=new THREE.Mesh(G.cyl,new THREE.MeshBasicMaterial({color:0xf0b23a,transparent:true,opacity:0.3,depthWrite:false})); beam.scale.set(1.2,60,1.2); beam.position.y=30; g.add(beam);
+    const pod=new THREE.Mesh(G.box,M.hull); pod.scale.set(1.6,0.8,2.4); pod.position.y=0.4; pod.rotation.z=0.3; g.add(pod); const chute=new THREE.Mesh(G.ico,M.amber); chute.scale.set(1.6,0.4,1.6); chute.position.set(1.8,0.25,0.6); g.add(chute);
+    g.position.set(x,H(x,z),z); scene.add(g); opMark=g;
+    for(let i=0;i<4;i++){ const a=Math.random()*TAU; makeFoe(i%2?'runner':'grunt',x+Math.cos(a)*30,z+Math.sin(a)*30,sites[0]); }
+    banner('Side op: rescue the pilot','A pilot went down '+Math.round(Math.hypot(x-hq.x,z-hq.z))+' m '+compass(Math.atan2(x-hq.x,-(z-hq.z)))+' of the HQ. Get out of the rover and reach them on foot within 2 minutes.','');
+  }
+  sfx('alarm'); showOpTag();
+}
+function opEnd(ok,why){
+  const op=S.op; if(!op) return; S.op=null; if(opMark){ scene.remove(opMark); opMark=null; }
+  if(ok){ S.supply+=op.reward; PROG.ops=(PROG.ops||0)+1; saveProg(); if(PROG.ops>=5) award('sideops');
+    let extra=''; if(op.kind==='pilot'){ if(units.length<unitCap()){ addUnit('gunship',hq.x+8,hq.z+8); extra=' The pilot brought a Gunship.'; } cmd.hp=cmd.maxHp; }
+    banner('Side op complete','+'+op.reward+' supply.'+extra,'good'); sfx('clear'); }
+  else banner('Side op failed',why||'',''); showOpTag();
+}
+function updateOps(dt){
+  const op=S.op; if(!op) return;
+  if(op.kind==='convoy'){ if(!op.e||op.e.dead&&S.op) { if(S.op) opEnd(false,'The convoy got away.'); } }
+  else { op.t-=dt; if(opMark){ opMark.children[0].material.opacity=0.22+0.12*Math.sin(S.time*4); }
+    const near=S.ctrl==='foot'&&cmd.alive&&Math.hypot(cmd.x-op.x,cmd.z-op.z)<4.5;
+    if(near){ op.hold+=dt; if(op.hold>=1.5) opEnd(true); } else op.hold=0;
+    if(S.ctrl==='rover'&&player.alive&&Math.hypot(player.x-op.x,player.z-op.z)<12&&!(S.opHintT>S.time)){ S.opHintT=S.time+5; floatText(op.x,H(op.x,op.z)+4,op.z,'Get out (Enter) and walk to the pilot',COL.signal); }
+    if(op.t<=0) opEnd(false,'The pilot was captured.'); }
+  showOpTag();
+}
+let opKey='';
+function showOpTag(){ const t=$('opTag'); if(!t) return; const op=S.op; const k=op?op.kind+'|'+Math.ceil(op.t||0):''; if(k===opKey) return; opKey=k; t.hidden=!op; if(!op) return;
+  t.innerHTML='Side op &middot; <b>'+(op.kind==='convoy'?'Destroy the convoy':'Rescue the pilot '+Math.floor(op.t/60)+':'+String(Math.ceil(op.t)%60).padStart(2,'0'))+'</b>'; }
 let hitT=0;
 function markHit(t){ if(!t) return; const el=$('hitMark'); if(!el) return; const kill=t.dead||t.hp<=0; el.className=kill?'kill':'hit'; void el.offsetWidth; el.classList.add('show'); clearTimeout(hitT); hitT=setTimeout(()=>el.classList.remove('show'),kill?380:160); if(kill) sfx('pickup'); }
 function showDamageDir(){
@@ -4562,9 +4619,10 @@ function drawSiteMarkers(){
   const cy=Math.cos(camYaw), sy=Math.sin(camYaw);
   octx.font='600 12px "Chakra Petch", system-ui, sans-serif'; octx.textAlign='center'; octx.lineWidth=3; octx.strokeStyle='rgba(10,14,18,.85)';
   const marks=sites.filter(s=>s.alive).map(s=>({x:s.x,z:s.z,y:s.def.barY+3,name:s.name,short:s.name.replace('Command ',''),hit:s.lastHit<3,foe:false}));
+  if(S.op){ const o=S.op.kind==='convoy'?S.op.e:S.op; if(o&&!o.dead) marks.push({x:o.x,z:o.z,y:S.op.kind==='convoy'?6:5,name:S.op.kind==='convoy'?'Convoy':'Downed pilot',short:S.op.kind==='convoy'?'Convoy':'Pilot',hit:false,foe:false,op:true}); }
   if(foeCore&&!foeCore.dead) marks.push({x:foeCore.x,z:foeCore.z,y:foeCore.def.barY+3,name:'Enemy HQ'+(shielded()?' · shielded':''),short:'Enemy HQ',hit:false,foe:true});
   for(const m of marks){
-    const col=m.foe?'#ff8a6a':m.hit?'#e3623f':'#cfe9e4';
+    const col=m.op?'#f0b23a':m.foe?'#ff8a6a':m.hit?'#e3623f':'#cfe9e4';
     const p=proj(m.x,H(m.x,m.z)+m.y,m.z);
     const dist=Math.round(Math.hypot(m.x-player.x,m.z-player.z));
     if(p&&p.x>0&&p.x<W&&p.y>0&&p.y<Hh){
@@ -4630,7 +4688,7 @@ function drawMinimap(){
     c.beginPath(); if(s.isHQ){ c.rect(x-r,z-r,r*2,r*2); } else { c.moveTo(x,z-r); c.lineTo(x+r,z); c.lineTo(x,z+r); c.lineTo(x-r,z); c.closePath(); } c.fill();
     c.strokeStyle='#1b232c'; c.lineWidth=2; c.stroke();
   }
-  for(const e of enemies){ if(e.cloaked) continue; const r=e.type==='tyrant'?10:e.type==='aegis'?4:e.type==='colossus'?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; c.fillStyle=e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
+  for(const e of enemies){ if(e.cloaked) continue; const r=e.type==='tyrant'?10:e.type==='aegis'?4:e.type==='colossus'?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; c.fillStyle=e.type==='convoy'?'#f0b23a':e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
   for(const u of units){ const hit=u.lastHit<1.5&&Math.sin(S.time*14)>0; c.fillStyle=hit?'#e3623f':selUnits.includes(u)?'#ffffff':'#5fd1c1'; c.beginPath(); c.arc(X(u.x),Z(u.z),u.type==='tank'?4.5:3.5,0,TAU); c.fill(); if(u.lastHit<1.5){ c.strokeStyle='rgba(227,98,63,.7)'; c.lineWidth=1.2; c.beginPath(); c.arc(X(u.x),Z(u.z),6+((S.time*8)%4),0,TAU); c.stroke(); } }
   if(player.alive){
     const px=X(player.x), pz=Z(player.z);
@@ -4638,6 +4696,7 @@ function drawMinimap(){
     c.save(); c.translate(px,pz); c.rotate(-camYaw); c.fillStyle='rgba(255,255,255,.12)'; c.beginPath(); c.moveTo(0,0); c.lineTo(-40,-70); c.lineTo(40,-70); c.closePath(); c.fill(); c.restore();
     c.save(); c.translate(px,pz); c.rotate(-player.yaw); c.fillStyle=S.ctrl==='rover'?'#ffffff':'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(0,-9); c.lineTo(6,7); c.lineTo(-6,7); c.closePath(); c.fill(); c.restore();
   }
+  if(S.op&&S.op.kind==='pilot'){ const qx=X(S.op.x), qz=Z(S.op.z); c.strokeStyle='#f0b23a'; c.lineWidth=2.5; c.beginPath(); c.moveTo(qx-5,qz); c.lineTo(qx+5,qz); c.moveTo(qx,qz-5); c.lineTo(qx,qz+5); c.stroke(); }
   if(S.ctrl&&S.ctrl!=='rover'){ const cp=ctrlPos(); if(cp){ const qx=X(cp.x), qz=Z(cp.z);
     c.save(); c.translate(qx,qz); c.rotate(-aim.y); c.fillStyle='rgba(240,178,58,.18)'; c.beginPath(); c.moveTo(0,0); c.lineTo(-30,-60); c.lineTo(30,-60); c.closePath(); c.fill(); c.restore();
     c.fillStyle='#f0b23a'; c.strokeStyle='#141a21'; c.lineWidth=2; c.beginPath(); c.arc(qx,qz,S.ctrl==='foot'?4:6,0,TAU); c.fill(); c.stroke(); } }
