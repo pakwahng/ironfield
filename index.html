@@ -695,6 +695,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
           <li><b>Sandbox</b>: any map, everything unlocked, spawn any hostile, change the sky and weather, save layouts.</li>
           <li><b>Side ops</b>: destroy convoys and gun nests, rescue downed pilots for bonus supply.</li>
           <li><b>Commander rank</b>: earn XP every battle and unlock new paint in the <b>Garage</b>.</li>
+          <li>On foot: a <b>Designator</b> (6) that calls artillery where you aim, and a <b>Repair torch</b> (7) for your towers and vehicles.</li>
           <li><b>Landmines</b> (Shift+4) to trap the path, and enemy <b>drop pods</b> that crash down near your sites from Level 7.</li>
           <li><b>Elites</b> with glowing rings, <b>squad specials</b> (the ` key), and the <b>Iron Tyrant</b> on the last level.</li>
         </ul></details>
@@ -2999,7 +3000,7 @@ window.addEventListener('keydown',e=>{
   if(S.ctrl==='foot'&&k==='Space'){ e.preventDefault(); if(!(cmd.jy>0)){ cmd.vy=8.2; cmd.jy=0.01; sfx('order',cmd.x,cmd.z); } return; }
   if(S.ctrl!=='rover'&&k==='KeyG'){ rallyToCommander(); return; }
   if(S.ctrl==='foot'&&k==='KeyB'){ callQuad(); return; }
-  if(S.ctrl==='foot'){ if(/^Digit[1-5]$/.test(k)){ setWeapon(FOOT_WEAPONS[+k.slice(5)-1].id); return; } if(k==='KeyQ'){ cycleWeapon(1); return; } }
+  if(S.ctrl==='foot'){ if(/^Digit[1-7]$/.test(k)){ setWeapon(FOOT_WEAPONS[+k.slice(5)-1].id); return; } if(k==='KeyQ'){ cycleWeapon(1); return; } }
   if(S.ctrl!=='rover'&&!['Escape','KeyP','KeyM','KeyF','KeyH','Space'].includes(k)) return;
   if(S.perkOpen&&/^Digit[123]$/.test(k)){ const c=document.querySelectorAll('.pkCard')[+k.slice(5)-1]; if(c){ c.click(); e.preventDefault(); return; } }
   if(e.shiftKey&&k in SHIFT_IDX){const i=SHIFT_IDX[k]; if(ORDER[i]) setBuild(S.build===ORDER[i]?null:ORDER[i]);}
@@ -3749,7 +3750,7 @@ const GUIDE=[
     <h2>Leave the rover</h2>
     <p>Press ${kb('Enter')} (or <b>Get out</b>) and your commander climbs out to fight in first person. The rover stays parked and keeps shooting, but it is your command vehicle: <b>building, squad orders and abilities only work from inside it</b>.</p>
     <ul><li><b>Look and shoot</b>: click the battlefield to aim with the mouse, then click to fire. ${kb('W')}${kb('A')}${kb('S')}${kb('D')} move, ${kb('Shift')} runs, ${kb('Space')} jumps, high enough to clear a barricade. On touch, drag to look and hold <b>Fire</b>.</li>
-      <li><b>Weapons</b>: press ${kb('1')} to ${kb('5')}, ${kb('Q')} or roll the mouse wheel to switch (on touch, tap <b>Weapon</b> or a slot). ${FOOT_WEAPONS.map(w=>'<b>'+w.name+'</b>: '+w.desc).join(' ')} Rockets and grenades refill slowly, and fully from any supply crate, which also heals you. A white X on the crosshair means a hit, a red one a kill, and a red arc shows where damage is coming from.</li>
+      <li><b>Weapons</b>: press ${kb('1')} to ${kb('7')}, ${kb('Q')} or roll the mouse wheel to switch (on touch, tap <b>Weapon</b> or a slot). ${FOOT_WEAPONS.map(w=>'<b>'+w.name+'</b>: '+w.desc).join(' ')} Rockets and grenades refill slowly, and fully from any supply crate, which also heals you. A white X on the crosshair means a hit, a red one a kill, and a red arc shows where damage is coming from.</li>
       <li><b>Quad bike</b>: press ${kb('B')} on foot (or <b>Bike</b> on touch) to call in a fast quad bike with a light gun and jump straight on. One at a time; if it is wrecked, a new one is ready in 15 s. Quick kills of your own in a row show a streak and earn bonus XP.</li>
       <li><b>Squads</b>: press ${kb('G')} on foot to call every squad to follow you, and again to have them hold. Squads set to follow escort whatever you are in or on.</li>
       <li><b>Get in</b>: walk up to a Titan Tank, Strider Mech, Spear Hovertank, Jammer Truck, Gunship or Scout Drone and press ${kb('Enter')} or ${kb('E')} to drive it. Walk up to a Sentry Gun, Mortar Pit, Rail Cannon, Flak Battery, Tesla Coil or Missile Silo to man it. Manned weapons reach further and hit a quarter harder.</li>
@@ -4361,7 +4362,7 @@ function setFpsView(on){
   fireHold=false;
 }
 function placeCmdBeside(o){ const r=(o.radius||2)+2.2, a=aim.y+Math.PI/2; cmd.x=clamp(o.x+Math.cos(a)*r,-MAP,MAP); cmd.z=clamp(o.z-Math.sin(a)*r,-MAP,MAP); }
-function resetWeapons(){ cmd.weap='rifle'; cmd.ammo={rocket:6,grenade:4}; cmd.refillT={rocket:0,grenade:0}; weapKey=''; }
+function resetWeapons(){ cmd.desCd=0; cmd.weap='rifle'; cmd.ammo={rocket:6,grenade:4}; cmd.refillT={rocket:0,grenade:0}; weapKey=''; }
 function leaveRover(){
   if(S.training){ banner('Stay in the rover','Boot Camp keeps you in the rover.',''); return; }
   if(!player.alive) return;
@@ -4413,6 +4414,8 @@ const FOOT_WEAPONS=[
   {id:'rocket',name:'Rockets',rate:1.4,range:90,ammo:6,refill:7,splash:4,desc:'Explodes on impact. Hits air too.'},
   {id:'grenade',name:'Grenades',rate:0.9,range:32,ammo:4,refill:9,splash:5,desc:'Lobbed in an arc, big blast.'},
   {id:'marksman',name:'Marksman',rate:1.3,range:140,desc:'Long shot that ignores armour. Right-click to zoom.'},
+  {id:'designator',name:'Designator',rate:0.4,range:160,recharge:40,desc:'Marks a spot for a six-shell artillery strike. 40 s recharge.'},
+  {id:'torch',name:'Repair torch',rate:0.1,range:9,desc:'Hold fire on your towers, vehicles, outposts or the rover to repair them.'},
 ];
 const FW=id=>FOOT_WEAPONS.find(w=>w.id===id);
 cmd.weap='rifle'; cmd.ammo={rocket:6,grenade:4}; cmd.refillT={rocket:0,grenade:0};
@@ -4424,8 +4427,8 @@ function setWeapon(id){
 function cycleWeapon(dir){ const i=FOOT_WEAPONS.findIndex(w=>w.id===cmd.weap); setWeapon(FOOT_WEAPONS[(i+dir+FOOT_WEAPONS.length)%FOOT_WEAPONS.length].id); }
 function renderWeapBar(){
   const el=$('weapBar'); if(!el) return; const on=S.ctrl==='foot'; el.hidden=!on; if(!on) return;
-  const key=cmd.weap+'|'+cmd.ammo.rocket+'|'+cmd.ammo.grenade; if(key===weapKey) return; weapKey=key;
-  el.innerHTML=FOOT_WEAPONS.map((w,i)=>'<button type="button" class="wslot'+(w.id===cmd.weap?' on':'')+(w.ammo&&!cmd.ammo[w.id]?' empty':'')+'" data-w="'+w.id+'" title="'+w.desc+'">'+(isTouch?'':'<kbd>'+(i+1)+'</kbd>')+'<b>'+w.name+'</b>'+(w.ammo?'<span>'+cmd.ammo[w.id]+' / '+w.ammo+'</span>':'<span>&infin;</span>')+'</button>').join('');
+  const dcd=Math.max(0,Math.ceil((cmd.desCd||0)-S.time)), key=cmd.weap+'|'+cmd.ammo.rocket+'|'+cmd.ammo.grenade+'|'+dcd; if(key===weapKey) return; weapKey=key;
+  el.innerHTML=FOOT_WEAPONS.map((w,i)=>'<button type="button" class="wslot'+(w.id===cmd.weap?' on':'')+(w.ammo&&!cmd.ammo[w.id]?' empty':'')+'" data-w="'+w.id+'" title="'+w.desc+'">'+(isTouch?'':'<kbd>'+(i+1)+'</kbd>')+'<b>'+w.name+'</b>'+(w.ammo?'<span>'+cmd.ammo[w.id]+' / '+w.ammo+'</span>':w.recharge?'<span>'+(dcd?dcd+' s':'Ready')+'</span>':w.id==='torch'?'<span>Repairs</span>':'<span>&infin;</span>')+'</button>').join('');
   el.querySelectorAll('.wslot').forEach(b=>b.addEventListener('click',e=>{ e.currentTarget.blur(); setWeapon(b.dataset.w); }));
 }
 // Side ops: optional missions on some waves. Destroy a convoy, or rescue a downed pilot on foot.
@@ -4537,6 +4540,25 @@ function footFire(){
     if(w.id==='rocket'){ fireShell(mz.x,mz.y,mz.z,tx,tz,0.25+dd*0.012,0.6,'ally',{dmg:(70+mk*22)*arm,splash:w.splash,src:player,air:true}); tracer(mz.x,mz.y,mz.z,mz.x+dir.x*4,mz.y+dir.y*4,mz.z+dir.z*4,0xffb060); sfx('thump',cmd.x,cmd.z); }
     else { fireShell(mz.x,mz.y,mz.z,tx,tz,0.55+dd*0.03,4+dd*0.25,'ally',{dmg:(60+mk*20)*arm,splash:w.splash,src:player}); sfx('order',cmd.x,cmd.z); }
     renderWeapBar(); }
+  else if(w.id==='designator'){
+    if((cmd.desCd||0)>S.time){ cmd.mcd=0.4; sfx('deny'); if(!(S.ctrlHintT>S.time)){ S.ctrlHintT=S.time+1.5; floatText(cmd.x,H(cmd.x,cmd.z)+2.4,cmd.z,'Artillery ready in '+Math.ceil(cmd.desCd-S.time)+' s',COL.signal); } return; }
+    const h=castAim(eye,dir,w.range); const g=h.t?{x:h.t.x,z:h.t.z}:h.ground?{x:h.ground.x,z:h.ground.z}:null;
+    if(!g){ cmd.mcd=0.3; sfx('deny'); floatText(cmd.x,H(cmd.x,cmd.z)+2.4,cmd.z,'Aim at the ground',COL.signal); return; }
+    cmd.desCd=S.time+w.recharge; tracer(mz.x,mz.y,mz.z,g.x,H(g.x,g.z)+0.3,g.z,0xff3030);
+    const ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xff3a2a,transparent:true,opacity:0.75,depthWrite:false,side:THREE.DoubleSide})); ring.scale.setScalar(5); ring.position.set(g.x,H(g.x,g.z)+0.35,g.z); scene.add(ring);
+    sfx('order',cmd.x,cmd.z); floatText(g.x,H(g.x,g.z)+3,g.z,'Artillery inbound',0xff6a4a);
+    const dmg=(90+mk*25)*arm;
+    setTimeout(()=>{ scene.remove(ring); if(S.mode!=='inter'&&S.mode!=='wave') return; for(let k=0;k<6;k++){ const tx=g.x+rand(-5,5), tz=g.z+rand(-5,5); fireShell(tx+rand(-20,20),H(tx,tz)+70,tz+rand(-20,20),tx,tz,0.9+k*0.15,0,'ally',{dmg,splash:5,src:player,air:true}); } sfx('thump',g.x,g.z); },2200);
+    renderWeapBar(); }
+  else if(w.id==='torch'){
+    let best=null,bd=1e9; const pick=(o,r)=>{ const vx=o.x-eye.x, vz=o.z-eye.z, along=vx*dir.x+vz*dir.z; if(along<0||along>w.range+r) return; const px=vx-dir.x*along, pz=vz-dir.z*along; if(Math.hypot(px,pz)<r+0.8&&along<bd){ bd=along; best=o; } };
+    for(const st of structures) if(st.alive&&st.type!=='mine'&&st.hp<st.maxHp) pick(st,st.radius||2);
+    for(const u of units) if(u.alive&&u.hp<u.maxHp) pick(u,u.radius||1);
+    if(player.alive&&player.hp<player.maxHp) pick(player,player.radius);
+    if(!best){ if(!(S.ctrlHintT>S.time)){ S.ctrlHintT=S.time+1.5; floatText(cmd.x,H(cmd.x,cmd.z)+2.4,cmd.z,'Aim at something damaged of yours',COL.signal); } return; }
+    const amt=(4+mk)*1; best.hp=Math.min(best.maxHp,best.hp+amt); const by=H(best.x,best.z)+(best.def&&best.def.barY?best.def.barY*0.45:1.2);
+    tracer(mz.x,mz.y,mz.z,best.x+rand(-0.4,0.4),by,best.z+rand(-0.4,0.4),0x7dffa0); if(Math.random()<0.25) boom(best.x,by,best.z,0.8,0x7dffa0,0.12);
+    if(Math.random()<0.3) sfx('zap',cmd.x,cmd.z); }
   else if(w.id==='marksman'){ const h=castAim(eye,dir,w.range); for(let k=0;k<2;k++) tracer(mz.x,mz.y+k*0.03,mz.z,h.end.x,h.end.y,h.end.z,0xffffff);
     if(h.t){ hurtHostile(h.t,(55+mk*25)*arm); markHit(h.t); } boom(h.end.x,h.end.y,h.end.z,1.2,0xe8f6ff,0.2); sfx('rail',cmd.x,cmd.z); addShake(0.05,cmd.x,cmd.z); }
   curSrc=null;
@@ -4641,6 +4663,8 @@ function makeGunVM(){
   h=grp('shotgun'); q(h,G.box,M.hullDark,0.12,0.12,0.5,0,0,0); for(const sx of [-0.03,0.03]) q(h,G.box,M.steel,0.05,0.05,0.42,sx,0.03,-0.38); q(h,G.box,M.sand,0.1,0.06,0.2,0,-0.06,-0.2); q(h,G.box,M.hull,0.08,0.15,0.08,0,-0.1,0.1);
   h=grp('rocket'); { const t=q(h,G.cyl,M.hull,0.16,0.85,0.16,0,0.03,-0.15); t.rotation.x=Math.PI/2; const n=q(h,G.cyl,M.amber,0.17,0.08,0.17,0,0.03,-0.58); n.rotation.x=Math.PI/2; } q(h,G.box,M.hullDark,0.06,0.15,0.08,0,-0.12,0.02); q(h,G.box,M.ally,0.04,0.06,0.12,0.09,0.1,-0.05);
   h=grp('grenade'); q(h,G.ico,M.hullDark,0.12,0.13,0.12,0,0,-0.12); q(h,G.box,M.steel,0.03,0.05,0.03,0,0.13,-0.12); q(h,G.box,M.ally,0.13,0.02,0.13,0,0,-0.12); q(h,G.box,M.hull,0.09,0.09,0.2,-0.02,-0.12,0.05);
+  h=grp('designator'); q(h,G.box,M.hullDark,0.14,0.12,0.34,0,0,-0.1); q(h,G.box,M.steel,0.05,0.05,0.12,0,0.02,-0.32); { const l=q(h,G.ico,M.foeGlow,0.04,0.04,0.04,0,0.02,-0.39); } q(h,G.box,M.hull,0.07,0.14,0.07,0,-0.11,0.04); q(h,G.box,M.ally,0.15,0.02,0.1,0,0.07,-0.08);
+  h=grp('torch'); { const n=q(h,G.cyl,M.steel,0.045,0.3,0.045,0,0.01,-0.46); n.rotation.x=Math.PI/2; } q(h,G.box,M.amber,0.08,0.1,0.2,0,-0.01,-0.22); q(h,G.ico,M.ally,0.04,0.04,0.04,0,0.01,-0.62); q(h,G.box,M.hull,0.06,0.12,0.06,0,-0.1,-0.1);
   h=grp('marksman'); q(h,G.box,M.hullDark,0.08,0.1,0.7,0,0,-0.05); q(h,G.box,M.steel,0.03,0.03,0.5,0,0.02,-0.62); { const sc=q(h,G.cyl,M.steel,0.06,0.28,0.06,0,0.1,-0.1); sc.rotation.x=Math.PI/2; } q(h,G.box,M.ally,0.02,0.02,0.02,0,0.1,-0.25); q(h,G.box,M.hull,0.07,0.15,0.08,0,-0.1,0.12);
   g.userData.vm=vm;
   g.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.renderOrder=10; } });
