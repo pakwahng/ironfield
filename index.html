@@ -310,6 +310,8 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .sw{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:5px 12px 5px 5px;font-family:var(--display);font-size:12.5px}
 .sw i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.35)}
+.sw em{font-style:normal;color:var(--mute);font-size:11px}
+.sw.locked{opacity:.5;cursor:not-allowed}
 .sw.on{border-color:var(--signal);box-shadow:0 0 0 1px var(--signal) inset}
 #sandbox .sheet>p{color:var(--mute);max-width:640px}
 .sbRow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:14px 0}
@@ -350,6 +352,12 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
 #opTag{margin-top:4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 #opTag b{color:var(--signal)}
 @media (max-width:720px){ #eventTag{font-size:9.5px;margin-top:2px} }
+#rankCard{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;margin:4px 0 10px;font-size:12.5px;color:var(--mute)}
+#rankCard>div:first-child{display:grid}
+#rankCard b{font-family:var(--display);font-size:16px;color:var(--fg)}
+.rkBar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+.rkBar i{display:block;height:100%;background:linear-gradient(90deg,var(--ally),var(--signal))}
+@media (max-width:560px){ #rankCard{grid-template-columns:1fr} }
 #dailyCard{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;margin:4px 0 14px;padding:12px 14px;border:1px solid rgba(240,178,58,.45);border-radius:8px;background:rgba(240,178,58,.06)}
 #dailyCard .dHead{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px}
 #dailyCard .eyebrow{color:var(--signal)}
@@ -639,7 +647,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
   <div id="garage" class="screen" hidden>
     <div class="sheet">
       <div class="gtop"><div><div class="eyebrow">Paint shop</div><h1>Gar<span>age</span></h1></div><button class="go" id="garageClose" type="button">Done</button></div>
-      <p class="garNote">Pick the paint for your rover, tanks, squads and towers. The battlefield behind updates as you choose.</p>
+      <p class="garNote">Pick the paint for your rover, tanks, squads and towers. The battlefield behind updates as you choose. Climb the commander ranks to unlock more.</p>
       <div class="sbRow"><span class="lbl">Hull</span><div class="swatches" id="swHull"></div></div>
       <div class="sbRow"><span class="lbl">Stripes and glow</span><div class="swatches" id="swAcc"></div></div>
     </div>
@@ -672,6 +680,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
       <p class="credit">Made by <b>Lachie</b> and <b>Pak</b></p>
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="garageBtn" type="button">Garage</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
+      <div id="rankCard"></div>
       <div id="dailyCard"></div>
       <div class="levels" id="levels"></div>
       <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button></span><span id="diffNote"></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
@@ -1181,8 +1190,8 @@ const MODS=[
   ['glass','Glass rover','Your rover has half its hull.'],
 ];
 // Garage: paint for your rover, vehicles, towers and squads.
-const PAINT_HULL={sand:['Desert sand',0xd2c9ab],grey:['Battle grey',0x9aa3a8],olive:['Olive drab',0x8f9868],navy:['Navy',0x6a7f9e],snow:['Arctic white',0xe8ecee],rust:['Rust',0xb07a55]};
-const PAINT_ACC={teal:['Teal',0x5fd1c1],blue:['Sky blue',0x5fa8ff],lime:['Lime',0x9be35a],gold:['Gold',0xf0c03a],pink:['Pink',0xff8ad8],purple:['Purple',0xb58cff]};
+const PAINT_HULL={sand:['Desert sand',0xd2c9ab],grey:['Battle grey',0x9aa3a8],olive:['Olive drab',0x8f9868],navy:['Navy',0x6a7f9e],snow:['Arctic white',0xe8ecee],rust:['Rust',0xb07a55],black:['Night black',0x3a3f46,4],teal:['Deep teal',0x3f7f7a,7],gold:['Gold plate',0xd9b44a,10],chrome:['Chrome',0xdfe6ee,15]};
+const PAINT_ACC={teal:['Teal',0x5fd1c1],blue:['Sky blue',0x5fa8ff],lime:['Lime',0x9be35a],gold:['Gold',0xf0c03a],pink:['Pink',0xff8ad8],purple:['Purple',0xb58cff],white:['Bright white',0xffffff,3],ice:['Ice',0xbff4ff,6],royal:['Royal violet',0x7a5cff,9],ember:['Ember',0xff9a3c,12]};
 OPT.paint=Object.assign({hull:'sand',acc:'teal'},OPT.paint||{}); if(!PAINT_HULL[OPT.paint.hull]) OPT.paint.hull='sand'; if(!PAINT_ACC[OPT.paint.acc]) OPT.paint.acc='teal';
 function applyPaint(){ if(typeof M==='undefined') return; M.hull.color.setHex(PAINT_HULL[OPT.paint.hull][1]); const a=PAINT_ACC[OPT.paint.acc][1]; M.ally.color.setHex(a); M.ally.emissive.setHex(a); }
 if(!Array.isArray(OPT.mods)) OPT.mods=[]; OPT.mods=OPT.mods.filter(m=>MODS.some(x=>x[0]===m));
@@ -1954,6 +1963,8 @@ const MEDALS=[
   ['dailyop','Daily duty','Win a daily op.'],
   ['onduty','On duty','Win daily ops three days running.'],
   ['sideops','Special operations','Complete five side ops.'],
+  ['sergeant','Sergeant','Reach commander rank 5.'],
+  ['general','General','Reach the top commander rank.'],
   ['daredevil','Daredevil','Win a level with three or more modifiers on.'],
   ['combined','Combined arms','Field six different unit types at once.'],
   ['ghost','Ghost','Score 10 kills with a single Commando.'],
@@ -2045,6 +2056,7 @@ function startLevel(i,endless,vs,training){
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
   S.op=null; if(opMark){ scene.remove(opMark); opMark=null; } opKey='';
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
+  S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
   S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   RT=roverTier(); BUILD_R=RT.reach; applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
@@ -2163,7 +2175,7 @@ function waveCleared(){
     if(S.wave>=10) award('holdout'); if(S.wave>=20) award('ironwill');
     if(foeCore&&foeCore.dead&&S.rebuildAt&&S.wave>=S.rebuildAt){ clearFoeBase(); S.rebuilds++; buildFoeBase(S.lvl,1+0.5*S.rebuilds); S.rebuildAt=0; banner('Enemy HQ rebuilt','It is back, '+Math.round(50*S.rebuilds)+'% tougher than before.','hostile'); return; }
   }
-  const bonus=Math.round((40+S.wave*10)*modSup()); S.supply+=bonus;
+  const bonus=Math.round((40+S.wave*10)*modSup()); S.supply+=bonus; gainXP(10); saveProg();
   S.mode='inter'; S.inter=Math.max(22,30-S.wave*0.5)*(hasMod('blitz')?0.5:1); S.interT=0;
   S.nextSpawns=pickSpawns();
   saveGame();
@@ -2246,7 +2258,7 @@ function hurtEnemy(e,dmg,pierce,small){
   if(e.dead) return;
   if(e.shieldOn){ e.flash=0.05; if(!(e.msgT>0)){ e.msgT=1.2; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Shielded: destroy the Aegis drones',COL.hostile); } return; } if(e.burrowed) surface(e); if(small&&e.def.armour) dmg*=e.def.armour; if(e.def.cloak) e.revealT=2.5; if(!pierce&&e.warded>0) dmg*=0.5; e.hp-=dmg; e.flash=0.08; if(e.type==='tyrant'&&e.hp>0) tyrantPhase(e);
   if(e.hp<=0){
-    e.dead=true; S.kills++; S.supply+=e.def.reward;
+    e.dead=true; S.kills++; S.supply+=e.def.reward; gainXP(e.def.big?60:e.elite?4:1);
     if(e.type==='convoy'&&S.op&&S.op.kind==='convoy') opEnd(true);
     if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
     if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
@@ -2336,6 +2348,19 @@ function gameOver(why){
   $('oWave').textContent=Math.max(0,S.wave-1); $('oKills').textContent=S.kills; $('oBuilt').textContent=S.built; $('oTime').textContent=fmtTime(S.time);
   setTimeout(()=>{ if(S.mode==='over'){ $('over').hidden=false; $('hud').hidden=true; } },1400);
 }
+// Commander rank: XP from battles, kept across runs. Promotions unlock paint in the Garage.
+const RANKS=['Recruit','Private','Lance Corporal','Corporal','Sergeant','Staff Sergeant','Warrant Officer','Lieutenant','Captain','Major','Lieutenant Colonel','Colonel','Brigadier','Major General','General'];
+const xpFor=r=>200*(r-1)*r/2;
+function rankOf(xp){ let r=1; while(r<RANKS.length&&xp>=xpFor(r+1)) r++; return r; }
+function gainXP(n){
+  if(S.sandbox||S.training||S.vs||!n) return; PROG.xp=PROG.xp||0; const r0=rankOf(PROG.xp); PROG.xp+=Math.round(n); S.xpRun=(S.xpRun||0)+Math.round(n);
+  const r1=rankOf(PROG.xp); if(r1>r0){ saveProg(); setTimeout(()=>banner('Promoted: '+RANKS[r1-1],'Commander rank '+r1+'.'+(unlocksAt(r1).length?' New paint in the Garage: '+unlocksAt(r1).join(', ')+'.':''),'good'),900); sfx('clear'); if(r1>=5) award('sergeant'); if(r1>=RANKS.length) award('general'); }
+}
+function unlocksAt(r){ const out=[]; for(const k in PAINT_HULL) if(PAINT_HULL[k][2]===r) out.push(PAINT_HULL[k][0]); for(const k in PAINT_ACC) if(PAINT_ACC[k][2]===r) out.push(PAINT_ACC[k][0]); return out; }
+function renderRank(){
+  const el=$('rankCard'); if(!el) return; const xp=PROG.xp||0, r=rankOf(xp), top=r>=RANKS.length, a=xpFor(r), b=xpFor(r+1);
+  el.innerHTML='<div><span class="eyebrow">Commander rank '+r+'</span><b>'+RANKS[r-1]+'</b></div><div class="rkBar"><i style="width:'+(top?100:Math.round((xp-a)/(b-a)*100))+'%"></i></div><span class="rkXp">'+(top?xp.toLocaleString('en-AU')+' XP, top rank':(xp-a).toLocaleString('en-AU')+' / '+(b-a).toLocaleString('en-AU')+' XP to '+RANKS[r])+'</span>';
+}
 function reportHtml(){
   const k=S.kcat||{}; let mvp=null;
   for(const c of structures.concat(units)){ if(!c.isSite&&(c.kills||0)>(mvp?mvp.kills:0)) mvp=c; }
@@ -2344,7 +2369,8 @@ function reportHtml(){
   if(mvp&&mvp!==player&&!mvp.isUnit){ let bd=1e9; for(const st of sites){ const d=Math.hypot(st.x-mvp.x,st.z-mvp.z); if(d<bd){bd=d;near=st.name;} } }
   const name=!mvp?'':mvp===player?'Your rover':(mvp.def.name+(mvp.isUnit&&mvp.rank>1?' (rank '+mvp.rank+')':(!mvp.isUnit&&mvp.level>1?' (level '+mvp.level+')':''))+(near?' near '+near:''));
   const cell=(l,v)=>'<div><span class="lbl">'+l+'</span><b>'+(v||0)+'</b></div>';
-  return (mvp?'<div class="mvp">Most valuable: <b>'+name.replace(/</g,'')+'</b> with '+mvp.kills+' kill'+(mvp.kills===1?'':'s')+'</div>':'<div class="mvp">No kills recorded.</div>')+
+  const xpLine=S.xpRun?'<div class="mvp">Commander XP <b>+'+S.xpRun.toLocaleString('en-AU')+'</b> &middot; '+RANKS[rankOf(PROG.xp||0)-1]+'</div>':'';
+  return xpLine+(mvp?'<div class="mvp">Most valuable: <b>'+name.replace(/</g,'')+'</b> with '+mvp.kills+' kill'+(mvp.kills===1?'':'s')+'</div>':'<div class="mvp">No kills recorded.</div>')+
     '<div class="split">'+cell('Defences',k.defences)+cell('Units',k.units)+cell('Rover',k.rover)+cell('Abilities',k.abilities)+'</div>';
 }
 function starsHtml(n){ let h=''; for(let i=1;i<=3;i++) h+=i<=n?'\u2605':'<i>\u2605</i>'; return h; }
@@ -2356,7 +2382,7 @@ function winLevel(how){
   S.mode='won'; setBuild(null); select(null); sfx('clear');
   const L=LV(), total=sites.length, held=sites.filter(s=>s.alive).length, stars=Math.max(1,3-S.lost-(hq.hp<hq.maxHp*0.5?1:0));
   PROG.stars[S.lvl]=Math.max(PROG.stars[S.lvl]||0,stars); clearSave();
-  logRun(true); recordDaily(true,stars); award('first_win'); if(stars>=3) award('flawless'); if((S.mods||[]).length>=3) award('daredevil'); if(how==='base') award('breaker');
+  gainXP(200+stars*60+(S.daily?150:0)+(S.mods||[]).length*40); saveProg(); logRun(true); recordDaily(true,stars); award('first_win'); if(stars>=3) award('flawless'); if((S.mods||[]).length>=3) award('daredevil'); if(how==='base') award('breaker');
   if(LEVELS.every((L2,k)=>k===S.lvl||PROG.stars[k]>0)) award('campaign');
   if(S.lvl+2>PROG.unlocked) PROG.unlocked=Math.min(LEVELS.length,S.lvl+2);
   saveProg();
@@ -3700,7 +3726,7 @@ const GUIDE=[
     <p>From Level 3 on, about one wave in three brings an event. It is named in the wave banner and on the stats panel, and lasts until the wave is held.</p>
     <div class="gwrap"><table class="gtable"><thead><tr><th>Event</th><th>Effect</th></tr></thead><tbody>${Object.values(EVENTS).map(e=>'<tr><td class="nm">'+e[0]+'</td><td>'+e[1]+'</td></tr>').join('')}</tbody></table></div>
     <h3>Side ops</h3>
-    <p>From Level 3 on, waves 3, 7, 11 and 15 can bring an optional side op, shown in gold on the screen and the sector map. <b>Destroy the convoy</b>: an enemy supply truck crosses the map, stop it before it escapes. <b>Rescue the pilot</b>: get out of the rover and reach the downed pilot on foot within two minutes. You get bonus supply, and a rescued pilot brings a free Gunship.</p>
+    <p>From Level 3 on, waves 3, 7, 11 and 15 can bring an optional side op, shown in gold on the screen and the sector map. <b>Destroy the convoy</b>: an enemy supply truck crosses the map, stop it before it escapes. <b>Destroy the gun nest</b>: an enemy gun nest digs in between your outposts and shoots anything nearby. <b>Rescue the pilot</b>: get out of the rover and reach the downed pilot on foot within two minutes. You get bonus supply, and a rescued pilot brings a free Gunship.</p>
     <h3>Elites</h3>
     <p>From Level 6 on, and in Endless, about one raider in twenty is an elite with a glowing ring. They pay triple supply. ${Object.values(ELITES).map(x=>'<b>'+x[0]+'</b>: '+x[2]).join(' ')}</p>
     <h3>Modifiers</h3>
@@ -3757,7 +3783,7 @@ function renderAuto(){ const b=$('autoBtn'); if(!b) return; b.classList.toggle('
 function renderSpeed(){ const b=$('speedBtn'); b.innerHTML=OPT.speed+'&times;'; b.classList.toggle('fast',OPT.speed>1); }
 function toggleHelp(){ OPT.help=!OPT.help; saveOpt(); renderHelp(); }
 function renderHelp(){ $('help').hidden=!OPT.help; $('helpBtn').hidden=OPT.help; }
-function renderOpts(){ renderMods(); renderDaily();
+function renderOpts(){ renderMods(); renderDaily(); renderRank();
   document.querySelectorAll('#diffSeg button').forEach(b=>b.classList.toggle('on',b.dataset.d===OPT.diff));
   $('diffNote').textContent=DIFFS[OPT.diff].note;
 }
@@ -3795,7 +3821,7 @@ $('nextBtn').addEventListener('click',()=>{ if(S.training){ startLevel(0); retur
 ['overLvls','winLvls','quitBtn'].forEach(id=>$(id).addEventListener('click',()=>{ const wasVs=S.vs; showMenu(); if(wasVs==='online') vsLeave(); }));
 function showMenu(){
   if(typeof endLook==='function'){ S.look=null; const lc=document.getElementById('lookChip'); if(lc) lc.hidden=true; }
-  setTimeout(renderContinue,0); setTimeout(renderDaily,0); clearTimeout(bannerTimer); $('banner').className='';
+  setTimeout(renderContinue,0); setTimeout(renderDaily,0); setTimeout(renderRank,0); S.xpRun=0; clearTimeout(bannerTimer); $('banner').className='';
   S.training=false; trainStop();
   tipIdx=-1; $('tip').hidden=true; $('raidPanel').hidden=true; $('vs').hidden=true;
   S.mode='menu'; S.paused=false; setBuild(null); select(null);
@@ -4354,7 +4380,12 @@ function renderWeapBar(){
 // Side ops: optional missions on some waves. Destroy a convoy, or rescue a downed pilot on foot.
 let opMark=null;
 function startOp(){
-  const kind=Math.random()<0.5?'convoy':'pilot';
+  const rr=Math.random(), kind=rr<0.34?'convoy':rr<0.67?'pilot':'nest';
+  if(kind==='nest'){
+    let x,z,tries=0; const live=sites.filter(st=>st.alive); do{ const a=live[Math.floor(Math.random()*live.length)], b=live[Math.floor(Math.random()*live.length)]; const t=rand(0.35,0.65); x=a.x+(b.x-a.x)*t+rand(-40,40); z=a.z+(b.z-a.z)*t+rand(-40,40); tries++; } while(tries<30&&structures.some(st=>Math.hypot(st.x-x,st.z-z)<45));
+    x=clamp(x,-MAP+20,MAP-20); z=clamp(z,-MAP+20,MAP-20); const f=addFoe('turret',x,z,0,Math.round(700*(1+0.15*S.wave))); S.op={kind,f,reward:220+S.wave*25};
+    banner('Side op: destroy the gun nest','Raiders dug in a gun nest '+Math.round(Math.hypot(x-hq.x,z-hq.z))+' m '+compass(Math.atan2(x-hq.x,-(z-hq.z)))+' of the HQ. Knock it out for +'+S.op.reward+' supply.',''); sfx('alarm'); showOpTag(); return;
+  }
   if(kind==='convoy'){
     const a=Math.random()*TAU, b=a+Math.PI+rand(-0.5,0.5), R=MAP-14;
     makeFoe('convoy',Math.sin(a)*R,-Math.cos(a)*R,sites[0]); const e=enemies[enemies.length-1]; e.dest={x:Math.sin(b)*R,z:-Math.cos(b)*R};
@@ -4373,14 +4404,15 @@ function startOp(){
 }
 function opEnd(ok,why){
   const op=S.op; if(!op) return; S.op=null; if(opMark){ scene.remove(opMark); opMark=null; }
-  if(ok){ S.supply+=op.reward; PROG.ops=(PROG.ops||0)+1; saveProg(); if(PROG.ops>=5) award('sideops');
+  if(ok){ S.supply+=op.reward; gainXP(100); PROG.ops=(PROG.ops||0)+1; saveProg(); if(PROG.ops>=5) award('sideops');
     let extra=''; if(op.kind==='pilot'){ if(units.length<unitCap()){ addUnit('gunship',hq.x+8,hq.z+8); extra=' The pilot brought a Gunship.'; } cmd.hp=cmd.maxHp; }
     banner('Side op complete','+'+op.reward+' supply.'+extra,'good'); sfx('clear'); }
   else banner('Side op failed',why||'',''); showOpTag();
 }
 function updateOps(dt){
   const op=S.op; if(!op) return;
-  if(op.kind==='convoy'){ if(!op.e||op.e.dead&&S.op) { if(S.op) opEnd(false,'The convoy got away.'); } }
+  if(op.kind==='nest'){ if(op.f.dead) opEnd(true); }
+  else if(op.kind==='convoy'){ if(!op.e||op.e.dead&&S.op) { if(S.op) opEnd(false,'The convoy got away.'); } }
   else { op.t-=dt; if(opMark){ opMark.children[0].material.opacity=0.22+0.12*Math.sin(S.time*4); }
     const near=S.ctrl==='foot'&&cmd.alive&&Math.hypot(cmd.x-op.x,cmd.z-op.z)<4.5;
     if(near){ op.hold+=dt; if(op.hold>=1.5) opEnd(true); } else op.hold=0;
@@ -4390,7 +4422,7 @@ function updateOps(dt){
 }
 let opKey='';
 function showOpTag(){ const t=$('opTag'); if(!t) return; const op=S.op; const k=op?op.kind+'|'+Math.ceil(op.t||0):''; if(k===opKey) return; opKey=k; t.hidden=!op; if(!op) return;
-  t.innerHTML='Side op &middot; <b>'+(op.kind==='convoy'?'Destroy the convoy':'Rescue the pilot '+Math.floor(op.t/60)+':'+String(Math.ceil(op.t)%60).padStart(2,'0'))+'</b>'; }
+  t.innerHTML='Side op &middot; <b>'+(op.kind==='nest'?'Destroy the gun nest':op.kind==='convoy'?'Destroy the convoy':'Rescue the pilot '+Math.floor(op.t/60)+':'+String(Math.ceil(op.t)%60).padStart(2,'0'))+'</b>'; }
 let hitT=0;
 function markHit(t){ if(!t) return; const el=$('hitMark'); if(!el) return; const kill=t.dead||t.hp<=0; el.className=kill?'kill':'hit'; void el.offsetWidth; el.classList.add('show'); clearTimeout(hitT); hitT=setTimeout(()=>el.classList.remove('show'),kill?380:160); if(kill) sfx('pickup'); }
 function showDamageDir(){
@@ -4619,7 +4651,7 @@ function drawSiteMarkers(){
   const cy=Math.cos(camYaw), sy=Math.sin(camYaw);
   octx.font='600 12px "Chakra Petch", system-ui, sans-serif'; octx.textAlign='center'; octx.lineWidth=3; octx.strokeStyle='rgba(10,14,18,.85)';
   const marks=sites.filter(s=>s.alive).map(s=>({x:s.x,z:s.z,y:s.def.barY+3,name:s.name,short:s.name.replace('Command ',''),hit:s.lastHit<3,foe:false}));
-  if(S.op){ const o=S.op.kind==='convoy'?S.op.e:S.op; if(o&&!o.dead) marks.push({x:o.x,z:o.z,y:S.op.kind==='convoy'?6:5,name:S.op.kind==='convoy'?'Convoy':'Downed pilot',short:S.op.kind==='convoy'?'Convoy':'Pilot',hit:false,foe:false,op:true}); }
+  if(S.op){ const o=S.op.kind==='convoy'?S.op.e:S.op.kind==='nest'?S.op.f:S.op; if(o&&!o.dead) marks.push({x:o.x,z:o.z,y:S.op.kind==='pilot'?5:6,name:S.op.kind==='convoy'?'Convoy':S.op.kind==='nest'?'Gun nest':'Downed pilot',short:S.op.kind==='convoy'?'Convoy':S.op.kind==='nest'?'Nest':'Pilot',hit:false,foe:false,op:true}); }
   if(foeCore&&!foeCore.dead) marks.push({x:foeCore.x,z:foeCore.z,y:foeCore.def.barY+3,name:'Enemy HQ'+(shielded()?' · shielded':''),short:'Enemy HQ',hit:false,foe:true});
   for(const m of marks){
     const col=m.op?'#f0b23a':m.foe?'#ff8a6a':m.hit?'#e3623f':'#cfe9e4';
@@ -4755,10 +4787,11 @@ function buildSiteList(){
   for(const k in hudCache) delete hudCache[k];
 }
 (function garageSetup(){
-  const mk=(boxId,set,key)=>{ const box=$(boxId); for(const k in set){ const b=document.createElement('button'); b.type='button'; b.className='sw'+(OPT.paint[key]===k?' on':''); b.innerHTML='<i style="background:#'+set[k][1].toString(16).padStart(6,'0')+'"></i>'+set[k][0];
-    b.addEventListener('click',()=>{ OPT.paint[key]=k; saveOpt(); applyPaint(); box.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b)); sfx('order'); }); box.appendChild(b); } };
+  const mk=(boxId,set,key)=>{ const box=$(boxId); for(const k in set){ const b=document.createElement('button'); b.type='button'; b.dataset.k=k; b.dataset.req=set[k][2]||1; b.className='sw'+(OPT.paint[key]===k?' on':''); b.innerHTML='<i style="background:#'+set[k][1].toString(16).padStart(6,'0')+'"></i>'+set[k][0]+'<em></em>';
+    b.addEventListener('click',()=>{ if(rankOf(PROG.xp||0)<(set[k][2]||1)){ sfx('deny'); return; } OPT.paint[key]=k; saveOpt(); applyPaint(); box.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b)); sfx('order'); }); box.appendChild(b); } };
   mk('swHull',PAINT_HULL,'hull'); mk('swAcc',PAINT_ACC,'acc');
-  $('garageBtn').addEventListener('click',()=>{ initAudio(); $('menu').hidden=true; $('garage').hidden=false; });
+  const lockPaint=()=>{ const r=rankOf(PROG.xp||0); document.querySelectorAll('#garage .sw').forEach(b=>{ const lk=r<+b.dataset.req; b.classList.toggle('locked',lk); b.querySelector('em').textContent=lk?' · Rank '+b.dataset.req:''; }); };
+  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); $('menu').hidden=true; $('garage').hidden=false; });
   $('garageClose').addEventListener('click',()=>{ $('garage').hidden=true; $('menu').hidden=false; });
   applyPaint();
 })();
