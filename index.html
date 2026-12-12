@@ -552,7 +552,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <label class="sbL">Elite<select id="sbElite"><option value="">No</option><option value="random">Random trait</option><option value="armoured">Armoured</option><option value="swift">Swift</option><option value="volatile">Volatile</option><option value="regen">Regenerating</option></select></label>
       <div class="sbL">Strength<span class="seg sm" id="sbStr"><button type="button" data-v="1" class="on">Wave 1</button><button type="button" data-v="8">Wave 8</button><button type="button" data-v="16">Wave 16</button></span></div>
       <div class="sbBtns three"><button type="button" id="sbSpawnNear">Spawn ahead</button><button type="button" id="sbSpawnEdge">At the edge</button><button type="button" id="sbPlace">Click to place</button></div>
-      <div class="sbBtns"><button type="button" id="sbWave">Launch a wave</button><button type="button" id="sbClear">Clear hostiles</button></div>
+      <div class="sbBtns three"><button type="button" id="sbWave">Launch a wave</button><button type="button" id="sbPods">Drop pods</button><button type="button" id="sbClear">Clear hostiles</button></div>
       <div class="sbBtns"><button type="button" id="sbCash">+1000 supply</button><button type="button" id="sbHeal">Repair everything</button></div>
       <label class="sbChk"><input type="checkbox" id="sbSafeChk" checked> Sites can't fall</label>
       <label class="sbChk"><input type="checkbox" id="sbWaveChk"> Waves every break</label>
@@ -633,7 +633,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
     <div id="help" class="panel">
       <b>WASD</b> drive &nbsp; <b>Shift</b> boost<br>
       <b>Q E</b> / right-drag turn view &nbsp; <b>Wheel</b> zoom<br>
-      <b>1-9</b>, <b>Shift+1-3</b> structures &nbsp; <b>0 - = [ ] J K L N Y I O B , . ; /</b> units<br>
+      <b>1-9</b>, <b>Shift+1-4</b> structures &nbsp; <b>0 - = [ ] J K L N Y I O B , . ; /</b> units<br>
       <b>Click</b> deploy or select &nbsp; <b>R</b> rotate barricade<br>
       <b>Right-click</b> cancel placing &nbsp; <b>T</b> rebuild ruins<br>
       <b>Drag</b> box-select units &nbsp; <b>Double-click</b> a unit to pick all of its type &nbsp; <b>Tab</b> all units<br>
@@ -695,6 +695,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
           <li><b>Sandbox</b>: any map, everything unlocked, spawn any hostile, change the sky and weather, save layouts.</li>
           <li><b>Side ops</b>: destroy convoys and gun nests, rescue downed pilots for bonus supply.</li>
           <li><b>Commander rank</b>: earn XP every battle and unlock new paint in the <b>Garage</b>.</li>
+          <li><b>Landmines</b> (Shift+4) to trap the path, and enemy <b>drop pods</b> that crash down near your sites from Level 7.</li>
           <li><b>Elites</b> with glowing rings, <b>squad specials</b> (the ` key), and the <b>Iron Tyrant</b> on the last level.</li>
         </ul></details>
       <div id="rankCard"></div>
@@ -902,7 +903,7 @@ const VSDEF={name:'Crossfire',vs:true,blurb:'',towers:['sentry','wall','mortar',
   spawns:[{a:20,to:1},{a:70,to:1},{a:340,to:2},{a:290,to:2},{a:150,to:0},{a:210,to:0}],k0:1,kStep:3};
 const ENDLESS=Object.assign({},LEVELS[4],{name:'Last Stand',endless:true,towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],mix:{juggernaut:1,phantom:1,burrower:1,carrier:1},blurb:'Night falls on the four outposts. Hold as long as you can.',waves:Infinity,off:4,supply:520,allow:1,bosses:[],
   ter:{ox:2600,oz:-700,amp:1.15,cA:0x4a5236,cB:0x5f5a44,sky:0x1b2130,night:true}});
-[['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
+[['mine',2],['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
 LEVELS[5].ter.weather='ash'; LEVELS[8].ter.weather='snow'; LEVELS[9].ter.weather='embers';
 let TER={ox:0,oz:0,amp:1,flat:[{x:0,z:0}]};
 function H(x,z){
@@ -1105,6 +1106,8 @@ const BUILD={
     icon:'<circle cx="12" cy="5" r="2.2"/><path d="M12 8v7M8 11h8M9 21l3-6 3 6"/>'},
   engineer:{key:'-',unit:true,name:'Field Engineer',cost:70,hp:195,speed:13,range:12,dmg:3,rate:0.5,heal:12,healR:12,radius:1.1,barY:2.8,blurb:'Repairs structures and units nearby.',
     icon:'<path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5L16 12l-4-4z"/>'},
+  mine:{key:'⇧4',name:'Landmine',cost:40,hp:60,range:3.2,dmg:170,splash:4.5,radius:0.9,barY:1.2,blurb:'Buried trap. Blows up under the first ground hostile to step on it. Single use.',
+    icon:'<ellipse cx="12" cy="15" rx="7" ry="3"/><path d="M12 12V8M9 9l3-3 3 3"/>'},
   repair:{key:'⇧1',name:'Repair Bay',cost:150,hp:420,range:12,heal:16,radius:1.9,barY:3.8,blurb:'Repairs every squad and structure within 12 m, all at once.',
     icon:'<rect x="4" y="9" width="16" height="11" rx="1"/><path d="M12 11v7M8.5 14.5h7"/><path d="M9 9V6h6v3"/>'},
   radar:{key:'⇧2',name:'Radar Mast',cost:120,hp:260,range:30,radius:1.4,barY:6.4,boost:16,blurb:'Reveals Phantoms and Burrowers within 30 m. Towers within 16 m reach 10% further.',
@@ -1171,9 +1174,9 @@ function applyTankTier(){
   if(ghosts.tank){ scene.remove(ghosts.tank); delete ghosts.tank; }
   const card=document.querySelector('.card[data-type="tank"] .nm'); if(card) card.textContent=t.name;
 }
-const ORDER=['sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship','bulwark','sniper','pyro','drone','mortarcrew','shock','demo','strider','stinger','commando','jammer','spear','repair','radar','silo'];
+const ORDER=['sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship','bulwark','sniper','pyro','drone','mortarcrew','shock','demo','strider','stinger','commando','jammer','spear','repair','radar','silo','mine'];
 const KEY_IDX={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4,Digit6:5,Digit7:6,Digit8:7,Digit9:8,Digit0:9,Minus:10,Equal:11,BracketLeft:12,BracketRight:13,KeyJ:14,KeyK:15,KeyL:16,KeyN:17,KeyY:18,KeyI:19,KeyO:20,KeyB:21,Comma:22,Period:23,Semicolon:24,Slash:25};
-const SHIFT_IDX={Digit1:26,Digit2:27,Digit3:28};
+const SHIFT_IDX={Digit1:26,Digit2:27,Digit3:28,Digit4:29};
 const UNIT_CAP=12, UNIT_CAP_MAX=20;
 function armyCount(){ return units.filter(u=>u.alive&&u.type!=='quad').length; }
 function unitCap(){ if(S.sandbox) return 60; return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length); }
@@ -1337,7 +1340,7 @@ function renderMods(){
   $('modNote').innerHTML=on.length?on.map(m=>'<b>'+m[1]+'</b>: '+m[2]).join('<br>')+(on.length<3?'<br>Win with 3 or more on for the Daredevil medal.':''):'Optional twists for campaign and Endless. Win a level with 3 or more on for the Daredevil medal.';
 }
 const TOWER_LEVEL={}; ORDER_INIT();
-function ORDER_INIT(){ for(const t of ['repair','radar','silo','stinger','commando','jammer','spear','mortarcrew','shock','demo','strider','bulwark','sniper','pyro','drone','sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship']){ TOWER_LEVEL[t]=LEVELS.findIndex(L=>L.towers.includes(t))+1; } }
+function ORDER_INIT(){ for(const t of ['mine','repair','radar','silo','stinger','commando','jammer','spear','mortarcrew','shock','demo','strider','bulwark','sniper','pyro','drone','sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship']){ TOWER_LEVEL[t]=LEVELS.findIndex(L=>L.towers.includes(t))+1; } }
 
 // atk: shot = hitscan rifle fire, shell = lobbed splash round, melee = strike (cleave hits everything near the target), blast = suicide charge
 const FOES={
@@ -1780,7 +1783,11 @@ function modelQuad(){
   const head=new THREE.Group(); head.position.set(0,1.35,-0.95); g.add(head); part(G.box,M.steel,0.1,0.1,0.7,0.3,0,-0.2,head);
   return {g,head};
 }
-const MODEL={quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
+function modelMine(){
+  const g=new THREE.Group(); part(G.cyl,M.hullDark,1.3,0.18,1.3,0,0.06,0,g); const head=new THREE.Group(); g.add(head);
+  part(G.cyl,M.steel,0.5,0.12,0.5,0,0.2,0,head); const l=part(G.ico,M.ally,0.14,0.14,0.14,0,0.3,0,head); l.castShadow=false; g.userData.light=l; return {g,head};
+}
+const MODEL={mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
 
 // ---------------------------------------------------------------- ground-hugging rings
 function makeRing(color,opacity){
@@ -2083,7 +2090,7 @@ function startLevel(i,endless,vs,training){
   setupLevel(i,endless); const L=LV();
   Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0},aiming:false,strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
-  S.quadCd=0; S.streak=0;
+  S.quadCd=0; S.streak=0; clearPods();
   S.op=null; if(opMark){ scene.remove(opMark); opMark=null; } opKey='';
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.xpRun=0;
@@ -2189,6 +2196,7 @@ function startWave(early){
   S.spawnInterval=Math.max(0.18,(10+S.wave)/S.queue.length);
   S.spawnT=0;
   const lines=S.spawns.map(sp=>compass(spawnRad(sp))+' toward '+targetName(sp)), evTxt=rollEvent();
+  if(!S.vs&&!S.training&&!S.sandbox&&(S.lvl>=6||S.endless)&&S.wave>=4&&S.wave%3===1) setTimeout(()=>{ if(S.mode==='wave') launchPods(); },9000);
   if(!S.op&&!S.vs&&!S.training&&!S.sandbox&&(S.lvl>=2||S.endless)&&S.wave>=3&&S.wave%4===3) setTimeout(()=>{ if(S.mode==='wave'&&!S.op) startOp(); },4500);
   banner('Wave '+S.wave+(L.endless?'':' of '+L.waves)+(S.event?' \u00b7 '+EVENTS[S.event][0]:''),evTxt+(bc?'Heavy contact. ':'')+lines.join(' \u00b7 '),'hostile');
   sfx('alarm');
@@ -3636,7 +3644,7 @@ const GUIDE=[
       <div class="gcard"><h4>Keyboard and mouse</h4><ul>
         <li>${kb('W')}${kb('A')}${kb('S')}${kb('D')} drive, ${kb('Shift')} boost</li>
         <li>${kb('Q')} ${kb('E')} or right-drag to turn the view, wheel to zoom</li>
-        <li>${kb('1')} to ${kb('9')} and ${kb('Shift')}+${kb('1')} to ${kb('3')} pick a structure, ${kb('0')} ${kb('-')} ${kb('=')} ${kb('[')} ${kb(']')} ${kb('J')} ${kb('K')} ${kb('L')} ${kb('N')} ${kb('Y')} ${kb('I')} ${kb('O')} ${kb('B')} ${kb(',')} ${kb('.')} ${kb(';')} ${kb('/')} pick a unit. The tray's Build, Infantry and Vehicles tabs switch the cards shown</li>
+        <li>${kb('1')} to ${kb('9')} and ${kb('Shift')}+${kb('1')} to ${kb('4')} pick a structure, ${kb('0')} ${kb('-')} ${kb('=')} ${kb('[')} ${kb(']')} ${kb('J')} ${kb('K')} ${kb('L')} ${kb('N')} ${kb('Y')} ${kb('I')} ${kb('O')} ${kb('B')} ${kb(',')} ${kb('.')} ${kb(';')} ${kb('/')} pick a unit. The tray's Build, Infantry and Vehicles tabs switch the cards shown</li>
         <li>Click inside the teal ring to deploy. ${kb('R')} rotates a barricade. Right-click or ${kb('Esc')} cancels</li>
         <li>Click a structure to inspect, ${kb('U')} upgrade, ${kb('X')} sell</li>
         <li>Click or drag a box to select units, ${kb('Tab')} selects all</li>
@@ -4066,6 +4074,11 @@ function updateStructures(dt){
       const R=sRange(s), f=s.energy/cap; s.dome.scale.setScalar(R); s.dome.visible=f>0.02;
       s.dome.material.opacity=0.05+0.12*f+(s.absorbT>0?0.18:0);
       s.head.rotation.y+=dt*1.5; s.head.position.y=3.9+Math.sin(S.time*2+s.phase)*0.15;
+    } else if(s.type==='mine'){
+      s.armT=(s.armT===undefined?2:s.armT)-dt; if(s.g.userData.light) s.g.userData.light.visible=s.armT<=0&&Math.sin(S.time*6+s.phase)>0;
+      if(s.armT<=0){ for(const e of enemies){ if(e.dead||e.def.fly||e.burrowed) continue; if(Math.hypot(e.x-s.x,e.z-s.z)<s.def.range+e.def.r){
+        const R=s.def.splash, dm=s.def.dmg*lvlMul(s,0.45); for(const o of enemies){ if(o.dead||o.def.fly) continue; const dd=Math.hypot(o.x-s.x,o.z-s.z); if(dd<R+o.def.r) hurtEnemy(o,dm*(1-0.4*clamp(dd/R,0,1)),true); }
+        boom(s.x,H(s.x,s.z)+1,s.z,R,0xffa040,0.5); sfx('boom',s.x,s.z); addShake(0.15,s.x,s.z); s.alive=false; scene.remove(s.g); structures=structures.filter(o=>o!==s); break; } } }
     } else if(s.type==='repair'){
       s.head.rotation.y+=dt*1.2; s.cd-=dt;
       if(s.cd<=0){ s.cd=1; const R=sRange(s), amt=s.def.heal*lvlMul(s,0.4); let any=false;
@@ -4136,7 +4149,7 @@ function chooseTarget(e){
   }
   if(d.sapper||d.burrow&&e.burrowed){
     // sappers ignore the rover and troops and go for the nearest structure, outposts included
-    let best=null,bd=d.aggro; for(const s of structures){ const c=cpoint(s,e.x,e.z).d; if(c<bd){bd=c;best=s;} }
+    let best=null,bd=d.aggro; for(const s of structures){ if(s.type==='mine') continue; const c=cpoint(s,e.x,e.z).d; if(c<bd){bd=c;best=s;} }
     if(best) return best;
   } else {
     // nearest thing of ours inside aggro range: rover, troops, towers or walls
@@ -4146,7 +4159,7 @@ function chooseTarget(e){
     if(player.alive){ const pd=Math.hypot(player.x-e.x,player.z-e.z)-player.radius; if(pd<bd){bd=pd;best=player;} }
     if(cmd.alive&&S.ctrl==='foot'){ const cd=Math.hypot(cmd.x-e.x,cmd.z-e.z)-cmd.radius; if(cd<bd){bd=cd;best=cmd;} }
     for(const u of units){ if(u.def.fly&&d.atk==='melee') continue; const dd=Math.hypot(u.x-e.x,u.z-e.z)-u.radius; if(u.def.stealth&&!(u.seenT>0)&&dd>3) continue; if(dd<bd){bd=dd;best=u;} }
-    for(const s of structures){ if(s.isSite) continue; const c=cpoint(s,e.x,e.z).d; if(c<bd){bd=c;best=s;} }
+    for(const s of structures){ if(s.isSite||s.type==='mine') continue; const c=cpoint(s,e.x,e.z).d; if(c<bd){bd=c;best=s;} }
     if(best) return best;
   }
   if(e.home&&e.home.alive) return e.home;
@@ -4257,7 +4270,7 @@ function updateEnemies(dt){
   // collide with structures and the rover, then pose
   for(const e of enemies){ if(e.dead) continue;
     if(!e.def.fly&&!e.burrowed){
-    for(const s of structures){ const c=cpoint(s,e.x,e.z); if(c.d<e.def.r){ const p=e.def.r-c.d; e.x+=c.nx*p; e.z+=c.nz*p; } }
+    for(const s of structures){ if(s.type==='mine') continue; const c=cpoint(s,e.x,e.z); if(c.d<e.def.r){ const p=e.def.r-c.d; e.x+=c.nx*p; e.z+=c.nz*p; } }
     for(const u of units){ const dx=e.x-u.x, dz=e.z-u.z, rr=e.def.r+u.radius, d=Math.hypot(dx,dz); if(d<rr&&d>1e-4){ e.x+=dx/d*(rr-d); e.z+=dz/d*(rr-d); } }
     if(player.alive){ const dx=e.x-player.x, dz=e.z-player.z, rr=e.def.r+player.radius, d=Math.hypot(dx,dz); if(d<rr&&d>1e-4){ e.x+=dx/d*(rr-d); e.z+=dz/d*(rr-d); } }
     }
@@ -4309,11 +4322,11 @@ function updateGame(dt){
   else if(S.mode==='inter'){ if(S.sandbox&&!S.sbWaves){ S.inter=Math.max(S.inter,5); } else if(!S.perkOpen){ S.inter-=dt; S.interT=(S.interT||0)+dt; } if(S.sbInf) S.supply=Math.max(S.supply,99999); if(S.inter<=0) startWave(false); else if(OPT.auto&&S.wave>=1&&S.interT>=8&&!S.perkOpen) startWave(true); }
   else if(S.mode==='wave'){
     if(S.queue.length){ S.spawnT-=dt; while(S.spawnT<=0&&S.queue.length){ const q=S.queue.shift(); spawnFoe(q.t,q.sp); S.spawnT+=S.spawnInterval; } }
-    else if(enemies.length===0) waveCleared();
+    else if(enemies.length===0&&!pods.length) waveCleared();
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*1.0*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
@@ -4478,6 +4491,28 @@ function noteStreak(){
   const el=$('streak'); el.textContent=names[Math.min(S.streak,6)]+(S.streak>6?' \u00d7'+S.streak:''); el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   clearTimeout(streakT); streakT=setTimeout(()=>el.classList.remove('show'),1300); sfx('pickup'); gainXP(S.streak*2);
 }
+// Drop pods: from Level 7, some waves drop raiders from the sky near your sites, after a red warning ring.
+const pods=[]; let podRing=null;
+function launchPods(){
+  const live=sites.filter(st=>st.alive); if(!live.length) return; const st=live[Math.floor(Math.random()*live.length)], n=2+Math.floor(Math.min(4,S.wave/4));
+  for(let i=0;i<n;i++){ const a=Math.random()*TAU, r=rand(22,45), x=clamp(st.x+Math.cos(a)*r,-MAP+8,MAP-8), z=clamp(st.z+Math.sin(a)*r,-MAP+8,MAP-8);
+    const ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:COL.hostile,transparent:true,opacity:0.6,depthWrite:false,side:THREE.DoubleSide})); ring.scale.setScalar(4); ring.position.set(x,H(x,z)+0.3,z); scene.add(ring);
+    const pod=new THREE.Group(); const b=new THREE.Mesh(G.cone6,M.foeDark); b.scale.set(1.4,3,1.4); b.rotation.x=Math.PI; pod.add(b); const gl=new THREE.Mesh(G.ico,M.foeGlow); gl.scale.setScalar(0.8); gl.position.y=1.6; pod.add(gl); pod.visible=false; scene.add(pod);
+    pods.push({x,z,ring,pod,t:-(2.4+i*0.35),fall:1.1,home:st,type:['grunt','runner','brute','grunt','stalker'][Math.floor(Math.random()*(S.lvl>=8?5:4))]}); }
+  banner('Drop pods incoming','Raiders are dropping in near '+st.name+'. Watch for the red rings.','hostile'); sfx('alarm');
+  PROG.seen=PROG.seen||{}; if(!PROG.seen.pods){ PROG.seen.pods=1; saveProg(); }
+}
+function updatePods(dt){
+  for(let i=pods.length-1;i>=0;i--){ const p=pods[i]; p.t+=dt; const y0=H(p.x,p.z);
+    p.ring.material.opacity=0.35+0.3*Math.abs(Math.sin(S.time*8)); p.ring.scale.setScalar(4+Math.max(0,-p.t)*0.6);
+    if(p.t>=0){ p.pod.visible=true; const k=Math.min(1,p.t/p.fall); p.pod.position.set(p.x,y0+2+(1-k)*120,p.z); if(Math.random()<0.6) smoke(p.x,y0+2+(1-k)*120+3,p.z,true);
+      if(k>=1){ scene.remove(p.ring); scene.remove(p.pod); pods.splice(i,1); boom(p.x,y0+1.5,p.z,4,0xff7a3a,0.5); sfx('boom',p.x,p.z); addShake(0.2,p.x,p.z);
+        for(const st of structures.slice()) if(st.alive&&cpoint(st,p.x,p.z).d<4) hurtTarget(st,60*DF().dmg);
+        for(const u of units.slice()) if(u.alive&&Math.hypot(u.x-p.x,u.z-p.z)<4) hurtTarget(u,60*DF().dmg);
+        if(cmd.alive&&S.ctrl==='foot'&&Math.hypot(cmd.x-p.x,cmd.z-p.z)<4) hurtTarget(cmd,40);
+        for(let k2=0;k2<3;k2++) makeFoe(p.type,p.x+rand(-1.5,1.5),p.z+rand(-1.5,1.5),p.home); } } }
+}
+function clearPods(){ for(const p of pods){ scene.remove(p.ring); scene.remove(p.pod); } pods.length=0; }
 let hitT=0;
 function markHit(t){ if(!t) return; const el=$('hitMark'); if(!el) return; const kill=t.dead||t.hp<=0; el.className=kill?'kill':'hit'; void el.offsetWidth; el.classList.add('show'); clearTimeout(hitT); hitT=setTimeout(()=>el.classList.remove('show'),kill?380:160); if(kill) sfx('pickup'); }
 function showDamageDir(){
@@ -4922,7 +4957,8 @@ function sbSpawn(where,px,pz){
   $('sbSpawnEdge').addEventListener('click',e=>{ e.currentTarget.blur(); sbSpawn('edge'); });
   $('sbPlace').addEventListener('click',e=>{ e.currentTarget.blur(); S.sbPlace=!S.sbPlace; $('sbPlace').classList.toggle('on',S.sbPlace); if(S.sbPlace){ setBuild(null); $('sbPanel').hidden=true; banner('Place hostiles',(S.ctrl&&S.ctrl!=='rover')?'Aim at the ground and click to drop them there.':'Click the ground to drop them there. Right-click to stop.',''); } });
   $('sbWave').addEventListener('click',e=>{ e.currentTarget.blur(); if(S.mode==='inter') startWave(true); else { S.queue=S.queue.concat(waveList(effN(S.wave+1),0,false,false).map((t,i)=>({t,sp:LV().spawns[i%LV().spawns.length]}))); banner('Extra wave','More hostiles are on the way.','hostile'); } });
-  $('sbClear').addEventListener('click',e=>{ e.currentTarget.blur(); for(const en of enemies.slice()) if(!en.dead){ en.dead=true; scene.remove(en.g); } enemies.length=0; S.queue=[]; sfx('order'); });
+  $('sbClear').addEventListener('click',e=>{ e.currentTarget.blur(); clearPods(); for(const en of enemies.slice()) if(!en.dead){ en.dead=true; scene.remove(en.g); } enemies.length=0; S.queue=[]; sfx('order'); });
+  $('sbPods').addEventListener('click',e=>{ e.currentTarget.blur(); if(S.mode==='inter'){ S.mode='wave'; S.queue=[]; S.spawns=[]; } launchPods(); });
   $('sbCash').addEventListener('click',e=>{ e.currentTarget.blur(); S.supply+=1000; sfx('pickup'); });
   $('sbHeal').addEventListener('click',e=>{ e.currentTarget.blur(); for(const st of structures) if(st.alive) st.hp=st.maxHp; for(const u of units) if(u.alive) u.hp=u.maxHp; if(player.alive) player.hp=player.maxHp; cmd.hp=cmd.maxHp; sfx('order'); });
   $('sbSafeChk').addEventListener('change',e=>{ S.sbSafe=e.target.checked; });
