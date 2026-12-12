@@ -318,7 +318,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
 .sbMaps button.on{border-color:var(--ally);color:var(--ally);background:rgba(95,209,193,.12)}
 #sbBtn{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(240px + env(safe-area-inset-top,0px));z-index:5;border:1px solid var(--signal);background:var(--panel);color:var(--signal);border-radius:6px;padding:6px 14px;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.06em;zoom:var(--hudZ,1)}
 #sbBtn[hidden]{display:none}
-#sbPanel{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(276px + env(safe-area-inset-top,0px));z-index:8;width:330px;display:grid;gap:8px;padding:12px 14px;zoom:var(--hudZ,1)}
+#sbPanel{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(276px + env(safe-area-inset-top,0px));max-height:calc(100vh - 300px);overflow:auto;z-index:8;width:330px;display:grid;gap:8px;padding:12px 14px;zoom:var(--hudZ,1)}
 #sbPanel[hidden]{display:none}
 .sbHead{display:flex;justify-content:space-between;align-items:center}
 .sbHead b{font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--signal);font-size:13px}
@@ -538,6 +538,10 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <label class="sbChk"><input type="checkbox" id="sbSafeChk" checked> Sites can't fall</label>
       <label class="sbChk"><input type="checkbox" id="sbWaveChk"> Waves every break</label>
       <label class="sbChk"><input type="checkbox" id="sbInfChk"> Unlimited supply</label>
+      <label class="sbChk"><input type="checkbox" id="sbAnyChk"> Build anywhere on the map</label>
+      <label class="sbChk"><input type="checkbox" id="sbFreezeChk"> Freeze hostiles</label>
+      <label class="sbL">Sky<select id="sbSky"><option value="map">Map default</option><option value="day">Bright day</option><option value="dusk">Sunset</option><option value="night">Night</option></select></label>
+      <label class="sbL">Weather<select id="sbWx"><option value="map">Map default</option><option value="none">Clear</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="ash">Ash</option><option value="embers">Embers</option></select></label>
     </div>
     <div id="xhair" aria-hidden="true"></div>
     <div id="hitMark" aria-hidden="true"></div>
@@ -1134,7 +1138,7 @@ const ORDER=['sentry','mortar','frost','wall','pump','tesla','flak','rail','shie
 const KEY_IDX={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4,Digit6:5,Digit7:6,Digit8:7,Digit9:8,Digit0:9,Minus:10,Equal:11,BracketLeft:12,BracketRight:13,KeyJ:14,KeyK:15,KeyL:16,KeyN:17,KeyY:18,KeyI:19,KeyO:20,KeyB:21,Comma:22,Period:23,Semicolon:24,Slash:25};
 const SHIFT_IDX={Digit1:26,Digit2:27,Digit3:28};
 const UNIT_CAP=12, UNIT_CAP_MAX=20;
-function unitCap(){ return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length); }
+function unitCap(){ if(S.sandbox) return 60; return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
 const OUTDEF={name:'Outpost',hp:2200,radius:4.4,barY:9};
 const FOE_NAMES={grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],bomber:['bomber','bombers'],boss:['boss','bosses']};
@@ -2025,7 +2029,7 @@ function startLevel(i,endless,vs,training){
   setupLevel(i,endless); const L=LV();
   Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0},aiming:false,strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
-  S.sbPlace=false; S.photo=false; document.body.classList.remove('photo');
+  S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
   S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   RT=roverTier(); BUILD_R=RT.reach; applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
@@ -2043,7 +2047,8 @@ function startLevel(i,endless,vs,training){
   startTutorial(); showPerkTag();
   if(!vs&&!training&&!restoring&&!S.daily&&!S.sandbox&&(i>0||S.endless)) openPerkPick();
   if(S.sandbox){ S.supply=S.sbCfg.supply==='rich'?5000:S.sbCfg.supply==='inf'?99999:S.supply; $('sbBtn').hidden=false; renderSbPanel(); } else { $('sbBtn').hidden=true; $('sbPanel').hidden=true; }
-  if(!S.training) banner((S.daily?'Daily op: ':S.endless?'Endless: ':'Level '+(i+1)+': ')+L.name,(fresh.length?'New: '+fresh.join(', ')+'. ':'')+'First contact in 40 s. Enemy HQ lies '+compass(Math.atan2(L.foe.x-hq.x,-(L.foe.z-hq.z)))+'. '+(L.allow?'You can lose '+L.allow+' outpost'+(L.allow>1?'s':'')+'.':'Hold every site.'),'');
+  if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools (top right) to spawn hostiles, change the sky and more.','good');
+  else if(!S.training) banner((S.daily?'Daily op: ':S.endless?'Endless: ':'Level '+(i+1)+': ')+L.name,(fresh.length?'New: '+fresh.join(', ')+'. ':'')+'First contact in 40 s. Enemy HQ lies '+compass(Math.atan2(L.foe.x-hq.x,-(L.foe.z-hq.z)))+'. '+(L.allow?'You can lose '+L.allow+' outpost'+(L.allow>1?'s':'')+'.':'Hold every site.'),'');
 }
 
 // ---------------------------------------------------------------- waves
@@ -2890,6 +2895,7 @@ window.addEventListener('keydown',e=>{
   const k=e.code;
   if(k==='Enter'&&e.target&&e.target.tagName==='BUTTON') e.preventDefault();
   if(!S.paused&&!S.perkOpen&&(k==='Enter'||k==='NumpadEnter'||(k==='KeyE'&&S.ctrl!=='rover'))){ e.preventDefault(); toggleCtrl(); return; }
+  if(S.ctrl==='foot'&&k==='Space'){ e.preventDefault(); if(!(cmd.jy>0)){ cmd.vy=8.2; cmd.jy=0.01; sfx('order',cmd.x,cmd.z); } return; }
   if(S.ctrl!=='rover'&&k==='KeyG'){ rallyToCommander(); return; }
   if(S.ctrl==='foot'){ if(/^Digit[1-5]$/.test(k)){ setWeapon(FOOT_WEAPONS[+k.slice(5)-1].id); return; } if(k==='KeyQ'){ cycleWeapon(1); return; } }
   if(S.ctrl!=='rover'&&!['Escape','KeyP','KeyM','KeyF','KeyH','Space'].includes(k)) return;
@@ -2963,7 +2969,7 @@ function placeCheck(type,x,z,rot){
   if(!unlocked(type)) return 'Locked';
   if(S.supply<def.cost) return 'Need '+def.cost+' supply';
   if(def.unit&&units.length>=unitCap()) return 'Unit limit reached ('+unitCap()+'). Hold more outposts to raise it';
-  if(Math.hypot(x-player.x,z-player.z)>BUILD_R) return 'Too far from rover';
+  if(Math.hypot(x-player.x,z-player.z)>BUILD_R&&!(S.sandbox&&S.sbAny)) return 'Too far from rover';
   if(Math.abs(x)>MAP-4||Math.abs(z)>MAP-4) return 'Outside the sector';
   let pts=[[x,z]], rad=def.radius;
   if(type==='wall'){ const c=Math.cos(rot),s=Math.sin(rot); pts=[]; for(let i=-2;i<=2;i++) pts.push([x+c*i*2,z-s*i*2]); rad=0.8; }
@@ -3640,7 +3646,7 @@ const GUIDE=[
   {id:'foot',name:'On foot',html:()=>`
     <h2>Leave the rover</h2>
     <p>Press ${kb('Enter')} (or <b>Get out</b>) and your commander climbs out to fight in first person. The rover stays parked and keeps shooting, but it is your command vehicle: <b>building, squad orders and abilities only work from inside it</b>.</p>
-    <ul><li><b>Look and shoot</b>: click the battlefield to aim with the mouse, then click to fire. ${kb('W')}${kb('A')}${kb('S')}${kb('D')} move, ${kb('Shift')} runs. On touch, drag to look and hold <b>Fire</b>.</li>
+    <ul><li><b>Look and shoot</b>: click the battlefield to aim with the mouse, then click to fire. ${kb('W')}${kb('A')}${kb('S')}${kb('D')} move, ${kb('Shift')} runs, ${kb('Space')} jumps, high enough to clear a barricade. On touch, drag to look and hold <b>Fire</b>.</li>
       <li><b>Weapons</b>: press ${kb('1')} to ${kb('5')}, ${kb('Q')} or roll the mouse wheel to switch (on touch, tap <b>Weapon</b> or a slot). ${FOOT_WEAPONS.map(w=>'<b>'+w.name+'</b>: '+w.desc).join(' ')} Rockets and grenades refill slowly, and fully from any supply crate, which also heals you. A white X on the crosshair means a hit, a red one a kill, and a red arc shows where damage is coming from.</li>
       <li><b>Squads</b>: press ${kb('G')} on foot to call every squad to follow you, and again to have them hold. Squads set to follow escort whatever you are in or on.</li>
       <li><b>Get in</b>: walk up to a Titan Tank, Strider Mech, Spear Hovertank, Jammer Truck, Gunship or Scout Drone and press ${kb('Enter')} or ${kb('E')} to drive it. Walk up to a Sentry Gun, Mortar Pit, Rail Cannon, Flak Battery, Tesla Coil or Missile Silo to man it. Manned weapons reach further and hit a quarter harder.</li>
@@ -4090,6 +4096,7 @@ function updateEnemies(dt){
     if(e.dead) continue;
     const d=e.def;
     if(e.msgT>0) e.msgT-=dt;
+    if(S.sbFreeze&&S.sandbox){ e.walking=false; continue; }
     if(e.type==='aegis'){ const m=e.master; if(!m||m.dead){ e.hp=0.01; hurtEnemy(e,1,true); continue; }
       e.orb+=dt*0.5; e.px=e.x; e.pz=e.z; e.x=m.x+Math.cos(e.orb)*9; e.z=m.z+Math.sin(e.orb)*9; e.walking=false; e.g.position.set(e.x,H(e.x,e.z),e.z); e.g.rotation.y+=dt*2; continue; }
     if(e.shieldOn&&!enemies.some(a=>a.master===e&&!a.dead&&a.type==='aegis')){ e.shieldOn=false; banner('Shield down','The Iron Tyrant is open to fire again.','good'); tyrantPhase(e); }
@@ -4241,7 +4248,7 @@ function leaveRover(){
   if(S.exitLockT>S.time){ sfx('deny'); floatText(player.x,H(player.x,player.z)+4,player.z,'Commander recovering: '+Math.ceil(S.exitLockT-S.time)+' s',COL.hostile); return; }
   aim.y=camYaw; aim.p=-0.05; placeCmdBeside(player); cmd.alive=true; cmd.lastHit=99; weapKey=''; showWeaponVM();
   S.ctrl='foot'; S.ctrlObj=null; setBuild(null); select(null); setUnitSel([]); S.aiming=false; setFpsView(true); sfx('order');
-  PROG.seen=PROG.seen||{}; if(!PROG.seen.fps){ PROG.seen.fps=1; saveProg(); banner('On foot',(isTouch?'Drag to look, tap or hold Fire to shoot. ':'Click to aim with the mouse, then click to shoot. WASD moves, Shift runs. ')+'Walk up to a tank, mech or turret and press Get in. Building and squad orders only work from the rover.','good'); }
+  PROG.seen=PROG.seen||{}; if(!PROG.seen.fps){ PROG.seen.fps=1; saveProg(); banner('On foot',(isTouch?'Drag to look, tap or hold Fire to shoot. ':'Click to aim with the mouse, then click to shoot. WASD moves, Shift runs, Space jumps (even over barricades). ')+'Walk up to a tank, mech or turret and press Get in. Building and squad orders only work from the rover.','good'); }
 }
 function enterThing(t){
   if(t.kind==='rover'){ S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; setFpsView(false); camYawT=camYaw=aim.y; sfx('order'); return; }
@@ -4274,7 +4281,7 @@ function castAim(eye,dir,range){
 }
 function ctrlEye(){
   const d=aimDir(), o=S.ctrlObj;
-  if(S.ctrl==='foot') return {x:cmd.x,y:H(cmd.x,cmd.z)+1.7+(cmd.moving&&!S.zoom&&!REDUCED?Math.sin(cmd.bob||0)*0.06:0),z:cmd.z};
+  if(S.ctrl==='foot') return {x:cmd.x,y:H(cmd.x,cmd.z)+1.7+(cmd.jy||0)+(cmd.moving&&!S.zoom&&!REDUCED?Math.sin(cmd.bob||0)*0.06:0),z:cmd.z};
   if(S.ctrl==='tur'){ const h=Math.max(2.6,(o.def.barY||4)*0.85); return {x:o.x+d.x*1.6,y:H(o.x,o.z)+h,z:o.z+d.z*1.6}; }
   const back=7+o.radius*2.2, up=3.2+o.radius*1.1+(o.def.fly?FLY_H+1:0), fx=-Math.sin(aim.y), fz=-Math.cos(aim.y);
   const e={x:o.x-fx*back,y:H(o.x,o.z)+up,z:o.z-fz*back}; e.y=Math.max(e.y,H(e.x,e.z)+1.2); return e;
@@ -4378,8 +4385,9 @@ function updateCtrl(dt){
   if(S.ctrl==='foot'){
     const sp=(keys.ShiftLeft||keys.ShiftRight||boostHold)?12:7.5;
     cmd.x=clamp(cmd.x+(rx*ix+fx*iy)*sp*dt,-MAP,MAP); cmd.z=clamp(cmd.z+(rz*ix+fz*iy)*sp*dt,-MAP,MAP); cmd.yaw=aim.y;
-    cmd.bob=(cmd.bob||0)+dt*(L>0.1?sp*1.25:0); cmd.moving=L>0.1;
-    for(const st of structures){ if(!st.alive) continue; const c=cpoint(st,cmd.x,cmd.z); if(c.d<cmd.radius){ const p=cmd.radius-c.d; cmd.x+=c.nx*p; cmd.z+=c.nz*p; } }
+    cmd.bob=(cmd.bob||0)+dt*(L>0.1&&!(cmd.jy>0)?sp*1.25:0); cmd.moving=L>0.1&&!(cmd.jy>0);
+    if(cmd.jy>0||cmd.vy>0){ cmd.vy-=22*dt; cmd.jy=Math.max(0,cmd.jy+cmd.vy*dt); if(cmd.jy===0) cmd.vy=0; }
+    for(const st of structures){ if(!st.alive) continue; if(st.type==='wall'&&cmd.jy>1.1) continue; const c=cpoint(st,cmd.x,cmd.z); if(c.d<cmd.radius){ const p=cmd.radius-c.d; cmd.x+=c.nx*p; cmd.z+=c.nz*p; } }
     for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,cmd.x,cmd.z); if(c.d<cmd.radius){ const p=cmd.radius-c.d; cmd.x+=c.nx*p; cmd.z+=c.nz*p; } }
     cmd.lastHit+=dt; if(cmd.lastHit>4) cmd.hp=Math.min(cmd.maxHp,cmd.hp+6*dt);
     for(const w of FOOT_WEAPONS){ if(!w.ammo||cmd.ammo[w.id]>=w.ammo) continue; cmd.refillT[w.id]+=dt; if(cmd.refillT[w.id]>=w.refill){ cmd.refillT[w.id]=0; cmd.ammo[w.id]++; } }
@@ -4691,9 +4699,16 @@ function startSandbox(cfg){ lastSandbox=cfg; sandboxCfg=cfg; $('sandbox').hidden
   $('sbStart').addEventListener('click',()=>startSandbox(Object.assign({},cfg)));
 })();
 const SB={type:'grunt',count:1,str:1};
+const SKIES={day:{sky:0x8fb8dc,hemi:0.85,sun:1.1,sunC:0xfff0d8,night:false,fog:[170,480]},dusk:{sky:0x6b4a5e,hemi:0.6,sun:0.85,sunC:0xffa070,night:false,fog:[130,400]},night:{sky:0x0c1220,hemi:0.4,sun:0.48,sunC:0xa8bcff,night:true,fog:[70,270]}};
+function sbSetSky(v){
+  const L=LV(); let k=SKIES[v];
+  if(!k){ const n=!!L.ter.night; k={sky:L.ter.sky,hemi:n?0.42:0.7,sun:n?0.5:0.95,sunC:n?0xa8bcff:0xffd9ab,night:n,fog:n?[70,270]:[150,430]}; }
+  scene.background=new THREE.Color(k.sky); scene.fog.color.setHex(k.sky); paintSky(k.sky); hemi.intensity=k.hemi; sun.intensity=k.sun; sun.color.setHex(k.sunC);
+  scene.fog.near=k.fog[0]; scene.fog.far=k.fog[1]; curNight=k.night; starField.visible=curNight&&OPT.gfx!=='low';
+}
 function renderSbPanel(){
   const sel=$('sbType'); if(!sel.options.length){ Object.keys(FOES).filter(k=>k!=='aegis'&&k!=='mite').forEach(k=>{ const o=document.createElement('option'); o.value=k; const n=k==='boss'?'Warlord (boss)':(FOE_NAMES[k]||[k])[0]; o.textContent=n.charAt(0).toUpperCase()+n.slice(1); sel.appendChild(o); }); sel.value=SB.type; }
-  $('sbSafeChk').checked=!!S.sbSafe; $('sbWaveChk').checked=!!S.sbWaves; $('sbInfChk').checked=!!S.sbInf;
+  $('sbSafeChk').checked=!!S.sbSafe; $('sbWaveChk').checked=!!S.sbWaves; $('sbInfChk').checked=!!S.sbInf; $('sbAnyChk').checked=!!S.sbAny; $('sbFreezeChk').checked=!!S.sbFreeze;
 }
 function sbSpawn(where,px,pz){
   if(!S.sandbox) return; const n=SB.count, w0=S.wave; S.wave=Math.max(S.wave,SB.str-1)||SB.str-1;
@@ -4723,6 +4738,10 @@ function sbSpawn(where,px,pz){
   $('sbSafeChk').addEventListener('change',e=>{ S.sbSafe=e.target.checked; });
   $('sbWaveChk').addEventListener('change',e=>{ S.sbWaves=e.target.checked; S.inter=Math.max(S.inter,20); });
   $('sbInfChk').addEventListener('change',e=>{ S.sbInf=e.target.checked; });
+  $('sbAnyChk').addEventListener('change',e=>{ S.sbAny=e.target.checked; });
+  $('sbFreezeChk').addEventListener('change',e=>{ S.sbFreeze=e.target.checked; });
+  $('sbSky').addEventListener('change',e=>sbSetSky(e.target.value));
+  $('sbWx').addEventListener('change',e=>{ const v=e.target.value; curWeather=v==='map'?(LV().ter.weather||null):v==='none'?null:v; setWeather(curWeather); });
 })();
 function updateBossBar(){
   const bb=$('bossBar'); if(!bb) return;
