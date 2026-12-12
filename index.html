@@ -327,6 +327,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
 .sbL select{flex:1;max-width:190px;background:var(--panel-solid);color:var(--fg);border:1px solid var(--line);border-radius:5px;padding:5px 6px;font:inherit}
 .seg.sm button{padding:4px 8px;font-size:11px}
 .sbBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sbSlotInfo{font-size:11.5px;color:var(--mute);margin-top:-4px}
 .sbBtns.three{grid-template-columns:1fr 1fr 1fr}
 #sbPlace.on{border-color:var(--signal);color:var(--signal)}
 .sbBtns button{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--fg);border-radius:5px;padding:7px 6px;font-family:var(--display);font-size:12px;font-weight:600}
@@ -531,6 +532,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <div class="sbHead"><b>Sandbox tools</b><button type="button" id="sbHide" aria-label="Close">&times;</button></div>
       <label class="sbL">Hostile<select id="sbType"></select></label>
       <div class="sbL">How many<span class="seg sm" id="sbCount"><button type="button" data-v="1" class="on">1</button><button type="button" data-v="5">5</button><button type="button" data-v="10">10</button><button type="button" data-v="25">25</button></span></div>
+      <label class="sbL">Elite<select id="sbElite"><option value="">No</option><option value="random">Random trait</option><option value="armoured">Armoured</option><option value="swift">Swift</option><option value="volatile">Volatile</option><option value="regen">Regenerating</option></select></label>
       <div class="sbL">Strength<span class="seg sm" id="sbStr"><button type="button" data-v="1" class="on">Wave 1</button><button type="button" data-v="8">Wave 8</button><button type="button" data-v="16">Wave 16</button></span></div>
       <div class="sbBtns three"><button type="button" id="sbSpawnNear">Spawn ahead</button><button type="button" id="sbSpawnEdge">At the edge</button><button type="button" id="sbPlace">Click to place</button></div>
       <div class="sbBtns"><button type="button" id="sbWave">Launch a wave</button><button type="button" id="sbClear">Clear hostiles</button></div>
@@ -538,6 +540,9 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <label class="sbChk"><input type="checkbox" id="sbSafeChk" checked> Sites can't fall</label>
       <label class="sbChk"><input type="checkbox" id="sbWaveChk"> Waves every break</label>
       <label class="sbChk"><input type="checkbox" id="sbInfChk"> Unlimited supply</label>
+      <div class="sbL">Layout<span class="seg sm" id="sbSlot"><button type="button" data-v="0" class="on">1</button><button type="button" data-v="1">2</button><button type="button" data-v="2">3</button></span></div>
+      <div class="sbSlotInfo" id="sbSlotInfo"></div>
+      <div class="sbBtns"><button type="button" id="sbSaveL">Save layout</button><button type="button" id="sbLoadL">Load layout</button></div>
       <label class="sbChk"><input type="checkbox" id="sbAnyChk"> Build anywhere on the map</label>
       <label class="sbChk"><input type="checkbox" id="sbFreezeChk"> Freeze hostiles</label>
       <label class="sbL">Sky<select id="sbSky"><option value="map">Map default</option><option value="day">Bright day</option><option value="dusk">Sunset</option><option value="night">Night</option></select></label>
@@ -2046,7 +2051,7 @@ function startLevel(i,endless,vs,training){
   if(!S.endless&&!vs&&!training&&ROVER_UNLOCK[i]) fresh.push(ROVER_UNLOCK[i]);
   startTutorial(); showPerkTag();
   if(!vs&&!training&&!restoring&&!S.daily&&!S.sandbox&&(i>0||S.endless)) openPerkPick();
-  if(S.sandbox){ S.supply=S.sbCfg.supply==='rich'?5000:S.sbCfg.supply==='inf'?99999:S.supply; $('sbBtn').hidden=false; renderSbPanel(); } else { $('sbBtn').hidden=true; $('sbPanel').hidden=true; }
+  if(S.sandbox){ S.supply=S.sbCfg.supply==='rich'?5000:S.sbCfg.supply==='inf'?99999:S.supply; $('sbBtn').hidden=false; renderSbPanel(); applyPendingLayout(); } else { $('sbBtn').hidden=true; $('sbPanel').hidden=true; }
   if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools (top right) to spawn hostiles, change the sky and more.','good');
   else if(!S.training) banner((S.daily?'Daily op: ':S.endless?'Endless: ':'Level '+(i+1)+': ')+L.name,(fresh.length?'New: '+fresh.join(', ')+'. ':'')+'First contact in 40 s. Enemy HQ lies '+compass(Math.atan2(L.foe.x-hq.x,-(L.foe.z-hq.z)))+'. '+(L.allow?'You can lose '+L.allow+' outpost'+(L.allow>1?'s':'')+'.':'Hold every site.'),'');
 }
@@ -2160,12 +2165,28 @@ function spawnFoe(type,sp){
   else { const a=spawnRad(sp)+rand(-0.12,0.12), r=SPAWN_R+rand(-8,8); x=Math.sin(a)*r; z=-Math.cos(a)*r; }
   makeFoe(type,x,z,sites[sp.to]);
 }
+// Elites: from Level 6 (and Endless), a few raiders carry a trait and a glowing ring.
+const ELITES={armoured:['Armoured',0xf0c03a,'Twice the hull.'],swift:['Swift',0x6fe0ff,'Moves half again as fast.'],volatile:['Volatile',0xff7a2a,'Explodes when it dies, hurting anything of yours nearby.'],regen:['Regenerating',0x7dffa0,'Repairs itself quickly when not finished off.']};
+const eliteMat={}; let forceElite=null;
+function makeElite(e,trait){
+  e.elite=trait; const d=Object.assign({},e.def); d.reward=Math.round(d.reward*3);
+  if(trait==='armoured'){ e.hp*=2; e.maxHp*=2; }
+  if(trait==='swift') d.speed*=1.5;
+  e.def=d;
+  if(!eliteMat[trait]) eliteMat[trait]=new THREE.MeshBasicMaterial({color:ELITES[trait][1],transparent:true,opacity:0.55,depthWrite:false,side:THREE.DoubleSide});
+  const ring=new THREE.Mesh(ringGeo,eliteMat[trait]); ring.scale.setScalar((d.r||1)*1.7); ring.position.y=0.25; e.g.add(ring); e.eliteRing=ring;
+  PROG.seen=PROG.seen||{}; if(!PROG.seen.elite&&!S.sandbox){ PROG.seen.elite=1; saveProg(); setTimeout(()=>banner('Elites sighted','Raiders with a glowing ring carry a trait: gold Armoured, blue Swift, orange Volatile (explodes), green Regenerating. They pay triple supply.','hostile'),1500); }
+}
 function makeFoe(type,x,z,home){
   const def=FOES[type];
   const mdl=modelFoe(type); mdl.g.position.set(x,H(x,z),z); scene.add(mdl.g);
   const n=effN(Math.max(1,S.wave))-1, scale=1+0.2*n+0.012*n*n;
   const hp=Math.round(def.hp*scale*DF().hp*modHp());
+  const _n0=enemies.length;
   enemies.push({burrowed:!!def.burrow,cloaked:!!def.burrow,cT:def.carrier||0,type,def,g:mdl.g,body:mdl.body,x,z,px:x,pz:z,vx:0,vz:0,hp,maxHp:hp,cd:rand(0,def.rate),tgt:null,home:home,retarget:0,slowT:0,slowMul:1,flash:0,bob:Math.random()*TAU,dead:false,yaw:0});
+  const ne=enemies[_n0]; if(ne&&!def.big&&type!=='aegis'&&type!=='mite'){
+    const trait=forceElite==='random'?Object.keys(ELITES)[Math.floor(Math.random()*4)]:forceElite&&ELITES[forceElite]?forceElite:(!S.training&&!S.vs&&!S.sandbox&&(S.lvl>=5||S.endless)&&Math.random()<0.06)?Object.keys(ELITES)[Math.floor(Math.random()*4)]:null;
+    if(trait) makeElite(ne,trait); }
 }
 
 // ---------------------------------------------------------------- crates
@@ -2215,6 +2236,7 @@ function hurtEnemy(e,dmg,pierce,small){
   if(e.shieldOn){ e.flash=0.05; if(!(e.msgT>0)){ e.msgT=1.2; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Shielded: destroy the Aegis drones',COL.hostile); } return; } if(e.burrowed) surface(e); if(small&&e.def.armour) dmg*=e.def.armour; if(e.def.cloak) e.revealT=2.5; if(!pierce&&e.warded>0) dmg*=0.5; e.hp-=dmg; e.flash=0.08; if(e.type==='tyrant'&&e.hp>0) tyrantPhase(e);
   if(e.hp<=0){
     e.dead=true; S.kills++; S.supply+=e.def.reward;
+    if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
     if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
       if(!S.training){ if(curSrc.type==='commando'&&curSrc.kills>=10) award('ghost'); if(curSrc.type==='stinger'&&e.type==='carrier') award('skyguard'); } }
     shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:e.type==='colossus'?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
@@ -3657,7 +3679,7 @@ const GUIDE=[
     <ul><li><b>Campaign</b>: twelve levels. Each one unlocks the next and adds new structures, squads, tank and rover marks.</li>
       <li><b>Endless</b>: opens after Level 3. Waves never stop and the enemy HQ rebuilds stronger.</li>
       <li><b>Daily op</b>: the card above the level list. One level a day from the ones you have unlocked, with two modifiers and a set perk. Win days in a row to build a streak.</li>
-      <li><b>Sandbox</b>: free play on any map with everything unlocked. Spawn any hostile, including the bosses, add supply, start waves when you like. No medals or saves.</li>
+      <li><b>Sandbox</b>: free play on any map with everything unlocked. Spawn any hostile, including the bosses and elites, add supply, start waves when you like, and save up to three base layouts. No medals.</li>
       <li><b>Versus</b>: race a friend online or the computer. Modifiers and perks are off so it stays fair.</li></ul>
     <h3>Commander perks</h3>
     <p>From Level 2 on, and in Endless, you pick one of three perks before the first wave. The countdown waits while you choose.</p>
@@ -3665,6 +3687,8 @@ const GUIDE=[
     <h3>Battlefield events</h3>
     <p>From Level 3 on, about one wave in three brings an event. It is named in the wave banner and on the stats panel, and lasts until the wave is held.</p>
     <div class="gwrap"><table class="gtable"><thead><tr><th>Event</th><th>Effect</th></tr></thead><tbody>${Object.values(EVENTS).map(e=>'<tr><td class="nm">'+e[0]+'</td><td>'+e[1]+'</td></tr>').join('')}</tbody></table></div>
+    <h3>Elites</h3>
+    <p>From Level 6 on, and in Endless, about one raider in twenty is an elite with a glowing ring. They pay triple supply. ${Object.values(ELITES).map(x=>'<b>'+x[0]+'</b>: '+x[2]).join(' ')}</p>
     <h3>Modifiers</h3>
     <p>Optional twists, switched on from the title screen. They apply to campaign and Endless. Win a level with three or more for the Daredevil medal.</p>
     <div class="gwrap"><table class="gtable"><thead><tr><th>Modifier</th><th>Effect</th></tr></thead><tbody>${MODS.map(m=>'<tr><td class="nm">'+m[1]+'</td><td>'+m[2]+'</td></tr>').join('')}</tbody></table></div>`},
@@ -4096,6 +4120,8 @@ function updateEnemies(dt){
     if(e.dead) continue;
     const d=e.def;
     if(e.msgT>0) e.msgT-=dt;
+    if(e.elite==='regen'&&e.hp<e.maxHp){ e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.04*dt); }
+    if(e.eliteRing) e.eliteRing.rotation.y+=dt*2;
     if(S.sbFreeze&&S.sandbox){ e.walking=false; continue; }
     if(e.type==='aegis'){ const m=e.master; if(!m||m.dead){ e.hp=0.01; hurtEnemy(e,1,true); continue; }
       e.orb+=dt*0.5; e.px=e.x; e.pz=e.z; e.x=m.x+Math.cos(e.orb)*9; e.z=m.z+Math.sin(e.orb)*9; e.walking=false; e.g.position.set(e.x,H(e.x,e.z),e.z); e.g.rotation.y+=dt*2; continue; }
@@ -4508,7 +4534,7 @@ function drawOverlay(){
   drawRoutes();
   for(const u of units){ if(u.hp<u.maxHp||selUnits.includes(u)) hpBar(u.x,H(u.x,u.z)+u.def.barY+(u.def.fly?FLY_H+1:0),u.z,u.hp/u.maxHp,26,'#5fd1c1'); }
   if(boxSel){ octx.strokeStyle='rgba(95,209,193,.9)'; octx.fillStyle='rgba(95,209,193,.12)'; octx.lineWidth=1.5; const x=Math.min(boxSel.x0,boxSel.x1), y=Math.min(boxSel.y0,boxSel.y1), w=Math.abs(boxSel.x1-boxSel.x0), h=Math.abs(boxSel.y1-boxSel.y0); octx.fillRect(x,y,w,h); octx.strokeRect(x,y,w,h); }
-  for(const e of enemies){ if(e.cloaked) continue; if(e.hp<e.maxHp||e.def.big||e.type==='juggernaut') hpBar(e.x,H(e.x,e.z)+e.def.barY+(e.def.fly?FLY_H:0),e.z,e.hp/e.maxHp,e.type==='tyrant'?140:e.type==='colossus'?110:e.def.big?70:Math.max(22,e.def.r*24),'#e3623f'); }
+  for(const e of enemies){ if(e.cloaked) continue; if(e.hp<e.maxHp||e.def.big||e.elite||e.type==='juggernaut') hpBar(e.x,H(e.x,e.z)+e.def.barY+(e.def.fly?FLY_H:0),e.z,e.hp/e.maxHp,e.type==='tyrant'?140:e.type==='colossus'?110:e.def.big?70:Math.max(22,e.def.r*24),'#e3623f'); }
   for(const s of structures){
     if(s.hp<s.maxHp) hpBar(s.x,H(s.x,s.z)+s.def.barY*(1+0.09*(s.level-1)),s.z,s.hp/s.maxHp,s.isHQ?80:36,s.repairing>0?'#93d36c':'#5fd1c1');
   }
@@ -4706,9 +4732,26 @@ function sbSetSky(v){
   scene.background=new THREE.Color(k.sky); scene.fog.color.setHex(k.sky); paintSky(k.sky); hemi.intensity=k.hemi; sun.intensity=k.sun; sun.color.setHex(k.sunC);
   scene.fog.near=k.fog[0]; scene.fog.far=k.fog[1]; curNight=k.night; starField.visible=curNight&&OPT.gfx!=='low';
 }
+const LAYOUT_KEY='ifv-sandbox-layouts'; let sbSlot=0, pendingLayout=null;
+function sbLayouts(){ try{ const a=JSON.parse(localStorage.getItem(LAYOUT_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function sbSlotText(){ const L=sbLayouts()[sbSlot]; $('sbSlotInfo').textContent=L?'Slot '+(sbSlot+1)+': '+L.label:'Slot '+(sbSlot+1)+' is empty'; }
+function sbSaveLayout(){
+  const data={map:S.lvl,cfg:S.sbCfg,structs:structures.filter(st=>st.alive&&!st.isSite).map(st=>[st.type,+st.x.toFixed(1),+st.z.toFixed(1),+(st.rot||0).toFixed(3),st.level||1]),
+    units:units.filter(u=>u.alive).map(u=>[u.type,+u.x.toFixed(1),+u.z.toFixed(1),u.rank||1])};
+  const d=new Date(), label=LEVELS[S.lvl].name+', '+data.structs.length+' structures, '+data.units.length+' units, '+d.toLocaleDateString('en-AU',{day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+  const all=sbLayouts(); all[sbSlot]={label,data}; try{ localStorage.setItem(LAYOUT_KEY,JSON.stringify(all)); sfx('order'); floatText(player.x,H(player.x,player.z)+4,player.z,'Layout saved to slot '+(sbSlot+1),COL.ally); }catch(e){ banner('Could not save','This browser is not letting the game store data.',''); }
+  sbSlotText();
+}
+function sbLoadLayout(){ const L=sbLayouts()[sbSlot]; if(!L){ sfx('deny'); return; } pendingLayout=L.data; startSandbox(Object.assign({},L.data.cfg||{supply:'rich',hq:1,waves:0},{map:L.data.map})); }
+function applyPendingLayout(){
+  const L=pendingLayout; pendingLayout=null; if(!L) return;
+  for(const [t,x,z,r,lv] of L.structs||[]){ if(!BUILD[t]||BUILD[t].unit) continue; const st=addStructure(t,x,z,r); st.level=lv||1; if(st.level>1){ st.maxHp=Math.round(st.def.hp*lvlMul(st,0.35)); st.hp=st.maxHp; st.g.scale.setScalar(1+0.09*(st.level-1)); } }
+  for(const [t,x,z,k] of L.units||[]){ if(!BUILD[t]||!BUILD[t].unit) continue; const u=addUnit(t,x,z); u.rank=k||1; u.maxHp=u.hp=Math.round(u.def.hp*(1+0.3*(u.rank-1))); }
+  const ns=(L.structs||[]).length, nu=(L.units||[]).length; setTimeout(()=>{ if(S.sandbox) banner('Layout loaded',ns+' structures and '+nu+' units are back in place.','good'); },2600);
+}
 function renderSbPanel(){
   const sel=$('sbType'); if(!sel.options.length){ Object.keys(FOES).filter(k=>k!=='aegis'&&k!=='mite').forEach(k=>{ const o=document.createElement('option'); o.value=k; const n=k==='boss'?'Warlord (boss)':(FOE_NAMES[k]||[k])[0]; o.textContent=n.charAt(0).toUpperCase()+n.slice(1); sel.appendChild(o); }); sel.value=SB.type; }
-  $('sbSafeChk').checked=!!S.sbSafe; $('sbWaveChk').checked=!!S.sbWaves; $('sbInfChk').checked=!!S.sbInf; $('sbAnyChk').checked=!!S.sbAny; $('sbFreezeChk').checked=!!S.sbFreeze;
+  sbSlotText(); $('sbSafeChk').checked=!!S.sbSafe; $('sbWaveChk').checked=!!S.sbWaves; $('sbInfChk').checked=!!S.sbInf; $('sbAnyChk').checked=!!S.sbAny; $('sbFreezeChk').checked=!!S.sbFreeze;
 }
 function sbSpawn(where,px,pz){
   if(!S.sandbox) return; const n=SB.count, w0=S.wave; S.wave=Math.max(S.wave,SB.str-1)||SB.str-1;
@@ -4717,7 +4760,7 @@ function sbSpawn(where,px,pz){
     let x,z; if(where==='at'){ const a=Math.random()*TAU, r=n>1?Math.sqrt(Math.random())*Math.min(12,2+n*0.5):0; x=px+Math.cos(a)*r; z=pz+Math.sin(a)*r; }
     else if(where==='near'){ const d=32+Math.random()*10, a=fwdYaw+rand(-0.35,0.35); x=c.x-Math.sin(a)*d; z=c.z-Math.cos(a)*d; }
     else { const sp=LV().spawns[Math.floor(Math.random()*LV().spawns.length)], a=spawnRad(sp)+rand(-0.15,0.15), r=SPAWN_R-30+rand(-8,8); x=Math.sin(a)*r; z=-Math.cos(a)*r; }
-    makeFoe(SB.type,clamp(x,-MAP,MAP),clamp(z,-MAP,MAP),sites[0]);
+    forceElite=$('sbElite').value||null; makeFoe(SB.type,clamp(x,-MAP,MAP),clamp(z,-MAP,MAP),sites[0]); forceElite=null;
   }
   S.wave=w0; if(S.mode==='inter'&&!S.sbWaves){ S.mode='wave'; S.queue=[]; S.spawns=[]; }
   sfx('alarm'); const nm=$('sbType').selectedOptions[0].textContent; const fx_=where==='at'?px:c.x, fz_=where==='at'?pz:c.z; floatText(fx_,H(fx_,fz_)+4,fz_,n+' \u00d7 '+nm+(where==='near'?' ahead':where==='at'?'':' at the edge'),COL.hostile);
@@ -4738,6 +4781,9 @@ function sbSpawn(where,px,pz){
   $('sbSafeChk').addEventListener('change',e=>{ S.sbSafe=e.target.checked; });
   $('sbWaveChk').addEventListener('change',e=>{ S.sbWaves=e.target.checked; S.inter=Math.max(S.inter,20); });
   $('sbInfChk').addEventListener('change',e=>{ S.sbInf=e.target.checked; });
+  $('sbSlot').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); sbSlot=+b.dataset.v; $('sbSlot').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); sbSlotText(); }));
+  $('sbSaveL').addEventListener('click',e=>{ e.currentTarget.blur(); sbSaveLayout(); });
+  $('sbLoadL').addEventListener('click',e=>{ e.currentTarget.blur(); sbLoadLayout(); });
   $('sbAnyChk').addEventListener('change',e=>{ S.sbAny=e.target.checked; });
   $('sbFreezeChk').addEventListener('change',e=>{ S.sbFreeze=e.target.checked; });
   $('sbSky').addEventListener('change',e=>sbSetSky(e.target.value));
