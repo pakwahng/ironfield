@@ -696,6 +696,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
           <li><b>Side ops</b>: destroy convoys and gun nests, rescue downed pilots for bonus supply.</li>
           <li><b>Commander rank</b>: earn XP every battle and unlock new paint in the <b>Garage</b>.</li>
           <li>On foot: a <b>Designator</b> (6) that calls artillery where you aim, and a <b>Repair torch</b> (7) for your towers and vehicles.</li>
+          <li><b>Harder battles</b>: bigger, tougher waves that focus your weakest towers, more elites, and a new <b>Commander</b> difficulty for the bravest.</li>
           <li><b>Decoys</b> (Shift+5) that draw fire, and new <b>Shieldbearers</b> and <b>Rocket troopers</b> on later levels.</li>
           <li><b>Landmines</b> (Shift+4) to trap the path, and enemy <b>drop pods</b> that crash down near your sites from Level 7.</li>
           <li><b>Elites</b> with glowing rings, <b>squad specials</b> (the ` key), and the <b>Iron Tyrant</b> on the last level.</li>
@@ -703,7 +704,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <div id="rankCard"></div>
       <div id="dailyCard"></div>
       <div class="levels" id="levels"></div>
-      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
+      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button><button type="button" data-d="commander">Commander</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
       <div class="mods"><span class="lbl">Modifiers</span><span class="chips" id="modChips"></span><span id="modNote"></span></div>
       <div class="brief">
         <div><b>Deploy close</b>You can only build inside the rover's ring, 22 m at first and wider as your rover improves. Drive to each site you need to hold.</div>
@@ -1205,7 +1206,7 @@ const FOE_TIPS={
   phantom:['Phantoms sighted','Cloaked raiders. They show up only near your forces or once hit. Frost pylons, mortar splash and EMP flush them out.'],
 };
 // Difficulty and speed live in OPT, saved per browser.
-const DIFFS={recruit:{hp:0.8,dmg:0.75,supply:1.2,note:'Still a fight, with softer hostiles and more supply.'},regular:{hp:1,dmg:1,supply:1,note:'Hard. Hostiles hunt your towers, troops and rover.'},veteran:{hp:1.35,dmg:1.3,supply:0.85,note:'Brutal. Tougher, harder-hitting hostiles and less supply.'}};
+const DIFFS={recruit:{hp:0.9,dmg:0.85,supply:1.15,count:0.95,elite:0.6,xp:0.8,note:'Still a fight, with softer hostiles and more supply.'},regular:{hp:1.2,dmg:1.15,supply:0.95,count:1.1,elite:1,xp:1,note:'Hard. Bigger waves that hunt your weakest towers, troops and rover.'},veteran:{hp:1.55,dmg:1.45,supply:0.8,count:1.25,elite:1.3,xp:1.25,note:'Brutal. Tougher, harder-hitting hostiles, bigger waves and less supply. +25% XP.'},commander:{hp:1.9,dmg:1.75,supply:0.7,count:1.4,elite:1.6,xp:1.5,note:'Merciless. For veterans who have beaten the campaign. +50% XP.'}};
 let OPT={diff:'regular',speed:1,help:true,sound:'all',gfx:(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)?'medium':'high'};
 try{ const o=JSON.parse(localStorage.getItem('ifv-options')||'null'); if(o) OPT=Object.assign(OPT,o); if(!DIFFS[OPT.diff]) OPT.diff='regular'; }catch(e){}
 function saveOpt(){ try{localStorage.setItem('ifv-options',JSON.stringify(OPT));}catch(e){} }
@@ -2024,6 +2025,8 @@ const MEDALS=[
   ['sideops','Special operations','Complete five side ops.'],
   ['sergeant','Sergeant','Reach commander rank 5.'],
   ['general','General','Reach the top commander rank.'],
+  ['ironcmd','Iron commander','Win any level on Commander difficulty.'],
+  ['legend','Legend','Beat Iron Heart on Commander difficulty.'],
   ['daredevil','Daredevil','Win a level with three or more modifiers on.'],
   ['combined','Combined arms','Field six different unit types at once.'],
   ['ghost','Ghost','Score 10 kills with a single Commando.'],
@@ -2141,7 +2144,7 @@ function startLevel(i,endless,vs,training){
 // ---------------------------------------------------------------- waves
 function pickSpawns(){
   const L=LV(), w=S.wave+1;
-  let k=Math.min(L.spawns.length, L.k0+Math.floor((w-1)/L.kStep));
+  let k=Math.min(L.spawns.length, L.k0+Math.floor((w-1)/L.kStep)+((OPT.diff==='veteran'||OPT.diff==='commander')&&w>=3&&!S.vs&&!S.training?1:0));
   const live=L.spawns.filter(sp=>sites[sp.to]&&sites[sp.to].alive);
   const pool=(live.length?live:L.spawns).slice();
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
@@ -2183,6 +2186,7 @@ function waveSummary(){
 function waveList(n,boss,colossus,tyrant){
   const c=waveCounts(n,S.lvl), L=[];
   for(const k in c) for(let i=0;i<c[k];i++) L.push(k);
+  { const cf=(DIFFS[OPT.diff]&&DIFFS[OPT.diff].count)||1, n0=L.length; if(!S.vs&&!S.training){ if(cf>1){ const ex=Math.round(n0*(cf-1)); for(let i=0;i<ex;i++) L.push(L[Math.floor(Math.random()*n0)]); } else if(cf<1){ L.length=Math.max(1,Math.round(n0*cf)); } } }
   if(hasMod('swarm')){ const n0=L.length, extra=Math.round(n0*0.5); for(let i=0;i<extra;i++) L.push(L[Math.floor(Math.random()*n0)]); }
   for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]];}
   if(boss) for(let i=0;i<boss;i++) L.push('boss');
@@ -2269,7 +2273,7 @@ function makeFoe(type,x,z,home){
   const _n0=enemies.length;
   enemies.push({burrowed:!!def.burrow,cloaked:!!def.burrow,cT:def.carrier||0,type,def,g:mdl.g,body:mdl.body,x,z,px:x,pz:z,vx:0,vz:0,hp,maxHp:hp,cd:rand(0,def.rate),tgt:null,home:home,retarget:0,slowT:0,slowMul:1,flash:0,bob:Math.random()*TAU,dead:false,yaw:0});
   const ne=enemies[_n0]; if(ne&&!def.big&&type!=='aegis'&&type!=='mite'&&type!=='convoy'){
-    const trait=forceElite==='random'?Object.keys(ELITES)[Math.floor(Math.random()*4)]:forceElite&&ELITES[forceElite]?forceElite:(!S.training&&!S.vs&&!S.sandbox&&(S.lvl>=5||S.endless)&&Math.random()<0.06)?Object.keys(ELITES)[Math.floor(Math.random()*4)]:null;
+    const trait=forceElite==='random'?Object.keys(ELITES)[Math.floor(Math.random()*4)]:forceElite&&ELITES[forceElite]?forceElite:(!S.training&&!S.vs&&!S.sandbox&&(S.lvl>=5||S.endless)&&Math.random()<Math.min(0.25,(0.07+0.006*S.wave)*((DIFFS[OPT.diff]&&DIFFS[OPT.diff].elite)||1)))?Object.keys(ELITES)[Math.floor(Math.random()*4)]:null;
     if(trait) makeElite(ne,trait); }
 }
 
@@ -2416,7 +2420,7 @@ const RANKS=['Recruit','Private','Lance Corporal','Corporal','Sergeant','Staff S
 const xpFor=r=>200*(r-1)*r/2;
 function rankOf(xp){ let r=1; while(r<RANKS.length&&xp>=xpFor(r+1)) r++; return r; }
 function gainXP(n){
-  if(S.sandbox||S.training||S.vs||!n) return; PROG.xp=PROG.xp||0; const r0=rankOf(PROG.xp); PROG.xp+=Math.round(n); S.xpRun=(S.xpRun||0)+Math.round(n);
+  if(S.sandbox||S.training||S.vs||!n) return; n*=(DIFFS[OPT.diff]&&DIFFS[OPT.diff].xp)||1; PROG.xp=PROG.xp||0; const r0=rankOf(PROG.xp); PROG.xp+=Math.round(n); S.xpRun=(S.xpRun||0)+Math.round(n);
   const r1=rankOf(PROG.xp); if(r1>r0){ saveProg(); setTimeout(()=>banner('Promoted: '+RANKS[r1-1],'Commander rank '+r1+'.'+(unlocksAt(r1).length?' New paint in the Garage: '+unlocksAt(r1).join(', ')+'.':''),'good'),900); sfx('clear'); if(r1>=5) award('sergeant'); if(r1>=RANKS.length) award('general'); }
 }
 function unlocksAt(r){ const out=[]; for(const k in PAINT_HULL) if(PAINT_HULL[k][2]===r) out.push(PAINT_HULL[k][0]); for(const k in PAINT_ACC) if(PAINT_ACC[k][2]===r) out.push(PAINT_ACC[k][0]); return out; }
@@ -2445,7 +2449,7 @@ function winLevel(how){
   S.mode='won'; setBuild(null); select(null); sfx('clear');
   const L=LV(), total=sites.length, held=sites.filter(s=>s.alive).length, stars=Math.max(1,3-S.lost-(hq.hp<hq.maxHp*0.5?1:0));
   PROG.stars[S.lvl]=Math.max(PROG.stars[S.lvl]||0,stars); clearSave();
-  gainXP(200+stars*60+(S.daily?150:0)+(S.mods||[]).length*40); saveProg(); logRun(true); recordDaily(true,stars); award('first_win'); if(stars>=3) award('flawless'); if((S.mods||[]).length>=3) award('daredevil'); if(how==='base') award('breaker');
+  gainXP(200+stars*60+(S.daily?150:0)+(S.mods||[]).length*40); saveProg(); logRun(true); recordDaily(true,stars); award('first_win'); if(stars>=3) award('flawless'); if(OPT.diff==='commander') award('ironcmd'); if(OPT.diff==='commander'&&S.lvl===LEVELS.length-1) award('legend'); if((S.mods||[]).length>=3) award('daredevil'); if(how==='base') award('breaker');
   if(LEVELS.every((L2,k)=>k===S.lvl||PROG.stars[k]>0)) award('campaign');
   if(S.lvl+2>PROG.unlocked) PROG.unlocked=Math.min(LEVELS.length,S.lvl+2);
   saveProg();
@@ -3469,7 +3473,7 @@ function updateVs(dt){
   }
 }
 function updateAI(dt){
-  const a=S.ai, dm={recruit:0.7,regular:1,veteran:1.35}[OPT.diff]||1;
+  const a=S.ai, dm={recruit:0.75,regular:1.1,veteran:1.4,commander:1.7}[OPT.diff]||1;
   a.sup+=(1.4+S.vsClock/60*0.85)*dm*dt;
   a.def=Math.min(0.75,0.2+S.vsClock/700);
   a.hp=Math.min(1,a.hp+0.0007*dt);
@@ -4186,7 +4190,7 @@ function chooseTarget(e){
     if(player.alive){ const pd=Math.hypot(player.x-e.x,player.z-e.z)-player.radius; if(pd<bd){bd=pd;best=player;} }
     if(cmd.alive&&S.ctrl==='foot'){ const cd=Math.hypot(cmd.x-e.x,cmd.z-e.z)-cmd.radius; if(cd<bd){bd=cd;best=cmd;} }
     for(const u of units){ if(u.def.fly&&d.atk==='melee') continue; const dd=Math.hypot(u.x-e.x,u.z-e.z)-u.radius; if(u.def.stealth&&!(u.seenT>0)&&dd>3) continue; if(dd<bd){bd=dd;best=u;} }
-    for(const s of structures){ if(s.isSite||s.type==='mine') continue; const c=cpoint(s,e.x,e.z).d; if(c<bd){bd=c;best=s;} }
+    for(const s of structures){ if(s.isSite||s.type==='mine') continue; const c=cpoint(s,e.x,e.z).d-(1-s.hp/s.maxHp)*7; if(c<bd){bd=c;best=s;} }
     if(best) return best;
   }
   if(e.home&&e.home.alive) return e.home;
@@ -4194,7 +4198,7 @@ function chooseTarget(e){
   if(near) e.home=near;
   return near||hq;
 }
-function foeDmgScale(){ return 1+0.04*Math.max(0,effN(Math.max(1,S.wave))-1); }
+function foeDmgScale(){ return 1+0.05*Math.max(0,effN(Math.max(1,S.wave))-1); }
 function meleeHit(e,t,tx,tz,dm){
   hurtTarget(t,dm); boom(tx,H(tx,tz)+1,tz,e.def.cleave?2:0.9,0xff8a4a,0.2);
   if(!e.def.cleave) return;
@@ -5037,7 +5041,7 @@ function updateHud(){
   updateBossBar();
   if((helpChkT=(helpChkT+1)%45)===0) fitHelp();
   const L=LV();
-  setText('lvlName',L.name); setText('lvlNo',S.sandbox?'Sandbox':S.endless?'Endless':'Level '+(S.lvl+1));
+  setText('lvlName',L.name); setText('lvlNo',(S.sandbox?'Sandbox':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
   setText('waveNum',S.sandbox?String(S.wave):L.endless?S.wave+(PROG.endlessBest?' \u00b7 best '+PROG.endlessBest:''):S.wave+' / '+L.waves);
   let held=0;
   for(const r of siteRows){
