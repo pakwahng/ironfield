@@ -707,6 +707,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
           <li><b>Side ops</b>: destroy convoys and gun nests, rescue downed pilots for bonus supply.</li>
           <li><b>Commander rank</b>: earn XP every battle and unlock new paint in the <b>Garage</b>.</li>
           <li>On foot: a <b>Designator</b> (6) that calls artillery where you aim, and a <b>Repair torch</b> (7) for your towers and vehicles.</li>
+          <li><b>Two new side ops</b>: escort a friendly supply truck to the HQ, or hold a signal beacon by keeping your forces in its ring.</li>
           <li><b>Infiltrators</b> (from Level 7): cloaked saboteurs that sneak past to blow up pumps, repair bays, radar and big guns. <b>Wave reports</b> show kills, damage taken and the MVP after each wave, and <b>Auto-repair</b> (title or pause screen) patches damage between waves.</li>
           <li><b>Veteran towers and repairs</b>: towers earn up to three gold stars from kills, each adding 10% damage. Select a damaged structure and press <b>N</b> or Repair to fix it for supply, or Shift+N to repair everything.</li>
           <li><b>Long Tom</b> artillery (Shift+6, 82 m), a <b>Hunt</b> order for squads, and warnings that mark anything shelling you from long range.</li>
@@ -1162,6 +1163,7 @@ const BUILD={
     icon:'<rect x="6" y="9" width="12" height="9" rx="2"/><path d="M12 9V6M12 6l3-3"/><path d="M9 13h6"/>'},
   strider:{veh:true,key:'B',unit:true,name:'Strider Mech',cost:240,hp:1300,speed:7.5,range:22,dmg:9,rate:0.12,radius:2.2,barY:5.4,blurb:'Heavy walker. Twin machine guns that hit ground and air, and a lot of armour.',note:'Twin guns, <b>ground and air</b> &middot; very tough',
     icon:'<rect x="8" y="5" width="8" height="6" rx="1"/><path d="M10 11l-3 9M14 11l3 9M6 20h3M15 20h3"/><path d="M16 7h4"/>'},
+  escort:{veh:true,key:'',unit:true,hidden:true,name:'Supply Truck',cost:0,hp:900,speed:7,range:0,dmg:0,rate:99,radius:1.8,barY:3.6,blurb:'Friendly supply truck. Escort it to the HQ.'},
   quad:{veh:true,key:'',unit:true,hidden:true,name:'Quad Bike',cost:0,hp:180,speed:24,range:18,dmg:6,rate:0.16,radius:1.0,barY:2.0,blurb:'Fast quad bike with a light gun. Press B on foot to call one in.',
     icon:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-6h5l3 6M10 11l-1-3h3"/>'},
   stinger:{key:',',unit:true,name:'Stinger Team',cost:90,hp:170,speed:11,range:26,dmg:12,rate:1.1,radius:1.1,barY:2.6,airx:3,blurb:'Shoulder-launched missiles. Triple damage to anything that flies.',note:'Missiles to <b>26 m</b> &middot; <b>triple</b> damage to flyers',
@@ -1200,7 +1202,7 @@ const ORDER=['sentry','mortar','frost','wall','pump','tesla','flak','rail','shie
 const KEY_IDX={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4,Digit6:5,Digit7:6,Digit8:7,Digit9:8,Digit0:9,Minus:10,Equal:11,BracketLeft:12,BracketRight:13,KeyJ:14,KeyK:15,KeyL:16,KeyN:17,KeyY:18,KeyI:19,KeyO:20,KeyB:21,Comma:22,Period:23,Semicolon:24,Slash:25};
 const SHIFT_IDX={Digit1:26,Digit2:27,Digit3:28,Digit4:29,Digit5:30,Digit6:31};
 const UNIT_CAP=12, UNIT_CAP_MAX=20;
-function armyCount(){ return units.filter(u=>u.alive&&u.type!=='quad').length; }
+function armyCount(){ return units.filter(u=>u.alive&&u.type!=='quad'&&u.type!=='escort').length; }
 function unitCap(){ if(S.sandbox) return 60; return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
 const OUTDEF={name:'Outpost',hp:2200,radius:4.4,barY:9};
@@ -1859,7 +1861,7 @@ function modelLongTom(){
   part(G.box,M.hull,1.8,1.2,2.2,0,0.3,0.3,head); const b=part(G.cyl6,M.steel,0.42,5.2,0.42,0,1.6,-1.6,head); b.rotation.x=-1.05; part(G.box,M.ally,1.82,0.12,0.5,0,0.9,0.9,head);
   return {g,head};
 }
-const MODEL={longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
+const MODEL={escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
 
 // ---------------------------------------------------------------- ground-hugging rings
 function makeRing(color,opacity){
@@ -2124,7 +2126,7 @@ function saveGame(){
     rebuildAt:S.rebuildAt||0,rebuilds:S.rebuilds||0,
     sites:sites.map(st=>({alive:st.alive,hp:Math.round(st.hp)})),
     structs:structures.filter(st=>!st.isSite).map(st=>({tm:st.tmode||null,t:st.type,x:+st.x.toFixed(1),z:+st.z.toFixed(1),r:+(st.rot||0).toFixed(3),l:st.level,hp:Math.round(st.hp),sp:st.spent})),
-    units:units.map(u=>({t:u.type,x:+u.x.toFixed(1),z:+u.z.toFixed(1),k:u.rank,hp:Math.round(u.hp),sp:u.spent,m:u.mode,h:u.hold?1:0,w:(u.wp||[]).map(p=>[+p.x.toFixed(1),+p.z.toFixed(1)]),pt:u.patrol?1:0,px:+u.postX.toFixed(1),pz:+u.postZ.toFixed(1)})),
+    units:units.filter(u=>u.type!=='escort').map(u=>({t:u.type,x:+u.x.toFixed(1),z:+u.z.toFixed(1),k:u.rank,hp:Math.round(u.hp),sp:u.spent,m:u.mode,h:u.hold?1:0,w:(u.wp||[]).map(p=>[+p.x.toFixed(1),+p.z.toFixed(1)]),pt:u.patrol?1:0,px:+u.postX.toFixed(1),pz:+u.postZ.toFixed(1)})),
     foe:foeCore?{coreDead:!!foeCore.dead,parts:foeStructs.filter(f=>!f.dead).map(f=>({i:f.idx,hp:Math.round(f.hp)}))}:null};
   try{ localStorage.setItem(SAVE_KEY,JSON.stringify(sv)); }catch(e){}
 }
@@ -3889,7 +3891,7 @@ const GUIDE=[
     <p>From Level 3 on, about one wave in three brings an event. It is named in the wave banner and on the stats panel, and lasts until the wave is held.</p>
     <div class="gwrap"><table class="gtable"><thead><tr><th>Event</th><th>Effect</th></tr></thead><tbody>${Object.values(EVENTS).map(e=>'<tr><td class="nm">'+e[0]+'</td><td>'+e[1]+'</td></tr>').join('')}</tbody></table></div>
     <h3>Side ops</h3>
-    <p>From Level 3 on, waves 3, 7, 11 and 15 can bring an optional side op, shown in gold on the screen and the sector map. <b>Destroy the convoy</b>: an enemy supply truck crosses the map, stop it before it escapes. <b>Destroy the gun nest</b>: an enemy gun nest digs in between your outposts and shoots anything nearby. <b>Rescue the pilot</b>: get out of the rover and reach the downed pilot on foot within two minutes. You get bonus supply, and a rescued pilot brings a free Gunship.</p>
+    <p>From Level 3 on, waves 3, 7, 11 and 15 can bring an optional side op, shown in gold on the screen and the sector map. <b>Destroy the convoy</b>: an enemy supply truck crosses the map, stop it before it escapes. <b>Destroy the gun nest</b>: an enemy gun nest digs in between your outposts and shoots anything nearby. <b>Rescue the pilot</b>: get out of the rover and reach the downed pilot on foot within two minutes. <b>Escort the truck</b>: a friendly supply truck drives to your HQ, keep raiders off it. <b>Hold the beacon</b>: keep the rover, squads or commander inside the beacon's ring for 25 s with no raiders in it. You get bonus supply, and a rescued pilot brings a free Gunship.</p>
     <h3>Elites</h3>
     <p>From Level 6 on, and in Endless, about one raider in twenty is an elite with a glowing ring. They pay triple supply. ${Object.values(ELITES).map(x=>'<b>'+x[0]+'</b>: '+x[2]).join(' ')}</p>
     <h3>Modifiers</h3>
@@ -4571,7 +4573,25 @@ function renderWeapBar(){
 // Side ops: optional missions on some waves. Destroy a convoy, or rescue a downed pilot on foot.
 let opMark=null;
 function startOp(){
-  const rr=Math.random(), kind=rr<0.34?'convoy':rr<0.67?'pilot':'nest';
+  const kinds=['convoy','pilot','nest','escort','beacon'], kind=kinds[Math.floor(Math.random()*kinds.length)];
+  if(kind==='escort'){
+    const a=Math.random()*TAU, R=MAP-16; let x=clamp(hq.x+Math.sin(a)*R*1.4,-R,R), z=clamp(hq.z-Math.cos(a)*R*1.4,-R,R);
+    const u=addUnit('escort',x,z); u.spent=0; u.hold=true; u.postX=hq.x+Math.sin(a)*9; u.postZ=hq.z-Math.cos(a)*9; u.maxHp=u.hp=Math.round(900*(1+0.08*S.wave));
+    for(let i=0;i<3+Math.floor(S.wave/3);i++){ const b=a+rand(-0.6,0.6), r=rand(35,60); makeFoe(i%3===2?'brute':i%2?'runner':'grunt',clamp(x-Math.sin(b)*r*0.2+Math.cos(b)*r,-MAP,MAP),clamp(z+Math.cos(b)*r*0.2+Math.sin(b)*r,-MAP,MAP),sites[0]); }
+    S.op={kind,u,reward:260+S.wave*25};
+    banner('Side op: escort the supply truck','A friendly truck is driving in from '+Math.round(Math.hypot(x-hq.x,z-hq.z))+' m '+compass(Math.atan2(x-hq.x,-(z-hq.z)))+'. Keep it alive until it reaches the HQ for +'+S.op.reward+' supply.','');
+    sfx('alarm'); showOpTag(); return;
+  }
+  if(kind==='beacon'){
+    let x,z,tries=0; do{ const a=Math.random()*TAU, r=rand(70,140); x=clamp(hq.x+Math.sin(a)*r,-MAP+20,MAP-20); z=clamp(hq.z-Math.cos(a)*r,-MAP+20,MAP-20); tries++; } while(tries<20&&structures.some(st=>Math.hypot(st.x-x,st.z-z)<16));
+    S.op={kind,x,z,t:150,prog:0,need:25,reward:240+S.wave*25};
+    const g=new THREE.Group(); const ring=new THREE.Mesh(new THREE.RingGeometry(9.4,10,48),new THREE.MeshBasicMaterial({color:0xf0b23a,transparent:true,opacity:0.6,side:THREE.DoubleSide,depthWrite:false})); ring.rotation.x=-Math.PI/2; ring.position.y=0.25; g.add(ring);
+    const mast=new THREE.Mesh(G.cyl,M.steel); mast.scale.set(0.25,6,0.25); mast.position.y=3; g.add(mast); const lamp=new THREE.Mesh(G.ico,M.amber); lamp.scale.setScalar(0.7); lamp.position.y=6.3; g.add(lamp);
+    g.position.set(x,H(x,z),z); scene.add(g); opMark=g;
+    for(let i=0;i<5;i++){ const a=Math.random()*TAU; makeFoe(i%2?'runner':'grunt',x+Math.cos(a)*34,z+Math.sin(a)*34,sites[0]); }
+    banner('Side op: hold the beacon','Raiders are guarding a signal beacon '+Math.round(Math.hypot(x-hq.x,z-hq.z))+' m '+compass(Math.atan2(x-hq.x,-(z-hq.z)))+' of the HQ. Keep the rover, squads or commander inside its ring for '+S.op.need+' s, with no raiders in it, before time runs out.','');
+    sfx('alarm'); showOpTag(); return;
+  }
   if(kind==='nest'){
     let x,z,tries=0; const live=sites.filter(st=>st.alive); do{ const a=live[Math.floor(Math.random()*live.length)], b=live[Math.floor(Math.random()*live.length)]; const t=rand(0.35,0.65); x=a.x+(b.x-a.x)*t+rand(-40,40); z=a.z+(b.z-a.z)*t+rand(-40,40); tries++; } while(tries<30&&structures.some(st=>Math.hypot(st.x-x,st.z-z)<45));
     x=clamp(x,-MAP+20,MAP-20); z=clamp(z,-MAP+20,MAP-20); const f=addFoe('turret',x,z,0,Math.round(700*(1+0.15*S.wave))); S.op={kind,f,reward:220+S.wave*25};
@@ -4595,6 +4615,7 @@ function startOp(){
 }
 function opEnd(ok,why){
   const op=S.op; if(!op) return; S.op=null; if(opMark){ scene.remove(opMark); opMark=null; }
+  if(op.kind==='escort'&&op.u&&op.u.alive){ op.u.alive=false; scene.remove(op.u.g); }
   if(ok){ S.supply+=op.reward; gainXP(100); PROG.ops=(PROG.ops||0)+1; saveProg(); if(PROG.ops>=5) award('sideops');
     let extra=''; if(op.kind==='pilot'){ if(units.length<unitCap()){ addUnit('gunship',hq.x+8,hq.z+8); extra=' The pilot brought a Gunship.'; } cmd.hp=cmd.maxHp; }
     banner('Side op complete','+'+op.reward+' supply.'+extra,'good'); sfx('clear'); }
@@ -4603,6 +4624,15 @@ function opEnd(ok,why){
 function updateOps(dt){
   const op=S.op; if(!op) return;
   if(op.kind==='nest'){ if(op.f.dead) opEnd(true); }
+  else if(op.kind==='escort'){ const u=op.u; if(!u.alive){ opEnd(false,'The supply truck was destroyed.'); return; }
+    if(Math.hypot(u.x-u.postX,u.z-u.postZ)<4){ boom(u.x,H(u.x,u.z)+1.5,u.z,3,COL.ok,0.4); opEnd(true); return; } }
+  else if(op.kind==='beacon'){ op.t-=dt; if(opMark) opMark.children[0].material.opacity=0.35+0.25*Math.sin(S.time*(op.prog>0?8:3));
+    const inR=o=>o&&Math.hypot(o.x-op.x,o.z-op.z)<10;
+    const ours=(player.alive&&S.ctrl==='rover'&&inR(player))||(S.ctrl==='foot'&&cmd.alive&&inR(cmd))||units.some(u=>u.alive&&!u.def.fly&&inR(u));
+    const theirs=enemies.some(e=>!e.dead&&!e.def.fly&&inR(e));
+    if(ours&&!theirs){ op.prog+=dt; if(Math.floor(op.prog)!==Math.floor(op.prog-dt)&&Math.floor(op.prog)%5===0) floatText(op.x,H(op.x,op.z)+7,op.z,'Signal '+Math.round(op.prog/op.need*100)+'%',COL.signal); }
+    else if(ours&&theirs&&!(S.opHintT>S.time)){ S.opHintT=S.time+4; floatText(op.x,H(op.x,op.z)+7,op.z,'Clear the raiders from the ring',COL.hostile); }
+    if(op.prog>=op.need){ opEnd(true); return; } if(op.t<=0){ opEnd(false,'The beacon went dark.'); return; } }
   else if(op.kind==='convoy'){ if(!op.e||op.e.dead&&S.op) { if(S.op) opEnd(false,'The convoy got away.'); } }
   else { op.t-=dt; if(opMark){ opMark.children[0].material.opacity=0.22+0.12*Math.sin(S.time*4); }
     const near=S.ctrl==='foot'&&cmd.alive&&Math.hypot(cmd.x-op.x,cmd.z-op.z)<4.5;
@@ -4612,7 +4642,9 @@ function updateOps(dt){
   showOpTag();
 }
 let opKey='';
-function showOpTag(){ const t=$('opTag'); if(!t) return; const op=S.op; const k=op?op.kind+'|'+Math.ceil(op.t||0):''; if(k===opKey) return; opKey=k; t.hidden=!op; if(!op) return;
+function showOpTag(){ const t=$('opTag'); if(!t) return; const op=S.op; const k=op?op.kind+'|'+Math.ceil(op.t||0)+'|'+(op.u?Math.round(op.u.hp/op.u.maxHp*100):'')+'|'+Math.floor(op.prog||0):''; if(k===opKey) return; opKey=k; t.hidden=!op; if(!op) return;
+  if(op.kind==='escort'){ t.innerHTML='Side op &middot; <b>Escort the truck</b> '+Math.round(op.u.hp/op.u.maxHp*100)+'% hull'; return; }
+  if(op.kind==='beacon'){ t.innerHTML='Side op &middot; <b>Hold the beacon</b> '+Math.round(op.prog/op.need*100)+'% &middot; '+Math.floor(op.t/60)+':'+String(Math.ceil(op.t)%60).padStart(2,'0'); return; }
   t.innerHTML='Side op &middot; <b>'+(op.kind==='nest'?'Destroy the gun nest':op.kind==='convoy'?'Destroy the convoy':'Rescue the pilot '+Math.floor(op.t/60)+':'+String(Math.ceil(op.t)%60).padStart(2,'0'))+'</b>'; }
 // Quad bike: a free personal ride, one at a time, called in on foot.
 function callQuad(){
@@ -4902,7 +4934,8 @@ function drawSiteMarkers(){
   const cy=Math.cos(camYaw), sy=Math.sin(camYaw);
   octx.font='600 12px "Chakra Petch", system-ui, sans-serif'; octx.textAlign='center'; octx.lineWidth=3; octx.strokeStyle='rgba(10,14,18,.85)';
   const marks=sites.filter(s=>s.alive).map(s=>({x:s.x,z:s.z,y:s.def.barY+3,name:s.name,short:s.name.replace('Command ',''),hit:s.lastHit<3,foe:false}));
-  if(S.op){ const o=S.op.kind==='convoy'?S.op.e:S.op.kind==='nest'?S.op.f:S.op; if(o&&!o.dead) marks.push({x:o.x,z:o.z,y:S.op.kind==='pilot'?5:6,name:S.op.kind==='convoy'?'Convoy':S.op.kind==='nest'?'Gun nest':'Downed pilot',short:S.op.kind==='convoy'?'Convoy':S.op.kind==='nest'?'Nest':'Pilot',hit:false,foe:false,op:true}); }
+  if(S.op&&(S.op.kind==='escort'||S.op.kind==='beacon')){ const o=S.op.kind==='escort'?S.op.u:S.op; if(o&&(o.alive!==false)) marks.push({x:o.x,z:o.z,y:S.op.kind==='escort'?5:8,name:S.op.kind==='escort'?'Supply truck':'Beacon',short:S.op.kind==='escort'?'Truck':'Beacon',hit:false,foe:false,op:true}); }
+  else if(S.op){ const o=S.op.kind==='convoy'?S.op.e:S.op.kind==='nest'?S.op.f:S.op; if(o&&!o.dead) marks.push({x:o.x,z:o.z,y:S.op.kind==='pilot'?5:6,name:S.op.kind==='convoy'?'Convoy':S.op.kind==='nest'?'Gun nest':'Downed pilot',short:S.op.kind==='convoy'?'Convoy':S.op.kind==='nest'?'Nest':'Pilot',hit:false,foe:false,op:true}); }
   { let nlr=0; for(const e of enemies){ if(e.dead||!(e.lrT>0)||nlr>=4) continue; nlr++; marks.push({x:e.x,z:e.z,y:(e.def.barY||3)+2,name:'Long-range fire',short:(FOE_NAMES[e.type]||[e.type])[0],hit:true,foe:true}); } }
   if(foeCore&&!foeCore.dead) marks.push({x:foeCore.x,z:foeCore.z,y:foeCore.def.barY+3,name:'Enemy HQ'+(shielded()?' · shielded':''),short:'Enemy HQ',hit:false,foe:true});
   for(const m of marks){
@@ -4980,6 +5013,7 @@ function drawMinimap(){
     c.save(); c.translate(px,pz); c.rotate(-camYaw); c.fillStyle='rgba(255,255,255,.12)'; c.beginPath(); c.moveTo(0,0); c.lineTo(-40,-70); c.lineTo(40,-70); c.closePath(); c.fill(); c.restore();
     c.save(); c.translate(px,pz); c.rotate(-player.yaw); c.fillStyle=S.ctrl==='rover'?'#ffffff':'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(0,-9); c.lineTo(6,7); c.lineTo(-6,7); c.closePath(); c.fill(); c.restore();
   }
+  if(S.op&&(S.op.kind==='beacon'||S.op.kind==='escort')){ const o=S.op.kind==='escort'?S.op.u:S.op; const qx=X(o.x), qz=Z(o.z); c.strokeStyle='#f0b23a'; c.lineWidth=2; c.beginPath(); c.arc(qx,qz,S.op.kind==='beacon'?6:4,0,TAU); c.stroke(); }
   if(S.op&&S.op.kind==='pilot'){ const qx=X(S.op.x), qz=Z(S.op.z); c.strokeStyle='#f0b23a'; c.lineWidth=2.5; c.beginPath(); c.moveTo(qx-5,qz); c.lineTo(qx+5,qz); c.moveTo(qx,qz-5); c.lineTo(qx,qz+5); c.stroke(); }
   if(S.ctrl&&S.ctrl!=='rover'){ const cp=ctrlPos(); if(cp){ const qx=X(cp.x), qz=Z(cp.z);
     c.save(); c.translate(qx,qz); c.rotate(-aim.y); c.fillStyle='rgba(240,178,58,.18)'; c.beginPath(); c.moveTo(0,0); c.lineTo(-30,-60); c.lineTo(30,-60); c.closePath(); c.fill(); c.restore();
