@@ -119,6 +119,9 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 #selBtns button{flex:1;border-radius:4px;padding:7px 6px;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.04em;border:1px solid var(--line);background:rgba(255,255,255,.05)}
 #upBtn{border-color:var(--ally)!important;color:var(--ally)}
 #selBtns button:disabled{opacity:.35;cursor:default}
+.fixAll{display:block;width:100%;margin-top:6px;border-radius:4px;padding:6px;font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.04em;border:1px solid rgba(147,211,108,.45);background:rgba(147,211,108,.1);color:var(--fg);cursor:pointer}
+.fixAll:disabled{opacity:.35;cursor:default}
+.fixAll[hidden]{display:none}
 #selNote{font-size:12px;color:var(--signal);min-height:0}
 
 /* help */
@@ -621,7 +624,8 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <div id="selStats"></div>
       <div id="selNote"></div>
       <div id="tmWrap" hidden><div class="lbl" style="margin-bottom:4px">Target</div><div id="tmRow"><button type="button" data-m="near">Nearest</button><button type="button" data-m="strong">Toughest</button><button type="button" data-m="first">Near base</button><button type="button" data-m="air">Flyers</button></div></div>
-      <div id="selBtns"><button id="upBtn" type="button">Upgrade</button><button id="sellBtn" type="button">Sell</button></div>
+      <div id="selBtns"><button id="upBtn" type="button">Upgrade</button><button id="fixBtn" type="button">Repair</button><button id="sellBtn" type="button">Sell</button></div>
+      <button id="fixAllBtn" type="button" class="fixAll">Repair all damaged</button>
     </div>
 
     <div id="unitPanel" class="panel" hidden>
@@ -634,7 +638,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <b>WASD</b> drive &nbsp; <b>Shift</b> boost<br>
       <b>Q E</b> / right-drag turn view &nbsp; <b>Wheel</b> zoom<br>
       <b>1-9</b>, <b>Shift+1-6</b> structures &nbsp; <b>0 - = [ ] J K L N Y I O B , . ; /</b> units<br>
-      <b>Click</b> deploy or select &nbsp; <b>R</b> rotate barricade<br>
+      <b>Click</b> deploy or select &nbsp; <b>R</b> rotate barricade &nbsp; <b>N</b> repair, <b>Shift+N</b> repair all<br>
       <b>Right-click</b> cancel placing &nbsp; <b>T</b> rebuild ruins<br>
       <b>Drag</b> box-select units &nbsp; <b>Double-click</b> a unit to pick all of its type &nbsp; <b>Tab</b> all units<br>
       <b>Right-click</b> move units (<b>Shift</b> adds waypoints) &nbsp; <b>Enter</b> get out of the rover, or in and out of vehicles and turrets &nbsp; <b>G</b> follow rover &nbsp; <b>\</b> hold ground &nbsp; <b>`</b> squad special<br>
@@ -696,6 +700,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
           <li><b>Side ops</b>: destroy convoys and gun nests, rescue downed pilots for bonus supply.</li>
           <li><b>Commander rank</b>: earn XP every battle and unlock new paint in the <b>Garage</b>.</li>
           <li>On foot: a <b>Designator</b> (6) that calls artillery where you aim, and a <b>Repair torch</b> (7) for your towers and vehicles.</li>
+          <li><b>Veteran towers and repairs</b>: towers earn up to three gold stars from kills, each adding 10% damage. Select a damaged structure and press <b>N</b> or Repair to fix it for supply, or Shift+N to repair everything.</li>
           <li><b>Long Tom</b> artillery (Shift+6, 82 m), a <b>Hunt</b> order for squads, and warnings that mark anything shelling you from long range.</li>
           <li><b>Long-range raiders</b>: Sharpshooters (34 m), Howitzers (48 m) and Longbow rocket artillery (62 m) that out-range your towers. Hunt them down.</li>
           <li><b>Harder battles</b>: bigger, tougher waves that focus your weakest towers, more elites, and a new <b>Commander</b> difficulty for the bravest.</li>
@@ -2036,6 +2041,7 @@ function setupLevel(i,endless){
 }
 const MEDALS=[
   ['recruit','Recruit','Finish Boot Camp.'],
+  ['veteranTower','Battle-hardened','Get one tower to three veteran stars (75 kills).'],
   ['first_win','First victory','Clear any campaign level.'],
   ['flawless','Flawless','Earn three stars on a level.'],
   ['breaker','HQ breaker','Destroy an enemy HQ.'],
@@ -2332,7 +2338,14 @@ function cpoint(s,x,z){
 }
 const lvlMul=(s,k)=>1+k*(s.level-1);
 const sRange=s=>s.def.range*lvlMul(s,0.12)*(pk('marks')&&!s.isSite?1.12:1)*(s.boostT>0&&s.type!=='radar'?1.1:1)*evRange();
-const sDmg=s=>s.def.dmg*lvlMul(s,0.45);
+const VET_AT=[10,30,75];
+const vetRank=s=>(s&&!s.isUnit&&!s.isSite&&s.kills)?VET_AT.filter(k=>s.kills>=k).length:0;
+const sDmg=s=>s.def.dmg*lvlMul(s,0.45)*(1+0.1*vetRank(s));
+function vetPromote(s){ const r=vetRank(s); if(r<=(s.vetShown||0)) return; s.vetShown=r;
+  const y=H(s.x,s.z); floatText(s.x,y+(s.def.barY||4)+1.2,s.z,'Veteran '+'★'.repeat(r),'#ffd36a'); sfx('build',s.x,s.z); boom(s.x,y+2,s.z,3,0xffd36a,0.35);
+  if(!s.vetG){ s.vetG=new THREE.Group(); s.g.add(s.vetG); }
+  while(s.vetG.children.length<r){ const i=s.vetG.children.length; const m=new THREE.Mesh(new THREE.TorusGeometry((s.def.radius||1.6)*1.05,0.07,6,28),new THREE.MeshBasicMaterial({color:0xffcc44})); m.rotation.x=Math.PI/2; m.position.y=0.12+i*0.18; s.vetG.add(m); }
+  if(r>=3&&!S.training&&!S.sandbox) award('veteranTower'); }
 const upCost=s=>Math.round(s.def.cost*0.8*s.level);
 const sellValue=s=>Math.round(s.spent*0.5);
 
@@ -2357,7 +2370,7 @@ function hurtEnemy(e,dmg,pierce,small){
     if(S.ctrl&&S.ctrl!=='rover'&&(curSrc===player||(curSrc&&curSrc===S.ctrlObj))) noteStreak();
     if(e.type==='convoy'&&S.op&&S.op.kind==='convoy') opEnd(true);
     if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
-    if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
+    if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; if(curSrc.def&&!curSrc.isUnit&&!curSrc.isSite&&curSrc!==player&&!curSrc.ability&&curSrc.g) vetPromote(curSrc); const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
       if(!S.training){ if(curSrc.type==='commando'&&curSrc.kills>=10) award('ghost'); if(curSrc.type==='stinger'&&e.type==='carrier') award('skyguard'); } }
     shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:e.type==='colossus'?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
     if(e.def.brood) for(let k=0;k<e.def.brood;k++) pendingSpawns.push({t:'mite',x:e.x+rand(-1.6,1.6),z:e.z+rand(-1.6,1.6),home:e.home});
@@ -3079,6 +3092,7 @@ window.addEventListener('keydown',e=>{
   else if(k==='KeyR'){ S.rot=(S.rot+Math.PI/4)%TAU; }
   else if(k==='Space'){ e.preventDefault(); if(S.mode==='inter'&&!S.paused) startWave(true); }
   else if(k==='KeyU'){ if(selUnits.length) upgradeUnits(); else doUpgrade(); }
+  else if(k==='KeyN'){ if(e.shiftKey) doFixAll(); else doFix(); }
   else if(k==='KeyX'||k==='Delete'){ if(selUnits.length) dismissUnits(); else doSell(); }
   else if(k==='KeyM') toggleMute();
 });
@@ -3187,6 +3201,18 @@ function doSell(){
   s.alive=false; scene.remove(s.g); if(s.dome){ scene.remove(s.dome); s.dome.geometry.dispose(); } structures=structures.filter(o=>o!==s); select(null); sfx('pickup');
 }
 $('upBtn').addEventListener('click',doUpgrade);
+const FIX_RATE=0.3;
+const fixCost=s=>Math.ceil(Math.max(0,s.maxHp-s.hp)*FIX_RATE);
+function fixOne(s,budget){ const miss=s.maxHp-s.hp; if(miss<1) return 0; const c=Math.min(Math.ceil(miss*FIX_RATE),Math.floor(budget)); if(c<1) return 0; s.hp=Math.min(s.maxHp,s.hp+c/FIX_RATE); boom(s.x,H(s.x,s.z)+1.2,s.z,2.2,COL.ok,0.3); return c; }
+function doFix(){ const s=S.sel; if(!s||s.isFoe||s.dead) return; if(!inReach(s)||fixCost(s)<1||S.supply<1){ sfx('deny'); return; }
+  const c=fixOne(s,S.supply); S.supply-=c; floatText(s.x,H(s.x,s.z)+(s.def.barY||4),s.z,'Repaired −'+c,'#93d36c'); sfx('build'); refreshSel(true); }
+function damagedList(){ return structures.filter(s=>!s.dead&&!s.isFoe&&s.type!=='mine'&&s.maxHp-s.hp>=1); }
+function fixAllCost(){ return damagedList().reduce((a,s)=>a+fixCost(s),0); }
+function doFixAll(){ if(S.ctrl!=='rover'&&S.ctrl!==undefined&&S.ctrl!==null){ sfx('deny'); return; } const L=damagedList().sort((a,b)=>(b.isHQ-a.isHQ)||(b.isSite-a.isSite)||(a.hp/a.maxHp-b.hp/b.maxHp)); if(!L.length||S.supply<1){ sfx('deny'); return; }
+  let spent=0, n=0; for(const s of L){ const c=fixOne(s,S.supply-spent); if(c>0){ spent+=c; n++; } if(S.supply-spent<1) break; }
+  S.supply-=spent; banner('Repairs done',n+' structure'+(n===1?'':'s')+' patched up for '+spent+' supply'+(fixAllCost()>0?'. Not enough supply to finish the rest.':'.'),2.2); sfx('build'); refreshSel(true); }
+$('fixBtn').addEventListener('click',doFix);
+$('fixAllBtn').addEventListener('click',doFixAll);
 document.querySelectorAll('#tmRow button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); const s=S.sel; if(!s||!TM_TYPES.includes(s.type)) return; s.tmode=b.dataset.m; s.scan=0; sfx('order'); refreshSel(true); }));
 $('sellBtn').addEventListener('click',doSell);
 
@@ -3209,10 +3235,10 @@ function refreshSel(force){
   const d=s.def, lines=[];
   lines.push('Hull <b>'+Math.ceil(s.hp)+' / '+s.maxHp+'</b>');
   if(s.type==='flak') lines.push('Hits <b>flying</b> hostiles only');
-  if(!s.isSite&&!s.isFoe&&(s.kills||0)>0) lines.push('Kills <b>'+s.kills+'</b>');
+  if(!s.isSite&&!s.isFoe&&(s.kills||0)>0){ const vr=vetRank(s), nx=VET_AT[vr]; lines.push('Kills <b>'+s.kills+'</b>'+(vr?' &middot; <b style="color:#ffd36a">Veteran '+'★'.repeat(vr)+'</b> +'+(vr*10)+'% damage':'')+(nx?' &middot; next star at '+nx:'')); }
   if(s.type==='tesla') lines.push('Chains to <b>'+(s.def.chain+s.level-1)+'</b> targets, pierces Warden fields');
   if(s.type==='shield') lines.push('Shield <b>'+Math.round(s.energy||0)+' / '+Math.round(s.def.cap*(1+0.5*(s.level-1)))+'</b> &middot; dome <b>'+sRange(s).toFixed(0)+' m</b>');
-  if(['sentry','mortar','frost','tesla','flak','rail'].includes(s.type)) lines.push('Range <b>'+sRange(s).toFixed(0)+' m</b> &middot; Damage <b>'+sDmg(s).toFixed(0)+'</b>');
+  if(['sentry','mortar','frost','tesla','flak','rail','silo','longtom'].includes(s.type)) lines.push('Range <b>'+sRange(s).toFixed(0)+' m</b> &middot; Damage <b>'+sDmg(s).toFixed(0)+'</b>');
   if(s.type==='mortar') lines.push('Blast radius <b>'+d.splash+' m</b>, dead zone <b>'+d.minRange+' m</b>');
   if(s.type==='frost') lines.push('Slows hostiles by <b>50%</b>');
   if(s.type==='repair') lines.push('Repairs <b>'+Math.round(d.heal*lvlMul(s,0.4))+'</b> hull a second to everything within '+Math.round(sRange(s))+' m');
@@ -3224,16 +3250,18 @@ function refreshSel(force){
   if(s.isSite&&!s.isHQ) lines.push('Outpost. Earns <b>0.4</b> supply/s while it stands');
   if(s.isSite) lines.push('Light gun: <b>'+(s.isHQ?20:17)+' m</b> range. It will not hold the site alone.');
   const reach=inReach(s), canUp=!s.isSite&&s.level<3;
-  const note=s.isSite?'Park the rover nearby to repair it.':(!reach?'Drive within '+BUILD_R+' m to modify.':'');
-  const key=[s.type,s.level,Math.ceil(s.hp),s.maxHp,reach,S.supply>=upCost(s),s.tmode,s.kills||0].join('|');
+  const note=s.isSite?'Park the rover nearby to repair it slowly for free, or pay to repair it now.':(!reach?'Drive within '+BUILD_R+' m to modify.':'');
+  const key=[s.type,s.level,Math.ceil(s.hp),s.maxHp,reach,S.supply>=upCost(s),s.tmode,s.kills||0,fixAllCost(),S.supply>=1,S.ctrl].join('|');
   if(!force&&key===selCache) return; selCache=key;
   $('selName').textContent=s.name;
   $('selPips').innerHTML=s.isSite?'':[1,2,3].map(i=>'<i class="'+(i<=s.level?'on':'')+'"></i>').join('');
   $('selStats').innerHTML=lines.join('<br>');
   $('selNote').textContent=note; $('selNote').hidden=!note;
-  $('selBtns').hidden=s.isSite;
+  $('selBtns').hidden=false; $('upBtn').hidden=s.isSite; $('sellBtn').hidden=s.isSite;
   const tmOn=TM_TYPES.includes(s.type); $('tmWrap').hidden=!tmOn;
   if(tmOn){ const mode=s.tmode||(s.type==='rail'?'strong':'near'); document.querySelectorAll('#tmRow button').forEach(b=>{ b.classList.toggle('on',b.dataset.m===mode); b.hidden=(b.dataset.m==='air'&&s.type==='mortar'); }); }
+  const fx=$('fixBtn'), fc=fixCost(s); fx.textContent=fc>0?'Repair · '+fc:'Full hull'; fx.disabled=fc<1||!reach||S.supply<1;
+  const fa=$('fixAllBtn'), fac=fixAllCost(), nd=damagedList().length; fa.hidden=nd<2; fa.textContent='Repair all damaged ('+nd+') · '+fac; fa.disabled=S.supply<1||(S.ctrl&&S.ctrl!=='rover');
   const up=$('upBtn'), sell=$('sellBtn');
   up.textContent=canUp?'Upgrade · '+upCost(s):'Max level';
   up.disabled=!canUp||!reach||S.supply<upCost(s);
