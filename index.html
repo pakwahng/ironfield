@@ -342,6 +342,12 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
 .sbChk{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--fg)}
 
 @media (max-width:720px){ #sbBtn{top:auto;bottom:calc(104px + env(safe-area-inset-bottom,0px));padding:5px 9px;font-size:11px} #sbPanel{top:calc(12px + env(safe-area-inset-top,0px));right:auto;left:calc(12px + env(safe-area-inset-left,0px));width:calc(100vw - 48px);max-height:calc(100vh - 220px);overflow:auto} }
+#waveReport{position:absolute;left:50%;top:calc(250px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:6;padding:8px 14px;text-align:center;pointer-events:none;font-size:12.5px;max-width:calc(100vw - 32px)}
+#waveReport[hidden]{display:none}
+#waveReport .wrH{font-family:var(--display);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11px;color:var(--signal,#f0b23a);margin-bottom:3px}
+#waveReport .wrM b{color:#ffd36a}
+#waveReport .wrF{color:#93d36c;margin-top:2px}
+@media (max-width:720px){ #waveReport{top:auto;bottom:calc(170px + env(safe-area-inset-bottom,0px));font-size:11px} }
 #bossBar{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(520px,calc(100vw - 460px));z-index:6;padding:8px 12px;background:var(--panel);border:1px solid var(--hostile);border-radius:6px;zoom:var(--hudZ,1)}
 #bossBar[hidden]{display:none}
 .bbTop{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:5px}
@@ -576,6 +582,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
     <div id="weapBar" hidden></div>
     <div id="scope" aria-hidden="true"></div>
     <div id="ctrlDock"><button id="weapBtn" type="button">Weapon</button><button id="quadBtn" type="button">Bike</button><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button></div>
+    <div id="waveReport" class="panel" hidden></div>
     <div id="bossBar" hidden><div class="bbTop"><b id="bossName">Boss</b><span id="bossPhase"></span></div><div class="bbBar"><i id="bossFill"></i></div></div>
     <div id="perkPick" hidden><div class="eyebrow">Choose a commander perk</div><div class="pkCards"></div><div class="pkNote">The countdown waits while you choose. The perk lasts for this run.</div></div>
     <div id="stats" class="panel">
@@ -700,6 +707,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
           <li><b>Side ops</b>: destroy convoys and gun nests, rescue downed pilots for bonus supply.</li>
           <li><b>Commander rank</b>: earn XP every battle and unlock new paint in the <b>Garage</b>.</li>
           <li>On foot: a <b>Designator</b> (6) that calls artillery where you aim, and a <b>Repair torch</b> (7) for your towers and vehicles.</li>
+          <li><b>Infiltrators</b> (from Level 7): cloaked saboteurs that sneak past to blow up pumps, repair bays, radar and big guns. <b>Wave reports</b> show kills, damage taken and the MVP after each wave, and <b>Auto-repair</b> (title or pause screen) patches damage between waves.</li>
           <li><b>Veteran towers and repairs</b>: towers earn up to three gold stars from kills, each adding 10% damage. Select a damaged structure and press <b>N</b> or Repair to fix it for supply, or Shift+N to repair everything.</li>
           <li><b>Long Tom</b> artillery (Shift+6, 82 m), a <b>Hunt</b> order for squads, and warnings that mark anything shelling you from long range.</li>
           <li><b>Long-range raiders</b>: Sharpshooters (34 m), Howitzers (48 m) and Longbow rocket artillery (62 m) that out-range your towers. Hunt them down.</li>
@@ -711,7 +719,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <div id="rankCard"></div>
       <div id="dailyCard"></div>
       <div class="levels" id="levels"></div>
-      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button><button type="button" data-d="commander">Commander</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
+      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button><button type="button" data-d="commander">Commander</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl" title="After each wave, spend up to half your supply repairing damage">Auto-repair</span><span class="seg fixSeg"><button type="button" data-f="0">Off</button><button type="button" data-f="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
       <div class="mods"><span class="lbl">Modifiers</span><span class="chips" id="modChips"></span><span id="modNote"></span></div>
       <div class="brief">
         <div><b>Deploy close</b>You can only build inside the rover's ring, 22 m at first and wider as your rover improves. Drive to each site you need to hold.</div>
@@ -730,7 +738,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <div class="eyebrow">Paused</div>
       <h1>Holding <span>position</span></h1>
       <p id="pauseRun" class="pauseRun"></p>
-      <div class="opts"><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span></div>
+      <div class="opts"><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl" title="After each wave, spend up to half your supply repairing damage">Auto-repair</span><span class="seg fixSeg"><button type="button" data-f="0">Off</button><button type="button" data-f="1">On</button></span></div>
       <div class="opts"><span class="lbl">Graphics</span><span class="seg gfxSegAny"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span><button class="go alt" id="pauseSound" type="button" style="padding:7px 12px;font-size:12px">Sound</button><button class="go alt" id="pauseSpeed" type="button" style="padding:7px 12px;font-size:12px">Speed</button></div>
       <div class="btnRow"><button class="go" id="resumeBtn" type="button">Resume</button><button class="go alt" id="pauseGuide" type="button">Field manual</button><button class="go alt" id="photoBtn" type="button">Photo mode</button><button class="go alt" id="quitBtn" type="button">Level select</button></div>
     </div>
@@ -1196,13 +1204,14 @@ function armyCount(){ return units.filter(u=>u.alive&&u.type!=='quad').length; }
 function unitCap(){ if(S.sandbox) return 60; return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
 const OUTDEF={name:'Outpost',hp:2200,radius:4.4,barY:9};
-const FOE_NAMES={grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
+const FOE_NAMES={grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],infiltrator:['infiltrator','infiltrators'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
 const FOE_TIPS={
   sapper:['Sappers sighted','They sprint at your structures and blow up. Kill them before they arrive.'],
   warden:['Wardens sighted','Their purple field halves damage to every hostile inside it. Kill the Warden first, or use Tesla Coils.'],
   tyrant:['The Iron Tyrant is coming','Their final war machine. It shields itself behind Aegis drones at two thirds health, and goes into a rage at one third. Bring everything.'],
   colossus:['The Colossus is coming','Their last war machine. Armour blunts small arms, it shells anything near, and it summons Stalkers. Hit it with everything.'],
   bomber:['Bombers sighted','Heavy flyers that cross every wall to bomb your towers. They ignore troops. Flak, Stingers, the Missile Silo and gunships bring them down.'],
+  infiltrator:['Infiltrators sighted','Cloaked saboteurs carrying demolition packs. They slip past your guns to blow up Supply Pumps, Repair Bays, Radar and big guns. Radar Masts, Scout Drones, Frost Pylons and EMP expose them.'],
   sharpshooter:['Sharpshooters sighted','They shoot from 34 m, beyond your Sentry Guns, and go for your squads, rover and commander. Hunt them with the rover, squads, Snipers or the Marksman rifle.'],
   howitzer:['Howitzers sighted','Long guns that shell your towers from 48 m, just beyond your Mortar Pits. Rail Cannons, Missile Silos, airstrikes or a raid will stop them.'],
   longbow:['Longbows sighted','Rocket artillery that fires salvos from 62 m, beyond every tower. Upgrade Rail Cannons and Silos, add a Radar Mast, call airstrikes, or go out and hunt them.'],
@@ -1368,6 +1377,7 @@ const FOES={
   brute:{hp:300,speed:3.2,dmg:42,rate:1.5,range:1.8,atk:'melee',cleave:3,reward:18,r:1.4,aggro:16,barY:4.1},
   siege:{hp:120,speed:3.6,dmg:32,rate:3.0,range:25,atk:'shell',splash:3.5,reward:14,r:1.3,aggro:34,barY:3.3},
   tyrant:{hp:5500,speed:1.6,dmg:170,rate:2.2,range:5,atk:'melee',cleave:7.5,barrage:4,reward:1500,r:5,aggro:30,barY:15,armour:0.6,big:true},
+  infiltrator:{hp:110,speed:8.5,dmg:260,rate:0.3,range:1.3,atk:'blast',blast:5.5,reward:20,r:0.75,aggro:160,barY:2.5,sapper:true,cloak:true,prefer:['pump','repair','radar','shield','silo','longtom','rail']},
   sharpshooter:{hp:95,speed:5,dmg:30,rate:2.8,range:34,atk:'shot',reward:16,r:0.75,aggro:42,barY:2.6,sniper:true},
   howitzer:{hp:440,speed:2.8,dmg:52,rate:4.6,range:48,atk:'shell',splash:4.5,reward:32,r:1.7,aggro:58,barY:3.6},
   longbow:{hp:620,speed:2.4,dmg:34,rate:9,range:62,atk:'salvo',splash:4,reward:48,r:1.9,aggro:74,barY:3.9},
@@ -1504,6 +1514,10 @@ function modelFoe(type){
     part(G.box,M.foeDark,1.4,0.5,0.6,0,1.9,0.5,body);
     part(G.box,M.mend,0.5,0.14,0.1,0,2.0,-0.47,body).castShadow=false; part(G.box,M.mend,0.14,0.5,0.1,0,2.0,-0.47,body).castShadow=false;
     const ring=new THREE.Mesh(ringGeo,M.mendRing); ring.scale.setScalar(FOES.mender.mend); ring.position.y=0.3; g.add(ring);
+  } else if(type==='infiltrator'){
+    part(G.cone4,M.foeDark,0.55,2.0,0.55,0,1.0,0,body).rotation.y=Math.PI/4;
+    part(G.box,M.foe,0.6,0.45,0.55,0,2.2,0,body); part(G.box,M.foeGlow,0.5,0.1,0.06,0,2.25,-0.29,body).castShadow=false;
+    part(G.box,M.foeDark,0.75,0.8,0.42,0,1.55,0.42,body); const pk=part(G.box,M.foeGlow,0.5,0.14,0.08,0,1.75,0.65,body); pk.castShadow=false;
   } else if(type==='sharpshooter'){
     part(G.box,M.foe,0.85,1.3,0.7,0,1.05,0,body); part(G.box,M.foeDark,0.65,0.45,0.6,0,1.9,0,body); part(G.box,M.foeGlow,0.45,0.1,0.05,0,1.92,-0.31,body).castShadow=false;
     part(G.box,M.steel,0.1,0.1,2.0,0.25,1.45,-0.7,body); part(G.box,M.foeDark,0.16,0.16,0.4,0.25,1.6,-0.2,body);
@@ -2201,7 +2215,7 @@ function waveCounts(n,lvl){
   const c=baseCounts(n,lvl), mix=LV().mix;
   const late=lvl>=5||!!LV().endless; c.juggernaut=(late&&n>=6)?Math.floor((n-4)/3):0; c.phantom=(late&&n>=7)?Math.floor((n-4)/2):0;
   c.burrower=((lvl>=6||LV().endless)&&n>=6)?Math.floor((n-4)/3):0; c.carrier=((lvl>=7||LV().endless)&&n>=8)?Math.floor((n-6)/4):0;
-  c.mender=((lvl>=3||LV().endless)&&n>=5)?Math.floor((n-2)/3):0; c.bomber=((lvl>=6||LV().endless)&&n>=6)?Math.floor((n-4)/3):0; c.shieldbearer=((lvl>=8||LV().endless)&&n>=5)?Math.floor((n-3)/3):0; c.sharpshooter=((lvl>=4||LV().endless)&&n>=4)?Math.floor((n-2)/3):0; c.howitzer=((lvl>=5||LV().endless)&&n>=5)?Math.floor((n-3)/4):0; c.longbow=((lvl>=8||LV().endless)&&n>=6)?Math.floor((n-4)/4):0; c.rocketeer=((lvl>=7||LV().endless)&&n>=4)?Math.floor((n-2)/3):0; c.stalker=((lvl>=4||LV().endless)&&n>=4)?Math.floor((n-1)/2):0;
+  c.mender=((lvl>=3||LV().endless)&&n>=5)?Math.floor((n-2)/3):0; c.infiltrator=((lvl>=6||LV().endless)&&n>=5)?Math.max(1,Math.floor((n-3)/4)):0; c.bomber=((lvl>=6||LV().endless)&&n>=6)?Math.floor((n-4)/3):0; c.shieldbearer=((lvl>=8||LV().endless)&&n>=5)?Math.floor((n-3)/3):0; c.sharpshooter=((lvl>=4||LV().endless)&&n>=4)?Math.floor((n-2)/3):0; c.howitzer=((lvl>=5||LV().endless)&&n>=5)?Math.floor((n-3)/4):0; c.longbow=((lvl>=8||LV().endless)&&n>=6)?Math.floor((n-4)/4):0; c.rocketeer=((lvl>=7||LV().endless)&&n>=4)?Math.floor((n-2)/3):0; c.stalker=((lvl>=4||LV().endless)&&n>=4)?Math.floor((n-1)/2):0;
   if(mix) for(const k in mix) if(c[k]!==undefined) c[k]=Math.round(c[k]*mix[k]);
   return c;
 }
@@ -2247,7 +2261,7 @@ $('tipSkip').addEventListener('click',e=>{ e.currentTarget.blur(); tipIdx=-1; PR
 function startWave(early){
   if(early&&S.inter>0){const bonus=Math.ceil(S.inter)*2; S.supply+=bonus; floatText(player.x,3,player.z,'+'+bonus+' early launch',COL.signal);}
   const L=LV();
-  S.wave++; S.mode='wave'; S.spawns=S.nextSpawns;
+  S.wave++; S.mode='wave'; S.spawns=S.nextSpawns; S.ws={kills:0,dmg:0,lost:0,t0:S.time,by:new Map()};
   const n=effN(S.wave), bc=bossCount(S.wave);
   const list=waveList(n,bc,LV().colossus===S.wave,LV().tyrant===S.wave);
   S.queue=list.map((t,i)=>({t,sp:S.spawns[i%S.spawns.length]}));
@@ -2267,6 +2281,13 @@ function startWave(early){
   const fresh=[...new Set(list)].filter(t=>FOE_TIPS[t]&&!PROG.seen[t]);
   if(fresh.length){ fresh.forEach(t=>PROG.seen[t]=1); saveProg(); let d=3900; fresh.forEach(t=>{ setTimeout(()=>{ if(S.mode==='wave') banner(FOE_TIPS[t][0],FOE_TIPS[t][1],'hostile'); },d); d+=4300; }); }
 }
+function srcName(o){ if(!o) return ''; if(o===player) return 'Your rover'; if(o===cmd) return 'Commander'; if(o.ability) return o.name||'Airstrike'; if(o.isUnit) return o.def.name; if(o.def&&o.def.name) return o.name||o.def.name; return ''; }
+function showWaveReport(fx){ const w=S.ws; if(!w) return; let mvp=null,mk=0; for(const [o,k] of w.by){ if(k>mk&&srcName(o)){mk=k;mvp=o;} }
+  const el=$('waveReport'); const secs=Math.round(S.time-w.t0);
+  const bits=['<b>'+w.kills+'</b> kills','<b>'+Math.round(w.dmg)+'</b> damage taken','<b>'+Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0')+'</b>'];
+  el.innerHTML='<div class="wrH">Wave '+S.wave+' report</div><div class="wrS">'+bits.join(' &middot; ')+'</div>'+(mvp?'<div class="wrM">MVP: <b>'+srcName(mvp)+'</b> with '+mk+' kill'+(mk===1?'':'s')+'</div>':'')+(fx&&fx.n?'<div class="wrF">Auto-repair fixed '+fx.n+' structure'+(fx.n===1?'':'s')+' for '+fx.spent+' supply</div>':'');
+  el.hidden=false; clearTimeout(showWaveReport.t); showWaveReport.t=setTimeout(()=>{el.hidden=true;},7500); S.ws=null; }
+function fixAllQuiet(budget){ if(typeof damagedList!=='function') return null; const L=damagedList().sort((a,b)=>(b.isHQ-a.isHQ)||(b.isSite-a.isSite)||(a.hp/a.maxHp-b.hp/b.maxHp)); let spent=0,n=0; for(const s of L){ if(budget-spent<1) break; const c=fixOne(s,budget-spent); if(c>0){spent+=c;n++;} } S.supply-=spent; return {n,spent}; }
 function waveCleared(){
   const L=LV(); endEvent();
   if(S.wave>=L.waves){ winLevel(); return; }
@@ -2276,6 +2297,8 @@ function waveCleared(){
     if(foeCore&&foeCore.dead&&S.rebuildAt&&S.wave>=S.rebuildAt){ clearFoeBase(); S.rebuilds++; buildFoeBase(S.lvl,1+0.5*S.rebuilds); S.rebuildAt=0; banner('Enemy HQ rebuilt','It is back, '+Math.round(50*S.rebuilds)+'% tougher than before.','hostile'); return; }
   }
   const bonus=Math.round((40+S.wave*10)*modSup()); S.supply+=bonus; gainXP(10); saveProg();
+  let autoFixed=null; if(OPT.autoFix&&!S.vs&&!S.training) autoFixed=fixAllQuiet(Math.floor(S.supply*0.5));
+  showWaveReport(autoFixed);
   S.mode='inter'; S.inter=Math.max(22,30-S.wave*0.5)*(hasMod('blitz')?0.5:1); S.interT=0;
   S.nextSpawns=pickSpawns();
   saveGame();
@@ -2370,6 +2393,7 @@ function hurtEnemy(e,dmg,pierce,small){
     if(S.ctrl&&S.ctrl!=='rover'&&(curSrc===player||(curSrc&&curSrc===S.ctrlObj))) noteStreak();
     if(e.type==='convoy'&&S.op&&S.op.kind==='convoy') opEnd(true);
     if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
+    if(S.ws){ S.ws.kills++; if(curSrc) S.ws.by.set(curSrc,(S.ws.by.get(curSrc)||0)+1); }
     if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; if(curSrc.def&&!curSrc.isUnit&&!curSrc.isSite&&curSrc!==player&&!curSrc.ability&&curSrc.g) vetPromote(curSrc); const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
       if(!S.training){ if(curSrc.type==='commando'&&curSrc.kills>=10) award('ghost'); if(curSrc.type==='stinger'&&e.type==='carrier') award('skyguard'); } }
     shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:e.type==='colossus'?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
@@ -2390,6 +2414,7 @@ function hurtTarget(t,dmg){
   if(!t.alive) return;
   if(t.isUnit){ if(t.def.guard) dmg*=t.def.guard; if(t.fortT>0) dmg*=0.1; t.hp-=dmg; t.hit=0.1; t.lastHit=0; sfx('hit',t.x,t.z); if(t.hp<=0) killUnit(t); return; }
   if(S.training&&t.isSite){ t.lastHit=0; t.hit=0.12; return; } // sites cannot fall in training
+  if(S.ws&&!t.isFoe) S.ws.dmg+=dmg;
   for(const gsh of structures){
     if(dmg<=0) break;
     if(gsh.type!=='shield'||!gsh.alive||!(gsh.energy>0)) continue;
@@ -3700,6 +3725,7 @@ const FOE_GUIDE={
   sapper:['blast','Sprints at your nearest structure and explodes. Ignores troops and the rover.','Kill it early. Barricades in front take the blast instead of your guns.'],
   warden:['shot','Its purple field halves damage to every hostile inside it.','Kill the Warden first. Tesla Coils pierce the field.'],
   bomber:['air','Heavy flyer that ignores troops and the rover, crosses walls and drops bombs on your nearest structure.','Flak Batteries, Stinger Teams, Missile Silos, gunships and Rail Cannons.'],
+  infiltrator:['blast','Cloaked saboteur. Ignores the front line and heads for your Supply Pumps, Repair Bays, Radar Masts, Shield Generators and heavy guns, then blows itself up.','Radar Masts, Scout Drones, Jammer Trucks, Frost Pylons or EMP reveal it. Ring your valuable towers with barricades or a Sentry.'],
   sharpshooter:['shot','Marksman raider. Shoots from 34 m, out of Sentry range, and picks your squads, rover and commander first.','Snipers, Commandos, the rover, the commander with the Marksman rifle, or Rail Cannons.'],
   howitzer:['shell','Slow artillery that stops 48 m away and shells your towers, beyond Mortar range.','Rail Cannon (52 m), Missile Silo (60 m), airstrikes, the Designator, or a squad raid.'],
   longbow:['shell','Rocket artillery. Fires four-rocket salvos from 62 m, beyond every tower unless upgraded or boosted by radar.','Level 3 Rail Cannons or Silos, Radar Mast boosts, airstrikes, gunships, or go out and hunt it.'],
@@ -3718,7 +3744,7 @@ const FOE_GUIDE={
   colossus:['melee','A towering war machine on the last wave of Iron Heart. Huge hull, armour that blunts small arms, a fast shell barrage, and it calls in Stalkers every 12 s.','Everything you have: Rail Cannons, tanks, Spear beams, airstrikes and EMP. Keep squads spread out and kill the Stalkers it summons.'],
   boss:['melee','Every 5th wave or so. Cleaving melee plus a three-shell barrage every 6 s.','Rail Cannon, tanks, airstrike, EMP to buy time. Keep troops spread out.'],
 };
-const FOE_FIRST={sharpshooter:'Level 5',howitzer:'Level 6',longbow:'Level 9',shieldbearer:'Level 9',rocketeer:'Level 8',tyrant:'Level 12',aegis:'Level 12',bomber:'Level 7',colossus:'Level 12',mender:'Level 4',stalker:'Level 5',burrower:'Level 7',carrier:'Level 8',grunt:'Level 1',runner:'Level 1',brute:'Level 1',siege:'Level 1',sapper:'Level 1',warden:'Level 1',wasp:'Level 2',brood:'Level 2',juggernaut:'Level 6',phantom:'Level 6',boss:'Level 3'};
+const FOE_FIRST={infiltrator:'Level 7',sharpshooter:'Level 5',howitzer:'Level 6',longbow:'Level 9',shieldbearer:'Level 9',rocketeer:'Level 8',tyrant:'Level 12',aegis:'Level 12',bomber:'Level 7',colossus:'Level 12',mender:'Level 4',stalker:'Level 5',burrower:'Level 7',carrier:'Level 8',grunt:'Level 1',runner:'Level 1',brute:'Level 1',siege:'Level 1',sapper:'Level 1',warden:'Level 1',wasp:'Level 2',brood:'Level 2',juggernaut:'Level 6',phantom:'Level 6',boss:'Level 3'};
 const GUIDE=[
   {id:'goal',name:'Goal',html:()=>`
     <h2>Hold the line</h2>
@@ -3921,8 +3947,8 @@ function renderSpeed(){ const b=$('speedBtn'); b.innerHTML=OPT.speed+'&times;'; 
 function toggleHelp(){ OPT.help=!OPT.help; saveOpt(); renderHelp(); }
 function renderHelp(){ $('help').hidden=!OPT.help; $('helpBtn').hidden=OPT.help; }
 const aimSens=()=>({slow:0.6,normal:1,fast:1.6})[OPT.sens||'normal']||1;
-function renderAimOpts(){ document.querySelectorAll('.sensSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===(OPT.sens||'normal'))); document.querySelectorAll('.invSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.i==='1')===!!OPT.invert)); }
-document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.sensSeg button,.invSeg button'); if(!b) return; b.blur(); if(b.dataset.s) OPT.sens=b.dataset.s; if(b.dataset.i) OPT.invert=b.dataset.i==='1'; saveOpt(); renderAimOpts(); });
+function renderAimOpts(){ document.querySelectorAll('.fixSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.f==='1')===!!OPT.autoFix)); document.querySelectorAll('.sensSeg button').forEach(b=>b.classList.toggle('on',b.dataset.s===(OPT.sens||'normal'))); document.querySelectorAll('.invSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.i==='1')===!!OPT.invert)); }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.sensSeg button,.invSeg button,.fixSeg button'); if(!b) return; b.blur(); if(b.dataset.s) OPT.sens=b.dataset.s; if(b.dataset.i) OPT.invert=b.dataset.i==='1'; if(b.dataset.f) OPT.autoFix=b.dataset.f==='1'; saveOpt(); renderAimOpts(); });
 function renderOpts(){ renderMods(); renderDaily(); renderRank(); renderAimOpts();
   document.querySelectorAll('#diffSeg button').forEach(b=>b.classList.toggle('on',b.dataset.d===OPT.diff));
   $('diffNote').textContent=DIFFS[OPT.diff].note;
@@ -4255,7 +4281,8 @@ function chooseTarget(e){
   }
   if(d.sapper||d.burrow&&e.burrowed){
     // sappers ignore the rover and troops and go for the nearest structure, outposts included
-    let best=null,bd=d.aggro; for(const s of structures){ if(s.type==='mine') continue; const c=cpoint(s,e.x,e.z).d; if(c<bd){bd=c;best=s;} }
+    let best=null,bd=d.aggro; if(d.prefer){ for(const s of structures){ if(!s.alive||!d.prefer.includes(s.type)) continue; const c=cpoint(s,e.x,e.z).d; if(c<bd){bd=c;best=s;} } if(best) return best; bd=d.aggro; }
+    for(const s of structures){ if(s.type==='mine') continue; const c=cpoint(s,e.x,e.z).d; if(c<bd){bd=c;best=s;} }
     if(best) return best;
   } else {
     // nearest thing of ours inside aggro range: rover, troops, towers or walls
