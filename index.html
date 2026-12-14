@@ -427,6 +427,13 @@ button.go:disabled{opacity:.45;cursor:default}
 #medalGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
  #careerBox{margin-bottom:18px} #careerBox h2{font-family:var(--display);font-size:18px;margin:0 0 10px}
 .careerGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#hofBox{margin:18px 0 6px}
+.hof{width:100%;border-collapse:collapse;font-size:12.5px}
+.hof th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600;padding:4px 6px;border-bottom:1px solid var(--line)}
+.hof td{padding:5px 6px;border-bottom:1px solid rgba(255,255,255,.05)}
+.hof tr.won td:nth-child(2){color:var(--ally)}
+.hofNote{font-size:12px;color:var(--mute);margin:8px 0 0}
+@media (max-width:720px){ .hof th:nth-child(3),.hof td:nth-child(3),.hof th:nth-child(7),.hof td:nth-child(7){display:none} }
 .careerGrid div{border:1px solid var(--line);border-radius:6px;padding:9px 11px;display:grid;gap:2px}
 .careerGrid .lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .careerGrid b{font-family:var(--display);font-size:17px}
@@ -702,6 +709,7 @@ button.go:disabled{opacity:.45;cursor:default}
     <div class="sheet">
       <div class="gtop"><div><div class="eyebrow" id="medalCount">Medals</div><h1>Medal <span>case</span></h1></div><button class="go" id="medalsClose" type="button">Close</button></div>
       <div id="careerBox"></div>
+      <div id="hofBox"></div>
       <div id="medalGrid"></div>
     </div>
   </div>
@@ -722,6 +730,7 @@ button.go:disabled{opacity:.45;cursor:default}
           <li><b>Side ops</b>: destroy convoys and gun nests, rescue downed pilots for bonus supply.</li>
           <li><b>Commander rank</b>: earn XP every battle and unlock new paint in the <b>Garage</b>.</li>
           <li>On foot: a <b>Designator</b> (6) that calls artillery where you aim, and a <b>Repair torch</b> (7) for your towers and vehicles.</li>
+          <li><b>Hall of fame</b> (Medals screen): every finished battle gets a score, and your top 15 are kept.</li>
           <li><b>Field commendations</b>: every 5 waves in the campaign and Endless, pick one of three stacking rewards, such as heavier rounds, longer range, a free tank or a full repair.</li>
           <li><b>Game controllers</b>: plug in an Xbox or PlayStation style controller to drive, fight on foot and fire. Building still uses the mouse or touch.</li>
           <li><b>Dropships</b> (from Level 8): enemy troop carriers that fly over your walls and land six raiders beside your support towers. Shoot them down early.</li>
@@ -2178,7 +2187,16 @@ function award(id){
   const t=$('toast'); t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),4200); sfx('pickup');
 }
 function career(){ PROG.career=PROG.career||{kills:0,wins:0,losses:0,time:0,built:0,waves:0,dep:{}}; return PROG.career; }
-function logRun(won){ if(S.training||S.vs||S.sandbox) return; const c=career(); c.kills+=S.kills||0; c.built+=S.built||0; c.time+=Math.floor(S.time||0); c.waves+=Math.max(0,won?S.wave:S.wave-1); if(won) c.wins++; else c.losses++; saveProg(); }
+function runMode(){ return S.rush?'Boss Rush':S.daily?'Daily op':S.endless?'Endless':'Level '+(S.lvl+1)+': '+LV().name; }
+function recordHof(won){ const stars=won&&!S.rush&&!S.endless?Math.max(1,3-S.lost-(hq&&hq.hp<hq.maxHp*0.5?1:0)):0;
+  const dm={recruit:0.8,regular:1,veteran:1.3,commander:1.6}[OPT.diff]||1, mm=1+0.15*(S.mods||[]).length, waves=Math.max(0,won?S.wave:S.wave-1);
+  const score=Math.round(((S.kills||0)*5+waves*80+(won?1000:0)+stars*300+(won&&S.rush?2000:0))*dm*mm);
+  const d=new Date(), at=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  const e={m:runMode(),d:OPT.diff,w:waves,k:S.kills||0,t:Math.floor(S.time||0),s:score,won:!!won,at};
+  PROG.hof=(PROG.hof||[]).concat([e]).sort((a,b)=>b.s-a.s).slice(0,15); const place=PROG.hof.indexOf(e);
+  const best=Math.max(0,...(PROG.hof||[]).filter(x=>x!==e&&x.m===e.m).map(x=>x.s));
+  S.lastScore={score,place,pb:score>best&&best>0,first:best===0}; }
+function logRun(won){ if(S.training||S.vs||S.sandbox) return; recordHof(won); const c=career(); c.kills+=S.kills||0; c.built+=S.built||0; c.time+=Math.floor(S.time||0); c.waves+=Math.max(0,won?S.wave:S.wave-1); if(won) c.wins++; else c.losses++; saveProg(); }
 function renderCareer(){
   const c=career(), el=$('careerBox'); if(!el) return;
   const fav=(pred)=>{ let b=null,bn=0; for(const t in c.dep){ if(BUILD[t]&&pred(BUILD[t])&&c.dep[t]>bn){bn=c.dep[t];b=t;} } return b?BUILD[b].name+' ('+bn+')':'None yet'; };
@@ -2186,8 +2204,10 @@ function renderCareer(){
   const cell=(l,v)=>'<div><span class="lbl">'+l+'</span><b>'+v+'</b></div>';
   el.innerHTML='<h2>Service record</h2><div class="careerGrid">'+cell('Battles won',c.wins)+cell('Battles lost',c.losses)+cell('Waves held',c.waves)+cell('Hostiles destroyed',c.kills.toLocaleString('en-AU'))+cell('Deployed',c.built.toLocaleString('en-AU'))+cell('Time in the field',(hrs?hrs+' h ':'')+mins+' min')+cell('Favourite tower',fav(d=>!d.unit))+cell('Favourite squad',fav(d=>d.unit))+cell('Daily ops won',Object.values(PROG.daily||{}).filter(r=>r.won).length)+'</div>';
 }
+function renderHof(){ const el=$('hofBox'); if(!el) return; const L=PROG.hof||[];
+  el.innerHTML='<h2>Hall of fame</h2>'+(L.length?'<table class="hof"><thead><tr><th>#</th><th>Battle</th><th>Difficulty</th><th>Waves</th><th>Kills</th><th>Score</th><th>Date</th></tr></thead><tbody>'+L.map((e,i)=>'<tr'+(e.won?' class="won"':'')+'><td>'+(i+1)+'</td><td>'+e.m.replace(/</g,'')+(e.won?' ✓':'')+'</td><td>'+e.d[0].toUpperCase()+e.d.slice(1)+'</td><td>'+e.w+'</td><td>'+e.k.toLocaleString('en-AU')+'</td><td><b>'+e.s.toLocaleString('en-AU')+'</b></td><td>'+e.at+'</td></tr>').join('')+'</tbody></table><p class="hofNote">Score: 5 per kill, 80 per wave held, 1,000 for a win, 300 per star, more for Boss Rush. Harder difficulty and each modifier multiply it.</p>':'<p class="hofNote">Finish a battle in the campaign, Endless, a daily op or Boss Rush to get on the board.</p>'); }
 function renderMedals(){
-  renderCareer();
+  renderCareer(); renderHof();
   const got=PROG.medals||{}, n=MEDALS.filter(m=>got[m[0]]).length;
   $('medalCount').textContent=n+' of '+MEDALS.length+' earned';
   const box=$('medalGrid'); box.innerHTML='';
@@ -2257,7 +2277,7 @@ function startLevel(i,endless,vs,training){
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
-  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
+  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
   rover=modelRover(RT.mk); scene.add(rover.g);
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
@@ -2593,8 +2613,9 @@ function reportHtml(){
   if(mvp&&mvp!==player&&!mvp.isUnit){ let bd=1e9; for(const st of sites){ const d=Math.hypot(st.x-mvp.x,st.z-mvp.z); if(d<bd){bd=d;near=st.name;} } }
   const name=!mvp?'':mvp===player?'Your rover':(mvp.def.name+(mvp.isUnit&&mvp.rank>1?' (rank '+mvp.rank+')':(!mvp.isUnit&&mvp.level>1?' (level '+mvp.level+')':''))+(near?' near '+near:''));
   const cell=(l,v)=>'<div><span class="lbl">'+l+'</span><b>'+(v||0)+'</b></div>';
+  const scLine=S.lastScore&&!S.training&&!S.vs&&!S.sandbox?'<div class="mvp">Score <b>'+S.lastScore.score.toLocaleString('en-AU')+'</b>'+(S.lastScore.place>=0?' &middot; #'+(S.lastScore.place+1)+' in your Hall of fame':'')+(S.lastScore.pb?' &middot; <b style="color:#f0b23a">New best for this mode</b>':'')+'</div>':'';
   const xpLine=S.xpRun?'<div class="mvp">Commander XP <b>+'+S.xpRun.toLocaleString('en-AU')+'</b> &middot; '+RANKS[rankOf(PROG.xp||0)-1]+'</div>':'';
-  return xpLine+(mvp?'<div class="mvp">Most valuable: <b>'+name.replace(/</g,'')+'</b> with '+mvp.kills+' kill'+(mvp.kills===1?'':'s')+'</div>':'<div class="mvp">No kills recorded.</div>')+
+  return scLine+xpLine+(mvp?'<div class="mvp">Most valuable: <b>'+name.replace(/</g,'')+'</b> with '+mvp.kills+' kill'+(mvp.kills===1?'':'s')+'</div>':'<div class="mvp">No kills recorded.</div>')+
     '<div class="split">'+cell('Defences',k.defences)+cell('Units',k.units)+cell('Rover',k.rover)+cell('Abilities',k.abilities)+'</div>';
 }
 function starsHtml(n){ let h=''; for(let i=1;i<=3;i++) h+=i<=n?'\u2605':'<i>\u2605</i>'; return h; }
