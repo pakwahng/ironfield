@@ -299,6 +299,8 @@ body.fps #tray,body.fps #abilBar,body.fps #unitPanel,body.fps #sel,body.fps #hel
 #scope{display:none;position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 32vmin,rgba(0,0,0,.92) 32.4vmin)}
 body.scoped #scope{display:block}
 #weapBtn,#quadBtn{display:none}
+body.fps #siegeBtn{display:none}
+#siegeBtn.on{background:var(--ally);color:#06201c}
 body.fps.touch #weapBtn,body.fps.touch #quadBtn{display:block}
 @media (max-width:720px){ #weapBar{bottom:auto;top:calc(250px + env(safe-area-inset-top,0px));left:auto;right:calc(12px + env(safe-area-inset-right,0px));transform:none;flex-direction:column;gap:3px} .wslot{min-width:0;padding:4px 8px} .wslot b{font-size:10.5px} .wslot span{font-size:10px} }
 #fireBtn{display:none;border-color:var(--hostile)!important;color:var(--hostile)!important}
@@ -599,7 +601,7 @@ button.go:disabled{opacity:.45;cursor:default}
     <div id="ctrlHint" class="panel" hidden></div>
     <div id="weapBar" hidden></div>
     <div id="scope" aria-hidden="true"></div>
-    <div id="ctrlDock"><button id="weapBtn" type="button">Weapon</button><button id="quadBtn" type="button">Bike</button><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button></div>
+    <div id="ctrlDock"><button id="weapBtn" type="button">Weapon</button><button id="quadBtn" type="button">Bike</button><button id="siegeBtn" type="button" title="Siege mode (O)">Siege</button><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button></div>
     <div id="waveReport" class="panel" hidden></div>
     <div id="bossBar" hidden><div class="bbTop"><b id="bossName">Boss</b><span id="bossPhase"></span></div><div class="bbBar"><i id="bossFill"></i></div></div>
     <div id="perkPick" hidden><div class="eyebrow">Choose a commander perk</div><div class="pkCards"></div><div class="pkNote">The countdown waits while you choose. The perk lasts for this run.</div></div>
@@ -668,7 +670,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <b>Click</b> deploy or select &nbsp; <b>R</b> rotate barricade &nbsp; <b>N</b> repair, <b>Shift+N</b> repair all<br>
       <b>Right-click</b> cancel placing &nbsp; <b>T</b> rebuild ruins<br>
       <b>Drag</b> box-select units &nbsp; <b>Double-click</b> a unit to pick all of its type &nbsp; <b>Tab</b> all units<br>
-      <b>Right-click</b> move units (<b>Shift</b> adds waypoints) &nbsp; <b>Enter</b> get out of the rover, or in and out of vehicles and turrets &nbsp; <b>G</b> follow rover &nbsp; <b>\</b> hold ground &nbsp; <b>`</b> squad special<br>
+      <b>Right-click</b> move units (<b>Shift</b> adds waypoints) &nbsp; <b>Enter</b> get out of the rover, or in and out of vehicles and turrets &nbsp; <b>G</b> follow rover &nbsp; <b>O</b> rover siege mode &nbsp; <b>\</b> hold ground &nbsp; <b>`</b> squad special<br>
       <b>U</b> upgrade (towers or units) &nbsp; <b>X</b> sell or dismiss<br>
       <b>Space</b> launch wave &nbsp; <b>F</b> speed 1-3&times; &nbsp; <b>P</b> pause<br>
       <b>Z</b> airstrike, <b>Shift+Z</b> paradrop &nbsp; <b>C</b> repair pulse &nbsp; <b>V</b> EMP<br>
@@ -724,6 +726,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Rover siege mode</b> (O): the rover digs in on four legs. It can't move, but its guns reach 50% further and hit twice as hard, it takes 40% less damage, and its build ring grows by 8 m.</li>
           <li><b>Get out of the rover</b> (Enter) and fight in first person with five weapons, jump with Space, and call a quad bike with B.</li>
           <li><b>Drive and fly</b> your tanks, mechs, hovertanks, gunships and drones, or man your turrets.</li>
           <li><b>Sandbox</b>: any map, everything unlocked, spawn any hostile, change the sky and weather, save layouts.</li>
@@ -2277,9 +2280,9 @@ function startLevel(i,endless,vs,training){
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
-  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
+  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
-  rover=modelRover(RT.mk); scene.add(rover.g);
+  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs();
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
   focus.set(player.x,0,player.z);
   for(let k=0;k<3;k++) spawnCrate(40,140);
@@ -2519,7 +2522,7 @@ function hurtEnemy(e,dmg,pierce,small){
 function hurtTarget(t,dmg){
   if(t===S.ctrlObj&&S.ctrl!=='rover'){ showDamageDir(); hurtFlash=Math.min(1,hurtFlash+dmg/120); }
   if(t===cmd){ if(!cmd.alive||S.ctrl!=='foot') return; cmd.hp-=dmg; cmd.lastHit=0; showDamageDir(); hurtFlash=Math.min(1,hurtFlash+dmg/25); sfx('hit',cmd.x,cmd.z); if(cmd.hp<=0) cmdDown(); return; }
-  if(t===player){ if(!player.alive) return; player.hp-=dmg; player.lastHit=0; hurtFlash=Math.min(1,hurtFlash+dmg/35); sfx('hit',player.x,player.z); if(player.hp<=0) killPlayer(); return; }
+  if(t===player){ if(!player.alive) return; if(siegeOn()) dmg*=0.6; player.hp-=dmg; player.lastHit=0; hurtFlash=Math.min(1,hurtFlash+dmg/35); sfx('hit',player.x,player.z); if(player.hp<=0) killPlayer(); return; }
   if(!t.alive) return;
   if(t.isUnit&&t.inB&&t.inB.alive){ hurtTarget(t.inB,dmg*0.5); return; }
   if(t.isUnit){ if(t.def.guard) dmg*=t.def.guard; if(t.fortT>0) dmg*=0.1; t.hp-=dmg; t.hit=0.1; t.lastHit=0; sfx('hit',t.x,t.z); if(t.hp<=0) killUnit(t); return; }
@@ -2577,7 +2580,7 @@ function destroyStructure(s){
   else { const left=LV().allow-S.lost; banner(s.name+' lost',(left?'You can lose '+left+' more. ':'You can afford no more losses. ')+'Its raiders now march on the nearest site.','hostile'); }
 }
 function killPlayer(){
-  player.alive=false; player.respawn=RT.respawn; rover.g.visible=false;
+  player.alive=false; player.respawn=RT.respawn; rover.g.visible=false; S.siege=false; S.siegeT=0; applySiegeReach(); updateSiegeBtn();
   boom(player.x,H(player.x,player.z)+1,player.z,5,0xffb060,0.6); sfx('boom');
   setBuild(null);
   banner('Rover destroyed','Redeploying at HQ in 7 s.','hostile');
@@ -3060,6 +3063,7 @@ $('patrolBtn').addEventListener('click',e=>{e.currentTarget.blur(); togglePatrol
 function toggleHold(){ if(!selUnits.length) return; const all=selUnits.every(u=>u.hold); selUnits.forEach(u=>{ u.hold=!all; if(u.hold) u.chase=null; }); refreshUnitPanel(true); }
 $('specBtn').addEventListener('click',e=>{e.currentTarget.blur(); useSpecial(selUnits);});
 $('ctrlBtn').addEventListener('click',e=>{ e.currentTarget.blur(); toggleCtrl(); });
+$('siegeBtn').addEventListener('click',e=>{ e.currentTarget.blur(); toggleSiege(); });
 $('weapBtn').addEventListener('click',e=>{ e.currentTarget.blur(); cycleWeapon(1); });
 $('quadBtn').addEventListener('click',e=>{ e.currentTarget.blur(); callQuad(); });
 $('fireBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); fireHold=true; manualFire(); });
@@ -3263,6 +3267,7 @@ window.addEventListener('keydown',e=>{
   else if(k==='KeyN'){ if(e.shiftKey) doFixAll(); else doFix(); }
   else if(k==='KeyX'||k==='Delete'){ if(selUnits.length) dismissUnits(); else doSell(); }
   else if(k==='KeyM') toggleMute();
+  else if(k==='KeyO') toggleSiege();
 });
 window.addEventListener('keyup',e=>{keys[e.code]=false; if((e.code==='Space'||e.code==='Enter')&&(S.mode==='inter'||S.mode==='wave')) e.preventDefault();});
 window.addEventListener('blur',()=>{for(const k in keys) keys[k]=false;});
@@ -4059,6 +4064,7 @@ const GUIDE=[
     <ul><li>Keep the rover moving between sites. Its presence repairs, and it can build reinforcements on the spot.</li>
       <li>Watch for red "under attack" banners and flashing markers.</li>
       <li>Send a squad with ${kb('G')} to follow the rover as a rapid-response team.</li>
+      <li>Press ${kb('O')} to put the rover in <b>siege mode</b> at a weak point. It takes 1.5 s to dig in, then reaches 50% further, hits twice as hard and takes 40% less damage, but can't move until you pack up with ${kb('O')} again.</li>
       <li>Use ${kb('F')} for 2× speed during quiet stretches, and pause with ${kb('P')} whenever you need to think.</li></ul>`},
 ];
 let gIdx=0, gFrom='menu';
@@ -4169,6 +4175,21 @@ function nearestEnemy(x,z,range,minRange,mode){
   for(const e of enemies){ if(e.dead) continue; if(e.cloaked) continue; if(mode===1&&e.def.fly) continue; if(mode===2&&!e.def.fly) continue; const dx=e.x-x,dz=e.z-z,d=dx*dx+dz*dz; if(d<bd&&d>=mn){bd=d;best=e;} }
   return best;
 }
+function buildSiegeLegs(){
+  const g=new THREE.Group(); const mat=new THREE.MeshStandardMaterial({color:0x3a3f44,roughness:0.8,metalness:0.4});
+  for(const [x,z] of [[1.5,1.3],[-1.5,1.3],[1.5,-1.3],[-1.5,-1.3]]){ const leg=new THREE.Mesh(new THREE.BoxGeometry(0.28,1.1,0.28),mat); leg.position.set(x,-0.2,z); leg.rotation.z=x>0?-0.5:0.5; g.add(leg); const pad=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.12,10),mat); pad.position.set(x*1.25,-0.68,z); g.add(pad); }
+  g.visible=false; rover.g.add(g); rover.legs=g;
+}
+function siegeOn(){ return !!(S.siege&&S.siegeT>=1); }
+function applySiegeReach(){ BUILD_R=RT.reach+(siegeOn()?8:0); }
+function toggleSiege(){
+  if(S.ctrl!=='rover'||!player.alive||S.training) return;
+  S.siege=!S.siege; sfx('click');
+  if(S.siege){ S.siegeT=0; player.vx=player.vz=0; floatText(player.x,H(player.x,player.z)+4,player.z,'Deploying siege mode',COL.signal); }
+  else { S.siegeT=0; applySiegeReach(); floatText(player.x,H(player.x,player.z)+4,player.z,'Packing up',COL.ally); }
+  updateSiegeBtn();
+}
+function updateSiegeBtn(){ const b=$('siegeBtn'); if(!b) return; b.textContent=S.siege?(siegeOn()?'Pack up':'Deploying…'):'Siege'; b.classList.toggle('on',!!S.siege); }
 function updatePlayer(dt){
   if(!player.alive){
     player.respawn-=dt;
@@ -4177,10 +4198,13 @@ function updatePlayer(dt){
   }
   const fx_=-Math.sin(camYaw), fz=-Math.cos(camYaw), rx=Math.cos(camYaw), rz=-Math.sin(camYaw);
   let ix=0,iy=0;
-  if(S.ctrl==='rover'){
+  if(S.siege&&S.siegeT<1){ S.siegeT=Math.min(1,S.siegeT+dt/1.5); if(S.siegeT>=1){ applySiegeReach(); updateSiegeBtn(); floatText(player.x,H(player.x,player.z)+4,player.z,'Siege mode ready',COL.signal); sfx('pickup'); } }
+  if(rover.legs){ rover.legs.visible=!!S.siege; rover.legs.scale.y=S.siege?Math.max(0.2,S.siegeT):1; }
+  if(S.ctrl==='rover'&&!S.siege){
   if(keys.KeyW||keys.ArrowUp) iy+=1; if(keys.KeyS||keys.ArrowDown) iy-=1;
   if(keys.KeyD||keys.ArrowRight) ix+=1; if(keys.KeyA||keys.ArrowLeft) ix-=1;
   ix+=joy.x; iy-=joy.y; }
+  else if(S.ctrl==='rover'&&S.siege){ if((keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||Math.abs(joy.x)+Math.abs(joy.y)>0.3)&&S.time-(S.siegeTip||-9)>4){ S.siegeTip=S.time; floatText(player.x,H(player.x,player.z)+4,player.z,'Siege mode: press O to pack up',COL.signal); } player.vx*=0.8; player.vz*=0.8; }
   if(S.look&&(ix||iy)) endLook();
   const L=Math.hypot(ix,iy); if(L>1){ix/=L;iy/=L;}
   const SPEED=(keys.ShiftLeft||keys.ShiftRight||boostHold)?RT.boost:RT.speed, mx=(rx*ix+fx_*iy)*SPEED, mz=(rz*ix+fz*iy)*SPEED;
@@ -4191,7 +4215,7 @@ function updatePlayer(dt){
   const sp=Math.hypot(player.vx,player.vz);
   if(sp>1.5) player.yaw=angLerp(player.yaw,yawTo(player.vx,player.vz),dt*8);
   const y=H(player.x,player.z);
-  rover.g.position.set(player.x,y+0.55+Math.sin(S.time*3)*0.12,player.z);
+  rover.g.position.set(player.x,y+0.55+(S.siege?-0.25*S.siegeT:Math.sin(S.time*3)*0.12),player.z);
   rover.g.rotation.y=player.yaw;
   // tilt to slope
   const e=1.5, sx=(H(player.x+e,player.z)-H(player.x-e,player.z))/(2*e), sz=(H(player.x,player.z+e)-H(player.x,player.z-e))/(2*e);
@@ -4200,7 +4224,8 @@ function updatePlayer(dt){
   // regen
   player.lastHit+=dt; if(player.lastHit>4) player.hp=Math.min(player.maxHp,player.hp+RT.regen*dt);
   // gun
-  player.scan-=dt; if(player.scan<=0){player.scan=0.15; player.tgt=nearestHostile(player.x,player.z,RT.range);}
+  const SG=siegeOn(), sRng=RT.range*(SG?1.5:1), sDm=SG?2:1;
+  player.scan-=dt; if(player.scan<=0){player.scan=0.15; player.tgt=nearestHostile(player.x,player.z,sRng);}
   const t=player.tgt;
   if(t&&!t.dead){
     const want=yawTo(t.x-player.x,t.z-player.z)-player.yaw;
@@ -4209,12 +4234,12 @@ function updatePlayer(dt){
     if(player.cd<=0){
       player.cd=RT.rate; const yy=y+2.2, a=player.yaw+rover.head.rotation.y, ox=Math.cos(a)*0.32, oz=-Math.sin(a)*0.32;
       curSrc=player;
-      if(RT.twin){ for(const sd of [-1,1]) tracer(player.x+ox*sd,yy,player.z+oz*sd,t.x+rand(-0.3,0.3),tY(t),t.z+rand(-0.3,0.3),COL.ally); hurtHostile(t,RT.dmg*2*(pk('armour')?1.5:1),true); }
-      else { tracer(player.x,yy,player.z,t.x,tY(t),t.z,COL.ally); hurtHostile(t,RT.dmg*(pk('armour')?1.5:1),true); }
+      if(RT.twin){ for(const sd of [-1,1]) tracer(player.x+ox*sd,yy,player.z+oz*sd,t.x+rand(-0.3,0.3),tY(t),t.z+rand(-0.3,0.3),COL.ally); hurtHostile(t,RT.dmg*2*sDm*(pk('armour')?1.5:1),true); }
+      else { tracer(player.x,yy,player.z,t.x,tY(t),t.z,COL.ally); hurtHostile(t,RT.dmg*sDm*(pk('armour')?1.5:1),true); }
       curSrc=null; sfx('pshot',player.x,player.z);
     }
   } else { player.cd=Math.max(0,player.cd-dt); rover.head.rotation.y=angLerp(rover.head.rotation.y,0,dt*3); }
-  if(RT.rocket){ player.cd2=(player.cd2||0)-dt; if(player.cd2<=0){ const r=nearestHostile(player.x,player.z,RT.range+6,5,1); if(r){ player.cd2=RT.rocket.rate; const dist=Math.hypot(r.x-player.x,r.z-player.z), dur=0.45+dist*0.02; fireShell(player.x,y+2.4,player.z,r.x+(r.vx||0)*dur,r.z+(r.vz||0)*dur,dur,2+dist*0.12,'ally',{dmg:RT.rocket.dmg,splash:RT.rocket.splash,src:player}); sfx('thump',player.x,player.z); } else player.cd2=0.3; } }
+  if(RT.rocket){ player.cd2=(player.cd2||0)-dt; if(player.cd2<=0){ const r=nearestHostile(player.x,player.z,sRng+6,5,1); if(r){ player.cd2=RT.rocket.rate; const dist=Math.hypot(r.x-player.x,r.z-player.z), dur=0.45+dist*0.02; fireShell(player.x,y+2.4,player.z,r.x+(r.vx||0)*dur,r.z+(r.vz||0)*dur,dur,2+dist*0.12,'ally',{dmg:RT.rocket.dmg,splash:RT.rocket.splash,src:player}); sfx('thump',player.x,player.z); } else player.cd2=0.3; } }
   // crates
   for(let i=crates.length-1;i>=0;i--){
     const cr=crates[i];
