@@ -722,6 +722,7 @@ button.go:disabled{opacity:.45;cursor:default}
           <li><b>Side ops</b>: destroy convoys and gun nests, rescue downed pilots for bonus supply.</li>
           <li><b>Commander rank</b>: earn XP every battle and unlock new paint in the <b>Garage</b>.</li>
           <li>On foot: a <b>Designator</b> (6) that calls artillery where you aim, and a <b>Repair torch</b> (7) for your towers and vehicles.</li>
+          <li><b>Field commendations</b>: every 5 waves in the campaign and Endless, pick one of three stacking rewards, such as heavier rounds, longer range, a free tank or a full repair.</li>
           <li><b>Game controllers</b>: plug in an Xbox or PlayStation style controller to drive, fight on foot and fire. Building still uses the mouse or touch.</li>
           <li><b>Dropships</b> (from Level 8): enemy troop carriers that fly over your walls and land six raiders beside your support towers. Shoot them down early.</li>
           <li><b>Paradrop</b> (Shift+Z or the fourth ability button): drop three rank-2 Rifle Squads anywhere on the map, every 90 s.</li>
@@ -1285,6 +1286,31 @@ const PERKS=[
   ['armour','Armoured rover','Your rover has 50% more hull and its guns hit 50% harder.','<rect x="3" y="10" width="18" height="7" rx="2"/><path d="M8 10V7h8v3"/><path d="M16 8h5"/>'],
 ];
 const pk=id=>S.perk===id;
+const BOONS=[
+  ['ammo','Heavy rounds','Towers hit 8% harder for the rest of this run.','<path d="M9 3h6v4l-1 13h-4L9 7z"/><path d="M9 7h6"/>'],
+  ['intel','Forward spotters','Towers reach 6% further for the rest of this run.','<circle cx="12" cy="12" r="8"/><path d="M12 4v4M12 16v4M4 12h4M16 12h4"/>'],
+  ['convoy','Supply convoy','+250 supply right now.','<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>'],
+  ['reinf','Reinforcements','A free Titan Tank and two rank-2 Rifle Squads arrive at the HQ.','<path d="M5 15l7-5 7 5"/><path d="M5 20l7-5 7 5"/>'],
+  ['patch','Field engineers','Everything is fully repaired, and towers get 10% more hull.','<path d="M14 6l4 4-8 8H6v-4z"/><path d="M13 7l4 4"/>'],
+  ['reserve','Ready reserves','Every ability is ready now and recharges 15% faster from now on.','<path d="M2 14l20-6-6 12-3-5z"/>']];
+const bn=id=>(S.boons&&S.boons[id])||0;
+function boonDue(){ return !S.vs&&!S.training&&!S.sandbox&&!S.rush&&!S.daily&&S.wave>0&&S.wave%5===0&&S.wave<LV().waves; }
+function openBoonPick(){
+  const box=$('perkPick'), opts=BOONS.slice().sort(()=>Math.random()-0.5).slice(0,3);
+  box.querySelector('.eyebrow').textContent='Field commendation: pick a reward'; box.querySelector('.pkNote').textContent='Rewards stack for the rest of this run. The countdown waits while you choose.';
+  box.querySelector('.pkCards').innerHTML=opts.map((o,i)=>'<button type="button" class="pkCard" data-b="'+o[0]+'"><svg viewBox="0 0 24 24">'+o[3]+'</svg><b>'+o[1]+(bn(o[0])?' ×'+(bn(o[0])+1):'')+(isTouch?'':' <kbd>'+(i+1)+'</kbd>')+'</b><span>'+o[2]+'</span></button>').join('');
+  box.querySelectorAll('.pkCard').forEach(b=>b.addEventListener('click',()=>pickBoon(b.dataset.b)));
+  box.hidden=false; S.perkOpen=true;
+}
+function pickBoon(id){
+  S.boons=S.boons||{}; S.boons[id]=(S.boons[id]||0)+1; S.perkOpen=false; $('perkPick').hidden=true;
+  const at=hq&&hq.alive?hq:player;
+  if(id==='convoy'){ S.supply+=250; floatText(at.x,H(at.x,at.z)+8,at.z,'+250 supply',COL.signal); }
+  if(id==='reinf'){ const t=addUnit('tank',hq.x+10,hq.z+10); t.spent=0; for(let i=0;i<2;i++){ const u=addUnit('trooper',hq.x+6+i*3,hq.z+14); u.spent=0; u.rank=2; } floatText(hq.x,H(hq.x,hq.z)+8,hq.z,'Reinforcements arrived',COL.ally); }
+  if(id==='patch'){ for(const st of structures){ if(!st.alive) continue; if(!st.isSite){ const m=Math.round(st.maxHp*1.1); st.maxHp=m; } st.hp=st.maxHp; } boom(hq.x,H(hq.x,hq.z)+3,hq.z,6,COL.ok,0.4); }
+  if(id==='reserve'){ for(const k in S.cd) S.cd[k]=0; }
+  banner('Commendation: '+(BOONS.find(b=>b[0]===id)||['',''])[1],'',''); sfx('clear'); showPerkTag();
+}
 const ARMOURY=[
   {id:'logi',name:'Logistics',per:'+8% starting supply',icon:'📦'},
   {id:'gun',name:'Gunnery',per:'+4% tower damage',icon:'🎯'},
@@ -1299,7 +1325,7 @@ function renderArmoury(){ const P=armPoints(), left=P.earned-P.spent; const el=$
   el.innerHTML='Permanent upgrades for the campaign, Endless and daily ops. You earn a point for every campaign star and every commander rank: <b>'+P.stars+'</b> stars + rank <b>'+P.rank+'</b> = <b>'+P.earned+'</b> points, <b style="color:#f0b23a">'+left+' to spend</b>. Not used in Versus or Sandbox.';
   $('armGrid').innerHTML=ARMOURY.map(u=>{ const t=(PROG.arm||{})[u.id]||0, c=ARM_COST[t]; return '<div class="armCard"><h3><span>'+u.icon+'</span>'+u.name+'</h3><p>'+u.per+' per level. Now: <b>'+t+' / 3</b></p><div class="armPips">'+[0,1,2].map(i=>'<i class="'+(i<t?'on':'')+'"></i>').join('')+'</div><button type="button" data-u="'+u.id+'" '+(t>=3||left<c?'disabled':'')+'>'+(t>=3?'Maxed':'Upgrade · '+c+' point'+(c>1?'s':''))+'</button></div>'; }).join(''); }
 function armPoints(){ const stars=LEVELS.reduce((a,L,i)=>a+(PROG.stars[i]||0),0), rank=rankOf(PROG.xp||0); return {earned:stars+rank, stars, rank, spent:ARMOURY.reduce((a,u)=>{ const t=(PROG.arm||{})[u.id]||0; let c=0; for(let i=0;i<t;i++) c+=ARM_COST[i]; return a+c; },0)}; }
-let restorePerk=null;
+let restorePerk=null, restoreBoons=null;
 // Squad specials: one active power per squad, on its own cooldown. Fired from the unit panel or the ` key.
 const SPECIALS={
   overcharge:{name:'Overcharge',cd:30,desc:'Fires twice as fast for 6 s.'},
@@ -1384,9 +1410,10 @@ function recordDaily(won,stars){
 }
 const modSup=()=>(hasMod('lean')?0.6:1)*(pk('quarter')?1.2:1);
 function perkName(id){ const x=PERKS.find(q=>q[0]===id); return x?x[1]:''; }
-function showPerkTag(){ const t=$('perkTag'); if(!t) return; t.hidden=!S.perk; if(S.perk) t.innerHTML='Perk &middot; <b>'+perkName(S.perk)+'</b>'; }
+function showPerkTag(){ const t=$('perkTag'); if(!t) return; const bl=Object.entries(S.boons||{}).filter(e=>e[1]>0).map(([k,n])=>(BOONS.find(b=>b[0]===k)||['',k])[1]+(n>1?' ×'+n:'')); t.hidden=!S.perk&&!bl.length; t.innerHTML=(S.perk?'Perk &middot; <b>'+perkName(S.perk)+'</b>':'')+(bl.length?(S.perk?'<br>':'')+'Commendations &middot; <b>'+bl.join(', ')+'</b>':''); }
 function applyRoverPerk(){ const m=pk('armour')?1.5:1; player.maxHp=Math.round(RT.hp*(hasMod('glass')?0.5:1)*m*(1+0.08*au('rover'))); }
 function openPerkPick(){
+  $('perkPick').querySelector('.eyebrow').textContent='Choose a commander perk'; $('perkPick').querySelector('.pkNote').textContent='The countdown waits while you choose. The perk lasts for this run.';
   const box=$('perkPick'), opts=PERKS.slice().sort(()=>Math.random()-0.5).slice(0,3);
   box.querySelector('.pkCards').innerHTML=opts.map((o,i)=>'<button type="button" class="pkCard" data-p="'+o[0]+'"><svg viewBox="0 0 24 24">'+o[3]+'</svg><b>'+o[1]+(isTouch?'':' <kbd>'+(i+1)+'</kbd>')+'</b><span>'+o[2]+'</span></button>').join('');
   box.querySelectorAll('.pkCard').forEach(b=>b.addEventListener('click',()=>pickPerk(b.dataset.p)));
@@ -2180,7 +2207,7 @@ function saveGame(){
   if(S.daily) return;
   if(S.rush) return;
   if(S.vs||S.training) return;
-  const sv={v:1,lvl:S.lvl,endless:!!S.endless,diff:OPT.diff,perk:S.perk||null,mods:(S.mods||[]).slice(),wave:S.wave,supply:Math.floor(S.supply),lost:S.lost,kills:S.kills,built:S.built,time:Math.floor(S.time),
+  const sv={v:1,lvl:S.lvl,endless:!!S.endless,diff:OPT.diff,perk:S.perk||null,boons:S.boons||{},mods:(S.mods||[]).slice(),wave:S.wave,supply:Math.floor(S.supply),lost:S.lost,kills:S.kills,built:S.built,time:Math.floor(S.time),
     rebuildAt:S.rebuildAt||0,rebuilds:S.rebuilds||0,
     sites:sites.map(st=>({alive:st.alive,hp:Math.round(st.hp)})),
     structs:structures.filter(st=>!st.isSite).map(st=>({tm:st.tmode||null,t:st.type,x:+st.x.toFixed(1),z:+st.z.toFixed(1),r:+(st.rot||0).toFixed(3),l:st.level,hp:Math.round(st.hp),sp:st.spent})),
@@ -2194,7 +2221,7 @@ function renderContinue(){
 }
 function continueGame(){
   const sv=loadSave(); if(!sv) return;
-  restorePerk=PERKS.some(q=>q[0]===sv.perk)?sv.perk:null;
+  restorePerk=PERKS.some(q=>q[0]===sv.perk)?sv.perk:null; restoreBoons=sv.boons&&typeof sv.boons==='object'?sv.boons:null;
   if(DIFFS[sv.diff]){ OPT.diff=sv.diff; }
   OPT.mods=Array.isArray(sv.mods)?sv.mods.filter(m=>MODS.some(x=>x[0]===m)):[]; saveOpt(); renderOpts();
   restoring=true; startLevel(sv.lvl,sv.endless); restoring=false;
@@ -2230,7 +2257,7 @@ function startLevel(i,endless,vs,training){
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
-  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
+  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
   rover=modelRover(RT.mk); scene.add(rover.g);
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
@@ -2360,6 +2387,7 @@ function waveCleared(){
   const bonus=Math.round((40+S.wave*10+(S.rush?320:0))*modSup()); S.supply+=bonus; gainXP(10); saveProg();
   let autoFixed=null; if(OPT.autoFix&&!S.vs&&!S.training) autoFixed=fixAllQuiet(Math.floor(S.supply*0.5));
   showWaveReport(autoFixed);
+  if(boonDue()) setTimeout(()=>{ if(S.mode==='inter'&&!S.perkOpen) openBoonPick(); },1800);
   S.mode='inter'; S.inter=Math.max(22,30-S.wave*0.5)*(hasMod('blitz')?0.5:1); S.interT=0;
   S.nextSpawns=pickSpawns();
   saveGame();
@@ -2421,10 +2449,10 @@ function cpoint(s,x,z){
   CP.nx=dx/L; CP.nz=dz/L; CP.d=L-s.radius; CP.px=s.x+CP.nx*s.radius; CP.pz=s.z+CP.nz*s.radius; return CP;
 }
 const lvlMul=(s,k)=>1+k*(s.level-1);
-const sRange=s=>s.def.range*lvlMul(s,0.12)*(pk('marks')&&!s.isSite?1.12:1)*(s.boostT>0&&s.type!=='radar'?1.1:1)*evRange();
+const sRange=s=>s.def.range*lvlMul(s,0.12)*(pk('marks')&&!s.isSite?1.12:1)*(!s.isSite?1+0.06*bn('intel'):1)*(s.boostT>0&&s.type!=='radar'?1.1:1)*evRange();
 const VET_AT=[10,30,75];
 const vetRank=s=>(s&&!s.isUnit&&!s.isSite&&s.kills)?VET_AT.filter(k=>s.kills>=k).length:0;
-const sDmg=s=>s.def.dmg*lvlMul(s,0.45)*(1+0.1*vetRank(s))*(1+0.04*au('gun'));
+const sDmg=s=>s.def.dmg*lvlMul(s,0.45)*(1+0.1*vetRank(s))*(1+0.04*au('gun'))*(1+0.08*bn('ammo'));
 function vetPromote(s){ const r=vetRank(s); if(r<=(s.vetShown||0)) return; s.vetShown=r;
   const y=H(s.x,s.z); floatText(s.x,y+(s.def.barY||4)+1.2,s.z,'Veteran '+'★'.repeat(r),'#ffd36a'); sfx('build',s.x,s.z); boom(s.x,y+2,s.z,3,0xffd36a,0.35);
   if(!s.vetG){ s.vetG=new THREE.Group(); s.g.add(s.vetG); }
@@ -3045,7 +3073,7 @@ function useAbility(k,x,z){
   if(S.cd[k]>0){ sfx('deny'); return; }
   if(k==='drop'){
     if(x===undefined){ const on=!(S.aiming&&S.aimK==='drop'); S.aiming=on; S.aimK='drop'; if(on){ setBuild(null); banner('Paradrop ready',isTouch?'Tap the ground or the sector map to drop three Rifle Squads.':'Click the ground or the sector map to drop three Rifle Squads. Right-click or Esc to cancel.',''); } return; }
-    S.aiming=false; S.aimK='strike'; S.cd.drop=ABIL.drop.cd*(pk('air')?0.65:1)*(1-0.06*au('support'));
+    S.aiming=false; S.aimK='strike'; S.cd.drop=ABIL.drop.cd*(pk('air')?0.65:1)*(1-0.06*au('support'))*Math.pow(0.85,bn('reserve'));
     S.drops.push({x,z,t:3}); pulse(x,z,ABIL.drop.radius,COL.ally); sfx('alarm'); floatText(x,H(x,z)+5,z,'Paratroopers inbound',COL.ally);
     return;
   }
@@ -3056,7 +3084,7 @@ function useAbility(k,x,z){
     pulse(x,z,ABIL.strike.radius,0xff8a3a); sfx('alarm');
     return;
   }
-  S.cd[k]=ABIL[k].cd*(pk('air')?0.65:1)*(1-0.06*au('support'));
+  S.cd[k]=ABIL[k].cd*(pk('air')?0.65:1)*(1-0.06*au('support'))*Math.pow(0.85,bn('reserve'));
   const R=ABIL[k].radius, px=player.x, pz=player.z;
   if(k==='pulse'){
     for(const st of structures){ if(cpoint(st,px,pz).d<R){ st.hp=Math.min(st.maxHp,st.hp+st.maxHp*0.3); st.repairing=0.6; } }
