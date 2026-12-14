@@ -284,7 +284,7 @@ body.fps #tray,body.fps #abilBar,body.fps #unitPanel,body.fps #sel,body.fps #hel
 #ctrlHint[hidden]{display:none}
 #ctrlHint b{font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ally)}
 #ctrlHint span{color:var(--mute)}
-#ctrlDock{position:absolute;left:calc(50% + 196px);bottom:calc(126px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;zoom:var(--hudZ,1)}
+#ctrlDock{position:absolute;left:calc(50% + 254px);bottom:calc(126px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;zoom:var(--hudZ,1)}
 #ctrlDock button{border:1px solid var(--ally);background:var(--panel);color:var(--ally);border-radius:6px;padding:8px 12px;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.06em}
 #ctrlDock button:disabled{opacity:.45;border-color:var(--line);color:var(--mute)}
 #weapBar{position:absolute;left:50%;bottom:calc(72px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:5px;zoom:var(--hudZ,1)}
@@ -518,7 +518,8 @@ button.go:disabled{opacity:.45;cursor:default}
   #income{display:none}
   #tip{left:auto;right:calc(12px + env(safe-area-inset-right,0px));transform:none;top:calc(168px + env(safe-area-inset-top,0px));width:150px;padding:8px 10px}
   #tip p{font-size:11px}
-  #abilBar{left:calc(16px + env(safe-area-inset-left,0px));transform:none;bottom:calc(246px + env(safe-area-inset-bottom,0px));flex-direction:column;padding:4px;gap:4px}
+  #abilBar{left:calc(16px + env(safe-area-inset-left,0px));transform:none;bottom:calc(246px + env(safe-area-inset-bottom,0px));flex-direction:row;flex-wrap:wrap;width:176px;padding:4px;gap:4px}
+  #abilBar .abil{flex:1 1 76px;min-width:0}
   .abil{width:70px;padding:4px 6px}
   .abil .an{font-size:9.5px;white-space:nowrap}
   .abil .ak{font-size:9.5px}
@@ -633,6 +634,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <button class="abil" type="button" data-a="strike"><span class="an">Airstrike</span><span class="ak">Z</span><i class="cdv"></i></button>
       <button class="abil" type="button" data-a="pulse"><span class="an">Repair pulse</span><span class="ak">C</span><i class="cdv"></i></button>
       <button class="abil" type="button" data-a="emp"><span class="an">EMP burst</span><span class="ak">V</span><i class="cdv"></i></button>
+      <button class="abil" type="button" data-a="drop"><span class="an">Paradrop</span><span class="ak">⇧Z</span><i class="cdv"></i></button>
     </div>
     <div id="tray" class="panel"></div>
 
@@ -662,7 +664,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <b>Right-click</b> move units (<b>Shift</b> adds waypoints) &nbsp; <b>Enter</b> get out of the rover, or in and out of vehicles and turrets &nbsp; <b>G</b> follow rover &nbsp; <b>\</b> hold ground &nbsp; <b>`</b> squad special<br>
       <b>U</b> upgrade (towers or units) &nbsp; <b>X</b> sell or dismiss<br>
       <b>Space</b> launch wave &nbsp; <b>F</b> speed 1-3&times; &nbsp; <b>P</b> pause<br>
-      <b>Z</b> airstrike &nbsp; <b>C</b> repair pulse &nbsp; <b>V</b> EMP<br>
+      <b>Z</b> airstrike, <b>Shift+Z</b> paradrop &nbsp; <b>C</b> repair pulse &nbsp; <b>V</b> EMP<br>
       <b>M</b> sound &nbsp; <b>H</b> hide this panel<br>
       <b>P</b> pause for the <b>Field manual</b>
     </div>
@@ -720,6 +722,7 @@ button.go:disabled{opacity:.45;cursor:default}
           <li><b>Side ops</b>: destroy convoys and gun nests, rescue downed pilots for bonus supply.</li>
           <li><b>Commander rank</b>: earn XP every battle and unlock new paint in the <b>Garage</b>.</li>
           <li>On foot: a <b>Designator</b> (6) that calls artillery where you aim, and a <b>Repair torch</b> (7) for your towers and vehicles.</li>
+          <li><b>Paradrop</b> (Shift+Z or the fourth ability button): drop three rank-2 Rifle Squads anywhere on the map, every 90 s.</li>
           <li><b>Boss rush</b> (title screen, from Level 8): six back-to-back boss waves ending with the Iron Tyrant. Beat your best time.</li>
           <li><b>Armoury</b> (in Garage &amp; armoury): spend points from campaign stars and commander rank on permanent upgrades to supply, tower damage, hull, rover armour and ability recharge.</li>
           <li><b>Bunker</b> (Shift+7, from Level 5): right-click it with infantry selected to garrison up to 4 squads. They are safe inside and shoot 30% further.</li>
@@ -2212,7 +2215,7 @@ function startLevel(i,endless,vs,training){
   if(S.sandbox){ const B=LEVELS[i]; SANDBOX=Object.assign({},B,{name:'Sandbox: '+B.name,sandbox:true,towers:ORDER.filter(t=>BUILD[t]),waves:Infinity,bosses:[],colossus:0,tyrant:0,allow:99,supply:B.supply}); S.sbWaves=!!S.sbCfg.waves; S.sbSafe=true; S.sbInf=S.sbCfg.supply==='inf'; }
   if(!restoring&&!vs&&!training&&!dailyRun&&!S.sandbox&&!S.rush) clearSave();
   setupLevel(i,endless); const L=LV();
-  Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0},aiming:false,strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
+  Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0,drop:0},aiming:false,aimK:'strike',drops:[],strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
   S.quadCd=0; S.streak=0; clearPods();
   S.op=null; if(opMark){ scene.remove(opMark); opMark=null; } opKey='';
@@ -3023,6 +3026,7 @@ const ABIL={
   strike:{name:'Airstrike',cd:45,radius:10},
   pulse:{name:'Repair pulse',cd:40,radius:26},
   emp:{name:'EMP burst',cd:50,radius:24},
+  drop:{name:'Paradrop',cd:90,radius:6},
 };
 const aimRing=makeRing(COL.signal,0.85); aimRing.visible=false;
 function useAbility(k,x,z){
@@ -3031,8 +3035,14 @@ function useAbility(k,x,z){
   if(hasMod('noabil')){ sfx('deny'); floatText(player.x,H(player.x,player.z)+4,player.z,'No air support: modifier is on',COL.hostile); S.aiming=false; return; }
   if(!player.alive){ sfx('deny'); floatText(hq.x,H(hq.x,hq.z)+14,hq.z,'Abilities need the rover',COL.hostile); return; }
   if(S.cd[k]>0){ sfx('deny'); return; }
+  if(k==='drop'){
+    if(x===undefined){ const on=!(S.aiming&&S.aimK==='drop'); S.aiming=on; S.aimK='drop'; if(on){ setBuild(null); banner('Paradrop ready',isTouch?'Tap the ground or the sector map to drop three Rifle Squads.':'Click the ground or the sector map to drop three Rifle Squads. Right-click or Esc to cancel.',''); } return; }
+    S.aiming=false; S.aimK='strike'; S.cd.drop=ABIL.drop.cd*(pk('air')?0.65:1)*(1-0.06*au('support'));
+    S.drops.push({x,z,t:3}); pulse(x,z,ABIL.drop.radius,COL.ally); sfx('alarm'); floatText(x,H(x,z)+5,z,'Paratroopers inbound',COL.ally);
+    return;
+  }
   if(k==='strike'){
-    if(x===undefined){ S.aiming=!S.aiming; if(S.aiming){ setBuild(null); banner('Airstrike ready',isTouch?'Tap the ground or the sector map to call it in.':'Click the ground or the sector map to call it in. Right-click or Esc cancels.',''); } return; }
+    if(x===undefined){ S.aiming=!(S.aiming&&S.aimK==='strike'); S.aimK='strike'; if(S.aiming){ setBuild(null); banner('Airstrike ready',isTouch?'Tap the ground or the sector map to call it in.':'Click the ground or the sector map to call it in. Right-click or Esc cancels.',''); } return; }
     S.aiming=false; S.cd.strike=ABIL.strike.cd;
     const a=camYaw+Math.PI/2; S.strikes.push({x,z,dx:Math.sin(a),dz:Math.cos(a),t:-1.4,n:0,acc:0});
     pulse(x,z,ABIL.strike.radius,0xff8a3a); sfx('alarm');
@@ -3054,6 +3064,10 @@ function useAbility(k,x,z){
 }
 function updateAbilities(dt){
   for(const k in S.cd) S.cd[k]=Math.max(0,S.cd[k]-dt*(S.event==='surge'?2:1));
+  if(S.drops&&S.drops.length){ for(const d of S.drops){ d.t-=dt; if(!d.puff&&d.t<1.6){ d.puff=1; for(let i=0;i<3;i++) smoke(d.x+rand(-4,4),H(d.x,d.z)+14,d.z+rand(-4,4),false); }
+      if(d.t<=0){ let n=0; for(let i=0;i<3;i++){ if(armyCount()>=unitCap()) break; const a=i/3*TAU, x=clamp(d.x+Math.sin(a)*3,-MAP,MAP), z=clamp(d.z+Math.cos(a)*3,-MAP,MAP); const u=addUnit('trooper',x,z); u.spent=0; u.rank=2; u.postX=x; u.postZ=z; boom(x,H(x,z)+1,z,1.8,COL.ally,0.3); n++; }
+        floatText(d.x,H(d.x,d.z)+4,d.z,n?n+' squads landed':'Squad limit reached',n?COL.ally:COL.hostile); sfx('build',d.x,d.z); } }
+    S.drops=S.drops.filter(d=>d.t>0); }
   for(const st of S.strikes){
     st.t+=dt; if(st.t<0) continue;
     st.acc+=dt;
@@ -3072,10 +3086,10 @@ function updateAbilities(dt){
 }
 const abilBtns={}; document.querySelectorAll('.abil').forEach(b=>{ abilBtns[b.dataset.a]={b,cdv:b.querySelector('.cdv'),ak:b.querySelector('.ak'),last:''};
   b.addEventListener('click',()=>{ b.blur(); initAudio(); useAbility(b.dataset.a); }); });
-const ABIL_KEY={strike:'Z',pulse:'C',emp:'V'};
+const ABIL_KEY={strike:'Z',pulse:'C',emp:'V',drop:'⇧Z'};
 function refreshAbil(){
   for(const k in abilBtns){
-    const o=abilBtns[k], cd=S.cd?S.cd[k]:0, ready=cd<=0, aim=k==='strike'&&S.aiming;
+    const o=abilBtns[k], cd=S.cd?S.cd[k]:0, ready=cd<=0, aim=k===(S.aimK||'strike')&&S.aiming;
     const off=hasMod('noabil'), key=(ready?'r':Math.ceil(cd))+'|'+aim+'|'+off;
     if(key===o.last) continue; o.last=key;
     o.cdv.style.height=(cd/ABIL[k].cd*100).toFixed(1)+'%';
@@ -3087,7 +3101,7 @@ mm.addEventListener('pointerdown',e=>{
   if(!(S.mode==='inter'||S.mode==='wave')||S.paused) return;
   const r=mm.getBoundingClientRect(), half=mm.width/2, sc=half/(MAP+30);
   const x=clamp(((e.clientX-r.left)/r.width*mm.width-half)/sc,-MAP,MAP), z=clamp(((e.clientY-r.top)/r.height*mm.height-half)/sc,-MAP,MAP);
-  if(S.aiming) useAbility('strike',x,z);
+  if(S.aiming) useAbility(S.aimK||'strike',x,z);
   else if(selUnits.length) orderMove(x,z);
   else lookAt(x,z,'the map');
 });
@@ -3174,7 +3188,7 @@ window.addEventListener('keydown',e=>{
   if(S.perkOpen&&/^Digit[123]$/.test(k)){ const c=document.querySelectorAll('.pkCard')[+k.slice(5)-1]; if(c){ c.click(); e.preventDefault(); return; } }
   if(e.shiftKey&&k in SHIFT_IDX){const i=SHIFT_IDX[k]; if(ORDER[i]) setBuild(S.build===ORDER[i]?null:ORDER[i]);}
   else if(k in KEY_IDX){const i=KEY_IDX[k]; if(ORDER[i]) setBuild(S.build===ORDER[i]?null:ORDER[i]);}
-  else if(k==='KeyZ') useAbility('strike');
+  else if(k==='KeyZ') useAbility(e.shiftKey?'drop':'strike');
   else if(k==='KeyC') useAbility('pulse');
   else if(k==='KeyV') useAbility('emp');
   else if(k==='Escape'){ if(S.aiming) S.aiming=false; else if(S.build) setBuild(null); else if(selUnits.length) setUnitSel([]); else if(S.sel) select(null); else togglePause(); }
@@ -3254,7 +3268,7 @@ function placeCheck(type,x,z,rot){
 let lastUnitClick={u:null,t:0};
 function clickAt(ndc,sc){
   if(S.sbPlace){ const p=pickGround(ndc); if(p) sbSpawn('at',p.x,p.z); return; }
-  if(S.aiming){ const p=pickGround(ndc); if(p) useAbility('strike',p.x,p.z); return; }
+  if(S.aiming){ const p=pickGround(ndc); if(p) useAbility(S.aimK||'strike',p.x,p.z); return; }
   if(!S.build&&sc){ const u=unitAtScreen(sc.x,sc.y); if(u){ const now=performance.now(), dbl=lastUnitClick.u&&lastUnitClick.u.type===u.type&&now-lastUnitClick.t<380; lastUnitClick={u,t:now};
     if(dbl){ setUnitSel(units.filter(o=>o.alive&&o.type===u.type),!!sc.shift); floatText(u.x,H(u.x,u.z)+u.def.barY+1.5,u.z,'All '+selUnits.length+' selected',COL.ally); return; }
     if(sc.shift&&selUnits.includes(u)) setUnitSel(selUnits.filter(o=>o!==u)); else setUnitSel([u],!!sc.shift); return; } }
@@ -3844,7 +3858,7 @@ const GUIDE=[
         <li>Click or drag a box to select units, ${kb('Tab')} selects all</li>
         <li>Right-click ground or click the sector map to send units</li>
         <li>${kb('G')} units follow the rover, ${kb('\\')} hold ground (no chasing), ${kb('X')} dismiss, ${kb('U')} upgrade. Double-click a unit to select all of its type</li>
-        <li>${kb('Z')} airstrike, ${kb('C')} repair pulse, ${kb('V')} EMP</li>
+        <li>${kb('Z')} airstrike, ${kb('Shift')}+${kb('Z')} paradrop, ${kb('C')} repair pulse, ${kb('V')} EMP</li>
         <li>${kb('Space')} launch the next wave early, ${kb('F')} 2× speed</li>
         <li>${kb('P')} pause, ${kb('M')} sound, ${kb('H')} keys panel, ${kb('Esc')} cancel</li>
       </ul></div>
@@ -3909,6 +3923,7 @@ const GUIDE=[
     <h2>Rover abilities</h2>
     <p>Three abilities sit above the build tray. Each recharges on its own timer and needs the rover alive.</p>
     <div class="gcols">
+      <div class="gcard"><h4>Paradrop ${kb('Shift')}+${kb('Z')}</h4><p>Press it, then click the ground or the sector map. Three rank-2 Rifle Squads parachute in a few seconds later, free of charge, if you have room under the squad limit. Recharges in 90 s.</p></div>
       <div class="gcard"><h4>Airstrike ${kb('Z')}</h4><p>Press it, then click the ground or anywhere on the sector map. Six bombs land along a line after a short delay. Hits ground and air, and damages enemy structures. Recharge ${ABIL.strike.cd} s.</p></div>
       <div class="gcard"><h4>Repair pulse ${kb('C')}</h4><p>Instantly restores 30% to every structure and 40% to every unit within ${ABIL.pulse.radius} m of the rover, and to the rover itself. Recharge ${ABIL.pulse.cd} s.</p></div>
       <div class="gcard"><h4>EMP burst ${kb('V')}</h4><p>Stuns hostiles within ${ABIL.emp.radius} m for 3.5 s (bosses and Juggernauts 1.5 s), reveals Phantoms, and shuts down enemy gun nests for 6 s. Recharge ${ABIL.emp.cd} s.</p></div>
@@ -4937,7 +4952,7 @@ function updateGhostAndRings(){
   rangeRing.visible=false; deadRing.visible=false; ghostWhy=null; ghostPt=null;
   for(const k in ghosts) ghosts[k].visible=false;
   aimRing.visible=false;
-  if(S.aiming&&playing&&mouseIn){ const p=pickGround(mouseNDC); if(p){ aimRing.visible=true; setRing(aimRing,p.x,p.z,ABIL.strike.radius); } }
+  if(S.aiming&&playing&&mouseIn){ const p=pickGround(mouseNDC); if(p){ aimRing.visible=true; setRing(aimRing,p.x,p.z,ABIL[S.aimK||'strike'].radius); } }
   if(S.build&&playing&&(mouseIn||isTouch)){
     const p=isTouch&&!mouseIn?{x:player.x-Math.sin(camYaw)*8,z:player.z-Math.cos(camYaw)*8}:pickGround(mouseNDC);
     const g=getGhost(S.build);
