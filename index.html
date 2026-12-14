@@ -722,6 +722,7 @@ button.go:disabled{opacity:.45;cursor:default}
           <li><b>Side ops</b>: destroy convoys and gun nests, rescue downed pilots for bonus supply.</li>
           <li><b>Commander rank</b>: earn XP every battle and unlock new paint in the <b>Garage</b>.</li>
           <li>On foot: a <b>Designator</b> (6) that calls artillery where you aim, and a <b>Repair torch</b> (7) for your towers and vehicles.</li>
+          <li><b>Game controllers</b>: plug in an Xbox or PlayStation style controller to drive, fight on foot and fire. Building still uses the mouse or touch.</li>
           <li><b>Dropships</b> (from Level 8): enemy troop carriers that fly over your walls and land six raiders beside your support towers. Shoot them down early.</li>
           <li><b>Paradrop</b> (Shift+Z or the fourth ability button): drop three rank-2 Rifle Squads anywhere on the map, every 90 s.</li>
           <li><b>Boss rush</b> (title screen, from Level 8): six back-to-back boss waves ending with the Iron Tyrant. Beat your best time.</li>
@@ -3867,6 +3868,7 @@ const GUIDE=[
         <li>Right-click ground or click the sector map to send units</li>
         <li>${kb('G')} units follow the rover, ${kb('\\')} hold ground (no chasing), ${kb('X')} dismiss, ${kb('U')} upgrade. Double-click a unit to select all of its type</li>
         <li>${kb('Z')} airstrike, ${kb('Shift')}+${kb('Z')} paradrop, ${kb('C')} repair pulse, ${kb('V')} EMP</li>
+        <li><b>Game controller</b>: left stick moves, right stick turns the view or aims. <b>A</b> launches the wave (jumps on foot), <b>B</b> gets out of or into the rover and vehicles, <b>RT</b> fires, <b>LT</b> boosts (or zooms in a vehicle or turret). In the rover <b>X</b> repair pulse, <b>Y</b> EMP, <b>LB</b> game speed, <b>RB</b> sound, D-pad zooms. On foot <b>X</b> quad bike, <b>Y</b> squads follow, <b>LB</b>/<b>RB</b> change weapon. <b>Start</b> pauses, <b>Back</b> hides the help. Build and menus still use the mouse or touch.</li>
         <li>${kb('Space')} launch the next wave early, ${kb('F')} 2× speed</li>
         <li>${kb('P')} pause, ${kb('M')} sound, ${kb('H')} keys panel, ${kb('Esc')} cancel</li>
       </ul></div>
@@ -5326,8 +5328,34 @@ function updateHud(){
 
 // ---------------------------------------------------------------- loop
 let last=performance.now(); const hurtEl=$('hurt');
+// Game controller (standard gamepad layout). Sticks drive and look, buttons stand in for keys.
+const pad={prev:[],usedJoy:false,shift:false};
+function padKey(code,down,shift){ window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,key:code,shiftKey:!!shift,bubbles:true})); }
+function pollPad(dt){
+  const gps=navigator.getGamepads?navigator.getGamepads():[]; let g=null; for(const x of gps) if(x&&x.connected){ g=x; break; } if(!g) return;
+  const dz=v=>Math.abs(v)<0.18?0:(v-Math.sign(v)*0.18)/0.82, ax=i=>dz(g.axes[i]||0), btn=i=>!!(g.buttons[i]&&g.buttons[i].pressed), press=i=>btn(i)&&!pad.prev[i];
+  const live=(S.mode==='inter'||S.mode==='wave')&&!S.paused;
+  if(live){
+    const lx=ax(0), ly=ax(1);
+    if(joy.id===null){ if(lx||ly){ joy.x=lx; joy.y=ly; pad.usedJoy=true; } else if(pad.usedJoy){ joy.x=0; joy.y=0; pad.usedJoy=false; } }
+    const rx=ax(2), ry=ax(3);
+    if(S.ctrl&&S.ctrl!=='rover'){ aim.y-=rx*dt*2.8*aimSens(); aim.p=clamp(aim.p-ry*dt*2.0*aimSens()*(OPT.invert?-1:1),-1.2,1); }
+    else { camYawT-=rx*dt*2.4; camPitch=clamp(camPitch+ry*dt*1.2,0.45,1.35); if(btn(12)) camDistT=clamp(camDistT-dt*40,20,120); if(btn(13)) camDistT=clamp(camDistT+dt*40,20,120); }
+    const lt=btn(6)||(g.buttons[6]&&g.buttons[6].value>0.4); if(lt!==pad.shift){ pad.shift=lt; if(S.ctrl==='rover'||S.ctrl==='foot') padKey('ShiftLeft',lt); else S.zoom=lt; }
+    if(S.ctrl&&S.ctrl!=='rover'){ const rt=btn(7)||(g.buttons[7]&&g.buttons[7].value>0.4); if(rt&&!pad.prev[7]) { fireHold=true; manualFire(); } else if(!rt&&pad.prev[7]) fireHold=false; pad.prev[7]=rt; }
+    if(press(0)) padKey('Space',true); if(press(1)) padKey('Enter',true);
+    if(S.ctrl==='rover'){ if(press(2)) padKey('KeyC',true); if(press(3)) padKey('KeyV',true); if(press(4)) padKey('KeyF',true); if(press(5)) padKey('KeyM',true); }
+    else if(S.ctrl==='foot'){ if(press(2)) padKey('KeyB',true); if(press(3)) padKey('KeyG',true); if(press(4)) cycleWeapon(-1); if(press(5)) cycleWeapon(1); }
+    else { if(press(3)) padKey('KeyG',true); }
+    if(press(1)||press(0)){ setTimeout(()=>{ padKey('Space',false); padKey('Enter',false); },60); }
+  }
+  if(press(9)) padKey('KeyP',true); if(press(8)) padKey('KeyH',true);
+  for(let i=0;i<g.buttons.length;i++) if(i!==7) pad.prev[i]=btn(i);
+}
+window.addEventListener('gamepadconnected',e=>{ banner('Controller connected',(e.gamepad&&e.gamepad.id?e.gamepad.id.split('(')[0].trim()+'. ':'')+'Left stick moves, right stick looks, A launches or jumps, B gets in and out, RT fires, LT boosts. Start pauses. The Field manual lists every button.','good'); });
 function frame(now){
   requestAnimationFrame(frame);
+  pollPad(Math.min(0.05,(now-last)/1000||0));
   if(document.pointerLockElement&&(S.paused||(S.mode!=='inter'&&S.mode!=='wave')||S.ctrl==='rover')) document.exitPointerLock();
   let dt=(now-last)/1000; last=now; dt=Math.min(dt,0.05);
   const playing=(S.mode==='inter'||S.mode==='wave')&&!S.paused;
