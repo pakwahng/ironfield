@@ -313,6 +313,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
 #photoHint.fade{opacity:0}
 .garNote{color:var(--mute)}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
+button.go:disabled{opacity:.45;cursor:default}
 .armHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
 .armHead .garNote{margin:4px 0 0}
 #armGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
@@ -710,7 +711,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
       <h1>Ironfield <span>Vanguard</span></h1>
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
       <p class="credit">Made by <b>Lachie</b> and <b>Pak</b></p>
-      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
+      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
           <li><b>Get out of the rover</b> (Enter) and fight in first person with five weapons, jump with Space, and call a quad bike with B.</li>
@@ -719,6 +720,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
           <li><b>Side ops</b>: destroy convoys and gun nests, rescue downed pilots for bonus supply.</li>
           <li><b>Commander rank</b>: earn XP every battle and unlock new paint in the <b>Garage</b>.</li>
           <li>On foot: a <b>Designator</b> (6) that calls artillery where you aim, and a <b>Repair torch</b> (7) for your towers and vehicles.</li>
+          <li><b>Boss rush</b> (title screen, from Level 8): six back-to-back boss waves ending with the Iron Tyrant. Beat your best time.</li>
           <li><b>Armoury</b> (in Garage &amp; armoury): spend points from campaign stars and commander rank on permanent upgrades to supply, tower damage, hull, rover armour and ability recharge.</li>
           <li><b>Bunker</b> (Shift+7, from Level 5): right-click it with infantry selected to garrison up to 4 squads. They are safe inside and shoot 30% further.</li>
           <li><b>Two new side ops</b>: escort a friendly supply truck to the HQ, or hold a signal beacon by keeping your forces in its ring.</li>
@@ -934,6 +936,7 @@ const VSDEF={name:'Crossfire',vs:true,blurb:'',towers:['sentry','wall','mortar',
   ter:{ox:4100,oz:-3300,amp:1.0,cA:0x5d6a40,cB:0x88804e,sky:0x2e3846},foe:{x:240,z:240},
   sites:[{name:'Command HQ',x:0,z:20},{name:'East Post',x:150,z:-80},{name:'West Post',x:-150,z:-80}],
   spawns:[{a:20,to:1},{a:70,to:1},{a:340,to:2},{a:290,to:2},{a:150,to:0},{a:210,to:0}],k0:1,kStep:3};
+const RUSHDEF=Object.assign({},LEVELS[9],{name:'Boss Rush',rush:true,waves:6,bosses:[],colossus:0,tyrant:0,allow:2,supply:Math.round(LEVELS[9].supply*1.6)});
 const ENDLESS=Object.assign({},LEVELS[4],{name:'Last Stand',endless:true,towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],mix:{juggernaut:1,phantom:1,burrower:1,carrier:1},blurb:'Night falls on the four outposts. Hold as long as you can.',waves:Infinity,off:4,supply:520,allow:1,bosses:[],
   ter:{ox:2600,oz:-700,amp:1.15,cA:0x4a5236,cB:0x5f5a44,sky:0x1b2130,night:true}});
 [['bunker',4],['longtom',6],['decoy',3],['mine',2],['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
@@ -1332,7 +1335,7 @@ const EVENTS={
 const evRange=()=>S.event==='dust'?0.8:1;
 function rollEvent(){
   S.event=null;
-  if(S.vs||S.training||!(S.lvl>=2||S.endless)||S.wave<2||S.lastEvent===S.wave-1||Math.random()>0.33) return '';
+  if(S.vs||S.training||S.rush||!(S.lvl>=2||S.endless)||S.wave<2||S.lastEvent===S.wave-1||Math.random()>0.33) return '';
   const k=Object.keys(EVENTS)[Math.floor(Math.random()*6)]; S.event=k; S.lastEvent=S.wave;
   const live=sites.filter(st=>st.alive);
   if(k==='dust') setWeather('ash');
@@ -2062,7 +2065,11 @@ for(const k in PROG.stars) if(PROG.stars[k]>0) PROG.unlocked=Math.max(PROG.unloc
 function saveProg(){ try{localStorage.setItem('ifv-campaign',JSON.stringify(PROG));}catch(e){} }
 // Sandbox: any map, everything unlocked, spawn what you like, no game over unless you allow it.
 let SANDBOX=null, sandboxCfg=null, lastSandbox=null;
-const LV=()=>S.training?TRAINDEF:S.vs?VSDEF:S.sandbox?SANDBOX:S.endless?ENDLESS:LEVELS[S.lvl];
+const LV=()=>S.training?TRAINDEF:S.vs?VSDEF:S.sandbox?SANDBOX:S.rush?RUSHDEF:S.endless?ENDLESS:LEVELS[S.lvl];
+let rushPending=false;
+function startRush(){ rushPending=true; startLevel(9); }
+function rushList(w){ const R={1:[['boss',2],['grunt',12],['runner',6]],2:[['boss',3],['mender',3],['brute',8]],3:[['colossus',1],['stalker',6],['shieldbearer',3]],4:[['boss',2],['colossus',1],['rocketeer',4]],5:[['colossus',2],['mender',4],['sharpshooter',4]],6:[['tyrant',1],['boss',2],['stalker',4]]}[w]||[['boss',1]];
+  const L=[]; for(const [t,n] of R) for(let i=0;i<n;i++) L.push(t); return L; }
 const focus=new THREE.Vector3(0,0,14);
 let camYaw=0.6, camPitch=0.92, camDist=52, camYawT=0.6, camDistT=52;
 
@@ -2095,6 +2102,7 @@ function setupLevel(i,endless){
 }
 const MEDALS=[
   ['recruit','Recruit','Finish Boot Camp.'],
+  ['bossrush','Boss slayer','Clear the Boss Rush.'],
   ['veteranTower','Battle-hardened','Get one tower to three veteran stars (75 kills).'],
   ['first_win','First victory','Clear any campaign level.'],
   ['flawless','Flawless','Earn three stars on a level.'],
@@ -2159,6 +2167,7 @@ function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} render
 function saveGame(){
   if(S.sandbox) return;
   if(S.daily) return;
+  if(S.rush) return;
   if(S.vs||S.training) return;
   const sv={v:1,lvl:S.lvl,endless:!!S.endless,diff:OPT.diff,perk:S.perk||null,mods:(S.mods||[]).slice(),wave:S.wave,supply:Math.floor(S.supply),lost:S.lost,kills:S.kills,built:S.built,time:Math.floor(S.time),
     rebuildAt:S.rebuildAt||0,rebuilds:S.rebuilds||0,
@@ -2198,10 +2207,10 @@ function continueGame(){
 }
 function startLevel(i,endless,vs,training){
   initAudio();
-  S.vs=vs||null; S.training=!!training; trainStop();
+  S.vs=vs||null; S.training=!!training; trainStop(); S.rush=!!(rushPending&&!vs&&!training); rushPending=false;
   S.sandbox=!!(sandboxCfg&&!vs&&!training); S.sbCfg=S.sandbox?sandboxCfg:null; sandboxCfg=null;
   if(S.sandbox){ const B=LEVELS[i]; SANDBOX=Object.assign({},B,{name:'Sandbox: '+B.name,sandbox:true,towers:ORDER.filter(t=>BUILD[t]),waves:Infinity,bosses:[],colossus:0,tyrant:0,allow:99,supply:B.supply}); S.sbWaves=!!S.sbCfg.waves; S.sbSafe=true; S.sbInf=S.sbCfg.supply==='inf'; }
-  if(!restoring&&!vs&&!training&&!dailyRun&&!S.sandbox) clearSave();
+  if(!restoring&&!vs&&!training&&!dailyRun&&!S.sandbox&&!S.rush) clearSave();
   setupLevel(i,endless); const L=LV();
   Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0},aiming:false,strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
@@ -2227,6 +2236,7 @@ function startLevel(i,endless,vs,training){
   if(!vs&&!training&&!restoring&&!S.daily&&!S.sandbox&&(i>0||S.endless)) openPerkPick();
   if(S.sandbox){ S.supply=S.sbCfg.supply==='rich'?5000:S.sbCfg.supply==='inf'?99999:S.supply; $('sbBtn').hidden=false; renderSbPanel(); applyPendingLayout(); } else { $('sbBtn').hidden=true; $('sbPanel').hidden=true; }
   if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools (top right) to spawn hostiles, change the sky and more.','good');
+  else if(S.rush) banner('Boss Rush','Six waves of bosses back to back, ending with the Iron Tyrant. Extra supply between waves. First contact in 40 s.','hostile');
   else if(!S.training) banner((S.daily?'Daily op: ':S.endless?'Endless: ':'Level '+(i+1)+': ')+L.name,(fresh.length?'New: '+fresh.join(', ')+'. ':'')+'First contact in 40 s. Enemy HQ lies '+compass(Math.atan2(L.foe.x-hq.x,-(L.foe.z-hq.z)))+'. '+(L.allow?'You can lose '+L.allow+' outpost'+(L.allow>1?'s':'')+'.':'Hold every site.'),'');
 }
 
@@ -2303,7 +2313,7 @@ function startWave(early){
   const L=LV();
   S.wave++; S.mode='wave'; S.spawns=S.nextSpawns; S.ws={kills:0,dmg:0,lost:0,t0:S.time,by:new Map()};
   const n=effN(S.wave), bc=bossCount(S.wave);
-  const list=waveList(n,bc,LV().colossus===S.wave,LV().tyrant===S.wave);
+  const list=S.rush?rushList(S.wave):waveList(n,bc,LV().colossus===S.wave,LV().tyrant===S.wave);
   S.queue=list.map((t,i)=>({t,sp:S.spawns[i%S.spawns.length]}));
   if(foeCore&&!foeCore.dead){
     const tgt=baseTarget(), cnt=2+Math.floor(S.wave/2);
@@ -2312,8 +2322,8 @@ function startWave(early){
   S.spawnInterval=Math.max(0.18,(10+S.wave)/S.queue.length);
   S.spawnT=0;
   const lines=S.spawns.map(sp=>compass(spawnRad(sp))+' toward '+targetName(sp)), evTxt=rollEvent();
-  if(!S.vs&&!S.training&&!S.sandbox&&(S.lvl>=6||S.endless)&&S.wave>=4&&S.wave%3===1) setTimeout(()=>{ if(S.mode==='wave') launchPods(); },9000);
-  if(!S.op&&!S.vs&&!S.training&&!S.sandbox&&(S.lvl>=2||S.endless)&&S.wave>=3&&S.wave%4===3) setTimeout(()=>{ if(S.mode==='wave'&&!S.op) startOp(); },4500);
+  if(!S.vs&&!S.training&&!S.sandbox&&!S.rush&&(S.lvl>=6||S.endless)&&S.wave>=4&&S.wave%3===1) setTimeout(()=>{ if(S.mode==='wave') launchPods(); },9000);
+  if(!S.op&&!S.vs&&!S.training&&!S.sandbox&&!S.rush&&(S.lvl>=2||S.endless)&&S.wave>=3&&S.wave%4===3) setTimeout(()=>{ if(S.mode==='wave'&&!S.op) startOp(); },4500);
   banner('Wave '+S.wave+(L.endless?'':' of '+L.waves)+(S.event?' \u00b7 '+EVENTS[S.event][0]:''),evTxt+(bc?'Heavy contact. ':'')+lines.join(' \u00b7 '),'hostile');
   sfx('alarm');
   // first sighting of a new hostile type gets a short briefing
@@ -2336,7 +2346,7 @@ function waveCleared(){
     if(S.wave>=10) award('holdout'); if(S.wave>=20) award('ironwill');
     if(foeCore&&foeCore.dead&&S.rebuildAt&&S.wave>=S.rebuildAt){ clearFoeBase(); S.rebuilds++; buildFoeBase(S.lvl,1+0.5*S.rebuilds); S.rebuildAt=0; banner('Enemy HQ rebuilt','It is back, '+Math.round(50*S.rebuilds)+'% tougher than before.','hostile'); return; }
   }
-  const bonus=Math.round((40+S.wave*10)*modSup()); S.supply+=bonus; gainXP(10); saveProg();
+  const bonus=Math.round((40+S.wave*10+(S.rush?320:0))*modSup()); S.supply+=bonus; gainXP(10); saveProg();
   let autoFixed=null; if(OPT.autoFix&&!S.vs&&!S.training) autoFixed=fixAllQuiet(Math.floor(S.supply*0.5));
   showWaveReport(autoFixed);
   S.mode='inter'; S.inter=Math.max(22,30-S.wave*0.5)*(hasMod('blitz')?0.5:1); S.interT=0;
@@ -2515,10 +2525,10 @@ function killPlayer(){
 }
 function gameOver(why){
   if(S.vs){ vsEnd(false,why); return; }
-  logRun(false); if(S.daily) recordDaily(false); else clearSave();
+  logRun(false); if(S.daily) recordDaily(false); else if(!S.rush) clearSave();
   $('againBtn').textContent='Retry'; $('overLvls').textContent='Level select';
   S.mode='over'; setBuild(null); select(null); sfx('lost');
-  $('oWhy').textContent=why+' \u00b7 '+(S.endless?'Endless, best '+(PROG.endlessBest||0)+' waves':'Level '+(S.lvl+1)+', '+LV().name);
+  $('oWhy').textContent=why+' \u00b7 '+(S.rush?'Boss Rush, wave '+S.wave+' of 6':S.endless?'Endless, best '+(PROG.endlessBest||0)+' waves':'Level '+(S.lvl+1)+', '+LV().name);
   $('oReport').innerHTML=reportHtml();
   $('oWave').textContent=Math.max(0,S.wave-1); $('oKills').textContent=S.kills; $('oBuilt').textContent=S.built; $('oTime').textContent=fmtTime(S.time);
   setTimeout(()=>{ if(S.mode==='over'){ $('over').hidden=false; $('hud').hidden=true; } },1400);
@@ -2555,6 +2565,13 @@ function winLevel(how){
   if(S.vs) return;
   $('nextBtn').textContent='Next level'; $('winLvls').textContent='Level select';
   S.mode='won'; setBuild(null); select(null); sfx('clear');
+  if(S.rush){ const t=Math.round(S.time), best=PROG.rushBest; const rec=!best||t<best; if(rec) PROG.rushBest=t; PROG.rushWins=(PROG.rushWins||0)+1;
+    gainXP(600+(S.mods||[]).length*60); saveProg(); logRun(true); award('bossrush');
+    $('wLevel').textContent=(OPT.diff!=='regular'?OPT.diff[0].toUpperCase()+OPT.diff.slice(1)+' \u00b7 ':'')+'Boss Rush cleared'+((S.mods||[]).length?' \u00b7 '+S.mods.length+' modifier'+(S.mods.length>1?'s':''):'');
+    $('bigStars').innerHTML=''; $('wNote').textContent=(rec?'New best time: ':'Time: ')+fmtTime(t)+(best&&!rec?'. Your best is '+fmtTime(best)+'.':'.')+' Every boss in Sector 7 is scrap.';
+    $('wReport').innerHTML=reportHtml(); $('wSites').textContent=sites.filter(x=>x.alive).length+' / '+sites.length; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
+    $('nextBtn').hidden=true; banner('Boss Rush cleared',rec?'New best time!':'','good');
+    setTimeout(()=>{ if(S.mode==='won'){ $('win').hidden=false; $('hud').hidden=true; } },1600); return; }
   const L=LV(), total=sites.length, held=sites.filter(s=>s.alive).length, stars=Math.max(1,3-S.lost-(hq.hp<hq.maxHp*0.5?1:0));
   PROG.stars[S.lvl]=Math.max(PROG.stars[S.lvl]||0,stars); clearSave();
   gainXP(200+stars*60+(S.daily?150:0)+(S.mods||[]).length*40); saveProg(); logRun(true); recordDaily(true,stars); award('first_win'); if(stars>=3) award('flawless'); if(OPT.diff==='commander') award('ironcmd'); if(OPT.diff==='commander'&&S.lvl===LEVELS.length-1) award('legend'); if((S.mods||[]).length>=3) award('daredevil'); if(how==='base') award('breaker');
@@ -3992,7 +4009,7 @@ window.addEventListener('keydown',e=>{ if($('guide').hidden) return; if(e.code==
 function togglePause(){ renderAimOpts(); if(S.photo) return; if(S.mode!=='inter'&&S.mode!=='wave') return; if(!$('guide').hidden) return; S.paused=!S.paused; $('pause').hidden=!S.paused; if(S.paused) renderPauseRun(); }
 function renderPauseRun(){
   const bits=[]; const L=LV();
-  bits.push(S.vs?'Versus':S.training?'Boot Camp':S.daily?'Daily op: '+L.name:S.endless?'Endless: '+L.name:'Level '+(S.lvl+1)+': '+L.name);
+  bits.push(S.vs?'Versus':S.training?'Boot Camp':S.rush?'Boss Rush':S.daily?'Daily op: '+L.name:S.endless?'Endless: '+L.name:'Level '+(S.lvl+1)+': '+L.name);
   if(!S.vs&&!S.training) bits.push(DIFFS[OPT.diff]?OPT.diff[0].toUpperCase()+OPT.diff.slice(1):'');
   if(S.perk) bits.push('Perk: '+perkName(S.perk));
   if(S.mods&&S.mods.length) bits.push('Modifiers: '+S.mods.map(m=>MODS.find(x=>x[0]===m)[1]).join(', '));
@@ -4040,7 +4057,7 @@ function renderSound(){ $('muteBtn').textContent=SOUND_LABEL[OPT.sound]||'Sound:
 $('muteBtn').addEventListener('click',e=>{e.currentTarget.blur(); initAudio(); toggleMute();});
 renderSound();
 $('resumeBtn').addEventListener('click',togglePause);
-$('againBtn').addEventListener('click',()=>{ if(S.vs) vsRematch(); else if(S.sandbox&&lastSandbox) startSandbox(lastSandbox); else if(S.daily) startDaily(); else startLevel(S.lvl,S.endless); });
+$('againBtn').addEventListener('click',()=>{ if(S.rush) startRush(); else if(S.vs) vsRematch(); else if(S.sandbox&&lastSandbox) startSandbox(lastSandbox); else if(S.daily) startDaily(); else startLevel(S.lvl,S.endless); });
 $('nextBtn').addEventListener('click',()=>{ if(S.training){ startLevel(0); return; } if(S.vs) vsRematch(); else startLevel(Math.min(S.lvl+1,LEVELS.length-1)); });
 ['overLvls','winLvls','quitBtn'].forEach(id=>$(id).addEventListener('click',()=>{ const wasVs=S.vs; showMenu(); if(wasVs==='online') vsLeave(); }));
 function showMenu(){
@@ -4052,7 +4069,7 @@ function showMenu(){
   ['over','pause','win'].forEach(id=>$(id).hidden=true); $('hud').hidden=true; $('menu').hidden=false;
   menuDressing(Math.min(PROG.unlocked,LEVELS.length)-1); renderLevels();
 }
-function renderLevels(){
+function renderLevels(){ { const rb=$('rushBtn'); if(rb){ const ok=(PROG.unlocked||1)>=8; rb.disabled=!ok; rb.title=ok?'Six boss waves back to back'+(PROG.rushBest?'. Best time '+fmtTime(PROG.rushBest):''):'Reach Level 8 in the campaign to unlock'; rb.textContent=ok?'Boss rush':'Boss rush · Level 8'; } }
   const box=$('levels'); box.innerHTML='';
   const tot=LEVELS.reduce((a,L,i)=>a+(PROG.stars[i]||0),0), hd=document.createElement('div'); hd.className='lvlHead'; hd.innerHTML='<span class="eyebrow">Campaign</span><span><b style="color:var(--signal)">\u2605</b> '+tot+' of '+LEVELS.length*3+' stars &middot; '+Math.min(PROG.unlocked,LEVELS.length)+' of '+LEVELS.length+' levels open</span>'; box.appendChild(hd);
   LEVELS.forEach((L,i)=>{
@@ -5158,6 +5175,7 @@ function startSandbox(cfg){ lastSandbox=cfg; sandboxCfg=cfg; $('sandbox').hidden
   const maps=$('sbMaps'); LEVELS.forEach((L,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=(i+1)+'. '+L.name; if(i===0) b.className='on'; b.addEventListener('click',()=>{ cfg.map=i; maps.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }); maps.appendChild(b); });
   const seg=(id,key,num)=>$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ cfg[key]=num?+b.dataset.v:b.dataset.v; $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }));
   seg('sbSupply','supply'); seg('sbHq','hq',1); seg('sbWaves','waves',1);
+  $('rushBtn').addEventListener('click',()=>{ if((PROG.unlocked||1)<8){ sfx('deny'); return; } $('menu').hidden=true; startRush(); });
   $('sandboxBtn').addEventListener('click',()=>{ initAudio(); $('menu').hidden=true; $('sandbox').hidden=false; });
   $('sbClose').addEventListener('click',()=>{ $('sandbox').hidden=true; $('menu').hidden=false; });
   $('sbStart').addEventListener('click',()=>startSandbox(Object.assign({},cfg)));
@@ -5243,7 +5261,7 @@ function updateHud(){
   updateBossBar();
   if((helpChkT=(helpChkT+1)%45)===0) fitHelp();
   const L=LV();
-  setText('lvlName',L.name); setText('lvlNo',(S.sandbox?'Sandbox':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
+  setText('lvlName',L.name); setText('lvlNo',(S.sandbox?'Sandbox':S.rush?'Boss Rush':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
   setText('waveNum',S.sandbox?String(S.wave):L.endless?S.wave+(PROG.endlessBest?' \u00b7 best '+PROG.endlessBest:''):S.wave+' / '+L.waves);
   let held=0;
   for(const r of siteRows){
