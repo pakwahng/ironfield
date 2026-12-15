@@ -726,6 +726,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Minelayers</b> (from Level 6): enemy tractors bury hidden mines around your outposts. Get within 10 m, or use Radar or a Scout Drone, to see them. Step on one on foot to defuse it, bring a Field Engineer, or clear them with EMP.</li>
           <li><b>Rover siege mode</b> (O): the rover digs in on four legs. It can't move, but its guns reach 50% further and hit twice as hard, it takes 40% less damage, and its build ring grows by 8 m.</li>
           <li><b>Get out of the rover</b> (Enter) and fight in first person with five weapons, jump with Space, and call a quad bike with B.</li>
           <li><b>Drive and fly</b> your tanks, mechs, hovertanks, gunships and drones, or man your turrets.</li>
@@ -1243,7 +1244,7 @@ function armyCount(){ return units.filter(u=>u.alive&&u.type!=='quad'&&u.type!==
 function unitCap(){ if(S.sandbox) return 60; return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
 const OUTDEF={name:'Outpost',hp:2200,radius:4.4,barY:9};
-const FOE_NAMES={grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],dropship:['dropship','dropships'],infiltrator:['infiltrator','infiltrators'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
+const FOE_NAMES={minelayer:['minelayer','minelayers'],grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],dropship:['dropship','dropships'],infiltrator:['infiltrator','infiltrators'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
 const FOE_TIPS={
   sapper:['Sappers sighted','They sprint at your structures and blow up. Kill them before they arrive.'],
   warden:['Wardens sighted','Their purple field halves damage to every hostile inside it. Kill the Warden first, or use Tesla Coils.'],
@@ -1258,6 +1259,7 @@ const FOE_TIPS={
   shieldbearer:['Shieldbearers sighted','Their blue energy shield blocks most damage from the front. Hit them from the side or behind, or with splash.'],
   rocketeer:['Rocket troopers sighted','They fire rockets from 22 m that hit vehicles and the rover very hard. Keep tanks back or take them out with towers and squads.'],
   mender:['Menders sighted','Their green field repairs every hostile inside it. Snipers, Commandos and Rail Cannons can pick them off from range.'],
+  minelayer:['Minelayers sighted','Armoured tractors that bury hidden mines around your outposts. Mines show when a squad, the rover or the commander gets within 10 m, or near a Radar Mast or Scout Drone. On foot, walk onto a mine to defuse it. EMP clears them.'],
   stalker:['Stalkers sighted','Fast hunters that go for your squads and ignore your towers. Keep troops near guns, or use Bulwarks to draw them.'],
   wasp:['Wasp drones sighted','They fly over barricades. Mortars and tanks cannot hit them. Use sentries, rifles or Flak.'],
   brood:['Broods sighted','When a Brood dies it bursts into a swarm of mites. Keep guns on the spot.'],
@@ -1476,6 +1478,7 @@ const FOES={
   phantom:{hp:120,speed:9,dmg:24,rate:0.8,range:1.3,atk:'melee',reward:12,r:0.8,aggro:30,barY:2.6,cloak:true},
   burrower:{hp:300,speed:6.5,dmg:30,rate:1.0,range:1.8,atk:'melee',cleave:2.2,reward:22,r:1.2,aggro:80,barY:2.8,burrow:true},
   mender:{hp:140,speed:4.2,dmg:6,rate:1.2,range:12,atk:'shot',reward:14,r:0.9,aggro:16,barY:3.3,mend:10},
+  minelayer:{hp:260,speed:6.5,dmg:0,rate:2,range:16,atk:'none',reward:30,r:1.0,aggro:60,barY:2.6,layer:true},
   stalker:{hp:170,speed:11,dmg:26,rate:0.8,range:1.4,atk:'melee',reward:12,r:0.8,aggro:45,barY:2.2,hunter:true},
   bomber:{hp:260,speed:7,dmg:55,rate:2.2,range:1.5,atk:'bomb',splash:4.5,reward:22,r:1.3,aggro:90,barY:2.4,fly:true,sapper:true},
   dropship:{hp:560,speed:11,dmg:8,rate:0.9,range:9,atk:'shot',reward:40,r:2.2,aggro:220,barY:2.8,fly:true,sapper:true,unload:6,prefer:['pump','repair','radar','shield','silo','longtom','rail','bunker','mortar']},
@@ -1595,6 +1598,12 @@ function modelFoe(type){
     part(G.box,M.foeDark,1.4,0.5,0.6,0,1.9,0.5,body);
     part(G.box,M.mend,0.5,0.14,0.1,0,2.0,-0.47,body).castShadow=false; part(G.box,M.mend,0.14,0.5,0.1,0,2.0,-0.47,body).castShadow=false;
     const ring=new THREE.Mesh(ringGeo,M.mendRing); ring.scale.setScalar(FOES.mender.mend); ring.position.y=0.3; g.add(ring);
+  } else if(type==='minelayer'){
+    part(G.box,M.foeDark,2.0,0.9,2.6,0,0.75,0,body); part(G.box,M.foe,1.6,0.7,1.2,0,1.5,0.5,body);
+    for(const sx of [-1,1]) part(G.box,M.foeDark,0.45,0.7,2.9,sx*1.15,0.45,0,body);
+    const hop=part(G.cyl,M.foe,0.55,0.9,0.55,0,1.65,-0.7,body); hop.rotation.x=0.3;
+    part(G.box,M.foeGlow,0.9,0.12,0.08,0,1.6,1.12,body).castShadow=false;
+    part(G.box,M.foeGlow,0.12,0.12,0.12,0,2.25,-0.75,body).castShadow=false;
   } else if(type==='infiltrator'){
     part(G.cone4,M.foeDark,0.55,2.0,0.55,0,1.0,0,body).rotation.y=Math.PI/4;
     part(G.box,M.foe,0.6,0.45,0.55,0,2.2,0,body); part(G.box,M.foeGlow,0.5,0.1,0.06,0,2.25,-0.29,body).castShadow=false;
@@ -2127,7 +2136,7 @@ function clearWorld(){
   if(S.ruins) clearRuins();
   structures.forEach(s=>{ scene.remove(s.g); if(s.dome) scene.remove(s.dome); }); enemies.forEach(e=>scene.remove(e.g)); projectiles.forEach(p=>scene.remove(p.m)); crates.forEach(c=>scene.remove(c.g));
   fx.forEach(f=>{scene.remove(f.m);f.m.material.dispose();});
-  structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
+  clearMines(); structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
   if(rover){ scene.remove(rover.g); rover=null; }
   clearFoeBase(); clearUnits(); pendingSpawns=[];
 }
@@ -2153,6 +2162,7 @@ function setupLevel(i,endless){
 const MEDALS=[
   ['recruit','Recruit','Finish Boot Camp.'],
   ['bossrush','Boss slayer','Clear the Boss Rush.'],
+  ['sweeper','Mine sweeper','Defuse 10 enemy mines in one battle.'],
   ['veteranTower','Battle-hardened','Get one tower to three veteran stars (75 kills).'],
   ['first_win','First victory','Clear any campaign level.'],
   ['flawless','Flawless','Earn three stars on a level.'],
@@ -2326,6 +2336,7 @@ function waveCounts(n,lvl){
   const c=baseCounts(n,lvl), mix=LV().mix;
   const late=lvl>=5||!!LV().endless; c.juggernaut=(late&&n>=6)?Math.floor((n-4)/3):0; c.phantom=(late&&n>=7)?Math.floor((n-4)/2):0;
   c.burrower=((lvl>=6||LV().endless)&&n>=6)?Math.floor((n-4)/3):0; c.carrier=((lvl>=7||LV().endless)&&n>=8)?Math.floor((n-6)/4):0;
+  c.minelayer=((lvl>=5||LV().endless)&&n>=4)?Math.max(1,Math.floor((n-2)/4)):0;
   c.mender=((lvl>=3||LV().endless)&&n>=5)?Math.floor((n-2)/3):0; c.infiltrator=((lvl>=6||LV().endless)&&n>=5)?Math.max(1,Math.floor((n-3)/4)):0; c.dropship=((lvl>=7||LV().endless)&&n>=6)?Math.max(1,Math.floor((n-4)/4)):0; c.bomber=((lvl>=6||LV().endless)&&n>=6)?Math.floor((n-4)/3):0; c.shieldbearer=((lvl>=8||LV().endless)&&n>=5)?Math.floor((n-3)/3):0; c.sharpshooter=((lvl>=4||LV().endless)&&n>=4)?Math.floor((n-2)/3):0; c.howitzer=((lvl>=5||LV().endless)&&n>=5)?Math.floor((n-3)/4):0; c.longbow=((lvl>=8||LV().endless)&&n>=6)?Math.floor((n-4)/4):0; c.rocketeer=((lvl>=7||LV().endless)&&n>=4)?Math.floor((n-2)/3):0; c.stalker=((lvl>=4||LV().endless)&&n>=4)?Math.floor((n-1)/2):0;
   if(mix) for(const k in mix) if(c[k]!==undefined) c[k]=Math.round(c[k]*mix[k]);
   return c;
@@ -3120,7 +3131,8 @@ function useAbility(k,x,z){
     let n=0;
     for(const e of enemies){ if(e.dead) continue; if(Math.hypot(e.x-px,e.z-pz)<R){ e.stunT=e.type==='tyrant'?(e.enraged?0.6:0.4):e.type==='colossus'?0.8:e.def.big||e.type==='juggernaut'||e.type==='carrier'?1.5:3.5; e.revealT=5; if(e.burrowed) surface(e); n++; } }
     for(const f of foeStructs){ if(!f.dead&&f.kind==='turret'&&Math.hypot(f.x-px,f.z-pz)<R+4) f.stunT=6; }
-    pulse(px,pz,R,0x9fd8ff); pulse(px,pz,R*0.5,0x9fd8ff); floatText(px,H(px,pz)+4,pz,n?n+' hostiles stunned':'EMP burst',0x9fd8ff); sfx('zap'); sfx('frost');
+    let mc=0; for(const m of foeMines.slice()){ if(Math.hypot(m.x-px,m.z-pz)<R){ scene.remove(m.g); foeMines.splice(foeMines.indexOf(m),1); boom(m.x,H(m.x,m.z)+0.5,m.z,1.5,0x9fd8ff,0.3); mc++; } }
+    pulse(px,pz,R,0x9fd8ff); pulse(px,pz,R*0.5,0x9fd8ff); floatText(px,H(px,pz)+4,pz,(n?n+' hostiles stunned':'EMP burst')+(mc?', '+mc+' mine'+(mc>1?'s':'')+' cleared':''),0x9fd8ff); sfx('zap'); sfx('frost');
   }
 }
 function updateAbilities(dt){
@@ -3884,6 +3896,7 @@ const FOE_GUIDE={
   shieldbearer:['shot','Carries a blue energy shield that blocks 80% of damage coming from in front of it.','Flank it: towers to the side, squads behind, or the commander on foot. It turns to face whatever it is attacking.'],
   rocketeer:['shot','Fires slow rockets from 22 m that do two and a half times damage to vehicles and the rover.','Towers and infantry. Keep tanks out of its reach.'],
   mender:['shot','Its green field repairs every hostile inside it, a few percent of their hull each second.','Kill it first from range: Snipers, Commandos, Rail Cannon, Stingers.'],
+  minelayer:['shell','Slow tractor that never fires. It circles your outposts burying up to six hidden mines that blow up under squads, vehicles and the rover.','Kill it early with towers. Mines show within 10 m of your forces or near Radar and Scout Drones. The commander defuses them on foot, Field Engineers defuse any within 6 m, and EMP clears them.'],
   stalker:['melee','Fast hunter. Charges your squads and ignores towers while any squad is within 45 m.','Keep squads inside tower cover. Bulwarks draw it in, Shock Troopers stun it.'],
   wasp:['air','Flying drone. Crosses barricades. Mortars and tanks cannot hit it.','Sentries, Rifle Squads, Rocket Squads, Flak Batteries, Titan machine guns.'],
   brood:['melee','Heavy beast with a cleaving swing. Bursts into five mites when it dies.','Keep guns on the spot. Frost and Tesla mop up the mites.'],
@@ -3896,7 +3909,7 @@ const FOE_GUIDE={
   colossus:['melee','A towering war machine on the last wave of Iron Heart. Huge hull, armour that blunts small arms, a fast shell barrage, and it calls in Stalkers every 12 s.','Everything you have: Rail Cannons, tanks, Spear beams, airstrikes and EMP. Keep squads spread out and kill the Stalkers it summons.'],
   boss:['melee','Every 5th wave or so. Cleaving melee plus a three-shell barrage every 6 s.','Rail Cannon, tanks, airstrike, EMP to buy time. Keep troops spread out.'],
 };
-const FOE_FIRST={dropship:'Level 8',infiltrator:'Level 7',sharpshooter:'Level 5',howitzer:'Level 6',longbow:'Level 9',shieldbearer:'Level 9',rocketeer:'Level 8',tyrant:'Level 12',aegis:'Level 12',bomber:'Level 7',colossus:'Level 12',mender:'Level 4',stalker:'Level 5',burrower:'Level 7',carrier:'Level 8',grunt:'Level 1',runner:'Level 1',brute:'Level 1',siege:'Level 1',sapper:'Level 1',warden:'Level 1',wasp:'Level 2',brood:'Level 2',juggernaut:'Level 6',phantom:'Level 6',boss:'Level 3'};
+const FOE_FIRST={minelayer:'Level 6',dropship:'Level 8',infiltrator:'Level 7',sharpshooter:'Level 5',howitzer:'Level 6',longbow:'Level 9',shieldbearer:'Level 9',rocketeer:'Level 8',tyrant:'Level 12',aegis:'Level 12',bomber:'Level 7',colossus:'Level 12',mender:'Level 4',stalker:'Level 5',burrower:'Level 7',carrier:'Level 8',grunt:'Level 1',runner:'Level 1',brute:'Level 1',siege:'Level 1',sapper:'Level 1',warden:'Level 1',wasp:'Level 2',brood:'Level 2',juggernaut:'Level 6',phantom:'Level 6',boss:'Level 3'};
 const GUIDE=[
   {id:'goal',name:'Goal',html:()=>`
     <h2>Hold the line</h2>
@@ -4508,6 +4521,58 @@ function sapperBlast(e){
   if(player.alive&&Math.hypot(player.x-e.x,player.z-e.z)<R+player.radius) hurtTarget(player,dmg*0.4);
   if(cmd.alive&&S.ctrl==='foot'&&Math.hypot(cmd.x-e.x,cmd.z-e.z)<R) hurtTarget(cmd,dmg*0.4);
 }
+// ---------------------------------------------------------------- enemy mines
+let foeMines=[];
+function layMine(x,z){
+  x=clamp(x+rand(-1.2,1.2),-MAP,MAP); z=clamp(z+rand(-1.2,1.2),-MAP,MAP);
+  const g=new THREE.Group(); const y=H(x,z);
+  const disc=new THREE.Mesh(G.cyl,M.foeDark); disc.scale.set(0.9,0.22,0.9); disc.position.y=0.1; g.add(disc);
+  const lamp=new THREE.Mesh(G.box,M.foeGlow); lamp.scale.set(0.22,0.16,0.22); lamp.position.y=0.3; g.add(lamp);
+  if(!M.mineRing) M.mineRing=new THREE.MeshBasicMaterial({color:0xff4a2a,transparent:true,opacity:0.75,side:THREE.DoubleSide,depthWrite:false});
+  const ring=new THREE.Mesh(new THREE.RingGeometry(1.15,1.45,24),M.mineRing); ring.rotation.x=-Math.PI/2; ring.position.y=0.08; g.add(ring);
+  g.position.set(x,y,z); g.visible=false; scene.add(g);
+  foeMines.push({x,z,g,lamp,arm:1.5,rev:0,def:0}); smoke(x,y+0.3,z,false);
+}
+function clearMines(){ for(const m of foeMines) scene.remove(m.g); foeMines=[]; }
+function mineBlast(m){
+  scene.remove(m.g); const i=foeMines.indexOf(m); if(i>=0) foeMines.splice(i,1);
+  const R=4.5, dmg=140*DF().dmg*foeDmgScale();
+  boom(m.x,H(m.x,m.z)+0.8,m.z,R,0xffa040,0.5); sfx('boom',m.x,m.z); floatText(m.x,H(m.x,m.z)+3,m.z,'Mine!',COL.hostile);
+  for(const u of units.slice()){ if(!u.alive||u.def.fly||u.inB) continue; const dd=Math.hypot(u.x-m.x,u.z-m.z); if(dd<R+u.radius) hurtTarget(u,dmg*(dd<2?1:0.55)); }
+  if(player.alive&&Math.hypot(player.x-m.x,player.z-m.z)<R+player.radius) hurtTarget(player,dmg*0.8);
+  if(S.ctrl==='foot'&&cmd.alive&&Math.hypot(cmd.x-m.x,cmd.z-m.z)<R) hurtTarget(cmd,dmg*0.5);
+}
+function defuseMine(m,who){
+  scene.remove(m.g); const i=foeMines.indexOf(m); if(i>=0) foeMines.splice(i,1);
+  S.supply+=15; S.minesCleared=(S.minesCleared||0)+1; floatText(m.x,H(m.x,m.z)+2.5,m.z,'Mine defused +15',COL.ok); sfx('pickup');
+  if(S.minesCleared>=10&&!S.training&&!S.vs) award('sweeper');
+}
+function updateMines(dt){
+  if(!foeMines.length) return;
+  const radars=structures.filter(s=>s.alive&&s.type==='radar');
+  const foot=S.ctrl==='foot'&&cmd.alive;
+  for(const m of foeMines.slice()){
+    if(m.arm>0) m.arm-=dt;
+    let seen=false;
+    if(player.alive&&Math.hypot(player.x-m.x,player.z-m.z)<10) seen=true;
+    if(!seen&&foot&&Math.hypot(cmd.x-m.x,cmd.z-m.z)<10) seen=true;
+    if(!seen) for(const u of units){ if(!u.alive) continue; const r=u.def.spot?u.def.spot:10; if(Math.hypot(u.x-m.x,u.z-m.z)<r){ seen=true; break; } }
+    if(!seen) for(const s of radars){ if(Math.hypot(s.x-m.x,s.z-m.z)<sRange(s)){ seen=true; break; } }
+    if(seen) m.rev=1.5; else if(m.rev>0) m.rev-=dt;
+    m.g.visible=m.rev>0||(S.sandbox&&S.sbFreeze);
+    if(m.g.visible) m.lamp.visible=Math.sin(S.time*9)>0;
+    // the commander on foot defuses by stepping on it
+    if(foot&&Math.hypot(cmd.x-m.x,cmd.z-m.z)<1.8){ defuseMine(m,'cmd'); continue; }
+    // engineers defuse anything close by, after a short moment
+    let eng=false; for(const u of units){ if(u.alive&&u.type==='engineer'&&!u.inB&&Math.hypot(u.x-m.x,u.z-m.z)<6){ eng=true; break; } }
+    if(eng){ m.def+=dt; if(m.def>1.5){ defuseMine(m,'eng'); continue; } } else m.def=0;
+    if(m.arm>0) continue;
+    let boomIt=false;
+    if(player.alive&&Math.hypot(player.x-m.x,player.z-m.z)<player.radius+1.1) boomIt=true;
+    if(!boomIt) for(const u of units){ if(!u.alive||u.def.fly||u.inB||u.type==='engineer') continue; if(Math.hypot(u.x-m.x,u.z-m.z)<u.radius+1.1){ boomIt=true; break; } }
+    if(boomIt) mineBlast(m);
+  }
+}
 function updateEnemies(dt){
   // warden fields: anything inside takes half damage for a moment
   for(const e of enemies){ if(e.warded>0) e.warded-=dt; }
@@ -4544,6 +4609,11 @@ function updateEnemies(dt){
     const slow=e.slowT>0?e.slowMul:1; if(e.slowT>0) e.slowT-=dt;
     if(d.summon){ e.cd3=(e.cd3===undefined?d.summon*0.5:e.cd3)-dt; if(e.cd3<=0){ e.cd3=d.summon; for(let k=0;k<3;k++){ const a=Math.random()*TAU; makeFoe('stalker',e.x+Math.cos(a)*6,e.z+Math.sin(a)*6,e.home); } boom(e.x,H(e.x,e.z)+4,e.z,5,0xff5a2a,0.4); sfx('boom',e.x,e.z); } }
     if(d.barrage){ e.cd2=(e.cd2===undefined?d.barrage:e.cd2)-dt; if(e.cd2<=0){ e.cd2=d.barrage; bossBarrage(e); } }
+    if(d.layer){ e.mineT=(e.mineT===undefined?2:e.mineT)-dt*slow;
+      const nearOurs=dist<d.range+30;
+      if(nearOurs&&e.mineT<=0&&(e.laid||0)<6&&foeMines.length<30){ e.mineT=3.5; e.laid=(e.laid||0)+1; layMine(e.x,e.z); }
+      if(dist<=d.range+8){ if(!e.wp||Math.hypot(e.wp.x-e.x,e.wp.z-e.z)<2.5){ const a=Math.random()*TAU, rr=rand(12,24), cx=t.x===undefined?tx:t.x, cz=t.z===undefined?tz:t.z; e.wp={x:clamp(cx+Math.cos(a)*rr,-MAP,MAP),z:clamp(cz+Math.sin(a)*rr,-MAP,MAP)}; }
+        let wx=e.wp.x-e.x, wz=e.wp.z-e.z; const WL=Math.hypot(wx,wz)||1; e.px=e.x; e.pz=e.z; e.x+=wx/WL*d.speed*slow*dt; e.z+=wz/WL*d.speed*slow*dt; e.walking=true; continue; } }
     let dx=tx-e.x, dz=tz-e.z; const L=Math.hypot(dx,dz)||1; dx/=L; dz/=L;
     e.px=e.x; e.pz=e.z;
     if(dist>d.range){
@@ -4642,7 +4712,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*1.0*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
@@ -5181,6 +5251,7 @@ function drawMinimap(){
     c.beginPath(); if(s.isHQ){ c.rect(x-r,z-r,r*2,r*2); } else { c.moveTo(x,z-r); c.lineTo(x+r,z); c.lineTo(x,z+r); c.lineTo(x-r,z); c.closePath(); } c.fill();
     c.strokeStyle='#1b232c'; c.lineWidth=2; c.stroke();
   }
+  c.fillStyle='#ffb040'; for(const m of foeMines){ if(!m.g.visible) continue; c.fillRect(X(m.x)-1.5,Z(m.z)-1.5,3,3); }
   for(const e of enemies){ if(e.cloaked) continue; const r=e.type==='tyrant'?10:e.type==='aegis'?4:e.type==='colossus'?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; if(e.lrT>0){ c.strokeStyle='#ff4a2a'; c.lineWidth=1.5; c.beginPath(); c.arc(X(e.x),Z(e.z),7+Math.sin(S.time*8)*1.5,0,TAU); c.stroke(); } c.fillStyle=e.type==='convoy'?'#f0b23a':e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
   for(const u of units){ const hit=u.lastHit<1.5&&Math.sin(S.time*14)>0; c.fillStyle=hit?'#e3623f':selUnits.includes(u)?'#ffffff':'#5fd1c1'; c.beginPath(); c.arc(X(u.x),Z(u.z),u.type==='tank'?4.5:3.5,0,TAU); c.fill(); if(u.lastHit<1.5){ c.strokeStyle='rgba(227,98,63,.7)'; c.lineWidth=1.2; c.beginPath(); c.arc(X(u.x),Z(u.z),6+((S.time*8)%4),0,TAU); c.stroke(); } }
   if(player.alive){
