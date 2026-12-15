@@ -739,6 +739,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Pop-up turret</b> (on foot, weapon 8): throw down a small sentry gun that fights for 40 s. 45 s recharge.</li>
           <li><b>Drone Hangar</b> (Shift+8, from Level 6): launches small attack drones that strafe hostiles within 48 m, ground or air. Two drones at level 1, up to four at level 3.</li>
           <li><b>Two new battlefield events</b>: <b>Thunderstorm</b> (lightning strikes the field, warned by a white ring, and supercharges nearby Tesla Coils) and <b>Bounty</b> (every kill pays half as much supply again).</li>
           <li><b>Oil derricks</b> (from Level 2): neutral wells out on the map. Park the rover, a squad or the commander in the ring for 5 s with no raiders inside to capture one. Each pays 1.2 supply a second, and raiders will come to take it back.</li>
@@ -2280,7 +2281,7 @@ function saveGame(){
   const sv={v:1,lvl:S.lvl,endless:!!S.endless,diff:OPT.diff,perk:S.perk||null,boons:S.boons||{},dk:derricks.map(d=>({x:+d.x.toFixed(1),z:+d.z.toFixed(1),n:d.name,o:d.owner,v:+d.v.toFixed(2)})),mods:(S.mods||[]).slice(),wave:S.wave,supply:Math.floor(S.supply),lost:S.lost,kills:S.kills,built:S.built,time:Math.floor(S.time),
     rebuildAt:S.rebuildAt||0,rebuilds:S.rebuilds||0,
     sites:sites.map(st=>({alive:st.alive,hp:Math.round(st.hp)})),
-    structs:structures.filter(st=>!st.isSite).map(st=>({tm:st.tmode||null,t:st.type,x:+st.x.toFixed(1),z:+st.z.toFixed(1),r:+(st.rot||0).toFixed(3),l:st.level,hp:Math.round(st.hp),sp:st.spent,sc:st.spec||null})),
+    structs:structures.filter(st=>!st.isSite&&!st.popup).map(st=>({tm:st.tmode||null,t:st.type,x:+st.x.toFixed(1),z:+st.z.toFixed(1),r:+(st.rot||0).toFixed(3),l:st.level,hp:Math.round(st.hp),sp:st.spent,sc:st.spec||null})),
     units:units.filter(u=>u.type!=='escort').map(u=>({t:u.type,x:+u.x.toFixed(1),z:+u.z.toFixed(1),k:u.rank,hp:Math.round(u.hp),sp:u.spent,m:u.mode,h:u.hold?1:0,w:(u.wp||[]).map(p=>[+p.x.toFixed(1),+p.z.toFixed(1)]),pt:u.patrol?1:0,px:+u.postX.toFixed(1),pz:+u.postZ.toFixed(1)})),
     foe:foeCore?{coreDead:!!foeCore.dead,parts:foeStructs.filter(f=>!f.dead).map(f=>({i:f.idx,hp:Math.round(f.hp)}))}:null};
   try{ localStorage.setItem(SAVE_KEY,JSON.stringify(sv)); }catch(e){}
@@ -3312,7 +3313,7 @@ window.addEventListener('keydown',e=>{
   if(S.ctrl==='foot'&&k==='Space'){ e.preventDefault(); if(!(cmd.jy>0)){ cmd.vy=8.2; cmd.jy=0.01; sfx('order',cmd.x,cmd.z); } return; }
   if(S.ctrl!=='rover'&&k==='KeyG'){ rallyToCommander(); return; }
   if(S.ctrl==='foot'&&k==='KeyB'){ callQuad(); return; }
-  if(S.ctrl==='foot'){ if(/^Digit[1-7]$/.test(k)){ setWeapon(FOOT_WEAPONS[+k.slice(5)-1].id); return; } if(k==='KeyQ'){ cycleWeapon(1); return; } }
+  if(S.ctrl==='foot'){ if(/^Digit[1-8]$/.test(k)){ setWeapon(FOOT_WEAPONS[+k.slice(5)-1].id); return; } if(k==='KeyQ'){ cycleWeapon(1); return; } }
   if(S.ctrl!=='rover'&&!['Escape','KeyP','KeyM','KeyF','KeyH','Space'].includes(k)) return;
   if(S.perkOpen&&/^Digit[123]$/.test(k)){ const c=document.querySelectorAll('.pkCard')[+k.slice(5)-1]; if(c){ c.click(); e.preventDefault(); return; } }
   if(e.shiftKey&&k in SHIFT_IDX){const i=SHIFT_IDX[k]; if(ORDER[i]) setBuild(S.build===ORDER[i]?null:ORDER[i]);}
@@ -3429,7 +3430,7 @@ function select(s){
 }
 function inReach(s){ return player.alive && cpoint(s,player.x,player.z).d<=BUILD_R; }
 function doUpgrade(){
-  const s=S.sel; if(!s||s.isSite||s.isFoe||s.level>=3) return;
+  const s=S.sel; if(!s||s.isSite||s.isFoe||s.popup||s.level>=3) return;
   const c=upCost(s); if(S.supply<c||!inReach(s)){sfx('deny');return;}
   S.supply-=c; s.spent+=c; s.level++;
   const newMax=Math.round(s.def.hp*lvlMul(s,0.35)*(!s.isSite&&pk('fort')?1.25:1)*(!s.isSite?1+0.06*au('plate'):1)); s.hp+=newMax-s.maxHp; s.maxHp=newMax;
@@ -3497,7 +3498,8 @@ function refreshSel(force){
   if(s.isSite) lines.push('Light gun: <b>'+(s.isHQ?20:17)+' m</b> range. It will not hold the site alone.');
   if(s.spec) lines.push('Specialisation: <b>'+SPECS[s.spec].name+'</b> ('+SPECS[s.spec].desc.toLowerCase()+')');
   else if(SPEC_TYPES.includes(s.type)&&s.level<3) lines.push('Reach level 3 to unlock a specialisation');
-  const reach=inReach(s), canUp=!s.isSite&&s.level<3;
+  if(s.popup) lines.push('Pop-up turret: packs up in <b>'+Math.ceil(s.temp)+' s</b>');
+  const reach=inReach(s), canUp=!s.isSite&&!s.popup&&s.level<3;
   const note=s.isSite?'Park the rover nearby to repair it slowly for free, or pay to repair it now.':(!reach?'Drive within '+BUILD_R+' m to modify.':'');
   const key=[s.type,s.level,Math.ceil(s.hp),s.maxHp,reach,S.supply>=upCost(s),s.tmode,s.kills||0,fixAllCost(),S.supply>=1,S.ctrl,s.type==='bunker'?units.filter(u=>u.alive&&u.inB===s).length:0,s.spec||'',S.supply>=specCost(s)].join('|');
   if(!force&&key===selCache) return; selCache=key;
@@ -4101,7 +4103,7 @@ const GUIDE=[
     <h2>Leave the rover</h2>
     <p>Press ${kb('Enter')} (or <b>Get out</b>) and your commander climbs out to fight in first person. The rover stays parked and keeps shooting, but it is your command vehicle: <b>building, squad orders and abilities only work from inside it</b>.</p>
     <ul><li><b>Look and shoot</b>: click the battlefield to aim with the mouse, then click to fire. ${kb('W')}${kb('A')}${kb('S')}${kb('D')} move, ${kb('Shift')} runs, ${kb('Space')} jumps, high enough to clear a barricade. On touch, drag to look and hold <b>Fire</b>.</li>
-      <li><b>Weapons</b>: press ${kb('1')} to ${kb('7')}, ${kb('Q')} or roll the mouse wheel to switch (on touch, tap <b>Weapon</b> or a slot). ${FOOT_WEAPONS.map(w=>'<b>'+w.name+'</b>: '+w.desc).join(' ')} Rockets and grenades refill slowly, and fully from any supply crate, which also heals you. A white X on the crosshair means a hit, a red one a kill, and a red arc shows where damage is coming from.</li>
+      <li><b>Weapons</b>: press ${kb('1')} to ${kb('8')}, ${kb('Q')} or roll the mouse wheel to switch (on touch, tap <b>Weapon</b> or a slot). ${FOOT_WEAPONS.map(w=>'<b>'+w.name+'</b>: '+w.desc).join(' ')} Rockets and grenades refill slowly, and fully from any supply crate, which also heals you. A white X on the crosshair means a hit, a red one a kill, and a red arc shows where damage is coming from.</li>
       <li><b>Quad bike</b>: press ${kb('B')} on foot (or <b>Bike</b> on touch) to call in a fast quad bike with a light gun and jump straight on. One at a time; if it is wrecked, a new one is ready in 15 s. Quick kills of your own in a row show a streak and earn bonus XP.</li>
       <li><b>Squads</b>: press ${kb('G')} on foot to call every squad to follow you, and again to have them hold. Squads set to follow escort whatever you are in or on.</li>
       <li><b>Get in</b>: walk up to a Titan Tank, Strider Mech, Spear Hovertank, Jammer Truck, Gunship or Scout Drone and press ${kb('Enter')} or ${kb('E')} to drive it. Walk up to a Sentry Gun, Mortar Pit, Rail Cannon, Flak Battery, Tesla Coil or Missile Silo to man it. Manned weapons reach further and hit a quarter harder.</li>
@@ -4330,7 +4332,9 @@ function updatePlayer(dt){
 
 // ---------------------------------------------------------------- update: structures
 let pumpIncome=0;
-function tickCharge(dt){ for(const st of structures) if(st.chargeT>0){ st.chargeT-=dt; if(st.head&&Math.random()<dt*6) boom(st.x+rand(-1,1),H(st.x,st.z)+5+rand(0,1.5),st.z+rand(-1,1),0.6,0x9fd8ff,0.15); } }
+function tickCharge(dt){
+  for(const st of structures.slice()){ if(!st.popup||!st.alive) continue; st.temp-=dt; if(st.temp<=0){ st.alive=false; scene.remove(st.g); structures=structures.filter(o=>o!==st); if(S.sel===st) select(null); boom(st.x,H(st.x,st.z)+1,st.z,1.2,0x9aa4ab,0.2); } }
+  for(const st of structures) if(st.chargeT>0){ st.chargeT-=dt; if(st.head&&Math.random()<dt*6) boom(st.x+rand(-1,1),H(st.x,st.z)+5+rand(0,1.5),st.z+rand(-1,1),0.6,0x9fd8ff,0.15); } }
 // Targeting modes: near (closest to the tower), strong (most health), first (closest to the site it is heading for), air (flyers first).
 const TM_TYPES=['sentry','mortar','tesla','rail','silo','longtom','hangar'];
 function towerTarget(s,range,minRange,ground){
@@ -4950,7 +4954,7 @@ function setFpsView(on){
   fireHold=false;
 }
 function placeCmdBeside(o){ const r=(o.radius||2)+2.2, a=aim.y+Math.PI/2; cmd.x=clamp(o.x+Math.cos(a)*r,-MAP,MAP); cmd.z=clamp(o.z-Math.sin(a)*r,-MAP,MAP); }
-function resetWeapons(){ cmd.desCd=0; cmd.weap='rifle'; cmd.ammo={rocket:6,grenade:4}; cmd.refillT={rocket:0,grenade:0}; weapKey=''; }
+function resetWeapons(){ cmd.desCd=0; cmd.turCd=0; cmd.weap='rifle'; cmd.ammo={rocket:6,grenade:4}; cmd.refillT={rocket:0,grenade:0}; weapKey=''; }
 function leaveRover(){
   if(S.training){ banner('Stay in the rover','Boot Camp keeps you in the rover.',''); return; }
   if(!player.alive) return;
@@ -5004,6 +5008,7 @@ const FOOT_WEAPONS=[
   {id:'marksman',name:'Marksman',rate:1.3,range:140,desc:'Long shot that ignores armour. Right-click to zoom.'},
   {id:'designator',name:'Designator',rate:0.4,range:160,recharge:40,desc:'Marks a spot for a six-shell artillery strike. 40 s recharge.'},
   {id:'torch',name:'Repair torch',rate:0.1,range:9,desc:'Hold fire on your towers, vehicles, outposts or the rover to repair them.'},
+  {id:'turret',name:'Pop-up turret',rate:0.5,range:12,recharge:45,desc:'Throws down a small sentry gun that fights for 40 s. 45 s recharge.'},
 ];
 const FW=id=>FOOT_WEAPONS.find(w=>w.id===id);
 cmd.weap='rifle'; cmd.ammo={rocket:6,grenade:4}; cmd.refillT={rocket:0,grenade:0};
@@ -5015,8 +5020,8 @@ function setWeapon(id){
 function cycleWeapon(dir){ const i=FOOT_WEAPONS.findIndex(w=>w.id===cmd.weap); setWeapon(FOOT_WEAPONS[(i+dir+FOOT_WEAPONS.length)%FOOT_WEAPONS.length].id); }
 function renderWeapBar(){
   const el=$('weapBar'); if(!el) return; const on=S.ctrl==='foot'; el.hidden=!on; if(!on) return;
-  const dcd=Math.max(0,Math.ceil((cmd.desCd||0)-S.time)), key=cmd.weap+'|'+cmd.ammo.rocket+'|'+cmd.ammo.grenade+'|'+dcd; if(key===weapKey) return; weapKey=key;
-  el.innerHTML=FOOT_WEAPONS.map((w,i)=>'<button type="button" class="wslot'+(w.id===cmd.weap?' on':'')+(w.ammo&&!cmd.ammo[w.id]?' empty':'')+'" data-w="'+w.id+'" title="'+w.desc+'">'+(isTouch?'':'<kbd>'+(i+1)+'</kbd>')+'<b>'+w.name+'</b>'+(w.ammo?'<span>'+cmd.ammo[w.id]+' / '+w.ammo+'</span>':w.recharge?'<span>'+(dcd?dcd+' s':'Ready')+'</span>':w.id==='torch'?'<span>Repairs</span>':'<span>&infin;</span>')+'</button>').join('');
+  const dcd=Math.max(0,Math.ceil((cmd.desCd||0)-S.time)), tcd=Math.max(0,Math.ceil((cmd.turCd||0)-S.time)), key=cmd.weap+'|'+cmd.ammo.rocket+'|'+cmd.ammo.grenade+'|'+dcd+'|'+tcd; if(key===weapKey) return; weapKey=key;
+  el.innerHTML=FOOT_WEAPONS.map((w,i)=>'<button type="button" class="wslot'+(w.id===cmd.weap?' on':'')+(w.ammo&&!cmd.ammo[w.id]?' empty':'')+'" data-w="'+w.id+'" title="'+w.desc+'">'+(isTouch?'':'<kbd>'+(i+1)+'</kbd>')+'<b>'+w.name+'</b>'+(w.ammo?'<span>'+cmd.ammo[w.id]+' / '+w.ammo+'</span>':w.recharge?'<span>'+((w.id==='turret'?tcd:dcd)?(w.id==='turret'?tcd:dcd)+' s':'Ready')+'</span>':w.id==='torch'?'<span>Repairs</span>':'<span>&infin;</span>')+'</button>').join('');
   el.querySelectorAll('.wslot').forEach(b=>b.addEventListener('click',e=>{ e.currentTarget.blur(); setWeapon(b.dataset.w); }));
 }
 // Side ops: optional missions on some waves. Destroy a convoy, or rescue a downed pilot on foot.
@@ -5158,6 +5163,16 @@ function footFire(){
     if(w.id==='rocket'){ fireShell(mz.x,mz.y,mz.z,tx,tz,0.25+dd*0.012,0.6,'ally',{dmg:(70+mk*22)*arm,splash:w.splash,src:player,air:true}); tracer(mz.x,mz.y,mz.z,mz.x+dir.x*4,mz.y+dir.y*4,mz.z+dir.z*4,0xffb060); sfx('thump',cmd.x,cmd.z); }
     else { fireShell(mz.x,mz.y,mz.z,tx,tz,0.55+dd*0.03,4+dd*0.25,'ally',{dmg:(60+mk*20)*arm,splash:w.splash,src:player}); sfx('order',cmd.x,cmd.z); }
     renderWeapBar(); }
+  else if(w.id==='turret'){
+    if((cmd.turCd||0)>S.time){ cmd.mcd=0.4; sfx('deny'); if(!(S.ctrlHintT>S.time)){ S.ctrlHintT=S.time+1.5; floatText(cmd.x,H(cmd.x,cmd.z)+2.4,cmd.z,'Turret ready in '+Math.ceil(cmd.turCd-S.time)+' s',COL.signal); } return; }
+    const h=castAim(eye,dir,w.range); let gx,gz;
+    if(h.ground&&!h.t){ gx=h.ground.x; gz=h.ground.z; } else { const L=Math.hypot(dir.x,dir.z)||1; gx=cmd.x+dir.x/L*3; gz=cmd.z+dir.z/L*3; }
+    gx=clamp(gx,-MAP+4,MAP-4); gz=clamp(gz,-MAP+4,MAP-4);
+    if(structures.some(st=>st.alive&&cpoint(st,gx,gz).d<1.5)){ cmd.mcd=0.3; sfx('deny'); floatText(cmd.x,H(cmd.x,cmd.z)+2.4,cmd.z,'No room here',COL.signal); return; }
+    cmd.turCd=S.time+w.recharge; cmd.mcd=0.6;
+    const t=addStructure('sentry',gx,gz,cmd.yaw||0); t.popup=true; t.temp=40; t.spent=0; t.g.scale.setScalar(0.72); t.maxHp=t.hp=Math.round(170*(1+0.15*(RT.mk-1))); t.name='Pop-up turret';
+    smoke(gx,H(gx,gz)+0.5,gz,false); boom(gx,H(gx,gz)+1,gz,1.6,COL.ally,0.25); sfx('build',gx,gz); floatText(gx,H(gx,gz)+3,gz,'Turret up · 40 s',COL.ally);
+    renderWeapBar(); return; }
   else if(w.id==='designator'){
     if((cmd.desCd||0)>S.time){ cmd.mcd=0.4; sfx('deny'); if(!(S.ctrlHintT>S.time)){ S.ctrlHintT=S.time+1.5; floatText(cmd.x,H(cmd.x,cmd.z)+2.4,cmd.z,'Artillery ready in '+Math.ceil(cmd.desCd-S.time)+' s',COL.signal); } return; }
     const h=castAim(eye,dir,w.range); const g=h.t?{x:h.t.x,z:h.t.z}:h.ground?{x:h.ground.x,z:h.ground.z}:null;
@@ -5282,6 +5297,7 @@ function makeGunVM(){
   h=grp('rocket'); { const t=q(h,G.cyl,M.hull,0.16,0.85,0.16,0,0.03,-0.15); t.rotation.x=Math.PI/2; const n=q(h,G.cyl,M.amber,0.17,0.08,0.17,0,0.03,-0.58); n.rotation.x=Math.PI/2; } q(h,G.box,M.hullDark,0.06,0.15,0.08,0,-0.12,0.02); q(h,G.box,M.ally,0.04,0.06,0.12,0.09,0.1,-0.05);
   h=grp('grenade'); q(h,G.ico,M.hullDark,0.12,0.13,0.12,0,0,-0.12); q(h,G.box,M.steel,0.03,0.05,0.03,0,0.13,-0.12); q(h,G.box,M.ally,0.13,0.02,0.13,0,0,-0.12); q(h,G.box,M.hull,0.09,0.09,0.2,-0.02,-0.12,0.05);
   h=grp('designator'); q(h,G.box,M.hullDark,0.14,0.12,0.34,0,0,-0.1); q(h,G.box,M.steel,0.05,0.05,0.12,0,0.02,-0.32); { const l=q(h,G.ico,M.foeGlow,0.04,0.04,0.04,0,0.02,-0.39); } q(h,G.box,M.hull,0.07,0.14,0.07,0,-0.11,0.04); q(h,G.box,M.ally,0.15,0.02,0.1,0,0.07,-0.08);
+  h=grp('turret'); q(h,G.box,M.hullDark,0.2,0.14,0.2,0,-0.02,-0.16); q(h,G.box,M.steel,0.04,0.04,0.2,0,0.06,-0.3); q(h,G.box,M.ally,0.21,0.02,0.21,0,0.06,-0.16); q(h,G.box,M.hull,0.07,0.14,0.07,0,-0.12,0.02);
   h=grp('torch'); { const n=q(h,G.cyl,M.steel,0.045,0.3,0.045,0,0.01,-0.46); n.rotation.x=Math.PI/2; } q(h,G.box,M.amber,0.08,0.1,0.2,0,-0.01,-0.22); q(h,G.ico,M.ally,0.04,0.04,0.04,0,0.01,-0.62); q(h,G.box,M.hull,0.06,0.12,0.06,0,-0.1,-0.1);
   h=grp('marksman'); q(h,G.box,M.hullDark,0.08,0.1,0.7,0,0,-0.05); q(h,G.box,M.steel,0.03,0.03,0.5,0,0.02,-0.62); { const sc=q(h,G.cyl,M.steel,0.06,0.28,0.06,0,0.1,-0.1); sc.rotation.x=Math.PI/2; } q(h,G.box,M.ally,0.02,0.02,0.02,0,0.1,-0.25); q(h,G.box,M.hull,0.07,0.15,0.08,0,-0.1,0.12);
   g.userData.vm=vm;
