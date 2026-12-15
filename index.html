@@ -673,7 +673,7 @@ button.go:disabled{opacity:.45;cursor:default}
     <div id="unitPanel" class="panel" hidden>
       <h3 id="unitTitle">1 unit</h3>
       <div id="unitStats"></div>
-      <div id="unitBtns"><button id="specBtn" type="button" class="spec">Special</button><button id="followBtn" type="button">Follow rover</button><button id="holdBtn" type="button">Hold ground</button><button id="huntBtn" type="button">Hunt</button><button id="patrolBtn" type="button">Patrol</button><button id="allBtn" type="button">All units</button><button id="dismissBtn" type="button">Dismiss</button><button id="clearBtn" type="button">Done</button><button id="uUpBtn" type="button" style="grid-column:1 / -1">Upgrade</button></div>
+      <div id="unitBtns"><button id="specBtn" type="button" class="spec">Special</button><button id="followBtn" type="button">Follow rover</button><button id="holdBtn" type="button">Hold ground</button><button id="huntBtn" type="button">Hunt</button><button id="liftBtn" type="button" title="Fly up to six selected ground units anywhere (Shift+G)">Airlift</button><button id="patrolBtn" type="button">Patrol</button><button id="allBtn" type="button">All units</button><button id="dismissBtn" type="button">Dismiss</button><button id="clearBtn" type="button">Done</button><button id="uUpBtn" type="button" style="grid-column:1 / -1">Upgrade</button></div>
     </div>
 
     <div id="help" class="panel">
@@ -683,7 +683,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <b>Click</b> deploy or select &nbsp; <b>R</b> rotate barricade &nbsp; <b>N</b> repair, <b>Shift+N</b> repair all<br>
       <b>Right-click</b> cancel placing &nbsp; <b>T</b> rebuild ruins<br>
       <b>Drag</b> box-select units &nbsp; <b>Double-click</b> a unit to pick all of its type &nbsp; <b>Tab</b> all units<br>
-      <b>Right-click</b> move units (<b>Shift</b> adds waypoints) &nbsp; <b>Enter</b> get out of the rover, or in and out of vehicles and turrets &nbsp; <b>G</b> follow rover &nbsp; <b>O</b> rover siege mode &nbsp; <b>\</b> hold ground &nbsp; <b>`</b> squad special<br>
+      <b>Right-click</b> move units (<b>Shift</b> adds waypoints) &nbsp; <b>Enter</b> get out of the rover, or in and out of vehicles and turrets &nbsp; <b>G</b> follow rover &nbsp; <b>Shift+G</b> airlift &nbsp; <b>O</b> rover siege mode &nbsp; <b>\</b> hold ground &nbsp; <b>`</b> squad special<br>
       <b>U</b> upgrade (towers or units) &nbsp; <b>X</b> sell or dismiss<br>
       <b>Space</b> launch wave &nbsp; <b>F</b> speed 1-3&times; &nbsp; <b>P</b> pause<br>
       <b>Z</b> airstrike, <b>Shift+Z</b> paradrop &nbsp; <b>C</b> repair pulse &nbsp; <b>V</b> EMP<br>
@@ -739,6 +739,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Airlift</b> (Shift+G, or the button in the squad panel): a helicopter flies up to six selected ground squads or vehicles anywhere on the map. 75 s recharge.</li>
           <li><b>Pop-up turret</b> (on foot, weapon 8): throw down a small sentry gun that fights for 40 s. 45 s recharge.</li>
           <li><b>Drone Hangar</b> (Shift+8, from Level 6): launches small attack drones that strafe hostiles within 48 m, ground or air. Two drones at level 1, up to four at level 3.</li>
           <li><b>Two new battlefield events</b>: <b>Thunderstorm</b> (lightning strikes the field, warned by a white ring, and supercharges nearby Tesla Coils) and <b>Bounty</b> (every kill pays half as much supply again).</li>
@@ -1973,6 +1974,30 @@ function modelHangar(){
   part(G.box,M.ally,0.3,0.1,1.6,-0.9,2.65,0,g);
   const head=new THREE.Group(); head.position.y=2.6; g.add(head); return {g,head};
 }
+function modelHeli(){
+  const g=new THREE.Group(); const body=std(0x56635a,{roughness:0.7,metalness:0.3});
+  part(G.box,body,2.2,1.6,5.2,0,0,0,g); part(G.box,std(0x9fd8ff,{roughness:0.2,metalness:0.5}),1.8,0.8,0.9,0,0.25,2.5,g);
+  part(G.box,body,0.5,0.5,4.2,0,0.4,-4.4,g); part(G.box,body,0.15,1.3,0.9,0,0.9,-6.2,g);
+  part(G.box,M.ally,2.25,0.12,1.2,0,-0.3,0.4,g);
+  const rot=new THREE.Group(); rot.position.y=1.15; g.add(rot); part(G.box,std(0x222a2e,{roughness:0.8}),11,0.06,0.45,0,0,0,rot); part(G.box,std(0x222a2e,{roughness:0.8}),0.45,0.06,11,0,0,0,rot);
+  const tr=new THREE.Group(); tr.position.set(0.12,0.9,-6.2); g.add(tr); part(G.box,std(0x222a2e,{roughness:0.8}),0.04,2,0.2,0,0,0,tr);
+  g.userData.rot=rot; g.userData.tr=tr; return g;
+}
+function updateLifts(dt){
+  if(!S.lifts||!S.lifts.length) return;
+  for(const L of S.lifts.slice()){
+    const h=L.heli; h.userData.rot.rotation.y+=dt*30; h.userData.tr.rotation.x+=dt*40;
+    const cruise=Math.max(H(L.hx,L.hz),H(L.x,L.z))+22;
+    if(L.phase==='up'){ L.hy+=dt*12; if(L.hy>=cruise) L.phase='fly'; }
+    else if(L.phase==='fly'){ const dx=L.x-L.hx, dz=L.z-L.hz, d=Math.hypot(dx,dz), sp=Math.min(d,38*dt); if(d>0.5){ L.hx+=dx/d*sp; L.hz+=dz/d*sp; h.rotation.y=yawTo(dx,dz); } else L.phase='down'; }
+    else if(L.phase==='down'){ L.hy-=dt*12; const gy=H(L.x,L.z)+2.2; if(L.hy<=gy){ L.hy=gy; L.phase='leave'; L.t=1.2;
+        const n=L.units.length; L.units.forEach((u,i)=>{ if(!u.alive) return; const a=i/n*TAU; u.x=clamp(L.x+Math.cos(a)*4.5,-MAP,MAP); u.z=clamp(L.z+Math.sin(a)*4.5,-MAP,MAP); u.lifted=false; u.g.visible=true; u.mode='guard'; u.postX=u.x; u.postZ=u.z; u.g.position.set(u.x,H(u.x,u.z),u.z); });
+        smoke(L.x,H(L.x,L.z)+0.6,L.z,false); sfx('build',L.x,L.z); floatText(L.x,H(L.x,L.z)+5,L.z,'Squads landed',COL.ally); } }
+    else if(L.phase==='leave'){ L.t-=dt; if(L.t<=0){ L.hy+=dt*16; const dx=hq.x-L.hx, dz=hq.z-L.hz, d=Math.hypot(dx,dz)||1; L.hx+=dx/d*40*dt; L.hz+=dz/d*40*dt; h.rotation.y=yawTo(dx,dz); if(L.hy>H(L.hx,L.hz)+45||d<5){ scene.remove(h); S.lifts.splice(S.lifts.indexOf(L),1); continue; } } }
+    h.position.set(L.hx,L.hy,L.hz); h.rotation.z=L.phase==='fly'?0.08:0;
+    for(const u of L.units){ if(u.lifted){ u.x=L.hx; u.z=L.hz; } }
+  }
+}
 function modelAllyDrone(){
   const g=new THREE.Group(); const body=std(0x5c6a70,{roughness:0.6,metalness:0.4});
   part(G.box,body,0.7,0.25,0.7,0,0,0,g); part(G.box,M.ally,0.3,0.08,0.3,0,0.17,0,g).castShadow=false;
@@ -2174,7 +2199,7 @@ function clearWorld(){
   if(S.ruins) clearRuins();
   structures.forEach(s=>{ scene.remove(s.g); if(s.dome) scene.remove(s.dome); }); enemies.forEach(e=>scene.remove(e.g)); projectiles.forEach(p=>scene.remove(p.m)); crates.forEach(c=>scene.remove(c.g));
   fx.forEach(f=>{scene.remove(f.m);f.m.material.dispose();});
-  clearMines(); clearDerricks(); clearAllyDrones(); structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
+  clearMines(); clearDerricks(); clearAllyDrones(); if(S.lifts){ for(const L of S.lifts) scene.remove(L.heli); } structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
   if(rover){ scene.remove(rover.g); rover=null; }
   clearFoeBase(); clearUnits(); pendingSpawns=[];
 }
@@ -2322,7 +2347,7 @@ function startLevel(i,endless,vs,training){
   if(S.sandbox){ const B=LEVELS[i]; SANDBOX=Object.assign({},B,{name:'Sandbox: '+B.name,sandbox:true,towers:ORDER.filter(t=>BUILD[t]),waves:Infinity,bosses:[],colossus:0,tyrant:0,allow:99,supply:B.supply}); S.sbWaves=!!S.sbCfg.waves; S.sbSafe=true; S.sbInf=S.sbCfg.supply==='inf'; }
   if(!restoring&&!vs&&!training&&!dailyRun&&!S.sandbox&&!S.rush) clearSave();
   setupLevel(i,endless); const L=LV();
-  Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0,drop:0},aiming:false,aimK:'strike',drops:[],strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
+  Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0,drop:0,lift:0},lifts:[],aiming:false,aimK:'strike',drops:[],strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
   S.quadCd=0; S.streak=0; clearPods();
   S.op=null; if(opMark){ scene.remove(opMark); opMark=null; } opKey='';
@@ -2591,6 +2616,7 @@ function hurtTarget(t,dmg){
   if(t===cmd){ if(!cmd.alive||S.ctrl!=='foot') return; cmd.hp-=dmg; cmd.lastHit=0; showDamageDir(); hurtFlash=Math.min(1,hurtFlash+dmg/25); sfx('hit',cmd.x,cmd.z); if(cmd.hp<=0) cmdDown(); return; }
   if(t===player){ if(!player.alive) return; if(siegeOn()) dmg*=0.6; player.hp-=dmg; player.lastHit=0; hurtFlash=Math.min(1,hurtFlash+dmg/35); sfx('hit',player.x,player.z); if(player.hp<=0) killPlayer(); return; }
   if(!t.alive) return;
+  if(t.isUnit&&t.lifted) return;
   if(t.isUnit&&t.inB&&t.inB.alive){ hurtTarget(t.inB,dmg*0.5); return; }
   if(t.isUnit){ if(t.def.guard) dmg*=t.def.guard; if(t.fortT>0) dmg*=0.1; t.hp-=dmg; t.hit=0.1; t.lastHit=0; sfx('hit',t.x,t.z); if(t.hp<=0) killUnit(t); return; }
   if(t.spec==='hard') dmg*=0.75;
@@ -2986,7 +3012,7 @@ function unitsInBox(b){
 function updateUnits(dt){
   for(const u of units){
     if(!u.alive) continue;
-    if(u===S.ctrlObj) continue;
+    if(u===S.ctrlObj||u.lifted) continue;
     if(u.inB&&!u.inB.alive){ exitBunker(u); u.hp=Math.max(1,u.hp*0.6); }
     if(u.enterB){ const b=u.enterB; if(!b.alive) u.enterB=null; else if(Math.hypot(u.x-b.x,u.z-b.z)<b.def.radius+3){ u.enterB=null; u.inB=b; u.g.visible=false; u.ring.visible=false; boom(b.x,H(b.x,b.z)+2,b.z,1.6,COL.ally,0.25); sfx('build',b.x,b.z); } }
     const d=u.def, ground=(u.type==='tank'||u.type==='pyro'||u.type==='mortarcrew'||u.type==='demo'||u.type==='spear')?1:0;
@@ -3104,7 +3130,7 @@ function refreshUnitPanel(force){
   const ups=selUnits.filter(u=>u.rank<3), upCost=ups.reduce((a,u)=>a+uUpCost(u),0), ranks=selUnits.map(u=>u.rank).join('');
   const hold=selUnits.every(u=>u.hold), patrol=selUnits.every(u=>u.patrol), wps=selUnits.reduce((a,u)=>a+(u.wp?u.wp.length:0),0), kills=selUnits.reduce((a,u)=>a+(u.kills||0),0);
   const spReady=selUnits.filter(u=>!(u.spCd>0)).length, spMin=Math.ceil(Math.min(...selUnits.map(u=>u.spCd>0?u.spCd:0))), spKinds=[...new Set(selUnits.map(u=>specOf(u.type)))];
-  const key=[selUnits.map(u=>u.mode).join(''),spReady,spMin,hold,patrol,wps,kills,selUnits.length,Object.entries(counts).join(),Math.ceil(hp/mhp*50),follow,refund,isTouch,ranks,S.supply>=Math.min(...ups.map(uUpCost).concat([1e9]))].join('|');
+  const key=[(S.cd&&S.cd.lift>0?Math.ceil(S.cd.lift):0)+'|'+(S.aiming&&S.aimK==='lift'),selUnits.map(u=>u.mode).join(''),spReady,spMin,hold,patrol,wps,kills,selUnits.length,Object.entries(counts).join(),Math.ceil(hp/mhp*50),follow,refund,isTouch,ranks,S.supply>=Math.min(...ups.map(uUpCost).concat([1e9]))].join('|');
   if(!force&&key===unitCache) return; unitCache=key;
   $('unitTitle').textContent=selUnits.length===1?selUnits[0].def.name:selUnits.length+' units';
   const lines=[];
@@ -3120,12 +3146,14 @@ function refreshUnitPanel(force){
   const sb=$('specBtn'), sn=spKinds.length===1?SPECIALS[spKinds[0]].name:'Specials';
   sb.textContent=spReady?sn+(selUnits.length>1?' \u00b7 '+spReady+' ready':' \u00b7 ready'):sn+' \u00b7 '+spMin+' s'; sb.disabled=!spReady; sb.title=spKinds.map(k=>SPECIALS[k].name+': '+SPECIALS[k].desc).join('\n')+(isTouch?'':'\nKey: `');
   const hunt=selUnits.every(u=>u.mode==='hunt'); const hb2=$('huntBtn'); hb2.classList.toggle('on',hunt); hb2.textContent=hunt?'Stop hunting':'Hunt';
+  { const lb=$('liftBtn'), lc=S.cd&&S.cd.lift>0?Math.ceil(S.cd.lift):0; lb.textContent=lc?'Airlift · '+lc+' s':(S.aiming&&S.aimK==='lift'?'Pick landing…':'Airlift'); lb.disabled=lc>0||selUnits.every(u=>u.def.fly); lb.classList.toggle('on',S.aiming&&S.aimK==='lift'); }
   const pb=$('patrolBtn'); pb.classList.toggle('on',patrol); pb.textContent=patrol?'Stop patrol':'Patrol';
   const hb=$('holdBtn'); hb.classList.toggle('on',hold); hb.textContent=hold?'Free to chase':'Hold ground';
   $('dismissBtn').textContent='Dismiss · +'+refund;
   const ub=$('uUpBtn'); ub.textContent=ups.length?'Upgrade'+(ups.length>1?' '+ups.length:'')+' · '+upCost:'Max rank'; ub.disabled=!ups.length||S.supply<Math.min(...ups.map(uUpCost));
 }
 $('followBtn').addEventListener('click',e=>{e.currentTarget.blur(); toggleFollow();});
+$('liftBtn').addEventListener('click',e=>{ e.currentTarget.blur(); useAbility('lift'); });
 function togglePatrol(){ if(!selUnits.length) return; const all=selUnits.every(u=>u.patrol); let none=0; selUnits.forEach(u=>{ if(!all&&!(u.wp&&u.wp.length)) none++; u.patrol=!all&&!!(u.wp&&u.wp.length); }); if(none&&!all){ sfx('deny'); const u=selUnits[0]; floatText(u.x,H(u.x,u.z)+u.def.barY+1.5,u.z,'Shift + right-click to add waypoints first',COL.signal); } refreshUnitPanel(true); }
 $('patrolBtn').addEventListener('click',e=>{e.currentTarget.blur(); togglePatrol();});
 function toggleHold(){ if(!selUnits.length) return; const all=selUnits.every(u=>u.hold); selUnits.forEach(u=>{ u.hold=!all; if(u.hold) u.chase=null; }); refreshUnitPanel(true); }
@@ -3156,6 +3184,7 @@ const ABIL={
   pulse:{name:'Repair pulse',cd:40,radius:26},
   emp:{name:'EMP burst',cd:50,radius:24},
   drop:{name:'Paradrop',cd:90,radius:6},
+  lift:{name:'Airlift',cd:75,radius:7},
 };
 const aimRing=makeRing(COL.signal,0.85); aimRing.visible=false;
 function useAbility(k,x,z){
@@ -3164,6 +3193,22 @@ function useAbility(k,x,z){
   if(hasMod('noabil')){ sfx('deny'); floatText(player.x,H(player.x,player.z)+4,player.z,'No air support: modifier is on',COL.hostile); S.aiming=false; return; }
   if(!player.alive){ sfx('deny'); floatText(hq.x,H(hq.x,hq.z)+14,hq.z,'Abilities need the rover',COL.hostile); return; }
   if(S.cd[k]>0){ sfx('deny'); return; }
+  if(k==='lift'){
+    if(x===undefined){
+      const sq=selUnits.filter(u=>u.alive&&!u.def.fly&&!u.lifted&&u!==S.ctrlObj).slice(0,6);
+      if(!sq.length){ sfx('deny'); banner('Select squads first','Pick up to six ground squads or vehicles, then call the airlift.',''); return; }
+      const on=!(S.aiming&&S.aimK==='lift'); S.aiming=on; S.aimK='lift'; S.liftSet=sq;
+      if(on){ setBuild(null); banner('Airlift ready',(isTouch?'Tap':'Click')+' the ground or the sector map where '+sq.length+' unit'+(sq.length>1?'s':'')+' should land.',''); }
+      refreshUnitPanel(true); return; }
+    const sq=(S.liftSet||[]).filter(u=>u.alive&&!u.lifted); S.aiming=false; S.aimK='strike';
+    if(!sq.length){ sfx('deny'); return; }
+    S.cd.lift=ABIL.lift.cd*(pk('air')?0.65:1)*(1-0.06*au('support'))*Math.pow(0.85,bn('reserve'));
+    let cx=0,cz=0; for(const u of sq){ cx+=u.x; cz+=u.z; if(u.inB) exitBunker(u); u.enterB=null; u.lifted=true; u.g.visible=false; u.wp=[]; u.patrol=false; u.chase=null; } cx/=sq.length; cz/=sq.length;
+    const heli=modelHeli(); heli.position.set(cx,H(cx,cz)+2,cz); scene.add(heli);
+    S.lifts.push({units:sq,x,z,hx:cx,hz:cz,hy:H(cx,cz)+2,phase:'up',heli});
+    smoke(cx,H(cx,cz)+1,cz,false); sfx('order'); pulse(x,z,ABIL.lift.radius,COL.ally); floatText(x,H(x,z)+5,z,'Airlift inbound',COL.ally);
+    setUnitSel([]); return;
+  }
   if(k==='drop'){
     if(x===undefined){ const on=!(S.aiming&&S.aimK==='drop'); S.aiming=on; S.aimK='drop'; if(on){ setBuild(null); banner('Paradrop ready',isTouch?'Tap the ground or the sector map to drop three Rifle Squads.':'Click the ground or the sector map to drop three Rifle Squads. Right-click or Esc to cancel.',''); } return; }
     S.aiming=false; S.aimK='strike'; S.cd.drop=ABIL.drop.cd*(pk('air')?0.65:1)*(1-0.06*au('support'))*Math.pow(0.85,bn('reserve'));
@@ -3323,7 +3368,7 @@ window.addEventListener('keydown',e=>{
   else if(k==='KeyV') useAbility('emp');
   else if(k==='Escape'){ if(S.aiming) S.aiming=false; else if(S.build) setBuild(null); else if(selUnits.length) setUnitSel([]); else if(S.sel) select(null); else togglePause(); }
   else if(k==='Tab'){ e.preventDefault(); setUnitSel(units.slice()); }
-  else if(k==='KeyG') toggleFollow();
+  else if(k==='KeyG'){ if(e.shiftKey) useAbility('lift'); else toggleFollow(); }
   else if(k==='Backslash') toggleHold();
   else if(k==='Backquote'){ if(selUnits.length) useSpecial(selUnits); }
   else if(k==='KeyF') toggleSpeed();
@@ -4144,6 +4189,7 @@ const GUIDE=[
     <ul><li>Keep the rover moving between sites. Its presence repairs, and it can build reinforcements on the spot.</li>
       <li>Watch for red "under attack" banners and flashing markers.</li>
       <li>Send a squad with ${kb('G')} to follow the rover as a rapid-response team.</li>
+      <li>Select up to six ground squads or vehicles and press ${kb('Shift')}+${kb('G')} (or <b>Airlift</b> in the squad panel), then click where they should land. A helicopter carries them there, safe from fire on the way. It recharges in 75 s and is radioed from the rover.</li>
       <li>Press ${kb('O')} to put the rover in <b>siege mode</b> at a weak point. It takes 1.5 s to dig in, then reaches 50% further, hits twice as hard and takes 40% less damage, but can't move until you pack up with ${kb('O')} again.</li>
       <li>Use ${kb('F')} for 2× speed during quiet stretches, and pause with ${kb('P')} whenever you need to think.</li></ul>`},
 ];
@@ -4529,12 +4575,12 @@ function chooseTarget(e){
   const d=e.def;
   if(d.sniper){
     let sb=null,sd=d.aggro; const cons=(o,r)=>{ const dd=Math.hypot(o.x-e.x,o.z-e.z)-r; if(dd<sd){sd=dd;sb=o;} };
-    for(const u of units){ if(!u.alive) continue; if(u.def.stealth&&!(u.seenT>0)) continue; cons(u,u.radius); }
+    for(const u of units){ if(!u.alive||u.lifted) continue; if(u.def.stealth&&!(u.seenT>0)) continue; cons(u,u.radius); }
     if(player.alive) cons(player,player.radius); if(cmd.alive&&S.ctrl==='foot') cons(cmd,cmd.radius);
     if(sb) return sb;
   }
   if(d.hunter){
-    let hb=null,hd=d.aggro; for(const u of units){ if(!u.alive||u.def.fly) continue; const dd=Math.hypot(u.x-e.x,u.z-e.z)-u.radius; if(u.def.stealth&&!(u.seenT>0)&&dd>3) continue; if(dd<hd){hd=dd;hb=u;} }
+    let hb=null,hd=d.aggro; for(const u of units){ if(!u.alive||u.def.fly||u.lifted) continue; const dd=Math.hypot(u.x-e.x,u.z-e.z)-u.radius; if(u.def.stealth&&!(u.seenT>0)&&dd>3) continue; if(dd<hd){hd=dd;hb=u;} }
     if(hb) return hb;
   }
   if(d.sapper||d.burrow&&e.burrowed){
@@ -4544,7 +4590,7 @@ function chooseTarget(e){
     if(best) return best;
   } else {
     // nearest thing of ours inside aggro range: rover, troops, towers or walls
-    let tb=null,td=1e9; for(const u of units){ if(!u.def.taunt||!u.alive) continue; const dd=Math.hypot(u.x-e.x,u.z-e.z); if(dd<u.def.taunt&&dd<td){td=dd;tb=u;} }
+    let tb=null,td=1e9; for(const u of units){ if(!u.def.taunt||!u.alive||u.lifted) continue; const dd=Math.hypot(u.x-e.x,u.z-e.z); if(dd<u.def.taunt&&dd<td){td=dd;tb=u;} }
     for(const st of structures){ if(!st.def.taunt||!st.alive) continue; const dd=Math.hypot(st.x-e.x,st.z-e.z); if(dd<st.def.taunt&&dd<td){td=dd;tb=st;} }
     if(tb) return tb;
     let best=null,bd=d.aggro;
@@ -4704,7 +4750,7 @@ function updateDerricks(dt){
     let us=0, them=0; const R=8;
     if(player.alive&&Math.hypot(player.x-d.x,player.z-d.z)<R) us++;
     if(footOn&&Math.hypot(cmd.x-d.x,cmd.z-d.z)<R) us++;
-    for(const u of units){ if(u.alive&&!u.def.fly&&!u.inB&&Math.hypot(u.x-d.x,u.z-d.z)<R) us++; }
+    for(const u of units){ if(u.alive&&!u.def.fly&&!u.inB&&!u.lifted&&Math.hypot(u.x-d.x,u.z-d.z)<R) us++; }
     for(const e of enemies){ if(!e.dead&&!e.def.fly&&!e.burrowed&&Math.hypot(e.x-d.x,e.z-d.z)<R) them++; }
     const was=d.owner;
     if(us&&!them){ d.v=Math.min(1,d.v+dt/5); }
@@ -4773,7 +4819,7 @@ function updateMines(dt){
     if(m.arm>0) continue;
     let boomIt=false;
     if(player.alive&&Math.hypot(player.x-m.x,player.z-m.z)<player.radius+1.1) boomIt=true;
-    if(!boomIt) for(const u of units){ if(!u.alive||u.def.fly||u.inB||u.type==='engineer') continue; if(Math.hypot(u.x-m.x,u.z-m.z)<u.radius+1.1){ boomIt=true; break; } }
+    if(!boomIt) for(const u of units){ if(!u.alive||u.def.fly||u.inB||u.lifted||u.type==='engineer') continue; if(Math.hypot(u.x-m.x,u.z-m.z)<u.radius+1.1){ boomIt=true; break; } }
     if(boomIt) mineBlast(m);
   }
 }
@@ -4919,7 +4965,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*1.0*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateStorm(dt); tickCharge(dt); updateAllyDrones(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateStorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
