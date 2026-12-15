@@ -739,6 +739,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Oil derricks</b> (from Level 2): neutral wells out on the map. Park the rover, a squad or the commander in the ring for 5 s with no raiders inside to capture one. Each pays 1.2 supply a second, and raiders will come to take it back.</li>
           <li><b>Tower specialisations</b>: a level 3 combat tower can specialise once: Rapid fire (40% faster), Long barrel (20% further) or Hardened (60% more hull, 25% less damage). A coloured ring shows the choice.</li>
           <li><b>Minelayers</b> (from Level 6): enemy tractors bury hidden mines around your outposts. Get within 10 m, or use Radar or a Scout Drone, to see them. Step on one on foot to defuse it, bring a Field Engineer, or clear them with EMP.</li>
           <li><b>Rover siege mode</b> (O): the rover digs in on four legs. It can't move, but its guns reach 50% further and hit twice as hard, it takes 40% less damage, and its build ring grows by 8 m.</li>
@@ -2150,7 +2151,7 @@ function clearWorld(){
   if(S.ruins) clearRuins();
   structures.forEach(s=>{ scene.remove(s.g); if(s.dome) scene.remove(s.dome); }); enemies.forEach(e=>scene.remove(e.g)); projectiles.forEach(p=>scene.remove(p.m)); crates.forEach(c=>scene.remove(c.g));
   fx.forEach(f=>{scene.remove(f.m);f.m.material.dispose();});
-  clearMines(); structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
+  clearMines(); clearDerricks(); structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
   if(rover){ scene.remove(rover.g); rover=null; }
   clearFoeBase(); clearUnits(); pendingSpawns=[];
 }
@@ -2254,7 +2255,7 @@ function saveGame(){
   if(S.daily) return;
   if(S.rush) return;
   if(S.vs||S.training) return;
-  const sv={v:1,lvl:S.lvl,endless:!!S.endless,diff:OPT.diff,perk:S.perk||null,boons:S.boons||{},mods:(S.mods||[]).slice(),wave:S.wave,supply:Math.floor(S.supply),lost:S.lost,kills:S.kills,built:S.built,time:Math.floor(S.time),
+  const sv={v:1,lvl:S.lvl,endless:!!S.endless,diff:OPT.diff,perk:S.perk||null,boons:S.boons||{},dk:derricks.map(d=>({x:+d.x.toFixed(1),z:+d.z.toFixed(1),n:d.name,o:d.owner,v:+d.v.toFixed(2)})),mods:(S.mods||[]).slice(),wave:S.wave,supply:Math.floor(S.supply),lost:S.lost,kills:S.kills,built:S.built,time:Math.floor(S.time),
     rebuildAt:S.rebuildAt||0,rebuilds:S.rebuilds||0,
     sites:sites.map(st=>({alive:st.alive,hp:Math.round(st.hp)})),
     structs:structures.filter(st=>!st.isSite).map(st=>({tm:st.tmode||null,t:st.type,x:+st.x.toFixed(1),z:+st.z.toFixed(1),r:+(st.rot||0).toFixed(3),l:st.level,hp:Math.round(st.hp),sp:st.spent,sc:st.spec||null})),
@@ -2268,7 +2269,7 @@ function renderContinue(){
 }
 function continueGame(){
   const sv=loadSave(); if(!sv) return;
-  restorePerk=PERKS.some(q=>q[0]===sv.perk)?sv.perk:null; restoreBoons=sv.boons&&typeof sv.boons==='object'?sv.boons:null;
+  restorePerk=PERKS.some(q=>q[0]===sv.perk)?sv.perk:null; restoreBoons=sv.boons&&typeof sv.boons==='object'?sv.boons:null; restoreDerricks=Array.isArray(sv.dk)?sv.dk:null;
   if(DIFFS[sv.diff]){ OPT.diff=sv.diff; }
   OPT.mods=Array.isArray(sv.mods)?sv.mods.filter(m=>MODS.some(x=>x[0]===m)):[]; saveOpt(); renderOpts();
   restoring=true; startLevel(sv.lvl,sv.endless); restoring=false;
@@ -2311,6 +2312,7 @@ function startLevel(i,endless,vs,training){
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
   focus.set(player.x,0,player.z);
   for(let k=0;k<3;k++) spawnCrate(40,140);
+  placeDerricks();
   S.nextSpawns=pickSpawns();
   ['menu','over','pause','win','sandbox'].forEach(id=>$(id).hidden=true); $('hud').hidden=false;
   buildSiteList(); setBuild(null); select(null); refreshTray();
@@ -2413,6 +2415,7 @@ function startWave(early){
   if(!S.op&&!S.vs&&!S.training&&!S.sandbox&&!S.rush&&(S.lvl>=2||S.endless)&&S.wave>=3&&S.wave%4===3) setTimeout(()=>{ if(S.mode==='wave'&&!S.op) startOp(); },4500);
   banner('Wave '+S.wave+(L.endless?'':' of '+L.waves)+(S.event?' \u00b7 '+EVENTS[S.event][0]:''),evTxt+(bc?'Heavy contact. ':'')+lines.join(' \u00b7 '),'hostile');
   sfx('alarm');
+  if(!S.vs&&!S.training&&!S.sandbox&&!S.rush) sendDerrickRaid();
   // first sighting of a new hostile type gets a short briefing
   PROG.seen=PROG.seen||{};
   const fresh=[...new Set(list)].filter(t=>FOE_TIPS[t]&&!PROG.seen[t]);
@@ -3994,7 +3997,8 @@ const GUIDE=[
       <li><b>Amber beacons</b> are supply drops. Drive over them. Far ones are worth more.</li>
       <li>Every kill pays. Clearing a wave pays a bonus.</li>
       <li>Launching a wave early with ${kb('Space')} pays <b>2 per second</b> left on the clock.</li>
-      <li><b>Supply Pumps</b> earn on their own, but hostiles target them like any tower.</li></ul>
+      <li><b>Supply Pumps</b> earn on their own, but hostiles target them like any tower.</li>
+      <li><b>Oil derricks</b> (Level 2 on) sit out on the map. Hold the ring with the rover, a ground squad or the commander for 5 s, with no raiders inside, to capture one for 1.2 supply a second. Each wave sends a raiding party to sit on one you hold; if they stay unopposed it is lost.</li></ul>
     <h3>Repairs</h3>
     <ul><li>Anything near the rover slowly repairs itself: towers within 11 m, sites within 17 m.</li>
       <li><b>Field Engineers</b> repair structures, units and the rover around them.</li>
@@ -4558,6 +4562,81 @@ function sapperBlast(e){
   if(player.alive&&Math.hypot(player.x-e.x,player.z-e.z)<R+player.radius) hurtTarget(player,dmg*0.4);
   if(cmd.alive&&S.ctrl==='foot'&&Math.hypot(cmd.x-e.x,cmd.z-e.z)<R) hurtTarget(cmd,dmg*0.4);
 }
+// ---------------------------------------------------------------- oil derricks (capture points)
+let derricks=[], restoreDerricks=null;
+const DK_NAMES=['North Well','Copper Well','Red Well','Dry Well','Last Well'];
+const DK_INC=1.2;
+function derrickModel(){
+  const g=new THREE.Group(), mat=new THREE.MeshStandardMaterial({color:0x7a7068,roughness:0.8,metalness:0.35}), pad=new THREE.MeshStandardMaterial({color:0x8a8276,roughness:0.95}), jack=new THREE.MeshStandardMaterial({color:0xd09a2e,roughness:0.6,metalness:0.3});
+  const base=new THREE.Mesh(new THREE.BoxGeometry(7,0.4,5),pad); base.position.y=0.2; g.add(base);
+  // derrick tower: four tapered legs with cross braces
+  for(const [x,z] of [[-1,-1],[1,-1],[-1,1],[1,1]]){ const leg=new THREE.Mesh(new THREE.BoxGeometry(0.32,8.2,0.32),mat); leg.position.set(-1.6+x*0.75,4.2,z*0.75); leg.rotation.z=-x*0.08; leg.rotation.x=z*0.08; g.add(leg); }
+  for(const y of [2,4,6]){ const w=1.7-y*0.09; for(const z of [-1,1]){ const br=new THREE.Mesh(new THREE.BoxGeometry(w*1.9,0.14,0.14),mat); br.position.set(-1.6,y,z*w); g.add(br); } for(const x of [-1,1]){ const br=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.14,w*1.9),mat); br.position.set(-1.6+x*w,y,0); g.add(br); } }
+  const top=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.5,0.9),mat); top.position.set(-1.6,8.4,0); g.add(top);
+  // pump jack in bright yellow
+  const sam=new THREE.Mesh(new THREE.BoxGeometry(0.4,2.6,1.2),jack); sam.position.set(1.6,1.7,0); g.add(sam);
+  const pivot=new THREE.Group(); pivot.position.set(1.6,3.1,0); g.add(pivot);
+  const beam=new THREE.Mesh(new THREE.BoxGeometry(4.4,0.4,0.45),jack); pivot.add(beam);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(0.6,1.3,0.7),jack); head.position.set(2.2,-0.35,0); pivot.add(head);
+  const cw=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.9,0.9),mat); cw.position.set(-2.0,-0.3,0); pivot.add(cw);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(0.4,10,8),new THREE.MeshBasicMaterial({color:0x9aa4ab})); lamp.position.set(-1.6,9.0,0); g.add(lamp);
+  const ringMat=new THREE.MeshBasicMaterial({color:0x9aa4ab,transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false});
+  const ring=new THREE.Mesh(new THREE.RingGeometry(7.4,8,40),ringMat); ring.rotation.x=-Math.PI/2; ring.position.y=0.12; g.add(ring);
+  return {g,pivot,lamp,ring};
+}
+function dkColour(d){ return d.owner==='us'?0x5fd1c1:d.owner==='foe'?0xe3623f:0x9aa4ab; }
+function paintDerrick(d){ const c=dkColour(d); d.m.lamp.material.color.setHex(c); d.m.ring.material.color.setHex(c); }
+function addDerrick(x,z,name,owner,v){
+  const m=derrickModel(); m.g.position.set(x,H(x,z),z); m.g.rotation.y=Math.random()*TAU; scene.add(m.g);
+  const d={x,z,name,owner:owner||'none',v:v||0,m,msgT:0}; paintDerrick(d); derricks.push(d); return d;
+}
+function clearDerricks(){ for(const d of derricks) scene.remove(d.m.g); derricks=[]; }
+function placeDerricks(){
+  clearDerricks();
+  if(S.training||S.vs||S.rush||S.sandbox) return;
+  if(!(S.lvl>=1||S.endless)) return;
+  if(restoring&&restoreDerricks){ for(const r of restoreDerricks) addDerrick(r.x,r.z,r.n,r.o,r.v); return; }
+  const want=S.lvl>=6||S.endless?3:2;
+  for(let k=0;k<want;k++){
+    for(let tries=0;tries<60;tries++){
+      const a=Math.random()*TAU, r=rand(85,185), x=clamp(hq.x+Math.sin(a)*r,-MAP+20,MAP-20), z=clamp(hq.z-Math.cos(a)*r,-MAP+20,MAP-20);
+      if(sites.some(s=>Math.hypot(s.x-x,s.z-z)<45)) continue;
+      if(foeStructs.some(f=>Math.hypot(f.x-x,f.z-z)<60)) continue;
+      if(derricks.some(o=>Math.hypot(o.x-x,o.z-z)<70)) continue;
+      addDerrick(x,z,DK_NAMES[k]); break;
+    }
+  }
+}
+function derrickIncome(){ return derricks.filter(d=>d.owner==='us').length*DK_INC; }
+function updateDerricks(dt){
+  if(!derricks.length) return;
+  const footOn=S.ctrl==='foot'&&cmd.alive;
+  for(const d of derricks){
+    d.m.pivot.rotation.z=d.owner==='us'?Math.sin(S.time*2.2)*0.35:d.m.pivot.rotation.z*0.95;
+    let us=0, them=0; const R=8;
+    if(player.alive&&Math.hypot(player.x-d.x,player.z-d.z)<R) us++;
+    if(footOn&&Math.hypot(cmd.x-d.x,cmd.z-d.z)<R) us++;
+    for(const u of units){ if(u.alive&&!u.def.fly&&!u.inB&&Math.hypot(u.x-d.x,u.z-d.z)<R) us++; }
+    for(const e of enemies){ if(!e.dead&&!e.def.fly&&!e.burrowed&&Math.hypot(e.x-d.x,e.z-d.z)<R) them++; }
+    const was=d.owner;
+    if(us&&!them){ d.v=Math.min(1,d.v+dt/5); }
+    else if(them&&!us){ d.v=Math.max(-1,d.v-dt/6); }
+    if(d.v>=1&&d.owner!=='us'){ d.owner='us'; banner('Derrick captured',d.name+' now earns '+DK_INC+' supply a second. Raiders will try to take it back.','good'); sfx('pickup'); }
+    else if(d.owner==='us'&&d.v<=0){ d.owner='none'; banner('Derrick lost',d.name+' has been overrun. Drive back and hold the ring to retake it.','hostile'); sfx('alarm'); }
+    else if(d.v<=-1&&d.owner!=='foe'){ d.owner='foe'; }
+    else if(d.owner==='foe'&&d.v>=0){ d.owner='none'; }
+    if(was!==d.owner) paintDerrick(d);
+    if((us&&!them&&d.v<1)||(them&&!us&&d.owner==='us')){ d.msgT-=dt; if(d.msgT<=0){ d.msgT=1.2; floatText(d.x,H(d.x,d.z)+9,d.z,(us&&!them?'Capturing ':'Contested ')+Math.round(Math.max(0,d.v)*100)+'%',us&&!them?COL.ally:COL.hostile); } }
+    if(d.owner==='us'){ S.supply+=DK_INC*dt; }
+  }
+}
+// raiders sent to retake a derrick we hold
+function sendDerrickRaid(){
+  const ours=derricks.filter(d=>d.owner==='us'); if(!ours.length||S.wave<2) return;
+  const d=ours[Math.floor(Math.random()*ours.length)], a=Math.atan2(d.x-hq.x,-(d.z-hq.z)), n=2+Math.min(4,Math.floor(S.wave/3));
+  for(let i=0;i<n;i++){ const aa=a+rand(-0.1,0.1), r=SPAWN_R-10; makeFoe(i%3===2?'brute':'runner',clamp(Math.sin(aa)*r,-MAP,MAP),clamp(-Math.cos(aa)*r,-MAP,MAP),sites[0]); const e=enemies[enemies.length-1]; if(e) e.raid=d; }
+  setTimeout(()=>{ if(S.mode==='wave') floatText(d.x,H(d.x,d.z)+10,d.z,'Raiders heading for '+d.name,COL.hostile); },1500);
+}
 // ---------------------------------------------------------------- enemy mines
 let foeMines=[];
 function layMine(x,z){
@@ -4639,6 +4718,9 @@ function updateEnemies(dt){
     if(e.stunT>0){ e.stunT-=dt; e.walking=false; e.px=e.x; e.pz=e.z; continue; }
     if(d.carrier){ e.cT-=dt; if(e.cT<=0){ e.cT=d.carrier; for(let k=0;k<3;k++) pendingSpawns.push({t:'wasp',x:e.x+rand(-2,2),z:e.z+rand(-2,2),home:e.home}); sfx('thump',e.x,e.z); } }
     if(e.burrowed&&e.tgt&&e.tgt!==player){ const cc=cpoint(e.tgt,e.x,e.z); if(cc.d<9) surface(e); }
+    if(e.raid){ const dk=e.raid; if(dk.owner==='foe'||!derricks.includes(dk)) e.raid=null;
+      else { const rx=dk.x-e.x, rz=dk.z-e.z, rl=Math.hypot(rx,rz)||1, sl=e.slowT>0?e.slowMul:1; if(e.slowT>0) e.slowT-=dt; e.px=e.x; e.pz=e.z;
+        if(rl>3){ e.x+=rx/rl*d.speed*sl*dt; e.z+=rz/rl*d.speed*sl*dt; e.walking=true; } else e.walking=false; continue; } }
     e.retarget-=dt;
     if(e.retarget<=0||!e.tgt||(e.tgt!==player&&!e.tgt.alive)||(e.tgt===player&&!player.alive)){ e.retarget=0.4+Math.random()*0.4; e.tgt=chooseTarget(e); }
     const t=e.tgt; if(!t) continue;
@@ -4749,7 +4831,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*1.0*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
@@ -5220,6 +5302,7 @@ function drawSiteMarkers(){
   if(S.op&&(S.op.kind==='escort'||S.op.kind==='beacon')){ const o=S.op.kind==='escort'?S.op.u:S.op; if(o&&(o.alive!==false)) marks.push({x:o.x,z:o.z,y:S.op.kind==='escort'?5:8,name:S.op.kind==='escort'?'Supply truck':'Beacon',short:S.op.kind==='escort'?'Truck':'Beacon',hit:false,foe:false,op:true}); }
   else if(S.op){ const o=S.op.kind==='convoy'?S.op.e:S.op.kind==='nest'?S.op.f:S.op; if(o&&!o.dead) marks.push({x:o.x,z:o.z,y:S.op.kind==='pilot'?5:6,name:S.op.kind==='convoy'?'Convoy':S.op.kind==='nest'?'Gun nest':'Downed pilot',short:S.op.kind==='convoy'?'Convoy':S.op.kind==='nest'?'Nest':'Pilot',hit:false,foe:false,op:true}); }
   { let nlr=0; for(const e of enemies){ if(e.dead||!(e.lrT>0)||nlr>=4) continue; nlr++; marks.push({x:e.x,z:e.z,y:(e.def.barY||3)+2,name:'Long-range fire',short:(FOE_NAMES[e.type]||[e.type])[0],hit:true,foe:true}); } }
+  for(const d of derricks) marks.push({x:d.x,z:d.z,y:10,name:d.name+(d.owner==='us'?' · yours':d.owner==='foe'?' · enemy':' · neutral'),short:d.name,hit:false,foe:d.owner==='foe'});
   if(foeCore&&!foeCore.dead) marks.push({x:foeCore.x,z:foeCore.z,y:foeCore.def.barY+3,name:'Enemy HQ'+(shielded()?' · shielded':''),short:'Enemy HQ',hit:false,foe:true});
   for(const m of marks){
     const col=m.op?'#f0b23a':m.foe?'#ff8a6a':m.hit?'#e3623f':'#cfe9e4';
@@ -5288,6 +5371,7 @@ function drawMinimap(){
     c.beginPath(); if(s.isHQ){ c.rect(x-r,z-r,r*2,r*2); } else { c.moveTo(x,z-r); c.lineTo(x+r,z); c.lineTo(x,z+r); c.lineTo(x-r,z); c.closePath(); } c.fill();
     c.strokeStyle='#1b232c'; c.lineWidth=2; c.stroke();
   }
+  for(const d of derricks){ c.fillStyle=d.owner==='us'?'#5fd1c1':d.owner==='foe'?'#e3623f':'#9aa4ab'; c.save(); c.translate(X(d.x),Z(d.z)); c.rotate(Math.PI/4); c.fillRect(-3.5,-3.5,7,7); c.restore(); }
   c.fillStyle='#ffb040'; for(const m of foeMines){ if(!m.g.visible) continue; c.fillRect(X(m.x)-1.5,Z(m.z)-1.5,3,3); }
   for(const e of enemies){ if(e.cloaked) continue; const r=e.type==='tyrant'?10:e.type==='aegis'?4:e.type==='colossus'?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; if(e.lrT>0){ c.strokeStyle='#ff4a2a'; c.lineWidth=1.5; c.beginPath(); c.arc(X(e.x),Z(e.z),7+Math.sin(S.time*8)*1.5,0,TAU); c.stroke(); } c.fillStyle=e.type==='convoy'?'#f0b23a':e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
   for(const u of units){ const hit=u.lastHit<1.5&&Math.sin(S.time*14)>0; c.fillStyle=hit?'#e3623f':selUnits.includes(u)?'#ffffff':'#5fd1c1'; c.beginPath(); c.arc(X(u.x),Z(u.z),u.type==='tank'?4.5:3.5,0,TAU); c.fill(); if(u.lastHit<1.5){ c.strokeStyle='rgba(227,98,63,.7)'; c.lineWidth=1.2; c.beginPath(); c.arc(X(u.x),Z(u.z),6+((S.time*8)%4),0,TAU); c.stroke(); } }
@@ -5489,7 +5573,7 @@ function updateHud(){
   }
   const pF=player.alive?player.hp/player.maxHp:0; $('pBar').style.width=(pF*100).toFixed(1)+'%'; setText('pTxt',player.alive?Math.ceil(pF*100)+'%':'Down');
   setText('supply',String(Math.floor(S.supply)));
-  setText('income','+'+(1.0+pumpIncome).toFixed(1)+'/s');
+  setText('income','+'+(1.0+pumpIncome+derrickIncome()).toFixed(1)+'/s');
   setText('unitCount','Units '+armyCount()+'/'+unitCap());
   const lb=$('launchBtn');
   $('foeTxt').parentElement.parentElement.hidden=!!(S.vs||S.training||(S.sandbox&&!foeCore));
