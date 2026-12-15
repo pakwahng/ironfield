@@ -739,6 +739,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Two new battlefield events</b>: <b>Thunderstorm</b> (lightning strikes the field, warned by a white ring, and supercharges nearby Tesla Coils) and <b>Bounty</b> (every kill pays half as much supply again).</li>
           <li><b>Oil derricks</b> (from Level 2): neutral wells out on the map. Park the rover, a squad or the commander in the ring for 5 s with no raiders inside to capture one. Each pays 1.2 supply a second, and raiders will come to take it back.</li>
           <li><b>Tower specialisations</b>: a level 3 combat tower can specialise once: Rapid fire (40% faster), Long barrel (20% further) or Hardened (60% more hull, 25% less damage). A coloured ring shows the choice.</li>
           <li><b>Minelayers</b> (from Level 6): enemy tractors bury hidden mines around your outposts. Get within 10 m, or use Radar or a Scout Drone, to see them. Step on one on foot to defuse it, bring a Field Engineer, or clear them with EMP.</li>
@@ -1392,14 +1393,17 @@ const EVENTS={
   frenzy:['Frenzy','Hostiles move a quarter faster this wave.'],
   surge:['Power surge','Every ability is ready now and recharges twice as fast this wave.'],
   ambush:['Ambush','A raiding party is coming at an outpost from an unexpected side.'],
+  storm:['Thunderstorm','Lightning strikes the field. A white ring warns where it will hit. It hurts anything underneath, and a Tesla Coil struck nearby is supercharged for 20 s.'],
+  bounty:['Bounty','Every hostile destroyed this wave pays half as much supply again.'],
 };
 const evRange=()=>S.event==='dust'?0.8:1;
 function rollEvent(){
   S.event=null;
   if(S.vs||S.training||S.rush||!(S.lvl>=2||S.endless)||S.wave<2||S.lastEvent===S.wave-1||Math.random()>0.33) return '';
-  const k=Object.keys(EVENTS)[Math.floor(Math.random()*6)]; S.event=k; S.lastEvent=S.wave;
+  const k=Object.keys(EVENTS)[Math.floor(Math.random()*Object.keys(EVENTS).length)]; S.event=k; S.lastEvent=S.wave;
   const live=sites.filter(st=>st.alive);
   if(k==='dust') setWeather('ash');
+  if(k==='storm'){ setWeather('rain'); S.bolts=[]; S.boltT=3; }
   if(k==='drop') for(const st of live.slice(0,4)) spawnCrate(0,0,clamp(st.x+rand(-14,14),-MAP+10,MAP-10),clamp(st.z+rand(-14,14),-MAP+10,MAP-10),50+S.wave*4);
   if(k==='reinf') for(let i=0;i<2;i++){ const u=addUnit('trooper',hq.x+rand(-6,6),hq.z+10+i*3); u.spent=0; }
   if(k==='surge') for(const a in S.cd) S.cd[a]=0;
@@ -1407,7 +1411,7 @@ function rollEvent(){
     for(let i=0;i<8;i++) S.queue.unshift({t:i%4===3?'brute':'runner',sp:{a,to:idx}}); }
   showEventTag(); return EVENTS[k][0]+': '+EVENTS[k][1]+' ';
 }
-function endEvent(){ if(S.event==='dust') setWeather(curWeather); S.event=null; showEventTag(); }
+function endEvent(){ if(S.event==='dust'||S.event==='storm') setWeather(curWeather); S.bolts=[]; S.event=null; showEventTag(); }
 function showEventTag(){ const t=$('eventTag'); if(!t) return; t.hidden=!S.event; if(S.event) t.innerHTML='Event &middot; <b>'+EVENTS[S.event][0]+'</b>'; }
 // Daily op: one level a day, chosen from the levels this player has unlocked, with two modifiers and a set perk.
 let dailyRun=null;
@@ -2504,7 +2508,7 @@ const lvlMul=(s,k)=>1+k*(s.level-1);
 const sRange=s=>s.def.range*lvlMul(s,0.12)*(s.spec==='long'?1.2:1)*(pk('marks')&&!s.isSite?1.12:1)*(!s.isSite?1+0.06*bn('intel'):1)*(s.boostT>0&&s.type!=='radar'?1.1:1)*evRange();
 const VET_AT=[10,30,75];
 const vetRank=s=>(s&&!s.isUnit&&!s.isSite&&s.kills)?VET_AT.filter(k=>s.kills>=k).length:0;
-const sDmg=s=>s.def.dmg*lvlMul(s,0.45)*(1+0.1*vetRank(s))*(1+0.04*au('gun'))*(1+0.08*bn('ammo'));
+const sDmg=s=>s.def.dmg*lvlMul(s,0.45)*(s.chargeT>0?1.6:1)*(1+0.1*vetRank(s))*(1+0.04*au('gun'))*(1+0.08*bn('ammo'));
 function vetPromote(s){ const r=vetRank(s); if(r<=(s.vetShown||0)) return; s.vetShown=r;
   const y=H(s.x,s.z); floatText(s.x,y+(s.def.barY||4)+1.2,s.z,'Veteran '+'★'.repeat(r),'#ffd36a'); sfx('build',s.x,s.z); boom(s.x,y+2,s.z,3,0xffd36a,0.35);
   if(!s.vetG){ s.vetG=new THREE.Group(); s.g.add(s.vetG); }
@@ -2545,7 +2549,7 @@ function hurtEnemy(e,dmg,pierce,small){
   if(e.def.shieldFront&&curSrc){ const sp=curSrc===player&&S.ctrl==='foot'?cmd:curSrc; if(sp&&sp.x!==undefined){ let a=yawTo(sp.x-e.x,sp.z-e.z)-(e.yaw||0); a=((a+Math.PI)%TAU+TAU)%TAU-Math.PI; if(Math.abs(a)<1.15){ dmg*=0.2; if(!(e.blkT>S.time)){ e.blkT=S.time+0.6; floatText(e.x,H(e.x,e.z)+3.6,e.z,'Blocked',0x6fc4ff); } } } }
   if(e.shieldOn){ e.flash=0.05; if(!(e.msgT>0)){ e.msgT=1.2; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Shielded: destroy the Aegis drones',COL.hostile); } return; } if(e.burrowed) surface(e); if(small&&e.def.armour) dmg*=e.def.armour; if(e.def.cloak) e.revealT=2.5; if(!pierce&&e.warded>0) dmg*=0.5; e.hp-=dmg; e.flash=0.08; if(e.type==='tyrant'&&e.hp>0) tyrantPhase(e);
   if(e.hp<=0){
-    e.dead=true; S.kills++; S.supply+=e.def.reward; gainXP(e.def.big?60:e.elite?4:1);
+    e.dead=true; S.kills++; S.supply+=e.def.reward*(S.event==='bounty'?1.5:1); gainXP(e.def.big?60:e.elite?4:1);
     if(S.ctrl&&S.ctrl!=='rover'&&(curSrc===player||(curSrc&&curSrc===S.ctrlObj))) noteStreak();
     if(e.type==='convoy'&&S.op&&S.op.kind==='convoy') opEnd(true);
     if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
@@ -3465,6 +3469,7 @@ function refreshSel(force){
   if(s.type==='repair') lines.push('Repairs <b>'+Math.round(d.heal*lvlMul(s,0.4))+'</b> hull a second to everything within '+Math.round(sRange(s))+' m');
   if(s.type==='radar') lines.push('Reveals hidden hostiles within '+Math.round(sRange(s))+' m &middot; boosts towers within '+Math.round(d.boost*lvlMul(s,0.15))+' m');
   if(s.boostT>0&&s.type!=='radar') lines.push('<b>Radar boost</b>: 10% more range');
+  if(s.chargeT>0) lines.push('<b>Supercharged</b> by lightning: 60% more damage for '+Math.ceil(s.chargeT)+' s');
   if(s.type==='pump') lines.push('Earns <b>'+Math.round(d.income*lvlMul(s,0.6))+'</b> supply every 3 s');
   if(s.type==='wall') lines.push('Soaks damage and blocks movement');
   if(s.type==='bunker'){ const inn=units.filter(u=>u.alive&&u.inB===s); lines.push('Garrison <b>'+inn.length+' / '+s.def.garrison+'</b>'+(inn.length?': '+inn.map(u=>u.def.name).join(', '):'. Select infantry and right-click here.')); }
@@ -4306,6 +4311,7 @@ function updatePlayer(dt){
 
 // ---------------------------------------------------------------- update: structures
 let pumpIncome=0;
+function tickCharge(dt){ for(const st of structures) if(st.chargeT>0){ st.chargeT-=dt; if(st.head&&Math.random()<dt*6) boom(st.x+rand(-1,1),H(st.x,st.z)+5+rand(0,1.5),st.z+rand(-1,1),0.6,0x9fd8ff,0.15); } }
 // Targeting modes: near (closest to the tower), strong (most health), first (closest to the site it is heading for), air (flyers first).
 const TM_TYPES=['sentry','mortar','tesla','rail','silo','longtom'];
 function towerTarget(s,range,minRange,ground){
@@ -4561,6 +4567,34 @@ function sapperBlast(e){
   for(const u of units.slice()){ if(u.alive&&Math.hypot(u.x-e.x,u.z-e.z)<R+u.radius) hurtTarget(u,dmg*0.4); }
   if(player.alive&&Math.hypot(player.x-e.x,player.z-e.z)<R+player.radius) hurtTarget(player,dmg*0.4);
   if(cmd.alive&&S.ctrl==='foot'&&Math.hypot(cmd.x-e.x,cmd.z-e.z)<R) hurtTarget(cmd,dmg*0.4);
+}
+// ---------------------------------------------------------------- thunderstorm
+function updateStorm(dt){
+  if(S.event!=='storm'||S.mode!=='wave'){ return; }
+  S.bolts=S.bolts||[];
+  S.boltT-=dt;
+  if(S.boltT<=0){ S.boltT=rand(2.2,4.5);
+    let x,z; const foes=enemies.filter(e=>!e.dead&&!e.def.fly&&!e.burrowed), mine=structures.filter(st=>st.alive&&!st.isHQ);
+    const r=Math.random();
+    if(r<0.6&&foes.length){ const e=foes[Math.floor(Math.random()*foes.length)]; x=e.x+rand(-3,3); z=e.z+rand(-3,3); }
+    else if(r<0.85&&mine.length){ const st=mine[Math.floor(Math.random()*mine.length)]; x=st.x+rand(-6,6); z=st.z+rand(-6,6); }
+    else { const a=Math.random()*TAU, rr=rand(20,140); x=hq.x+Math.sin(a)*rr; z=hq.z-Math.cos(a)*rr; }
+    x=clamp(x,-MAP,MAP); z=clamp(z,-MAP,MAP);
+    S.bolts.push({x,z,t:1.4}); pulse(x,z,4.5,0xe8f4ff);
+  }
+  for(const b of S.bolts.slice()){ b.t-=dt; if(b.t>0) continue; S.bolts.splice(S.bolts.indexOf(b),1); lightning(b.x,b.z); }
+}
+function lightning(x,z){
+  const y=H(x,z);
+  for(let k=0;k<3;k++) tracer(x+rand(-1.5,1.5),y+90,z+rand(-1.5,1.5),x,y+0.5,z,0xeaf6ff);
+  boom(x,y+1,z,4.5,0xcfe8ff,0.35); sfx('zap',x,z); sfx('boom',x,z);
+  const R=4.5, sc=foeDmgScale();
+  for(const e of enemies.slice()){ if(e.dead||e.def.fly) continue; if(Math.hypot(e.x-x,e.z-z)<R+e.def.r) hurtEnemy(e,160*sc,true); }
+  for(const st of structures.slice()){ if(!st.alive) continue; if(cpoint(st,x,z).d<R) hurtTarget(st,55); }
+  for(const u of units.slice()){ if(u.alive&&!u.def.fly&&!u.inB&&Math.hypot(u.x-x,u.z-z)<R+u.radius) hurtTarget(u,55); }
+  if(player.alive&&Math.hypot(player.x-x,player.z-z)<R+player.radius) hurtTarget(player,40);
+  if(S.ctrl==='foot'&&cmd.alive&&Math.hypot(cmd.x-x,cmd.z-z)<R) hurtTarget(cmd,30);
+  for(const st of structures){ if(st.alive&&st.type==='tesla'&&Math.hypot(st.x-x,st.z-z)<14){ st.chargeT=20; floatText(st.x,H(st.x,st.z)+7,st.z,'Supercharged!',0x9fd8ff); } }
 }
 // ---------------------------------------------------------------- oil derricks (capture points)
 let derricks=[], restoreDerricks=null;
@@ -4831,7 +4865,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*1.0*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateStorm(dt); tickCharge(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
