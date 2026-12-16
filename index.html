@@ -715,7 +715,7 @@ button.go:disabled{opacity:.45;cursor:default}
     <div class="sheet">
       <div class="eyebrow">Away from the campaign</div>
       <h1>Challenge <span>missions</span></h1>
-      <p>Three missions on campaign maps with their own rules. No perks, side ops or events, just the rule and the waves. Difficulty and modifiers still apply.</p>
+      <p>Special missions on campaign maps with their own rules. No perks, side ops or events, just the rule and the waves. Difficulty and modifiers still apply.</p>
       <div class="levels" id="chalList"></div>
       <div class="btnRow"><button class="go alt" id="chalBack" type="button">Back</button></div>
     </div>
@@ -757,7 +757,7 @@ button.go:disabled{opacity:.45;cursor:default}
           <li><b>Tidier build tray</b>: structures are now split into <b>Defence</b> (guns, mines and barricades) and <b>Support</b> (pumps, shields, repair, radar, decoys, bunkers and barracks) tabs.</li>
           <li><b>Shock Fence</b> (Shift+0, from Level 3): an electric barricade that blocks raiders and shocks and slows any ground hostile touching it. Press R to rotate it.</li>
           <li><b>Sandworm</b> (new battlefield event): a giant worm bursts out under the busiest spot on the field, warned by a brown ring, and hits everything there, raiders included.</li>
-          <li><b>Challenges</b> (title screen, from Level 5): three special missions with their own rules: <b>Boots on the ground</b> (infantry only), <b>Fortress</b> (towers only) and <b>Lone wolf</b> (no building at all).</li>
+          <li><b>Challenges</b> (title screen, from Level 5): five special missions with their own rules: <b>Boots on the ground</b> (infantry only), <b>Fortress</b> (towers only), <b>Air raid</b> (every attacker flies), <b>Shoestring</b> (lean supply against a swarm) and <b>Lone wolf</b> (no building at all).</li>
           <li><b>Rival commanders</b> (Level 6 on): halfway through each level a named enemy commander arrives in a red rover. It raids your outposts and drives home to repair when badly hurt. Destroy it for 400 supply.</li>
           <li><b>Heralds</b> (from Level 4): banner carriers that make every hostile within 15 m hit 30% harder and move 15% faster. Rallied raiders glow red underfoot. Take the Herald out first.</li>
           <li><b>Hero squads</b>: a squad or vehicle that reaches 20 kills becomes a hero with its own nickname, a gold star, 40% more damage and hull, and slow self-healing. Up to five at once.</li>
@@ -2288,10 +2288,12 @@ let rushPending=false;
 const CHALLENGES=[
   {id:'boots',name:'Boots on the ground',map:3,waves:8,blurb:'Infantry only. No towers apart from barricades, Barracks and the Bunker. Squads, specials and the rover win this one.',towers:['wall','barracks','bunker','trooper','engineer','rocket','sniper','pyro','bulwark','mortarcrew','shock','demo','stinger','commando'],mul:0.8},
   {id:'fortress',name:'Fortress',map:6,waves:10,blurb:'Towers only. No squads or vehicles can be deployed. Build a wall of guns and hold every outpost.',towers:['sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','repair','radar','silo','mine','decoy','longtom','hangar'],mul:0.9},
+  {id:'skies',name:'Air raid',map:5,waves:8,blurb:'Night over Ashfall, and every attacker comes by air: drones, bombers, dropships, Disruptors and carriers. Flak, Missile Silos and Stingers earn their keep here.',towers:null,mul:0.6,air:true},
+  {id:'shoestring',name:'Shoestring',map:4,waves:10,blurb:'Lean supply and Swarm are forced on: 40% less supply and half again as many raiders. Spend every crate wisely.',towers:null,mul:1,mods:['lean','swarm']},
   {id:'wolf',name:'Lone wolf',map:6,waves:5,blurb:'Nothing to build at all. Just your Mk III rover, the commander on foot and your abilities. Smaller waves, but you are on your own.',towers:[],mul:0.35},
 ];
 let chalPending=null;
-function chalDef(c){ return Object.assign({},LEVELS[c.map],{name:c.name,waves:c.waves,towers:c.towers.slice(),bosses:[],colossus:0,tyrant:0,chal:c.id,blurb:c.blurb}); }
+function chalDef(c){ return Object.assign({},LEVELS[c.map],{name:c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:[],colossus:0,tyrant:0,chal:c.id,blurb:c.blurb}); }
 function startChal(id){ const c=CHALLENGES.find(x=>x.id===id); if(!c) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map); }
 function renderChal(){ const box=$('chalList'); if(!box) return; PROG.chal=PROG.chal||{};
   box.innerHTML=CHALLENGES.map(c=>{ const r=PROG.chal[c.id]; return '<button class="lvl chalCard" type="button" data-c="'+c.id+'"><span class="no">'+(r&&r.won?'Cleared ✓':'Challenge')+' · '+c.waves+' waves</span><span class="nm">'+c.name+'</span><span class="ds">'+c.blurb+'</span><span class="nw">Map: '+LEVELS[c.map].name+(r&&r.best?' · best: wave '+r.best:'')+'</span></button>'; }).join('');
@@ -2333,7 +2335,7 @@ function setupLevel(i,endless){
 const MEDALS=[
   ['recruit','Recruit','Finish Boot Camp.'],
   ['bossrush','Boss slayer','Clear the Boss Rush.'],
-  ['challenger','Challenger','Clear all three challenges.'],
+  ['challenger','Challenger','Clear every challenge.'],
   ['sweeper','Mine sweeper','Defuse 10 enemy mines in one battle.'],
   ['hero','Hero of the field','Have a squad reach 20 kills and become a hero.'],
   ['veteranTower','Battle-hardened','Get one tower to three veteran stars (75 kills).'],
@@ -2465,7 +2467,7 @@ function startLevel(i,endless,vs,training){
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
-  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
+  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
   rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs();
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
@@ -2565,9 +2567,10 @@ function startWave(early){
   S.wave++; S.mode='wave'; S.spawns=S.nextSpawns; S.ws={kills:0,dmg:0,lost:0,t0:S.time,by:new Map()};
   const n=effN(S.wave), bc=bossCount(S.wave);
   let list=S.rush?rushList(S.wave):waveList(n,bc,LV().colossus===S.wave,LV().tyrant===S.wave);
+  if(S.chal&&S.chal.c.air){ list=list.map(t=>{ if(FOES[t]&&(FOES[t].fly||FOES[t].big)) return t; const r=Math.random(); return r<0.68?'wasp':r<0.8?'bomber':r<0.88?'dropship':r<0.95?'disruptor':'carrier'; }); }
   if(S.chal&&S.chal.c.mul<1){ const keep=Math.max(4,Math.round(list.length*S.chal.c.mul)); list=list.filter(t=>FOES[t]&&FOES[t].big).concat(list.filter(t=>!(FOES[t]&&FOES[t].big)).sort(()=>Math.random()-0.5).slice(0,keep)); }
   S.queue=list.map((t,i)=>({t,sp:S.spawns[i%S.spawns.length]}));
-  if(foeCore&&!foeCore.dead){
+  if(foeCore&&!foeCore.dead&&!(S.chal&&S.chal.c.air)){
     const tgt=baseTarget(), cnt=2+Math.floor(S.wave/2);
     for(let i=0;i<cnt;i++) S.queue.splice(Math.floor(Math.random()*(S.queue.length+1)),0,{t:i%3===2?'runner':'grunt',sp:{fromBase:true,to:tgt}});
   }
@@ -4436,7 +4439,7 @@ function showMenu(){
   ['over','pause','win'].forEach(id=>$(id).hidden=true); $('hud').hidden=true; $('menu').hidden=false;
   menuDressing(Math.min(PROG.unlocked,LEVELS.length)-1); renderLevels();
 }
-function renderLevels(){ { const cb=$('chalBtn'); if(cb){ const ok=(PROG.unlocked||1)>=5, done=CHALLENGES.filter(x=>PROG.chal&&PROG.chal[x.id]&&PROG.chal[x.id].won).length; cb.disabled=!ok; cb.textContent=ok?'Challenges'+(done?' · '+done+'/3':''):'Challenges · Level 5'; cb.title=ok?'Three special missions with their own rules':'Reach Level 5 in the campaign to unlock'; } }
+function renderLevels(){ { const cb=$('chalBtn'); if(cb){ const ok=(PROG.unlocked||1)>=5, done=CHALLENGES.filter(x=>PROG.chal&&PROG.chal[x.id]&&PROG.chal[x.id].won).length; cb.disabled=!ok; cb.textContent=ok?'Challenges'+(done?' · '+done+'/'+CHALLENGES.length:''):'Challenges · Level 5'; cb.title=ok?'Special missions with their own rules':'Reach Level 5 in the campaign to unlock'; } }
   { const rb=$('rushBtn'); if(rb){ const ok=(PROG.unlocked||1)>=8; rb.disabled=!ok; rb.title=ok?'Six boss waves back to back'+(PROG.rushBest?'. Best time '+fmtTime(PROG.rushBest):''):'Reach Level 8 in the campaign to unlock'; rb.textContent=ok?'Boss rush':'Boss rush · Level 8'; } }
   const box=$('levels'); box.innerHTML='';
   const tot=LEVELS.reduce((a,L,i)=>a+(PROG.stars[i]||0),0), hd=document.createElement('div'); hd.className='lvlHead'; hd.innerHTML='<span class="eyebrow">Campaign</span><span><b style="color:var(--signal)">\u2605</b> '+tot+' of '+LEVELS.length*3+' stars &middot; '+Math.min(PROG.unlocked,LEVELS.length)+' of '+LEVELS.length+' levels open</span>'; box.appendChild(hd);
