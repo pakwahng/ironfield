@@ -680,7 +680,7 @@ button.go:disabled{opacity:.45;cursor:default}
     <div id="help" class="panel">
       <b>WASD</b> drive &nbsp; <b>Shift</b> boost<br>
       <b>Q E</b> / right-drag turn view &nbsp; <b>Wheel</b> zoom<br>
-      <b>1-9</b>, <b>Shift+1-9</b> structures &nbsp; <b>0 - = [ ] J K L N Y I O B , . ; /</b> units<br>
+      <b>1-9</b>, <b>Shift+0-9</b> structures &nbsp; <b>0 - = [ ] J K L N Y I O B , . ; /</b> units<br>
       <b>Click</b> deploy or select &nbsp; <b>R</b> rotate barricade &nbsp; <b>N</b> repair, <b>Shift+N</b> repair all<br>
       <b>Right-click</b> cancel placing &nbsp; <b>T</b> rebuild ruins<br>
       <b>Drag</b> box-select units &nbsp; <b>Double-click</b> a unit to pick all of its type &nbsp; <b>Tab</b> all units<br>
@@ -749,6 +749,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Shock Fence</b> (Shift+0, from Level 3): an electric barricade that blocks raiders and shocks and slows any ground hostile touching it. Press R to rotate it.</li>
           <li><b>Sandworm</b> (new battlefield event): a giant worm bursts out under the busiest spot on the field, warned by a brown ring, and hits everything there, raiders included.</li>
           <li><b>Challenges</b> (title screen, from Level 5): three special missions with their own rules: <b>Boots on the ground</b> (infantry only), <b>Fortress</b> (towers only) and <b>Lone wolf</b> (no building at all).</li>
           <li><b>Rival commanders</b> (Level 6 on): halfway through each level a named enemy commander arrives in a red rover. It raids your outposts and drives home to repair when badly hurt. Destroy it for 400 supply.</li>
@@ -994,7 +995,7 @@ const VSDEF={name:'Crossfire',vs:true,blurb:'',towers:['sentry','wall','mortar',
 const RUSHDEF=Object.assign({},LEVELS[9],{name:'Boss Rush',rush:true,waves:6,bosses:[],colossus:0,tyrant:0,allow:2,supply:Math.round(LEVELS[9].supply*1.6)});
 const ENDLESS=Object.assign({},LEVELS[4],{name:'Last Stand',endless:true,towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],mix:{juggernaut:1,phantom:1,burrower:1,carrier:1},blurb:'Night falls on the four outposts. Hold as long as you can.',waves:Infinity,off:4,supply:520,allow:1,bosses:[],
   ter:{ox:2600,oz:-700,amp:1.15,cA:0x4a5236,cB:0x5f5a44,sky:0x1b2130,night:true}});
-[['barracks',1],['hangar',5],['bunker',4],['longtom',6],['decoy',3],['mine',2],['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
+[['fence',2],['barracks',1],['hangar',5],['bunker',4],['longtom',6],['decoy',3],['mine',2],['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
 LEVELS[5].ter.weather='ash'; LEVELS[8].ter.weather='snow'; LEVELS[9].ter.weather='embers';
 let TER={ox:0,oz:0,amp:1,flat:[{x:0,z:0}]};
 function H(x,z){
@@ -1185,6 +1186,8 @@ const BUILD={
     icon:'<path d="M4 20h16"/><path d="M8 20l2-5h4l2 5"/><path d="M12 15l6-9"/><circle cx="19" cy="4.5" r="1.4"/>'},
   frost:{key:'3',name:'Frost Pylon',cost:90,hp:189,range:15,dmg:4,rate:0.5,slow:0.5,radius:1.4,barY:6,blurb:'Slows everything in range by half.',
     icon:'<path d="M12 3l5 7-5 7-5-7z"/><path d="M12 17v4M8 21h8"/>'},
+  fence:{key:'⇧0',name:'Shock Fence',cost:70,hp:520,radius:0.7,barY:2.6,dmg:14,rate:0.5,blurb:'An electric fence. Blocks movement like a barricade and shocks every ground hostile touching it, slowing them. Press R to rotate.',note:'Shocks for about 28 damage a second along its whole length, more when upgraded.',
+    icon:'<path d="M3 20h18"/><path d="M5 20V8M12 20V8M19 20V8"/><path d="M5 11h14M5 15h14"/><path d="M11 4l-2 3h3l-2 3"/>'},
   wall:{key:'4',name:'Barricade',cost:25,hp:878,radius:0.7,barY:2.8,blurb:'Cheap, tough. Press R to rotate.',
     icon:'<rect x="3" y="8" width="18" height="9" rx="1"/><path d="M3 12.5h18M9 8v4.5M15 12.5V17"/>'},
   pump:{key:'5',name:'Supply Pump',cost:100,hp:284,income:5,rate:3,radius:2.1,barY:3.8,blurb:'Earns supply every 3 s. Guard it.',
@@ -1276,9 +1279,10 @@ function applyTankTier(){
   if(ghosts.tank){ scene.remove(ghosts.tank); delete ghosts.tank; }
   const card=document.querySelector('.card[data-type="tank"] .nm'); if(card) card.textContent=t.name;
 }
-const ORDER=['sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship','bulwark','sniper','pyro','drone','mortarcrew','shock','demo','strider','stinger','commando','jammer','spear','repair','radar','silo','mine','decoy','longtom','bunker','hangar','barracks'];
+const ORDER=['sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship','bulwark','sniper','pyro','drone','mortarcrew','shock','demo','strider','stinger','commando','jammer','spear','repair','radar','silo','mine','decoy','longtom','bunker','hangar','barracks','fence'];
 const KEY_IDX={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4,Digit6:5,Digit7:6,Digit8:7,Digit9:8,Digit0:9,Minus:10,Equal:11,BracketLeft:12,BracketRight:13,KeyJ:14,KeyK:15,KeyL:16,KeyN:17,KeyY:18,KeyI:19,KeyO:20,KeyB:21,Comma:22,Period:23,Semicolon:24,Slash:25};
-const SHIFT_IDX={Digit1:26,Digit2:27,Digit3:28,Digit4:29,Digit5:30,Digit6:31,Digit7:32,Digit8:33,Digit9:34};
+const SHIFT_IDX={Digit1:26,Digit2:27,Digit3:28,Digit4:29,Digit5:30,Digit6:31,Digit7:32,Digit8:33,Digit9:34,Digit0:35};
+const isWall=t=>t==='wall'||t==='fence';
 const UNIT_CAP=12, UNIT_CAP_MAX=20, BARRACKS_MAX=20;
 function armyCount(){ return units.filter(u=>u.alive&&u.type!=='quad'&&u.type!=='escort').length; }
 function barracksBonus(){ let b=0; for(const s of structures) if(s.alive&&s.type==='barracks') b+=s.def.cap+(s.level-1); return b; }
@@ -1498,7 +1502,7 @@ function renderMods(){
   $('modNote').innerHTML=on.length?on.map(m=>'<b>'+m[1]+'</b>: '+m[2]).join('<br>')+(on.length<3?'<br>Win with 3 or more on for the Daredevil medal.':''):'Optional twists for campaign and Endless. Win a level with 3 or more on for the Daredevil medal.';
 }
 const TOWER_LEVEL={}; ORDER_INIT();
-function ORDER_INIT(){ for(const t of ['barracks','hangar','bunker','longtom','decoy','mine','repair','radar','silo','stinger','commando','jammer','spear','mortarcrew','shock','demo','strider','bulwark','sniper','pyro','drone','sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship']){ TOWER_LEVEL[t]=LEVELS.findIndex(L=>L.towers.includes(t))+1; } }
+function ORDER_INIT(){ for(const t of ['fence','barracks','hangar','bunker','longtom','decoy','mine','repair','radar','silo','stinger','commando','jammer','spear','mortarcrew','shock','demo','strider','bulwark','sniper','pyro','drone','sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship']){ TOWER_LEVEL[t]=LEVELS.findIndex(L=>L.towers.includes(t))+1; } }
 
 // atk: shot = hitscan rifle fire, shell = lobbed splash round, melee = strike (cleave hits everything near the target), blast = suicide charge
 const FOES={
@@ -1563,6 +1567,13 @@ function modelFrost(){
   const head=new THREE.Group(); head.position.y=4.6; g.add(head);
   const cr=part(G.ico,M.frost,0.9,1.3,0.9,0,0,0,head); cr.castShadow=false;
   return {g,head};
+}
+function modelFence(){
+  const g=new THREE.Group(); const post=std(0x4a5258,{roughness:0.6,metalness:0.5});
+  part(G.box,std(0x6a6458,{roughness:1}),8.2,0.3,0.9,0,0.15,0,g);
+  for(let i=-2;i<=2;i++){ part(G.box,post,0.22,2.6,0.22,i*1.95,1.4,0,g); part(G.box,std(0xd8d0b8,{roughness:0.5}),0.3,0.18,0.3,i*1.95,2.3,0,g); }
+  const wires=[]; for(const y of [0.9,1.6,2.3]){ const w=part(G.box,new THREE.MeshBasicMaterial({color:0x8ad8ff}),8,0.05,0.05,0,y,0,g); w.castShadow=false; wires.push(w); }
+  g.userData.wires=wires; return {g,head:null};
 }
 function modelWall(){
   const g=new THREE.Group();
@@ -2077,7 +2088,7 @@ function modelLongTom(){
   part(G.box,M.hull,1.8,1.2,2.2,0,0.3,0.3,head); const b=part(G.cyl6,M.steel,0.42,5.2,0.42,0,1.6,-1.6,head); b.rotation.x=-1.05; part(G.box,M.ally,1.82,0.12,0.5,0,0.9,0.9,head);
   return {g,head};
 }
-const MODEL={barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
+const MODEL={fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
 
 // ---------------------------------------------------------------- ground-hugging rings
 function makeRing(color,opacity){
@@ -2276,7 +2287,7 @@ function addStructure(type,x,z,rot,name){
   mdl.g.position.set(x,H(x,z),z); mdl.g.rotation.y=rot||0; scene.add(mdl.g);
   const fm=(!isSite&&pk('fort')?1.25:1)*(!isSite?1+0.06*au('plate'):1);
   const s={type,def,g:mdl.g,head:mdl.head,x,z,rot:rot||0,hp:Math.round(def.hp*fm),maxHp:Math.round(def.hp*fm),level:1,spent:isSite?0:def.cost,cd:rand(0,0.5),tgt:null,scan:0,radius:def.radius,alive:true,hit:0,isHQ,isSite,name:name||def.name,phase:Math.random()*TAU,lastHit:99,warnT:0};
-  if(type==='wall'){const c=Math.cos(s.rot),sn=Math.sin(s.rot); s.ax=x-c*4; s.az=z+sn*4; s.bx=x+c*4; s.bz=z-sn*4;}
+  if(isWall(type)){const c=Math.cos(s.rot),sn=Math.sin(s.rot); s.ax=x-c*4; s.az=z+sn*4; s.bx=x+c*4; s.bz=z-sn*4;}
   structures.push(s); if(isSite) sites.push(s); return s;
 }
 
@@ -2615,7 +2626,7 @@ function spawnCrate(minR,maxR,fx,fz,val){
 // ---------------------------------------------------------------- geometry helpers
 const CP={d:0,nx:0,nz:0,px:0,pz:0};
 function cpoint(s,x,z){
-  if(s.type==='wall'){
+  if(isWall(s.type)){
     const vx=s.bx-s.ax, vz=s.bz-s.az; let t=((x-s.ax)*vx+(z-s.az)*vz)/(vx*vx+vz*vz); t=clamp(t,0,1);
     const qx=s.ax+vx*t, qz=s.az+vz*t, dx=x-qx, dz=z-qz, L=Math.hypot(dx,dz)||1e-4;
     CP.nx=dx/L; CP.nz=dz/L; CP.d=L-0.7; CP.px=qx+CP.nx*0.7; CP.pz=qz+CP.nz*0.7; return CP;
@@ -2717,7 +2728,7 @@ const ruinGeo=new THREE.CylinderGeometry(1,1,0.12,12), ruinMat=new THREE.MeshBas
 function addRuin(s){
   if(S.training||S.vs===undefined&&false) return;
   S.ruins=S.ruins||[]; if(S.ruins.length>=24){ const old=S.ruins.shift(); scene.remove(old.m); }
-  const m=new THREE.Mesh(ruinGeo,ruinMat); const r=s.type==='wall'?2:s.def.radius+0.6; m.scale.set(r,1,r); m.position.set(s.x,H(s.x,s.z)+0.15,s.z); scene.add(m);
+  const m=new THREE.Mesh(ruinGeo,ruinMat); const r=isWall(s.type)?2:s.def.radius+0.6; m.scale.set(r,1,r); m.position.set(s.x,H(s.x,s.z)+0.15,s.z); scene.add(m);
   S.ruins.push({type:s.type,x:s.x,z:s.z,rot:s.rot||0,m});
 }
 function clearRuins(){ (S.ruins||[]).forEach(r=>scene.remove(r.m)); S.ruins=[]; }
@@ -3533,7 +3544,7 @@ function placeCheck(type,x,z,rot){
   if(Math.hypot(x-player.x,z-player.z)>BUILD_R&&!(S.sandbox&&S.sbAny)) return 'Too far from rover';
   if(Math.abs(x)>MAP-4||Math.abs(z)>MAP-4) return 'Outside the sector';
   let pts=[[x,z]], rad=def.radius;
-  if(type==='wall'){ const c=Math.cos(rot),s=Math.sin(rot); pts=[]; for(let i=-2;i<=2;i++) pts.push([x+c*i*2,z-s*i*2]); rad=0.8; }
+  if(isWall(type)){ const c=Math.cos(rot),s=Math.sin(rot); pts=[]; for(let i=-2;i<=2;i++) pts.push([x+c*i*2,z-s*i*2]); rad=0.8; }
   for(const s of structures) for(const p of pts){ if(cpoint(s,p[0],p[1]).d<rad+0.5) return 'Space is occupied'; }
   for(const s of foeStructs) for(const p of pts){ if(!s.dead&&cpoint(s,p[0],p[1]).d<rad+0.5) return 'Space is occupied'; }
   if(foeCore&&!foeCore.dead&&Math.hypot(x-foeCore.x,z-foeCore.z)<26) return 'Inside enemy ramparts';
@@ -3551,7 +3562,7 @@ function clickAt(ndc,sc){
     const why=placeCheck(S.build,p.x,p.z,S.rot);
     if(why){ sfx('deny'); floatText(p.x,H(p.x,p.z)+2,p.z,why,COL.hostile); return; }
     const def=BUILD[S.build]; S.supply-=def.cost; S.built++; if(!S.training&&!S.vs){ const cr=career(); cr.dep[S.build]=(cr.dep[S.build]||0)+1; }
-    const s=def.unit?addUnit(S.build,p.x,p.z):addStructure(S.build,p.x,p.z,S.build==='wall'?S.rot:0);
+    const s=def.unit?addUnit(S.build,p.x,p.z):addStructure(S.build,p.x,p.z,isWall(S.build)?S.rot:0);
     if(S.built>=30&&!S.training) award('builder');
     boom(s.x,H(s.x,s.z)+0.5,s.z,3,COL.ally,0.35); sfx('build');
     if(S.supply<def.cost&&!isTouch){} // keep mode so player can see cost go red
@@ -3638,6 +3649,7 @@ function refreshSel(force){
   if(s.chargeT>0) lines.push('<b>Supercharged</b> by lightning: 60% more damage for '+Math.ceil(s.chargeT)+' s');
   if(s.type==='pump') lines.push('Earns <b>'+Math.round(d.income*lvlMul(s,0.6))+'</b> supply every 3 s');
   if(s.type==='wall') lines.push('Soaks damage and blocks movement');
+  if(s.type==='fence') lines.push('Shocks ground hostiles touching it for <b>'+Math.round(sDmg(s)/s.def.rate)+'</b> a second and slows them');
   if(s.type==='bunker'){ const inn=units.filter(u=>u.alive&&u.inB===s); lines.push('Garrison <b>'+inn.length+' / '+s.def.garrison+'</b>'+(inn.length?': '+inn.map(u=>u.def.name).join(', '):'. Select infantry and right-click here.')); }
   if(s.isHQ) lines.push('If this falls, the level is lost');
   if(s.isSite&&!s.isHQ) lines.push('Outpost. Earns <b>0.4</b> supply/s while it stands');
@@ -4142,7 +4154,7 @@ const GUIDE=[
       <div class="gcard"><h4>Keyboard and mouse</h4><ul>
         <li>${kb('W')}${kb('A')}${kb('S')}${kb('D')} drive, ${kb('Shift')} boost</li>
         <li>${kb('Q')} ${kb('E')} or right-drag to turn the view, wheel to zoom</li>
-        <li>${kb('1')} to ${kb('9')} and ${kb('Shift')}+${kb('1')} to ${kb('9')} pick a structure, ${kb('0')} ${kb('-')} ${kb('=')} ${kb('[')} ${kb(']')} ${kb('J')} ${kb('K')} ${kb('L')} ${kb('N')} ${kb('Y')} ${kb('I')} ${kb('O')} ${kb('B')} ${kb(',')} ${kb('.')} ${kb(';')} ${kb('/')} pick a unit. The tray's Build, Infantry and Vehicles tabs switch the cards shown</li>
+        <li>${kb('1')} to ${kb('9')} and ${kb('Shift')}+${kb('0')} to ${kb('9')} pick a structure, ${kb('0')} ${kb('-')} ${kb('=')} ${kb('[')} ${kb(']')} ${kb('J')} ${kb('K')} ${kb('L')} ${kb('N')} ${kb('Y')} ${kb('I')} ${kb('O')} ${kb('B')} ${kb(',')} ${kb('.')} ${kb(';')} ${kb('/')} pick a unit. The tray's Build, Infantry and Vehicles tabs switch the cards shown</li>
         <li>Click inside the teal ring to deploy. ${kb('R')} rotates a barricade. Right-click or ${kb('Esc')} cancels</li>
         <li>Click a structure to inspect, ${kb('U')} upgrade, ${kb('X')} sell</li>
         <li>Click or drag a box to select units, ${kb('Tab')} selects all</li>
@@ -4513,6 +4525,10 @@ function updateStructures(dt){
     if(s.boostT>0) s.boostT-=dt;
     if(s.hit>0){s.hit-=dt; const k=1+0.09*(s.level-1); s.g.scale.setScalar(k*(1+Math.max(0,s.hit)*0.4));}
     const y=H(s.x,s.z);
+    if(s.type==='fence'){ s.cd-=dt; const wr=s.g.userData.wires; if(s.cd<=0){ s.cd=s.def.rate; let hit=0;
+        for(const e of enemies){ if(e.dead||e.def.fly||e.burrowed) continue; if(cpoint(s,e.x,e.z).d<1.4+e.def.r){ hurtEnemy(e,sDmg(s),false,true); if(!e.dead){ e.slowT=Math.max(e.slowT||0,0.7); e.slowMul=Math.min(e.slowMul||1,0.55); } hit++; if(hit<=3) boom(e.x,H(e.x,e.z)+1.2,e.z,0.7,0x8ad8ff,0.15); } }
+        if(hit) sfx('zap',s.x,s.z); s.zapT=hit?0.25:0; }
+      if(wr){ s.zapT=(s.zapT||0)-dt; const on=s.zapT>0||Math.sin(S.time*7+s.x)>0.6; for(const w of wr) w.material.color.setHex(on?0xeaf8ff:0x5aa8d8); } }
     if(s.type==='barracks'&&s.g.userData.flag) s.g.userData.flag.rotation.y=Math.sin(S.time*3+s.x)*0.35;
     if(s.type==='barracks'&&s.level>=2&&S.mode==='wave'&&!(s.jamT>0)){ const every=s.level>=3?60:90; if(s.trainT===undefined) s.trainT=every; s.trainT-=dt;
       if(s.trainT<=0){ if(armyCount()<unitCap()){ s.trainT=every; const a=Math.random()*TAU, u=addUnit('trooper',clamp(s.x+Math.cos(a)*5,-MAP,MAP),clamp(s.z+Math.sin(a)*5,-MAP,MAP)); u.spent=0; u.postX=u.x; u.postZ=u.z; floatText(s.x,y+5,s.z,'Rifle Squad trained',COL.ally); sfx('build',s.x,s.z); } else s.trainT=5; } }
@@ -5453,7 +5469,7 @@ function updateCtrl(dt){
     cmd.x=clamp(cmd.x+(rx*ix+fx*iy)*sp*dt,-MAP,MAP); cmd.z=clamp(cmd.z+(rz*ix+fz*iy)*sp*dt,-MAP,MAP); cmd.yaw=aim.y;
     cmd.bob=(cmd.bob||0)+dt*(L>0.1&&!(cmd.jy>0)?sp*1.25:0); cmd.moving=L>0.1&&!(cmd.jy>0);
     if(cmd.jy>0||cmd.vy>0){ cmd.vy-=22*dt; cmd.jy=Math.max(0,cmd.jy+cmd.vy*dt); if(cmd.jy===0) cmd.vy=0; }
-    for(const st of structures){ if(!st.alive) continue; if(st.type==='wall'&&cmd.jy>1.1) continue; const c=cpoint(st,cmd.x,cmd.z); if(c.d<cmd.radius){ const p=cmd.radius-c.d; cmd.x+=c.nx*p; cmd.z+=c.nz*p; } }
+    for(const st of structures){ if(!st.alive) continue; if(isWall(st.type)&&cmd.jy>1.1) continue; const c=cpoint(st,cmd.x,cmd.z); if(c.d<cmd.radius){ const p=cmd.radius-c.d; cmd.x+=c.nx*p; cmd.z+=c.nz*p; } }
     for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,cmd.x,cmd.z); if(c.d<cmd.radius){ const p=cmd.radius-c.d; cmd.x+=c.nx*p; cmd.z+=c.nz*p; } }
     cmd.lastHit+=dt; if(cmd.lastHit>4) cmd.hp=Math.min(cmd.maxHp,cmd.hp+6*dt);
     for(const w of FOOT_WEAPONS){ if(!w.ammo||cmd.ammo[w.id]>=w.ammo) continue; cmd.refillT[w.id]+=dt; if(cmd.refillT[w.id]>=w.refill){ cmd.refillT[w.id]=0; cmd.ammo[w.id]++; } }
@@ -5540,7 +5556,7 @@ function updateGhostAndRings(){
     const p=isTouch&&!mouseIn?{x:player.x-Math.sin(camYaw)*8,z:player.z-Math.cos(camYaw)*8}:pickGround(mouseNDC);
     const g=getGhost(S.build);
     if(p){
-      ghostPt=p; g.visible=true; g.position.set(p.x,H(p.x,p.z),p.z); g.rotation.y=S.build==='wall'?S.rot:0;
+      ghostPt=p; g.visible=true; g.position.set(p.x,H(p.x,p.z),p.z); g.rotation.y=isWall(S.build)?S.rot:0;
       ghostWhy=placeCheck(S.build,p.x,p.z,S.rot);
       ghostMat.color.setHex(ghostWhy?COL.hostile:COL.ally);
       const def=BUILD[S.build];
@@ -5595,7 +5611,7 @@ function drawOverlay(){
       const t=(isTouch?'Tap':'Click')+' to rebuild \u00b7 '+BUILD[r.type].cost; octx.fillStyle=S.supply>=BUILD[r.type].cost?'#5fd1c1':'#94a2a7'; octx.strokeText(t,q.x,q.y); octx.fillText(t,q.x,q.y); } }
   if(ghostPt&&S.build){
     const p=proj(ghostPt.x,H(ghostPt.x,ghostPt.z)+5,ghostPt.z);
-    if(p){ const d=BUILD[S.build]; const txt=ghostWhy||(d.name+' \u00b7 '+d.cost+(S.build==='wall'?' \u00b7 R to rotate':'')+(isTouch?'':' \u00b7 right-click to cancel'));
+    if(p){ const d=BUILD[S.build]; const txt=ghostWhy||(d.name+' \u00b7 '+d.cost+(isWall(S.build)?' \u00b7 R to rotate':'')+(isTouch?'':' \u00b7 right-click to cancel'));
       octx.font='600 12px "Chakra Petch", system-ui, sans-serif'; octx.fillStyle=ghostWhy?'#e3623f':'#e7e9e2'; octx.strokeStyle='rgba(10,14,18,.85)'; octx.lineWidth=3;
       octx.strokeText(txt,p.x,p.y); octx.fillText(txt,p.x,p.y); }
   }
@@ -5666,7 +5682,7 @@ function drawMinimap(){
   for(const s of structures){
     if(s.isSite) continue;
     c.fillStyle='#5fd1c1';
-    if(s.type==='wall'){ c.strokeStyle='#5fd1c1'; c.lineWidth=4; c.beginPath(); c.moveTo(X(s.ax),Z(s.az)); c.lineTo(X(s.bx),Z(s.bz)); c.stroke(); }
+    if(isWall(s.type)){ c.strokeStyle=s.type==='fence'?'#8ad8ff':'#5fd1c1'; c.lineWidth=4; c.beginPath(); c.moveTo(X(s.ax),Z(s.az)); c.lineTo(X(s.bx),Z(s.bz)); c.stroke(); }
     else c.fillRect(X(s.x)-3.5,Z(s.z)-3.5,7,7);
   }
   for(const s of sites){
