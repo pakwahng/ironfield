@@ -740,6 +740,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Hero squads</b>: a squad or vehicle that reaches 20 kills becomes a hero with its own nickname, a gold star, 40% more damage and hull, and slow self-healing. Up to five at once.</li>
           <li><b>Barracks</b> (Shift+9, from Level 2): each one raises your squad limit by 4, or 5 at level 2 and 6 at level 3, so you can field a bigger army.</li>
           <li><b>Disruptors</b> (from Level 8): flying jammers that knock every tower within 13 m offline for 4 s, every 6 s. Shoot them down and spread your gun line.</li>
           <li><b>Airlift</b> (Shift+G, or the button in the squad panel): a helicopter flies up to six selected ground squads or vehicles anywhere on the map. 75 s recharge.</li>
@@ -2250,6 +2251,7 @@ const MEDALS=[
   ['recruit','Recruit','Finish Boot Camp.'],
   ['bossrush','Boss slayer','Clear the Boss Rush.'],
   ['sweeper','Mine sweeper','Defuse 10 enemy mines in one battle.'],
+  ['hero','Hero of the field','Have a squad reach 20 kills and become a hero.'],
   ['veteranTower','Battle-hardened','Get one tower to three veteran stars (75 kills).'],
   ['first_win','First victory','Clear any campaign level.'],
   ['flawless','Flawless','Earn three stars on a level.'],
@@ -2331,7 +2333,7 @@ function saveGame(){
     rebuildAt:S.rebuildAt||0,rebuilds:S.rebuilds||0,
     sites:sites.map(st=>({alive:st.alive,hp:Math.round(st.hp)})),
     structs:structures.filter(st=>!st.isSite&&!st.popup).map(st=>({tm:st.tmode||null,t:st.type,x:+st.x.toFixed(1),z:+st.z.toFixed(1),r:+(st.rot||0).toFixed(3),l:st.level,hp:Math.round(st.hp),sp:st.spent,sc:st.spec||null})),
-    units:units.filter(u=>u.type!=='escort').map(u=>({t:u.type,x:+u.x.toFixed(1),z:+u.z.toFixed(1),k:u.rank,hp:Math.round(u.hp),sp:u.spent,m:u.mode,h:u.hold?1:0,w:(u.wp||[]).map(p=>[+p.x.toFixed(1),+p.z.toFixed(1)]),pt:u.patrol?1:0,px:+u.postX.toFixed(1),pz:+u.postZ.toFixed(1)})),
+    units:units.filter(u=>u.type!=='escort').map(u=>({t:u.type,x:+u.x.toFixed(1),z:+u.z.toFixed(1),k:u.rank,hp:Math.round(u.hp),sp:u.spent,m:u.mode,h:u.hold?1:0,w:(u.wp||[]).map(p=>[+p.x.toFixed(1),+p.z.toFixed(1)]),pt:u.patrol?1:0,px:+u.postX.toFixed(1),pz:+u.postZ.toFixed(1),hr:u.hero||null,kl:u.kills||0})),
     foe:foeCore?{coreDead:!!foeCore.dead,parts:foeStructs.filter(f=>!f.dead).map(f=>({i:f.idx,hp:Math.round(f.hp)}))}:null};
   try{ localStorage.setItem(SAVE_KEY,JSON.stringify(sv)); }catch(e){}
 }
@@ -2352,7 +2354,7 @@ function continueGame(){
     if(st.level>1||st.spec){ st.maxHp=specMaxHp(st); st.g.scale.setScalar(1+0.09*(st.level-1)); } st.hp=Math.min(st.maxHp,d.hp); });
   restoring=true;
   sv.units.forEach(d=>{ if(!BUILD[d.t]||!BUILD[d.t].unit) return; const u=addUnit(d.t,d.x,d.z); u.rank=d.k||1; u.spent=d.sp||u.spent;
-    u.maxHp=Math.round(u.def.hp*(1+0.3*(u.rank-1))); u.hp=Math.min(u.maxHp,d.hp); u.mode=d.m==='follow'?'follow':'guard'; u.hold=!!d.h; u.wp=(d.w||[]).map(a=>({x:a[0],z:a[1]})); u.patrol=!!d.pt; u.postX=d.px; u.postZ=d.pz; });
+    u.maxHp=Math.round(u.def.hp*(1+0.3*(u.rank-1))); u.hp=Math.min(u.maxHp,d.hp); u.mode=d.m==='follow'?'follow':'guard'; u.hold=!!d.h; u.wp=(d.w||[]).map(a=>({x:a[0],z:a[1]})); u.patrol=!!d.pt; u.postX=d.px; u.postZ=d.pz; u.kills=d.kl||0; if(d.hr){ makeHero(u,d.hr,true); u.hp=Math.min(u.maxHp,d.hp); } });
   restoring=false;
   reslotFollowers();
   if(sv.foe&&foeCore){
@@ -2623,7 +2625,7 @@ function hurtEnemy(e,dmg,pierce,small){
     if(e.type==='convoy'&&S.op&&S.op.kind==='convoy') opEnd(true);
     if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
     if(S.ws){ S.ws.kills++; if(curSrc) S.ws.by.set(curSrc,(S.ws.by.get(curSrc)||0)+1); }
-    if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; if(curSrc.def&&!curSrc.isUnit&&!curSrc.isSite&&curSrc!==player&&!curSrc.ability&&curSrc.g) vetPromote(curSrc); const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
+    if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; if(curSrc.isUnit&&curSrc.alive&&!curSrc.hero&&curSrc.type!=='escort'&&curSrc.kills>=HERO_AT&&units.filter(o=>o.alive&&o.hero).length<HERO_MAX) makeHero(curSrc); if(curSrc.def&&!curSrc.isUnit&&!curSrc.isSite&&curSrc!==player&&!curSrc.ability&&curSrc.g) vetPromote(curSrc); const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
       if(!S.training){ if(curSrc.type==='commando'&&curSrc.kills>=10) award('ghost'); if(curSrc.type==='stinger'&&e.type==='carrier') award('skyguard'); } }
     shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:e.type==='colossus'?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
     if(e.def.brood) for(let k=0;k<e.def.brood;k++) pendingSpawns.push({t:'mite',x:e.x+rand(-1.6,1.6),z:e.z+rand(-1.6,1.6),home:e.home});
@@ -3009,7 +3011,19 @@ function toggleFollow(){
 }
 // Field upgrades: up to rank 3. Each rank adds 30% health, 35% damage and 10% range.
 const uRange=u=>u.def.range*(1+0.1*(u.rank-1))*evRange()*(u.inB?1.3:1);
-const uDmg=u=>u.def.dmg*(1+0.35*(u.rank-1));
+const uDmg=u=>u.def.dmg*(1+0.35*(u.rank-1))*(u.hero?1.4:1);
+const HERO_AT=20, HERO_MAX=5;
+const HERO_NAMES=['Iron Wolves','Red Foxes','Dust Devils','Night Owls','Storm Riders','Steel Hornets','Sand Vipers','Thunder Bears','Ghost Hawks','Black Ravens','Lucky Sevens','Rock Lizards'];
+function heroBadge(u){ if(u.heroG) return; const g=new THREE.Group(); const star=new THREE.Mesh(new THREE.OctahedronGeometry(0.45,0),new THREE.MeshBasicMaterial({color:0xffd36a})); star.scale.set(1,1.3,0.45); g.add(star);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry((u.def.radius||1)*1.25,0.08,6,24),new THREE.MeshBasicMaterial({color:0xffcc44})); ring.rotation.x=Math.PI/2; ring.position.y=-(u.def.barY||2.4)-0.45; g.add(ring);
+  g.position.y=(u.def.barY||2.4)+0.6; u.g.add(g); u.heroG=g; }
+function makeHero(u,name,quiet){
+  if(u.hero) return; u.hero=name||HERO_NAMES.find(n=>!units.some(o=>o.hero===n))||('Squad '+(units.indexOf(u)+1));
+  const mx=Math.round(u.maxHp*1.4); u.hp+=mx-u.maxHp; u.maxHp=mx; heroBadge(u);
+  if(!quiet){ const y=H(u.x,u.z); boom(u.x,y+2,u.z,3,0xffd36a,0.4); sfx('build',u.x,u.z); floatText(u.x,y+(u.def.barY||2.4)+2,u.z,'Hero: '+u.hero+'!','#ffd36a');
+    banner('A hero is born','Your '+u.def.name+' is now the '+u.hero+': 40% more damage and hull, and it slowly heals itself.','good');
+    if(!S.training&&!S.sandbox) award('hero'); }
+}
 const uUpCost=u=>Math.round(u.def.cost*0.6*u.rank);
 function upgradeUnits(){
   const list=selUnits.filter(u=>u.rank<3);
@@ -3019,7 +3033,7 @@ function upgradeUnits(){
   near.sort((a,b)=>uUpCost(a)-uUpCost(b));
   let done=0;
   for(const u of near){ const c=uUpCost(u); if(S.supply<c) break; S.supply-=c; u.spent+=c; u.rank++;
-    const mx=Math.round(u.def.hp*(1+0.3*(u.rank-1))); u.hp+=mx-u.maxHp; u.maxHp=mx;
+    const mx=Math.round(u.def.hp*(1+0.3*(u.rank-1))*(u.hero?1.4:1)); u.hp+=mx-u.maxHp; u.maxHp=mx;
     boom(u.x,H(u.x,u.z)+1,u.z,3,COL.signal,0.35); done++; }
   if(done){ sfx('build'); refreshUnitPanel(true); } else sfx('deny');
 }
@@ -3038,6 +3052,7 @@ function updateUnits(dt){
   for(const u of units){
     if(!u.alive) continue;
     if(u===S.ctrlObj||u.lifted) continue;
+    if(u.hero){ if(u.hp<u.maxHp) u.hp=Math.min(u.maxHp,u.hp+u.maxHp*0.01*dt); if(u.heroG) u.heroG.children[0].rotation.y+=dt*2; }
     if(u.inB&&!u.inB.alive){ exitBunker(u); u.hp=Math.max(1,u.hp*0.6); }
     if(u.enterB){ const b=u.enterB; if(!b.alive) u.enterB=null; else if(Math.hypot(u.x-b.x,u.z-b.z)<b.def.radius+3){ u.enterB=null; u.inB=b; u.g.visible=false; u.ring.visible=false; boom(b.x,H(b.x,b.z)+2,b.z,1.6,COL.ally,0.25); sfx('build',b.x,b.z); } }
     const d=u.def, ground=(u.type==='tank'||u.type==='pyro'||u.type==='mortarcrew'||u.type==='demo'||u.type==='spear')?1:0;
@@ -3155,12 +3170,14 @@ function refreshUnitPanel(force){
   const ups=selUnits.filter(u=>u.rank<3), upCost=ups.reduce((a,u)=>a+uUpCost(u),0), ranks=selUnits.map(u=>u.rank).join('');
   const hold=selUnits.every(u=>u.hold), patrol=selUnits.every(u=>u.patrol), wps=selUnits.reduce((a,u)=>a+(u.wp?u.wp.length:0),0), kills=selUnits.reduce((a,u)=>a+(u.kills||0),0);
   const spReady=selUnits.filter(u=>!(u.spCd>0)).length, spMin=Math.ceil(Math.min(...selUnits.map(u=>u.spCd>0?u.spCd:0))), spKinds=[...new Set(selUnits.map(u=>specOf(u.type)))];
-  const key=[(S.cd&&S.cd.lift>0?Math.ceil(S.cd.lift):0)+'|'+(S.aiming&&S.aimK==='lift'),selUnits.map(u=>u.mode).join(''),spReady,spMin,hold,patrol,wps,kills,selUnits.length,Object.entries(counts).join(),Math.ceil(hp/mhp*50),follow,refund,isTouch,ranks,S.supply>=Math.min(...ups.map(uUpCost).concat([1e9]))].join('|');
+  const key=[selUnits.map(u=>(u.kills||0)+(u.hero?'h':'')).join(','),(S.cd&&S.cd.lift>0?Math.ceil(S.cd.lift):0)+'|'+(S.aiming&&S.aimK==='lift'),selUnits.map(u=>u.mode).join(''),spReady,spMin,hold,patrol,wps,kills,selUnits.length,Object.entries(counts).join(),Math.ceil(hp/mhp*50),follow,refund,isTouch,ranks,S.supply>=Math.min(...ups.map(uUpCost).concat([1e9]))].join('|');
   if(!force&&key===unitCache) return; unitCache=key;
   $('unitTitle').textContent=selUnits.length===1?selUnits[0].def.name:selUnits.length+' units';
   const lines=[];
   if(selUnits.length>1) lines.push(Object.entries(counts).map(([n,c])=>c+' × '+n).join(', '));
   lines.push('Health <b>'+Math.round(hp/mhp*100)+'%</b> &middot; '+(follow?'<b>Following the rover</b>':selUnits.every(u=>u.mode==='hunt')?'<b>Hunting</b> long-range hostiles first':patrol?'<b>Patrolling</b> its waypoints':hold?'<b>Holding ground</b>, will not chase':'<b>Guarding</b> a post')+(wps&&!patrol?' &middot; '+wps+' waypoint'+(wps>1?'s':'')+' queued':'')+' &middot; Kills <b>'+kills+'</b>');
+  if(selUnits.length===1&&selUnits[0].hero) lines.push('<b style="color:#ffd36a">★ '+selUnits[0].hero+'</b> &middot; hero: 40% more damage and hull, heals itself');
+  else if(selUnits.length===1&&selUnits[0].type!=='escort') lines.push('Kills <b>'+(selUnits[0].kills||0)+' / '+HERO_AT+'</b> to become a hero');
   if(selUnits.length===1&&selUnits[0].def.note) lines.push(selUnits[0].def.note);
   if(selUnits.length===1){ const sp=SPECIALS[specOf(selUnits[0].type)]; lines.push('Special: <b>'+sp.name+'</b>, '+sp.desc.charAt(0).toLowerCase()+sp.desc.slice(1)); }
   if(selUnits.length===1){ const u=selUnits[0], d=u.def; lines.push('Rank <b>'+u.rank+' / 3</b> &middot; Range <b>'+Math.round(uRange(u))+' m</b> &middot; Damage <b>'+Math.round(uDmg(u))+'</b>'+(d.twin?' &times;2':'')+(d.heal?' &middot; Repairs <b>'+Math.round(d.heal*(1+0.35*(u.rank-1)))+'/s</b>':'')+(d.coax?' &middot; anti-air MG':'')); }
@@ -4123,6 +4140,8 @@ const GUIDE=[
       <li><b>Hold ground</b>: press ${kb('\\')} and they stay put and only shoot what comes in range, instead of chasing. Good for keeping squads under tower cover when Stalkers are about.</li></ol>
     <h3>Ranks</h3>
     <p>Select units and press ${kb('U')} to upgrade them, up to rank 3. Each rank adds 30% health, 35% damage and 10% range. The rover must be close. Dismissing refunds half of everything spent.</p>
+    <h3>Heroes</h3>
+    <p>A squad or vehicle that makes <b>20 kills</b> becomes a <b>hero</b>. It gets a nickname such as the Iron Wolves, a spinning gold star and ring, <b>40% more damage and hull</b>, and slowly heals itself. You can have up to five heroes at once, and they are kept when you save. Select a squad to see how many kills it still needs.</p>
     <div class="gwrap"><table class="gtable"><thead><tr><th>Unit</th><th>Cost</th><th>Range</th><th>Unlocks</th><th>Role</th></tr></thead><tbody>${rows}${tanks}</tbody></table></div>
     <h3>Your rover</h3>
     <p>The rover gets better as the campaign goes on. Each mark has more hull, longer guns, faster self-repair and a wider build ring. Versus matches use the Mk II.</p>
