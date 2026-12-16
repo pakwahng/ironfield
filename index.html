@@ -750,6 +750,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Restart</b> button on the pause screen (click twice to confirm), siege mode on a controller's left-stick click, and the / key no longer opens the browser's find bar.</li>
           <li><b>Thunder SPG</b> (Vehicles tab, Shift+=, from Level 7): self-propelled artillery that lobs huge splash shells out to 60 m. Keep it behind your lines: it cannot hit anything closer than 14 m.</li>
           <li><b>Key fixes</b>: rover siege mode is now <b>Shift+O</b>, and <b>N</b> repairs when a structure is selected. Before, both keys also picked a squad card by mistake.</li>
           <li><b>Forward Post</b> (Support tab, Shift+minus, from Level 5): a field command tent. Build, deploy, upgrade and repair within 20 m of it even when the rover is far away.</li>
@@ -818,7 +819,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <p id="pauseRun" class="pauseRun"></p>
       <div class="opts"><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl" title="After each wave, spend up to half your supply repairing damage">Auto-repair</span><span class="seg fixSeg"><button type="button" data-f="0">Off</button><button type="button" data-f="1">On</button></span></div>
       <div class="opts"><span class="lbl">Graphics</span><span class="seg gfxSegAny"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span><button class="go alt" id="pauseSound" type="button" style="padding:7px 12px;font-size:12px">Sound</button><button class="go alt" id="pauseSpeed" type="button" style="padding:7px 12px;font-size:12px">Speed</button></div>
-      <div class="btnRow"><button class="go" id="resumeBtn" type="button">Resume</button><button class="go alt" id="pauseGuide" type="button">Field manual</button><button class="go alt" id="photoBtn" type="button">Photo mode</button><button class="go alt" id="quitBtn" type="button">Level select</button></div>
+      <div class="btnRow"><button class="go" id="resumeBtn" type="button">Resume</button><button class="go alt" id="pauseGuide" type="button">Field manual</button><button class="go alt" id="photoBtn" type="button">Photo mode</button><button class="go alt" id="restartBtn" type="button">Restart</button><button class="go alt" id="quitBtn" type="button">Level select</button></div>
     </div>
   </div>
 
@@ -3494,6 +3495,7 @@ window.addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(S.mode!=='inter'&&S.mode!=='wave') return;
   const k=e.code;
+  if(k==='Slash'||k==='Quote') e.preventDefault();
   if(k==='Enter'&&e.target&&e.target.tagName==='BUTTON') e.preventDefault();
   if(!S.paused&&!S.perkOpen&&(k==='Enter'||k==='NumpadEnter'||(k==='KeyE'&&S.ctrl!=='rover'))){ e.preventDefault(); toggleCtrl(); return; }
   if(S.ctrl==='foot'&&k==='Space'){ e.preventDefault(); if(!(cmd.jy>0)){ cmd.vy=8.2; cmd.jy=0.01; sfx('order',cmd.x,cmd.z); } return; }
@@ -4197,7 +4199,7 @@ const GUIDE=[
         <li>Right-click ground or click the sector map to send units</li>
         <li>${kb('G')} units follow the rover, ${kb('\\')} hold ground (no chasing), ${kb('X')} dismiss, ${kb('U')} upgrade. Double-click a unit to select all of its type</li>
         <li>${kb('Z')} airstrike, ${kb('Shift')}+${kb('Z')} paradrop, ${kb('C')} repair pulse, ${kb('V')} EMP</li>
-        <li><b>Game controller</b>: left stick moves, right stick turns the view or aims. <b>A</b> launches the wave (jumps on foot), <b>B</b> gets out of or into the rover and vehicles, <b>RT</b> fires, <b>LT</b> boosts (or zooms in a vehicle or turret). In the rover <b>X</b> repair pulse, <b>Y</b> EMP, <b>LB</b> game speed, <b>RB</b> sound, D-pad zooms. On foot <b>X</b> quad bike, <b>Y</b> squads follow, <b>LB</b>/<b>RB</b> change weapon. <b>Start</b> pauses, <b>Back</b> hides the help. Build and menus still use the mouse or touch.</li>
+        <li><b>Game controller</b>: left stick moves, right stick turns the view or aims. <b>A</b> launches the wave (jumps on foot), <b>B</b> gets out of or into the rover and vehicles, <b>RT</b> fires, <b>LT</b> boosts (or zooms in a vehicle or turret). In the rover <b>X</b> repair pulse, <b>Y</b> EMP, <b>LB</b> game speed, <b>RB</b> sound, click the <b>left stick</b> for siege mode, D-pad zooms. On foot <b>X</b> quad bike, <b>Y</b> squads follow, <b>LB</b>/<b>RB</b> change weapon. <b>Start</b> pauses, <b>Back</b> hides the help. Build and menus still use the mouse or touch.</li>
         <li>${kb('Space')} launch the next wave early, ${kb('F')} 2× speed</li>
         <li>${kb('P')} pause, ${kb('M')} sound, ${kb('H')} keys panel, ${kb('Esc')} cancel</li>
       </ul></div>
@@ -4366,7 +4368,7 @@ $('gPrev').addEventListener('click',()=>{ if(gIdx>0){ gIdx--; renderGuide(); } }
 $('gNext').addEventListener('click',()=>{ if(gIdx<GUIDE.length-1){ gIdx++; renderGuide(); } });
 $('tutReset').addEventListener('click',()=>{ $('guide').hidden=true; S.paused=false; $('pause').hidden=true; startTraining(); });
 window.addEventListener('keydown',e=>{ if($('guide').hidden) return; if(e.code==='Escape'){ e.stopImmediatePropagation(); closeGuide(); } else if(e.code==='ArrowRight'&&gIdx<GUIDE.length-1){ gIdx++; renderGuide(); } else if(e.code==='ArrowLeft'&&gIdx>0){ gIdx--; renderGuide(); } },true);
-function togglePause(){ renderAimOpts(); if(S.photo) return; if(S.mode!=='inter'&&S.mode!=='wave') return; if(!$('guide').hidden) return; S.paused=!S.paused; $('pause').hidden=!S.paused; if(S.paused) renderPauseRun(); }
+function togglePause(){ renderAimOpts(); if(S.photo) return; if(S.mode!=='inter'&&S.mode!=='wave') return; if(!$('guide').hidden) return; S.paused=!S.paused; $('pause').hidden=!S.paused; if(S.paused){ renderPauseRun(); const rb=$('restartBtn'); if(rb){ rb.hidden=!!(S.vs||S.training); rb.textContent='Restart'; restartArm=0; } } }
 function renderPauseRun(){
   const bits=[]; const L=LV();
   bits.push(S.vs?'Versus':S.training?'Boot Camp':S.chal?'Challenge: '+S.chal.c.name:S.rush?'Boss Rush':S.daily?'Daily op: '+L.name:S.endless?'Endless: '+L.name:'Level '+(S.lvl+1)+': '+L.name);
@@ -4417,6 +4419,11 @@ function renderSound(){ $('muteBtn').textContent=SOUND_LABEL[OPT.sound]||'Sound:
 $('muteBtn').addEventListener('click',e=>{e.currentTarget.blur(); initAudio(); toggleMute();});
 renderSound();
 $('resumeBtn').addEventListener('click',togglePause);
+let restartArm=0;
+$('restartBtn').addEventListener('click',e=>{ const b=e.currentTarget; b.blur();
+  if(S.vs||S.training){ sfx('deny'); return; }
+  if(performance.now()-restartArm>3000){ restartArm=performance.now(); b.textContent='Restart? Click again'; setTimeout(()=>{ if(performance.now()-restartArm>=2900) b.textContent='Restart'; },3000); return; }
+  restartArm=0; b.textContent='Restart'; S.paused=false; $('pause').hidden=true; $('againBtn').click(); });
 $('againBtn').addEventListener('click',()=>{ if(S.chal) startChal(S.chal.c.id); else if(S.rush) startRush(); else if(S.vs) vsRematch(); else if(S.sandbox&&lastSandbox) startSandbox(lastSandbox); else if(S.daily) startDaily(); else startLevel(S.lvl,S.endless); });
 $('nextBtn').addEventListener('click',()=>{ if(S.training){ startLevel(0); return; } if(S.vs) vsRematch(); else startLevel(Math.min(S.lvl+1,LEVELS.length-1)); });
 ['overLvls','winLvls','quitBtn'].forEach(id=>$(id).addEventListener('click',()=>{ const wasVs=S.vs; showMenu(); if(wasVs==='online') vsLeave(); }));
@@ -5978,6 +5985,7 @@ function pollPad(dt){
     if(press(1)||press(0)){ setTimeout(()=>{ padKey('Space',false); padKey('Enter',false); },60); }
   }
   if(press(9)) padKey('KeyP',true); if(press(8)) padKey('KeyH',true);
+  if(press(10)&&S.ctrl==='rover'&&!S.paused) toggleSiege();
   for(let i=0;i<g.buttons.length;i++) if(i!==7) pad.prev[i]=btn(i);
 }
 window.addEventListener('gamepadconnected',e=>{ banner('Controller connected',(e.gamepad&&e.gamepad.id?e.gamepad.id.split('(')[0].trim()+'. ':'')+'Left stick moves, right stick looks, A launches or jumps, B gets in and out, RT fires, LT boosts. Start pauses. The Field manual lists every button.','good'); });
