@@ -710,6 +710,15 @@ button.go:disabled{opacity:.45;cursor:default}
     </div>
   </div>
   <div id="photoHint" hidden>Photo mode: drag to turn, wheel to zoom. Press any key or tap here to leave.</div>
+  <div id="chalScreen" class="screen" hidden>
+    <div class="sheet">
+      <div class="eyebrow">Away from the campaign</div>
+      <h1>Challenge <span>missions</span></h1>
+      <p>Three missions on campaign maps with their own rules. No perks, side ops or events, just the rule and the waves. Difficulty and modifiers still apply.</p>
+      <div class="levels" id="chalList"></div>
+      <div class="btnRow"><button class="go alt" id="chalBack" type="button">Back</button></div>
+    </div>
+  </div>
   <div id="sandbox" class="screen" hidden>
     <div class="sheet">
       <div class="gtop"><div><div class="eyebrow">Free play</div><h1>Sand<span>box</span></h1></div><button class="go" id="sbClose" type="button">Back</button></div>
@@ -737,9 +746,10 @@ button.go:disabled{opacity:.45;cursor:default}
       <h1>Ironfield <span>Vanguard</span></h1>
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
       <p class="credit">Made by <b>Lachie</b> and <b>Pak</b></p>
-      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
+      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Challenges</b> (title screen, from Level 5): three special missions with their own rules: <b>Boots on the ground</b> (infantry only), <b>Fortress</b> (towers only) and <b>Lone wolf</b> (no building at all).</li>
           <li><b>Rival commanders</b> (Level 6 on): halfway through each level a named enemy commander arrives in a red rover. It raids your outposts and drives home to repair when badly hurt. Destroy it for 400 supply.</li>
           <li><b>Heralds</b> (from Level 4): banner carriers that make every hostile within 15 m hit 30% harder and move 15% faster. Rallied raiders glow red underfoot. Take the Herald out first.</li>
           <li><b>Hero squads</b>: a squad or vehicle that reaches 20 kills becomes a hero with its own nickname, a gold star, 40% more damage and hull, and slow self-healing. Up to five at once.</li>
@@ -1340,7 +1350,7 @@ const BOONS=[
   ['patch','Field engineers','Everything is fully repaired, and towers get 10% more hull.','<path d="M14 6l4 4-8 8H6v-4z"/><path d="M13 7l4 4"/>'],
   ['reserve','Ready reserves','Every ability is ready now and recharges 15% faster from now on.','<path d="M2 14l20-6-6 12-3-5z"/>']];
 const bn=id=>(S.boons&&S.boons[id])||0;
-function boonDue(){ return !S.vs&&!S.training&&!S.sandbox&&!S.rush&&!S.daily&&S.wave>0&&S.wave%5===0&&S.wave<LV().waves; }
+function boonDue(){ return !S.vs&&!S.training&&!S.sandbox&&!S.rush&&!S.chal&&!S.daily&&S.wave>0&&S.wave%5===0&&S.wave<LV().waves; }
 function openBoonPick(){
   const box=$('perkPick'), opts=BOONS.slice().sort(()=>Math.random()-0.5).slice(0,3);
   box.querySelector('.eyebrow').textContent='Field commendation: pick a reward'; box.querySelector('.pkNote').textContent='Rewards stack for the rest of this run. The countdown waits while you choose.';
@@ -1415,7 +1425,7 @@ const EVENTS={
 const evRange=()=>S.event==='dust'?0.8:1;
 function rollEvent(){
   S.event=null;
-  if(S.vs||S.training||S.rush||!(S.lvl>=2||S.endless)||S.wave<2||S.lastEvent===S.wave-1||Math.random()>0.33) return '';
+  if(S.vs||S.training||S.rush||S.chal||!(S.lvl>=2||S.endless)||S.wave<2||S.lastEvent===S.wave-1||Math.random()>0.33) return '';
   const k=Object.keys(EVENTS)[Math.floor(Math.random()*Object.keys(EVENTS).length)]; S.event=k; S.lastEvent=S.wave;
   const live=sites.filter(st=>st.alive);
   if(k==='dust') setWeather('ash');
@@ -2227,8 +2237,20 @@ for(const k in PROG.stars) if(PROG.stars[k]>0) PROG.unlocked=Math.max(PROG.unloc
 function saveProg(){ try{localStorage.setItem('ifv-campaign',JSON.stringify(PROG));}catch(e){} }
 // Sandbox: any map, everything unlocked, spawn what you like, no game over unless you allow it.
 let SANDBOX=null, sandboxCfg=null, lastSandbox=null;
-const LV=()=>S.training?TRAINDEF:S.vs?VSDEF:S.sandbox?SANDBOX:S.rush?RUSHDEF:S.endless?ENDLESS:LEVELS[S.lvl];
+const LV=()=>S.training?TRAINDEF:S.vs?VSDEF:S.sandbox?SANDBOX:S.rush?RUSHDEF:S.chal?S.chal.def:S.endless?ENDLESS:LEVELS[S.lvl];
 let rushPending=false;
+// Challenges: special missions on campaign maps with their own rules.
+const CHALLENGES=[
+  {id:'boots',name:'Boots on the ground',map:3,waves:8,blurb:'Infantry only. No towers apart from barricades, Barracks and the Bunker. Squads, specials and the rover win this one.',towers:['wall','barracks','bunker','trooper','engineer','rocket','sniper','pyro','bulwark','mortarcrew','shock','demo','stinger','commando'],mul:0.8},
+  {id:'fortress',name:'Fortress',map:6,waves:10,blurb:'Towers only. No squads or vehicles can be deployed. Build a wall of guns and hold every outpost.',towers:['sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','repair','radar','silo','mine','decoy','longtom','hangar'],mul:0.9},
+  {id:'wolf',name:'Lone wolf',map:6,waves:5,blurb:'Nothing to build at all. Just your Mk III rover, the commander on foot and your abilities. Smaller waves, but you are on your own.',towers:[],mul:0.35},
+];
+let chalPending=null;
+function chalDef(c){ return Object.assign({},LEVELS[c.map],{name:c.name,waves:c.waves,towers:c.towers.slice(),bosses:[],colossus:0,tyrant:0,chal:c.id,blurb:c.blurb}); }
+function startChal(id){ const c=CHALLENGES.find(x=>x.id===id); if(!c) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map); }
+function renderChal(){ const box=$('chalList'); if(!box) return; PROG.chal=PROG.chal||{};
+  box.innerHTML=CHALLENGES.map(c=>{ const r=PROG.chal[c.id]; return '<button class="lvl chalCard" type="button" data-c="'+c.id+'"><span class="no">'+(r&&r.won?'Cleared ✓':'Challenge')+' · '+c.waves+' waves</span><span class="nm">'+c.name+'</span><span class="ds">'+c.blurb+'</span><span class="nw">Map: '+LEVELS[c.map].name+(r&&r.best?' · best: wave '+r.best:'')+'</span></button>'; }).join('');
+  box.querySelectorAll('.chalCard').forEach(b=>b.addEventListener('click',()=>startChal(b.dataset.c))); }
 function startRush(){ rushPending=true; startLevel(9); }
 function rushList(w){ const R={1:[['boss',2],['grunt',12],['runner',6]],2:[['boss',3],['mender',3],['brute',8]],3:[['colossus',1],['stalker',6],['shieldbearer',3]],4:[['boss',2],['colossus',1],['rocketeer',4]],5:[['colossus',2],['mender',4],['sharpshooter',4]],6:[['tyrant',1],['boss',2],['stalker',4]]}[w]||[['boss',1]];
   const L=[]; for(const [t,n] of R) for(let i=0;i<n;i++) L.push(t); return L; }
@@ -2265,6 +2287,7 @@ function setupLevel(i,endless){
 const MEDALS=[
   ['recruit','Recruit','Finish Boot Camp.'],
   ['bossrush','Boss slayer','Clear the Boss Rush.'],
+  ['challenger','Challenger','Clear all three challenges.'],
   ['sweeper','Mine sweeper','Defuse 10 enemy mines in one battle.'],
   ['hero','Hero of the field','Have a squad reach 20 kills and become a hero.'],
   ['veteranTower','Battle-hardened','Get one tower to three veteran stars (75 kills).'],
@@ -2305,7 +2328,7 @@ function award(id){
   const t=$('toast'); t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),4200); sfx('pickup');
 }
 function career(){ PROG.career=PROG.career||{kills:0,wins:0,losses:0,time:0,built:0,waves:0,dep:{}}; return PROG.career; }
-function runMode(){ return S.rush?'Boss Rush':S.daily?'Daily op':S.endless?'Endless':'Level '+(S.lvl+1)+': '+LV().name; }
+function runMode(){ return S.chal?'Challenge: '+S.chal.c.name:S.rush?'Boss Rush':S.daily?'Daily op':S.endless?'Endless':'Level '+(S.lvl+1)+': '+LV().name; }
 function recordHof(won){ const stars=won&&!S.rush&&!S.endless?Math.max(1,3-S.lost-(hq&&hq.hp<hq.maxHp*0.5?1:0)):0;
   const dm={recruit:0.8,regular:1,veteran:1.3,commander:1.6}[OPT.diff]||1, mm=1+0.15*(S.mods||[]).length, waves=Math.max(0,won?S.wave:S.wave-1);
   const score=Math.round(((S.kills||0)*5+waves*80+(won?1000:0)+stars*300+(won&&S.rush?2000:0))*dm*mm);
@@ -2343,7 +2366,7 @@ function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} render
 function saveGame(){
   if(S.sandbox) return;
   if(S.daily) return;
-  if(S.rush) return;
+  if(S.rush||S.chal) return;
   if(S.vs||S.training) return;
   const sv={v:1,lvl:S.lvl,endless:!!S.endless,diff:OPT.diff,perk:S.perk||null,boons:S.boons||{},dk:derricks.map(d=>({x:+d.x.toFixed(1),z:+d.z.toFixed(1),n:d.name,o:d.owner,v:+d.v.toFixed(2)})),mods:(S.mods||[]).slice(),wave:S.wave,supply:Math.floor(S.supply),lost:S.lost,kills:S.kills,built:S.built,time:Math.floor(S.time),
     rebuildAt:S.rebuildAt||0,rebuilds:S.rebuilds||0,
@@ -2384,10 +2407,10 @@ function continueGame(){
 }
 function startLevel(i,endless,vs,training){
   initAudio();
-  S.vs=vs||null; S.training=!!training; trainStop(); S.rush=!!(rushPending&&!vs&&!training); rushPending=false;
+  S.vs=vs||null; S.training=!!training; trainStop(); S.rush=!!(rushPending&&!vs&&!training); rushPending=false; S.chal=(chalPending&&!vs&&!training)?{c:chalPending,def:chalDef(chalPending)}:null; chalPending=null;
   S.sandbox=!!(sandboxCfg&&!vs&&!training); S.sbCfg=S.sandbox?sandboxCfg:null; sandboxCfg=null;
   if(S.sandbox){ const B=LEVELS[i]; SANDBOX=Object.assign({},B,{name:'Sandbox: '+B.name,sandbox:true,towers:ORDER.filter(t=>BUILD[t]),waves:Infinity,bosses:[],colossus:0,tyrant:0,allow:99,supply:B.supply}); S.sbWaves=!!S.sbCfg.waves; S.sbSafe=true; S.sbInf=S.sbCfg.supply==='inf'; }
-  if(!restoring&&!vs&&!training&&!dailyRun&&!S.sandbox&&!S.rush) clearSave();
+  if(!restoring&&!vs&&!training&&!dailyRun&&!S.sandbox&&!S.rush&&!S.chal) clearSave();
   setupLevel(i,endless); const L=LV();
   Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0,drop:0,lift:0},lifts:[],aiming:false,aimK:'strike',drops:[],strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
@@ -2404,7 +2427,7 @@ function startLevel(i,endless,vs,training){
   for(let k=0;k<3;k++) spawnCrate(40,140);
   placeDerricks();
   S.nextSpawns=pickSpawns();
-  ['menu','over','pause','win','sandbox'].forEach(id=>$(id).hidden=true); $('hud').hidden=false;
+  ['menu','over','pause','win','sandbox','chalScreen'].forEach(id=>$(id).hidden=true); $('hud').hidden=false;
   buildSiteList(); setBuild(null); select(null); refreshTray();
   applyTankTier();
   const fresh=S.endless?[]:L.towers.filter(t=>TOWER_LEVEL[t]===i+1&&i>0).map(t=>BUILD[t].name);
@@ -2414,6 +2437,7 @@ function startLevel(i,endless,vs,training){
   if(!vs&&!training&&!restoring&&!S.daily&&!S.sandbox&&(i>0||S.endless)) openPerkPick();
   if(S.sandbox){ S.supply=S.sbCfg.supply==='rich'?5000:S.sbCfg.supply==='inf'?99999:S.supply; $('sbBtn').hidden=false; renderSbPanel(); applyPendingLayout(); } else { $('sbBtn').hidden=true; $('sbPanel').hidden=true; }
   if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools (top right) to spawn hostiles, change the sky and more.','good');
+  else if(S.chal) banner('Challenge: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.rush) banner('Boss Rush','Six waves of bosses back to back, ending with the Iron Tyrant. Extra supply between waves. First contact in 40 s.','hostile');
   else if(!S.training) banner((S.daily?'Daily op: ':S.endless?'Endless: ':'Level '+(i+1)+': ')+L.name,(fresh.length?'New: '+fresh.join(', ')+'. ':'')+'First contact in 40 s. Enemy HQ lies '+compass(Math.atan2(L.foe.x-hq.x,-(L.foe.z-hq.z)))+'. '+(L.allow?'You can lose '+L.allow+' outpost'+(L.allow>1?'s':'')+'.':'Hold every site.'),'');
 }
@@ -2494,23 +2518,24 @@ function startWave(early){
   const L=LV();
   S.wave++; S.mode='wave'; S.spawns=S.nextSpawns; S.ws={kills:0,dmg:0,lost:0,t0:S.time,by:new Map()};
   const n=effN(S.wave), bc=bossCount(S.wave);
-  const list=S.rush?rushList(S.wave):waveList(n,bc,LV().colossus===S.wave,LV().tyrant===S.wave);
+  let list=S.rush?rushList(S.wave):waveList(n,bc,LV().colossus===S.wave,LV().tyrant===S.wave);
+  if(S.chal&&S.chal.c.mul<1){ const keep=Math.max(4,Math.round(list.length*S.chal.c.mul)); list=list.filter(t=>FOES[t]&&FOES[t].big).concat(list.filter(t=>!(FOES[t]&&FOES[t].big)).sort(()=>Math.random()-0.5).slice(0,keep)); }
   S.queue=list.map((t,i)=>({t,sp:S.spawns[i%S.spawns.length]}));
   if(foeCore&&!foeCore.dead){
     const tgt=baseTarget(), cnt=2+Math.floor(S.wave/2);
     for(let i=0;i<cnt;i++) S.queue.splice(Math.floor(Math.random()*(S.queue.length+1)),0,{t:i%3===2?'runner':'grunt',sp:{fromBase:true,to:tgt}});
   }
   { const RN=['Commander Krag','Major Vex','Colonel Rusk','Captain Sable','General Mordo','Marshal Thorne','Warlord Ixa'];
-    const due=!S.vs&&!S.training&&!S.sandbox&&!S.rush&&((S.lvl>=5&&!L.endless&&S.wave===Math.ceil(L.waves/2))||(L.endless&&S.wave%10===5));
+    const due=!S.vs&&!S.training&&!S.sandbox&&!S.rush&&!S.chal&&((S.lvl>=5&&!L.endless&&S.wave===Math.ceil(L.waves/2))||(L.endless&&S.wave%10===5));
     if(due){ S.rivalName=RN[(S.lvl+Math.floor(S.wave/10))%RN.length]; S.queue.splice(Math.min(6,S.queue.length),0,{t:'rival',sp:S.spawns[0]}); S.rivalDue=true; } else S.rivalDue=false; }
   S.spawnInterval=Math.max(0.18,(10+S.wave)/S.queue.length);
   S.spawnT=0;
   const lines=S.spawns.map(sp=>compass(spawnRad(sp))+' toward '+targetName(sp)), evTxt=rollEvent();
-  if(!S.vs&&!S.training&&!S.sandbox&&!S.rush&&(S.lvl>=6||S.endless)&&S.wave>=4&&S.wave%3===1) setTimeout(()=>{ if(S.mode==='wave') launchPods(); },9000);
-  if(!S.op&&!S.vs&&!S.training&&!S.sandbox&&!S.rush&&(S.lvl>=2||S.endless)&&S.wave>=3&&S.wave%4===3) setTimeout(()=>{ if(S.mode==='wave'&&!S.op) startOp(); },4500);
+  if(!S.vs&&!S.training&&!S.sandbox&&!S.rush&&!S.chal&&(S.lvl>=6||S.endless)&&S.wave>=4&&S.wave%3===1) setTimeout(()=>{ if(S.mode==='wave') launchPods(); },9000);
+  if(!S.op&&!S.vs&&!S.training&&!S.sandbox&&!S.rush&&!S.chal&&(S.lvl>=2||S.endless)&&S.wave>=3&&S.wave%4===3) setTimeout(()=>{ if(S.mode==='wave'&&!S.op) startOp(); },4500);
   banner('Wave '+S.wave+(L.endless?'':' of '+L.waves)+(S.event?' \u00b7 '+EVENTS[S.event][0]:''),evTxt+(S.rivalDue?S.rivalName+' is leading this wave in a red rover. ':'')+(bc?'Heavy contact. ':'')+lines.join(' \u00b7 '),'hostile');
   sfx('alarm');
-  if(!S.vs&&!S.training&&!S.sandbox&&!S.rush) sendDerrickRaid();
+  if(!S.vs&&!S.training&&!S.sandbox&&!S.rush&&!S.chal) sendDerrickRaid();
   // first sighting of a new hostile type gets a short briefing
   PROG.seen=PROG.seen||{};
   const fresh=[...new Set(list)].filter(t=>FOE_TIPS[t]&&!PROG.seen[t]);
@@ -2728,7 +2753,7 @@ function killPlayer(){
 }
 function gameOver(why){
   if(S.vs){ vsEnd(false,why); return; }
-  logRun(false); if(S.daily) recordDaily(false); else if(!S.rush) clearSave();
+  logRun(false); if(S.chal){ const r=(PROG.chal=PROG.chal||{})[S.chal.c.id]||{}; r.best=Math.max(r.best||0,S.wave); PROG.chal[S.chal.c.id]=r; saveProg(); } if(S.daily) recordDaily(false); else if(!S.rush&&!S.chal) clearSave();
   $('againBtn').textContent='Retry'; $('overLvls').textContent='Level select';
   S.mode='over'; setBuild(null); select(null); sfx('lost');
   $('oWhy').textContent=why+' \u00b7 '+(S.rush?'Boss Rush, wave '+S.wave+' of 6':S.endless?'Endless, best '+(PROG.endlessBest||0)+' waves':'Level '+(S.lvl+1)+', '+LV().name);
@@ -2769,6 +2794,14 @@ function winLevel(how){
   if(S.vs) return;
   $('nextBtn').textContent='Next level'; $('winLvls').textContent='Level select';
   S.mode='won'; setBuild(null); select(null); sfx('clear');
+  if(S.chal){ const c=S.chal.c; PROG.chal=PROG.chal||{}; const r=PROG.chal[c.id]||{}; const first=!r.won; r.won=true; r.best=c.waves; PROG.chal[c.id]=r;
+    gainXP(400+(S.mods||[]).length*50); saveProg(); logRun(true);
+    if(CHALLENGES.every(x=>PROG.chal[x.id]&&PROG.chal[x.id].won)) award('challenger');
+    $('wLevel').textContent='Challenge cleared'+(OPT.diff!=='regular'?' \u00b7 '+OPT.diff[0].toUpperCase()+OPT.diff.slice(1):'');
+    $('bigStars').innerHTML=''; $('wNote').textContent=c.name+(first?' cleared for the first time.':' cleared again.')+' '+CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length+' of '+CHALLENGES.length+' challenges done.';
+    $('wReport').innerHTML=reportHtml(); $('wSites').textContent=sites.filter(x=>x.alive).length+' / '+sites.length; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
+    $('nextBtn').hidden=true; banner('Challenge cleared',c.name,'good');
+    setTimeout(()=>{ if(S.mode==='won'){ $('win').hidden=false; $('hud').hidden=true; } },1600); return; }
   if(S.rush){ const t=Math.round(S.time), best=PROG.rushBest; const rec=!best||t<best; if(rec) PROG.rushBest=t; PROG.rushWins=(PROG.rushWins||0)+1;
     gainXP(600+(S.mods||[]).length*60); saveProg(); logRun(true); award('bossrush');
     $('wLevel').textContent=(OPT.diff!=='regular'?OPT.diff[0].toUpperCase()+OPT.diff.slice(1)+' \u00b7 ':'')+'Boss Rush cleared'+((S.mods||[]).length?' \u00b7 '+S.mods.length+' modifier'+(S.mods.length>1?'s':''):'');
@@ -4285,7 +4318,7 @@ window.addEventListener('keydown',e=>{ if($('guide').hidden) return; if(e.code==
 function togglePause(){ renderAimOpts(); if(S.photo) return; if(S.mode!=='inter'&&S.mode!=='wave') return; if(!$('guide').hidden) return; S.paused=!S.paused; $('pause').hidden=!S.paused; if(S.paused) renderPauseRun(); }
 function renderPauseRun(){
   const bits=[]; const L=LV();
-  bits.push(S.vs?'Versus':S.training?'Boot Camp':S.rush?'Boss Rush':S.daily?'Daily op: '+L.name:S.endless?'Endless: '+L.name:'Level '+(S.lvl+1)+': '+L.name);
+  bits.push(S.vs?'Versus':S.training?'Boot Camp':S.chal?'Challenge: '+S.chal.c.name:S.rush?'Boss Rush':S.daily?'Daily op: '+L.name:S.endless?'Endless: '+L.name:'Level '+(S.lvl+1)+': '+L.name);
   if(!S.vs&&!S.training) bits.push(DIFFS[OPT.diff]?OPT.diff[0].toUpperCase()+OPT.diff.slice(1):'');
   if(S.perk) bits.push('Perk: '+perkName(S.perk));
   if(S.mods&&S.mods.length) bits.push('Modifiers: '+S.mods.map(m=>MODS.find(x=>x[0]===m)[1]).join(', '));
@@ -4333,7 +4366,7 @@ function renderSound(){ $('muteBtn').textContent=SOUND_LABEL[OPT.sound]||'Sound:
 $('muteBtn').addEventListener('click',e=>{e.currentTarget.blur(); initAudio(); toggleMute();});
 renderSound();
 $('resumeBtn').addEventListener('click',togglePause);
-$('againBtn').addEventListener('click',()=>{ if(S.rush) startRush(); else if(S.vs) vsRematch(); else if(S.sandbox&&lastSandbox) startSandbox(lastSandbox); else if(S.daily) startDaily(); else startLevel(S.lvl,S.endless); });
+$('againBtn').addEventListener('click',()=>{ if(S.chal) startChal(S.chal.c.id); else if(S.rush) startRush(); else if(S.vs) vsRematch(); else if(S.sandbox&&lastSandbox) startSandbox(lastSandbox); else if(S.daily) startDaily(); else startLevel(S.lvl,S.endless); });
 $('nextBtn').addEventListener('click',()=>{ if(S.training){ startLevel(0); return; } if(S.vs) vsRematch(); else startLevel(Math.min(S.lvl+1,LEVELS.length-1)); });
 ['overLvls','winLvls','quitBtn'].forEach(id=>$(id).addEventListener('click',()=>{ const wasVs=S.vs; showMenu(); if(wasVs==='online') vsLeave(); }));
 function showMenu(){
@@ -4345,7 +4378,8 @@ function showMenu(){
   ['over','pause','win'].forEach(id=>$(id).hidden=true); $('hud').hidden=true; $('menu').hidden=false;
   menuDressing(Math.min(PROG.unlocked,LEVELS.length)-1); renderLevels();
 }
-function renderLevels(){ { const rb=$('rushBtn'); if(rb){ const ok=(PROG.unlocked||1)>=8; rb.disabled=!ok; rb.title=ok?'Six boss waves back to back'+(PROG.rushBest?'. Best time '+fmtTime(PROG.rushBest):''):'Reach Level 8 in the campaign to unlock'; rb.textContent=ok?'Boss rush':'Boss rush · Level 8'; } }
+function renderLevels(){ { const cb=$('chalBtn'); if(cb){ const ok=(PROG.unlocked||1)>=5, done=CHALLENGES.filter(x=>PROG.chal&&PROG.chal[x.id]&&PROG.chal[x.id].won).length; cb.disabled=!ok; cb.textContent=ok?'Challenges'+(done?' · '+done+'/3':''):'Challenges · Level 5'; cb.title=ok?'Three special missions with their own rules':'Reach Level 5 in the campaign to unlock'; } }
+  { const rb=$('rushBtn'); if(rb){ const ok=(PROG.unlocked||1)>=8; rb.disabled=!ok; rb.title=ok?'Six boss waves back to back'+(PROG.rushBest?'. Best time '+fmtTime(PROG.rushBest):''):'Reach Level 8 in the campaign to unlock'; rb.textContent=ok?'Boss rush':'Boss rush · Level 8'; } }
   const box=$('levels'); box.innerHTML='';
   const tot=LEVELS.reduce((a,L,i)=>a+(PROG.stars[i]||0),0), hd=document.createElement('div'); hd.className='lvlHead'; hd.innerHTML='<span class="eyebrow">Campaign</span><span><b style="color:var(--signal)">\u2605</b> '+tot+' of '+LEVELS.length*3+' stars &middot; '+Math.min(PROG.unlocked,LEVELS.length)+' of '+LEVELS.length+' levels open</span>'; box.appendChild(hd);
   LEVELS.forEach((L,i)=>{
@@ -4808,7 +4842,7 @@ function addDerrick(x,z,name,owner,v){
 function clearDerricks(){ for(const d of derricks) scene.remove(d.m.g); derricks=[]; }
 function placeDerricks(){
   clearDerricks();
-  if(S.training||S.vs||S.rush||S.sandbox) return;
+  if(S.training||S.vs||S.rush||S.sandbox||S.chal) return;
   if(!(S.lvl>=1||S.endless)) return;
   if(restoring&&restoreDerricks){ for(const r of restoreDerricks) addDerrick(r.x,r.z,r.n,r.o,r.v); return; }
   const want=S.lvl>=6||S.endless?3:2;
@@ -5707,6 +5741,8 @@ function startSandbox(cfg){ lastSandbox=cfg; sandboxCfg=cfg; $('sandbox').hidden
   const maps=$('sbMaps'); LEVELS.forEach((L,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=(i+1)+'. '+L.name; if(i===0) b.className='on'; b.addEventListener('click',()=>{ cfg.map=i; maps.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }); maps.appendChild(b); });
   const seg=(id,key,num)=>$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ cfg[key]=num?+b.dataset.v:b.dataset.v; $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }));
   seg('sbSupply','supply'); seg('sbHq','hq',1); seg('sbWaves','waves',1);
+  $('chalBtn').addEventListener('click',()=>{ if((PROG.unlocked||1)<5){ sfx('deny'); return; } $('menu').hidden=true; renderChal(); $('chalScreen').hidden=false; });
+  $('chalBack').addEventListener('click',()=>{ $('chalScreen').hidden=true; $('menu').hidden=false; });
   $('rushBtn').addEventListener('click',()=>{ if((PROG.unlocked||1)<8){ sfx('deny'); return; } $('menu').hidden=true; startRush(); });
   $('sandboxBtn').addEventListener('click',()=>{ initAudio(); $('menu').hidden=true; $('sandbox').hidden=false; });
   $('sbClose').addEventListener('click',()=>{ $('sandbox').hidden=true; $('menu').hidden=false; });
@@ -5793,7 +5829,7 @@ function updateHud(){
   updateBossBar();
   if((helpChkT=(helpChkT+1)%45)===0) fitHelp();
   const L=LV();
-  setText('lvlName',L.name); setText('lvlNo',(S.sandbox?'Sandbox':S.rush?'Boss Rush':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
+  setText('lvlName',L.name); setText('lvlNo',(S.sandbox?'Sandbox':S.chal?'Challenge':S.rush?'Boss Rush':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
   setText('waveNum',S.sandbox?String(S.wave):L.endless?S.wave+(PROG.endlessBest?' \u00b7 best '+PROG.endlessBest:''):S.wave+' / '+L.waves);
   let held=0;
   for(const r of siteRows){
