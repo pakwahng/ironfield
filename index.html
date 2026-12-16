@@ -522,6 +522,7 @@ button.go:disabled{opacity:.45;cursor:default}
 @media (max-width:720px){ #waveAdvice{font-size:10.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden} }
 @media (max-width:720px){ #waveChips{max-height:46px;overflow:hidden} .wc{font-size:10px;padding:1px 5px 1px 4px} }
 @media (max-width:1100px){ #help{display:none} }
+@media (min-width:721px) and (max-width:1440px){ #tray .card{flex-basis:58px;width:58px;padding:7px 3px 6px} #tray .card .nm{font-size:10.5px} }
 @media (max-height:860px){ #help{font-size:11px;line-height:1.42;padding:8px 10px} }
 @media (max-height:700px){ #help{display:none} }
 @media (max-width:720px){
@@ -679,7 +680,7 @@ button.go:disabled{opacity:.45;cursor:default}
     <div id="help" class="panel">
       <b>WASD</b> drive &nbsp; <b>Shift</b> boost<br>
       <b>Q E</b> / right-drag turn view &nbsp; <b>Wheel</b> zoom<br>
-      <b>1-9</b>, <b>Shift+1-8</b> structures &nbsp; <b>0 - = [ ] J K L N Y I O B , . ; /</b> units<br>
+      <b>1-9</b>, <b>Shift+1-9</b> structures &nbsp; <b>0 - = [ ] J K L N Y I O B , . ; /</b> units<br>
       <b>Click</b> deploy or select &nbsp; <b>R</b> rotate barricade &nbsp; <b>N</b> repair, <b>Shift+N</b> repair all<br>
       <b>Right-click</b> cancel placing &nbsp; <b>T</b> rebuild ruins<br>
       <b>Drag</b> box-select units &nbsp; <b>Double-click</b> a unit to pick all of its type &nbsp; <b>Tab</b> all units<br>
@@ -739,6 +740,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Barracks</b> (Shift+9, from Level 2): each one raises your squad limit by 4, or 5 at level 2 and 6 at level 3, so you can field a bigger army.</li>
           <li><b>Disruptors</b> (from Level 8): flying jammers that knock every tower within 13 m offline for 4 s, every 6 s. Shoot them down and spread your gun line.</li>
           <li><b>Airlift</b> (Shift+G, or the button in the squad panel): a helicopter flies up to six selected ground squads or vehicles anywhere on the map. 75 s recharge.</li>
           <li><b>Pop-up turret</b> (on foot, weapon 8): throw down a small sentry gun that fights for 40 s. 45 s recharge.</li>
@@ -978,7 +980,7 @@ const VSDEF={name:'Crossfire',vs:true,blurb:'',towers:['sentry','wall','mortar',
 const RUSHDEF=Object.assign({},LEVELS[9],{name:'Boss Rush',rush:true,waves:6,bosses:[],colossus:0,tyrant:0,allow:2,supply:Math.round(LEVELS[9].supply*1.6)});
 const ENDLESS=Object.assign({},LEVELS[4],{name:'Last Stand',endless:true,towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],mix:{juggernaut:1,phantom:1,burrower:1,carrier:1},blurb:'Night falls on the four outposts. Hold as long as you can.',waves:Infinity,off:4,supply:520,allow:1,bosses:[],
   ter:{ox:2600,oz:-700,amp:1.15,cA:0x4a5236,cB:0x5f5a44,sky:0x1b2130,night:true}});
-[['hangar',5],['bunker',4],['longtom',6],['decoy',3],['mine',2],['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
+[['barracks',1],['hangar',5],['bunker',4],['longtom',6],['decoy',3],['mine',2],['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
 LEVELS[5].ter.weather='ash'; LEVELS[8].ter.weather='snow'; LEVELS[9].ter.weather='embers';
 let TER={ox:0,oz:0,amp:1,flat:[{x:0,z:0}]};
 function H(x,z){
@@ -1183,6 +1185,8 @@ const BUILD={
     icon:'<path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5L16 12l-4-4z"/>'},
   longtom:{key:'⇧6',name:'Long Tom',cost:320,hp:380,range:82,minRange:20,dmg:120,rate:5.5,splash:5,radius:2.4,barY:4.8,blurb:'Heavy artillery with an 82 m reach. Out-ranges Howitzers and Longbows. Cannot fire up close.',
     icon:'<path d="M4 19h16"/><path d="M7 19l2-5h6l2 5"/><path d="M11 14l8-9"/><circle cx="12" cy="15" r="1.6"/>'},
+  barracks:{key:'⇧9',name:'Barracks',cost:150,hp:650,radius:3.2,barY:4.0,cap:4,blurb:'Living quarters for more troops. Each Barracks raises your squad limit by 4, or 5 at level 2 and 6 at level 3. Build more to raise it further.',note:'Raises the squad limit while it stands. If it falls, the squads you already have stay, but you cannot deploy more until there is room.',
+    icon:'<path d="M3 20h18"/><path d="M4 20V11l8-5 8 5v9"/><path d="M10 20v-5h4v5"/><path d="M12 6V2l4 1.5-4 1.5"/>'},
   hangar:{key:'⇧8',name:'Drone Hangar',cost:200,hp:420,range:48,dmg:7,rate:0.4,radius:2.6,barY:4.2,drones:2,blurb:'Launches small attack drones that fly out to hostiles within 48 m, ground or air, and strafe them. Two drones at level 1, three at level 2, four at level 3.',note:'Drones last 30 s, then fly home and a fresh one launches. Hostiles cannot shoot them down.',
     icon:'<path d="M3 19h18"/><path d="M5 19v-5a7 7 0 0 1 14 0v5"/><path d="M10 19v-3h4v3"/><path d="M8 6l-2-2M16 6l2-2M12 5V2"/>'},
   bunker:{key:'⇧7',name:'Bunker',cost:150,hp:900,radius:2.6,barY:3.0,garrison:4,blurb:'Concrete bunker. Up to 4 infantry squads can climb in: they are safe inside, the bunker takes the hits, and they shoot 30% further.',note:'Select infantry and right-click the bunker to garrison it. Move them anywhere else to climb out.',
@@ -1258,12 +1262,13 @@ function applyTankTier(){
   if(ghosts.tank){ scene.remove(ghosts.tank); delete ghosts.tank; }
   const card=document.querySelector('.card[data-type="tank"] .nm'); if(card) card.textContent=t.name;
 }
-const ORDER=['sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship','bulwark','sniper','pyro','drone','mortarcrew','shock','demo','strider','stinger','commando','jammer','spear','repair','radar','silo','mine','decoy','longtom','bunker','hangar'];
+const ORDER=['sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship','bulwark','sniper','pyro','drone','mortarcrew','shock','demo','strider','stinger','commando','jammer','spear','repair','radar','silo','mine','decoy','longtom','bunker','hangar','barracks'];
 const KEY_IDX={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4,Digit6:5,Digit7:6,Digit8:7,Digit9:8,Digit0:9,Minus:10,Equal:11,BracketLeft:12,BracketRight:13,KeyJ:14,KeyK:15,KeyL:16,KeyN:17,KeyY:18,KeyI:19,KeyO:20,KeyB:21,Comma:22,Period:23,Semicolon:24,Slash:25};
-const SHIFT_IDX={Digit1:26,Digit2:27,Digit3:28,Digit4:29,Digit5:30,Digit6:31,Digit7:32,Digit8:33};
-const UNIT_CAP=12, UNIT_CAP_MAX=20;
+const SHIFT_IDX={Digit1:26,Digit2:27,Digit3:28,Digit4:29,Digit5:30,Digit6:31,Digit7:32,Digit8:33,Digit9:34};
+const UNIT_CAP=12, UNIT_CAP_MAX=20, BARRACKS_MAX=20;
 function armyCount(){ return units.filter(u=>u.alive&&u.type!=='quad'&&u.type!=='escort').length; }
-function unitCap(){ if(S.sandbox) return 60; return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length); }
+function barracksBonus(){ let b=0; for(const s of structures) if(s.alive&&s.type==='barracks') b+=s.def.cap+(s.level-1); return b; }
+function unitCap(){ if(S.sandbox) return 60+barracksBonus(); return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length)+Math.min(BARRACKS_MAX,barracksBonus()); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
 const OUTDEF={name:'Outpost',hp:2200,radius:4.4,barY:9};
 const FOE_NAMES={disruptor:['disruptor','disruptors'],minelayer:['minelayer','minelayers'],grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],dropship:['dropship','dropships'],infiltrator:['infiltrator','infiltrators'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
@@ -1476,7 +1481,7 @@ function renderMods(){
   $('modNote').innerHTML=on.length?on.map(m=>'<b>'+m[1]+'</b>: '+m[2]).join('<br>')+(on.length<3?'<br>Win with 3 or more on for the Daredevil medal.':''):'Optional twists for campaign and Endless. Win a level with 3 or more on for the Daredevil medal.';
 }
 const TOWER_LEVEL={}; ORDER_INIT();
-function ORDER_INIT(){ for(const t of ['hangar','bunker','longtom','decoy','mine','repair','radar','silo','stinger','commando','jammer','spear','mortarcrew','shock','demo','strider','bulwark','sniper','pyro','drone','sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship']){ TOWER_LEVEL[t]=LEVELS.findIndex(L=>L.towers.includes(t))+1; } }
+function ORDER_INIT(){ for(const t of ['barracks','hangar','bunker','longtom','decoy','mine','repair','radar','silo','stinger','commando','jammer','spear','mortarcrew','shock','demo','strider','bulwark','sniper','pyro','drone','sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship']){ TOWER_LEVEL[t]=LEVELS.findIndex(L=>L.towers.includes(t))+1; } }
 
 // atk: shot = hitscan rifle fire, shell = lobbed splash round, melee = strike (cleave hits everything near the target), blast = suicide charge
 const FOES={
@@ -1485,7 +1490,7 @@ const FOES={
   brute:{hp:300,speed:3.2,dmg:42,rate:1.5,range:1.8,atk:'melee',cleave:3,reward:18,r:1.4,aggro:16,barY:4.1},
   siege:{hp:120,speed:3.6,dmg:32,rate:3.0,range:25,atk:'shell',splash:3.5,reward:14,r:1.3,aggro:34,barY:3.3},
   tyrant:{hp:5500,speed:1.6,dmg:170,rate:2.2,range:5,atk:'melee',cleave:7.5,barrage:4,reward:1500,r:5,aggro:30,barY:15,armour:0.6,big:true},
-  infiltrator:{hp:110,speed:8.5,dmg:260,rate:0.3,range:1.3,atk:'blast',blast:5.5,reward:20,r:0.75,aggro:160,barY:2.5,sapper:true,cloak:true,prefer:['pump','repair','radar','shield','silo','longtom','rail']},
+  infiltrator:{hp:110,speed:8.5,dmg:260,rate:0.3,range:1.3,atk:'blast',blast:5.5,reward:20,r:0.75,aggro:160,barY:2.5,sapper:true,cloak:true,prefer:['pump','repair','radar','shield','silo','longtom','rail','barracks']},
   sharpshooter:{hp:95,speed:5,dmg:30,rate:2.8,range:34,atk:'shot',reward:16,r:0.75,aggro:42,barY:2.6,sniper:true},
   howitzer:{hp:440,speed:2.8,dmg:52,rate:4.6,range:48,atk:'shell',splash:4.5,reward:32,r:1.7,aggro:58,barY:3.6},
   longbow:{hp:620,speed:2.4,dmg:34,rate:9,range:62,atk:'salvo',splash:4,reward:48,r:1.9,aggro:74,barY:3.9},
@@ -1972,6 +1977,18 @@ function modelMine(){
   const g=new THREE.Group(); part(G.cyl,M.hullDark,1.3,0.18,1.3,0,0.06,0,g); const head=new THREE.Group(); g.add(head);
   part(G.cyl,M.steel,0.5,0.12,0.5,0,0.2,0,head); const l=part(G.ico,M.ally,0.14,0.14,0.14,0,0.3,0,head); l.castShadow=false; g.userData.light=l; return {g,head};
 }
+function modelBarracks(){
+  const g=new THREE.Group(); const wall=std(0x8c8270,{roughness:1}), roof=std(0x5c6b5a,{roughness:0.8}), wood=std(0x6a5038,{roughness:1});
+  part(G.box,std(0x7d776c,{roughness:1}),7.2,0.3,5.0,0,0.15,0,g);
+  part(G.box,wall,6.4,2.2,4.0,0,1.4,0,g);
+  const r1=part(G.box,roof,6.8,0.25,2.5,0,2.95,1.0,g); r1.rotation.x=0.5; const r2=part(G.box,roof,6.8,0.25,2.5,0,2.95,-1.0,g); r2.rotation.x=-0.5;
+  part(G.box,wood,1.0,1.5,0.1,0,1.05,2.03,g);
+  for(const x of [-2.2,2.2]) part(G.box,std(0x9fd8ff,{roughness:0.3}),0.9,0.6,0.08,x,1.7,2.03,g).castShadow=false;
+  for(const x of [-3.6,3.6]) for(const z of [-1.3,0,1.3]) part(G.box,wood,0.12,0.5,0.6,x,0.5,z,g);
+  part(G.box,std(0x444a4e,{roughness:0.6,metalness:0.5}),0.08,3.4,0.08,3.4,2.0,2.2,g);
+  const flag=part(G.box,M.ally,0.9,0.5,0.04,3.85,3.4,2.2,g); flag.castShadow=false;
+  const head=new THREE.Group(); head.position.y=3.0; g.add(head); g.userData.flag=flag; return {g,head};
+}
 function modelHangar(){
   const g=new THREE.Group(); const con=std(0x9a968a,{roughness:1}), roof=std(0x6f7a80,{roughness:0.7,metalness:0.4});
   part(G.box,con,6.2,0.4,5.2,0,0.2,0,g);
@@ -2031,7 +2048,7 @@ function modelLongTom(){
   part(G.box,M.hull,1.8,1.2,2.2,0,0.3,0.3,head); const b=part(G.cyl6,M.steel,0.42,5.2,0.42,0,1.6,-1.6,head); b.rotation.x=-1.05; part(G.box,M.ally,1.82,0.12,0.5,0,0.9,0.9,head);
   return {g,head};
 }
-const MODEL={hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
+const MODEL={barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
 
 // ---------------------------------------------------------------- ground-hugging rings
 function makeRing(color,opacity){
@@ -3439,7 +3456,7 @@ function placeCheck(type,x,z,rot){
   if(!player.alive) return 'Rover is down';
   if(!unlocked(type)) return 'Locked';
   if(S.supply<def.cost) return 'Need '+def.cost+' supply';
-  if(def.unit&&armyCount()>=unitCap()) return 'Unit limit reached ('+unitCap()+'). Hold more outposts to raise it';
+  if(def.unit&&armyCount()>=unitCap()) return 'Unit limit reached ('+unitCap()+'). Hold more outposts or build Barracks to raise it';
   if(Math.hypot(x-player.x,z-player.z)>BUILD_R&&!(S.sandbox&&S.sbAny)) return 'Too far from rover';
   if(Math.abs(x)>MAP-4||Math.abs(z)>MAP-4) return 'Outside the sector';
   let pts=[[x,z]], rad=def.radius;
@@ -3542,6 +3559,7 @@ function refreshSel(force){
   if(s.type==='repair') lines.push('Repairs <b>'+Math.round(d.heal*lvlMul(s,0.4))+'</b> hull a second to everything within '+Math.round(sRange(s))+' m');
   if(s.type==='radar') lines.push('Reveals hidden hostiles within '+Math.round(sRange(s))+' m &middot; boosts towers within '+Math.round(d.boost*lvlMul(s,0.15))+' m');
   if(s.boostT>0&&s.type!=='radar') lines.push('<b>Radar boost</b>: 10% more range');
+  if(s.type==='barracks') lines.push('Squad limit <b>+'+(s.def.cap+s.level-1)+'</b>'+(s.level<3?' (upgrade for +1 more)':'')+' &middot; limit now <b>'+unitCap()+'</b>');
   if(s.jamT>0) lines.push('<b>Jammed</b> by a Disruptor: offline for '+Math.ceil(s.jamT)+' s');
   if(s.chargeT>0) lines.push('<b>Supercharged</b> by lightning: 60% more damage for '+Math.ceil(s.chargeT)+' s');
   if(s.type==='pump') lines.push('Earns <b>'+Math.round(d.income*lvlMul(s,0.6))+'</b> supply every 3 s');
@@ -4048,7 +4066,7 @@ const GUIDE=[
       <div class="gcard"><h4>Keyboard and mouse</h4><ul>
         <li>${kb('W')}${kb('A')}${kb('S')}${kb('D')} drive, ${kb('Shift')} boost</li>
         <li>${kb('Q')} ${kb('E')} or right-drag to turn the view, wheel to zoom</li>
-        <li>${kb('1')} to ${kb('9')} and ${kb('Shift')}+${kb('1')} to ${kb('8')} pick a structure, ${kb('0')} ${kb('-')} ${kb('=')} ${kb('[')} ${kb(']')} ${kb('J')} ${kb('K')} ${kb('L')} ${kb('N')} ${kb('Y')} ${kb('I')} ${kb('O')} ${kb('B')} ${kb(',')} ${kb('.')} ${kb(';')} ${kb('/')} pick a unit. The tray's Build, Infantry and Vehicles tabs switch the cards shown</li>
+        <li>${kb('1')} to ${kb('9')} and ${kb('Shift')}+${kb('1')} to ${kb('9')} pick a structure, ${kb('0')} ${kb('-')} ${kb('=')} ${kb('[')} ${kb(']')} ${kb('J')} ${kb('K')} ${kb('L')} ${kb('N')} ${kb('Y')} ${kb('I')} ${kb('O')} ${kb('B')} ${kb(',')} ${kb('.')} ${kb(';')} ${kb('/')} pick a unit. The tray's Build, Infantry and Vehicles tabs switch the cards shown</li>
         <li>Click inside the teal ring to deploy. ${kb('R')} rotates a barricade. Right-click or ${kb('Esc')} cancels</li>
         <li>Click a structure to inspect, ${kb('U')} upgrade, ${kb('X')} sell</li>
         <li>Click or drag a box to select units, ${kb('Tab')} selects all</li>
@@ -4093,7 +4111,7 @@ const GUIDE=[
     const tanks=TANK_TIERS.map((t,i)=>'<tr class="unitrow"><td class="nm"><svg viewBox="0 0 24 24">'+BUILD.tank.icon+'</svg>Mk '+t.mk+' '+t.name+'</td><td class="num">'+t.cost+'</td><td class="num">'+t.range+' m</td><td class="num">'+['Level 3','Level 5','Level 7'][i]+'</td><td>'+t.blurb+'</td></tr>').join('');
     const rovers=ROVER_TIERS.map(t=>'<tr><td class="nm">Mk '+t.mk+' '+t.name+'</td><td class="num">'+t.hp+'</td><td class="num">'+t.range+' m</td><td class="num">'+t.reach+' m</td><td class="num">'+t.lv+'</td><td>'+t.blurb+'</td></tr>').join('');
     return `<h2>Units</h2>
-    <p>Units deploy like structures, inside the rover's ring, up to <b>${UNIT_CAP}</b> at once, plus <b>2</b> for every outpost you still hold (at most <b>${UNIT_CAP_MAX}</b>). Unlike towers, you can move them.</p>
+    <p>Units deploy like structures, inside the rover's ring, up to <b>${UNIT_CAP}</b> at once, plus <b>2</b> for every outpost you still hold (at most <b>${UNIT_CAP_MAX}</b>). Each <b>Barracks</b> (Shift+9) adds 4 more, or 5 at level 2 and 6 at level 3, up to <b>${BARRACKS_MAX}</b> extra in all. Unlike towers, you can move them.</p>
     <h3>Orders</h3>
     <ol><li><b>Select</b>: click a unit, Shift-click to add more, drag a box, or press ${kb('Tab')} for all.</li>
       <li><b>Send</b>: right-click the ground, or click the sector map to send them anywhere. They spread into a formation.</li>
@@ -4416,6 +4434,7 @@ function updateStructures(dt){
     if(s.boostT>0) s.boostT-=dt;
     if(s.hit>0){s.hit-=dt; const k=1+0.09*(s.level-1); s.g.scale.setScalar(k*(1+Math.max(0,s.hit)*0.4));}
     const y=H(s.x,s.z);
+    if(s.type==='barracks'&&s.g.userData.flag) s.g.userData.flag.rotation.y=Math.sin(S.time*3+s.x)*0.35;
     if(s.jamT>0&&!s.isSite){ s.jamT-=dt; if(Math.random()<dt*5) boom(s.x+rand(-1,1),y+2+rand(0,2.5),s.z+rand(-1,1),0.5,0x8ab4ff,0.15); continue; }
     if(s.isSite){
       s.lastHit+=dt; s.warnT-=dt; if(s.isHQ) s.head.rotation.y+=dt*0.8; else { s.head.rotation.y=Math.sin(S.time*1.7+s.phase)*0.35; pumpIncome+=0.4; S.supply+=0.4*dt; }
