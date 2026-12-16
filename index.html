@@ -750,6 +750,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Forward Post</b> (Support tab, Shift+minus, from Level 5): a field command tent. Build, deploy, upgrade and repair within 20 m of it even when the rover is far away.</li>
           <li><b>Tidier build tray</b>: structures are now split into <b>Defence</b> (guns, mines and barricades) and <b>Support</b> (pumps, shields, repair, radar, decoys, bunkers and barracks) tabs.</li>
           <li><b>Shock Fence</b> (Shift+0, from Level 3): an electric barricade that blocks raiders and shocks and slows any ground hostile touching it. Press R to rotate it.</li>
           <li><b>Sandworm</b> (new battlefield event): a giant worm bursts out under the busiest spot on the field, warned by a brown ring, and hits everything there, raiders included.</li>
@@ -997,7 +998,7 @@ const VSDEF={name:'Crossfire',vs:true,blurb:'',towers:['sentry','wall','mortar',
 const RUSHDEF=Object.assign({},LEVELS[9],{name:'Boss Rush',rush:true,waves:6,bosses:[],colossus:0,tyrant:0,allow:2,supply:Math.round(LEVELS[9].supply*1.6)});
 const ENDLESS=Object.assign({},LEVELS[4],{name:'Last Stand',endless:true,towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],mix:{juggernaut:1,phantom:1,burrower:1,carrier:1},blurb:'Night falls on the four outposts. Hold as long as you can.',waves:Infinity,off:4,supply:520,allow:1,bosses:[],
   ter:{ox:2600,oz:-700,amp:1.15,cA:0x4a5236,cB:0x5f5a44,sky:0x1b2130,night:true}});
-[['fence',2],['barracks',1],['hangar',5],['bunker',4],['longtom',6],['decoy',3],['mine',2],['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
+[['post',4],['fence',2],['barracks',1],['hangar',5],['bunker',4],['longtom',6],['decoy',3],['mine',2],['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
 LEVELS[5].ter.weather='ash'; LEVELS[8].ter.weather='snow'; LEVELS[9].ter.weather='embers';
 let TER={ox:0,oz:0,amp:1,flat:[{x:0,z:0}]};
 function H(x,z){
@@ -1188,6 +1189,8 @@ const BUILD={
     icon:'<path d="M4 20h16"/><path d="M8 20l2-5h4l2 5"/><path d="M12 15l6-9"/><circle cx="19" cy="4.5" r="1.4"/>'},
   frost:{key:'3',name:'Frost Pylon',cost:90,hp:189,range:15,dmg:4,rate:0.5,slow:0.5,radius:1.4,barY:6,blurb:'Slows everything in range by half.',
     icon:'<path d="M12 3l5 7-5 7-5-7z"/><path d="M12 17v4M8 21h8"/>'},
+  post:{key:'⇧-',name:'Forward Post',cost:160,hp:600,radius:2.2,barY:4.2,blurb:'A field command tent. You can build, deploy, upgrade and repair within 20 m of it, even when the rover is far away. Must be placed near the rover.',note:'Its build ring shows in light blue while you are placing something. A Disruptor can jam it.',
+    icon:'<path d="M3 20h18"/><path d="M5 20l7-12 7 12"/><path d="M12 8V3l4 1.5-4 1.5"/><path d="M10 20v-4h4v4"/>'},
   fence:{key:'⇧0',name:'Shock Fence',cost:70,hp:520,radius:0.7,barY:2.6,dmg:14,rate:0.5,blurb:'An electric fence. Blocks movement like a barricade and shocks every ground hostile touching it, slowing them. Press R to rotate.',note:'Shocks for about 28 damage a second along its whole length, more when upgraded.',
     icon:'<path d="M3 20h18"/><path d="M5 20V8M12 20V8M19 20V8"/><path d="M5 11h14M5 15h14"/><path d="M11 4l-2 3h3l-2 3"/>'},
   wall:{key:'4',name:'Barricade',cost:25,hp:878,radius:0.7,barY:2.8,blurb:'Cheap, tough. Press R to rotate.',
@@ -1281,9 +1284,11 @@ function applyTankTier(){
   if(ghosts.tank){ scene.remove(ghosts.tank); delete ghosts.tank; }
   const card=document.querySelector('.card[data-type="tank"] .nm'); if(card) card.textContent=t.name;
 }
-const ORDER=['sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship','bulwark','sniper','pyro','drone','mortarcrew','shock','demo','strider','stinger','commando','jammer','spear','repair','radar','silo','mine','decoy','longtom','bunker','hangar','barracks','fence'];
+const ORDER=['sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship','bulwark','sniper','pyro','drone','mortarcrew','shock','demo','strider','stinger','commando','jammer','spear','repair','radar','silo','mine','decoy','longtom','bunker','hangar','barracks','fence','post'];
 const KEY_IDX={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4,Digit6:5,Digit7:6,Digit8:7,Digit9:8,Digit0:9,Minus:10,Equal:11,BracketLeft:12,BracketRight:13,KeyJ:14,KeyK:15,KeyL:16,KeyN:17,KeyY:18,KeyI:19,KeyO:20,KeyB:21,Comma:22,Period:23,Semicolon:24,Slash:25};
-const SHIFT_IDX={Digit1:26,Digit2:27,Digit3:28,Digit4:29,Digit5:30,Digit6:31,Digit7:32,Digit8:33,Digit9:34,Digit0:35};
+const SHIFT_IDX={Digit1:26,Digit2:27,Digit3:28,Digit4:29,Digit5:30,Digit6:31,Digit7:32,Digit8:33,Digit9:34,Digit0:35,Minus:36};
+const POST_R=20;
+function nearPost(x,z,pad){ for(const st of structures){ if(st.alive&&st.type==='post'&&!(st.jamT>0)&&Math.hypot(st.x-x,st.z-z)<=POST_R+(pad||0)) return true; } return false; }
 const isWall=t=>t==='wall'||t==='fence';
 const UNIT_CAP=12, UNIT_CAP_MAX=20, BARRACKS_MAX=20;
 function armyCount(){ return units.filter(u=>u.alive&&u.type!=='quad'&&u.type!=='escort').length; }
@@ -1504,7 +1509,7 @@ function renderMods(){
   $('modNote').innerHTML=on.length?on.map(m=>'<b>'+m[1]+'</b>: '+m[2]).join('<br>')+(on.length<3?'<br>Win with 3 or more on for the Daredevil medal.':''):'Optional twists for campaign and Endless. Win a level with 3 or more on for the Daredevil medal.';
 }
 const TOWER_LEVEL={}; ORDER_INIT();
-function ORDER_INIT(){ for(const t of ['fence','barracks','hangar','bunker','longtom','decoy','mine','repair','radar','silo','stinger','commando','jammer','spear','mortarcrew','shock','demo','strider','bulwark','sniper','pyro','drone','sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship']){ TOWER_LEVEL[t]=LEVELS.findIndex(L=>L.towers.includes(t))+1; } }
+function ORDER_INIT(){ for(const t of ['post','fence','barracks','hangar','bunker','longtom','decoy','mine','repair','radar','silo','stinger','commando','jammer','spear','mortarcrew','shock','demo','strider','bulwark','sniper','pyro','drone','sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship']){ TOWER_LEVEL[t]=LEVELS.findIndex(L=>L.towers.includes(t))+1; } }
 
 // atk: shot = hitscan rifle fire, shell = lobbed splash round, melee = strike (cleave hits everything near the target), blast = suicide charge
 const FOES={
@@ -1569,6 +1574,16 @@ function modelFrost(){
   const head=new THREE.Group(); head.position.y=4.6; g.add(head);
   const cr=part(G.ico,M.frost,0.9,1.3,0.9,0,0,0,head); cr.castShadow=false;
   return {g,head};
+}
+function modelPost(){
+  const g=new THREE.Group(); const canvas=std(0x7a7a5a,{roughness:1}), pole=std(0x4a4f52,{roughness:0.6,metalness:0.4});
+  part(G.box,std(0x6a6458,{roughness:1}),5,0.25,4.4,0,0.12,0,g);
+  const t1=part(G.box,canvas,4.2,0.12,2.6,0,1.55,0.95,g); t1.rotation.x=0.75; const t2=part(G.box,canvas,4.2,0.12,2.6,0,1.55,-0.95,g); t2.rotation.x=-0.75;
+  part(G.box,std(0x3a3a2c,{roughness:1}),0.1,2.3,0.1,0,1.4,0,g);
+  part(G.box,std(0x5a4430,{roughness:1}),1.2,0.7,0.8,1.7,0.6,1.9,g);
+  part(G.box,pole,0.08,4.4,0.08,-2.1,2.4,-1.6,g); for(const y of [3.6,4.2]) part(G.box,pole,0.6,0.05,0.05,-2.1,y,-1.6,g);
+  const fl=part(G.box,M.ally,0.8,0.45,0.04,-1.65,4.25,-1.6,g); fl.castShadow=false; g.userData.flag=fl;
+  return {g,head:null};
 }
 function modelFence(){
   const g=new THREE.Group(); const post=std(0x4a5258,{roughness:0.6,metalness:0.5});
@@ -2090,7 +2105,7 @@ function modelLongTom(){
   part(G.box,M.hull,1.8,1.2,2.2,0,0.3,0.3,head); const b=part(G.cyl6,M.steel,0.42,5.2,0.42,0,1.6,-1.6,head); b.rotation.x=-1.05; part(G.box,M.ally,1.82,0.12,0.5,0,0.9,0.9,head);
   return {g,head};
 }
-const MODEL={fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
+const MODEL={post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
 
 // ---------------------------------------------------------------- ground-hugging rings
 function makeRing(color,opacity){
@@ -2275,7 +2290,7 @@ let camYaw=0.6, camPitch=0.92, camDist=52, camYawT=0.6, camDistT=52;
 
 function clearWorld(){
   if(S.ruins) clearRuins();
-  structures.forEach(s=>{ scene.remove(s.g); if(s.dome) scene.remove(s.dome); }); enemies.forEach(e=>scene.remove(e.g)); projectiles.forEach(p=>scene.remove(p.m)); crates.forEach(c=>scene.remove(c.g));
+  structures.forEach(s=>{ scene.remove(s.g); if(s.ring) scene.remove(s.ring); if(s.dome) scene.remove(s.dome); }); enemies.forEach(e=>scene.remove(e.g)); projectiles.forEach(p=>scene.remove(p.m)); crates.forEach(c=>scene.remove(c.g));
   fx.forEach(f=>{scene.remove(f.m);f.m.material.dispose();});
   clearMines(); clearDerricks(); clearAllyDrones(); if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; if(S.lifts){ for(const L of S.lifts) scene.remove(L.heli); } structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
   if(rover){ scene.remove(rover.g); rover=null; }
@@ -2290,6 +2305,7 @@ function addStructure(type,x,z,rot,name){
   const fm=(!isSite&&pk('fort')?1.25:1)*(!isSite?1+0.06*au('plate'):1);
   const s={type,def,g:mdl.g,head:mdl.head,x,z,rot:rot||0,hp:Math.round(def.hp*fm),maxHp:Math.round(def.hp*fm),level:1,spent:isSite?0:def.cost,cd:rand(0,0.5),tgt:null,scan:0,radius:def.radius,alive:true,hit:0,isHQ,isSite,name:name||def.name,phase:Math.random()*TAU,lastHit:99,warnT:0};
   if(isWall(type)){const c=Math.cos(s.rot),sn=Math.sin(s.rot); s.ax=x-c*4; s.az=z+sn*4; s.bx=x+c*4; s.bz=z-sn*4;}
+  if(type==='post'){ s.ring=makeRing(0x9fd8ff,0.6); setRing(s.ring,x,z,POST_R); s.ring.visible=false; scene.add(s.ring); }
   structures.push(s); if(isSite) sites.push(s); return s;
 }
 
@@ -2751,7 +2767,7 @@ function rebuildAll(){
 function destroyStructure(s){
   if(s===S.ctrlObj) ejectFrom(s,'Your '+s.def.name+' was destroyed.');
   if(!s.isSite&&BUILD[s.type]&&(S.mode==='inter'||S.mode==='wave')) addRuin(s);
-  s.alive=false; scene.remove(s.g); if(s.dome){ scene.remove(s.dome); s.dome.geometry.dispose(); } shatter(s.x,H(s.x,s.z)+1.5,s.z,s.isSite?18:8,s.isSite?M.hullDark:M.hull,s.isSite?3:1.6);
+  s.alive=false; scene.remove(s.g); if(s.ring) scene.remove(s.ring); if(s.dome){ scene.remove(s.dome); s.dome.geometry.dispose(); } shatter(s.x,H(s.x,s.z)+1.5,s.z,s.isSite?18:8,s.isSite?M.hullDark:M.hull,s.isSite?3:1.6);
   boom(s.x,H(s.x,s.z)+1.5,s.z,s.isSite?14:5,0xffb060,s.isSite?1.2:0.6); sfx('boom',s.x,s.z);
   structures=structures.filter(o=>o!==s);
   if(S.sel===s) select(null);
@@ -3097,7 +3113,7 @@ const uUpCost=u=>Math.round(u.def.cost*0.6*u.rank);
 function upgradeUnits(){
   const list=selUnits.filter(u=>u.rank<3);
   if(!list.length){ sfx('deny'); return; }
-  const near=list.filter(u=>player.alive&&Math.hypot(u.x-player.x,u.z-player.z)<=BUILD_R+u.radius);
+  const near=list.filter(u=>(player.alive&&Math.hypot(u.x-player.x,u.z-player.z)<=BUILD_R+u.radius)||nearPost(u.x,u.z,u.radius));
   if(!near.length){ sfx('deny'); floatText(player.x,H(player.x,player.z)+4,player.z,'Drive within '+BUILD_R+' m to upgrade',COL.hostile); return; }
   near.sort((a,b)=>uUpCost(a)-uUpCost(b));
   let done=0;
@@ -3543,7 +3559,8 @@ function placeCheck(type,x,z,rot){
   if(!unlocked(type)) return 'Locked';
   if(S.supply<def.cost) return 'Need '+def.cost+' supply';
   if(def.unit&&armyCount()>=unitCap()) return 'Unit limit reached ('+unitCap()+'). Hold more outposts or build Barracks to raise it';
-  if(Math.hypot(x-player.x,z-player.z)>BUILD_R&&!(S.sandbox&&S.sbAny)) return 'Too far from rover';
+  if(type==='post'&&Math.hypot(x-player.x,z-player.z)>BUILD_R&&!(S.sandbox&&S.sbAny)) return 'Forward Posts go near the rover';
+  if(Math.hypot(x-player.x,z-player.z)>BUILD_R&&!nearPost(x,z)&&!(S.sandbox&&S.sbAny)) return 'Too far from the rover or a Forward Post';
   if(Math.abs(x)>MAP-4||Math.abs(z)>MAP-4) return 'Outside the sector';
   let pts=[[x,z]], rad=def.radius;
   if(isWall(type)){ const c=Math.cos(rot),s=Math.sin(rot); pts=[]; for(let i=-2;i<=2;i++) pts.push([x+c*i*2,z-s*i*2]); rad=0.8; }
@@ -3584,7 +3601,7 @@ function select(s){
   S.sel=s; $('sel').hidden=!s; selRing.visible=false;
   if(s) refreshSel(true);
 }
-function inReach(s){ return player.alive && cpoint(s,player.x,player.z).d<=BUILD_R; }
+function inReach(s){ return (player.alive && cpoint(s,player.x,player.z).d<=BUILD_R) || (s.type!=='post'&&nearPost(s.x,s.z,s.radius||0)); }
 function doUpgrade(){
   const s=S.sel; if(!s||s.isSite||s.isFoe||s.popup||s.level>=3) return;
   const c=upCost(s); if(S.supply<c||!inReach(s)){sfx('deny');return;}
@@ -3596,7 +3613,7 @@ function doUpgrade(){
 function doSell(){
   const s=S.sel; if(!s||s.isSite||s.isFoe) return; if(!inReach(s)){sfx('deny');return;}
   const v=sellValue(s); S.supply+=v; floatText(s.x,H(s.x,s.z)+3,s.z,'+'+v,COL.signal);
-  s.alive=false; scene.remove(s.g); if(s.dome){ scene.remove(s.dome); s.dome.geometry.dispose(); } structures=structures.filter(o=>o!==s); select(null); sfx('pickup');
+  s.alive=false; scene.remove(s.g); if(s.ring) scene.remove(s.ring); if(s.dome){ scene.remove(s.dome); s.dome.geometry.dispose(); } structures=structures.filter(o=>o!==s); select(null); sfx('pickup');
 }
 $('upBtn').addEventListener('click',doUpgrade);
 document.querySelectorAll('#specRow button').forEach(b=>{ b.title=SPECS[b.dataset.k].desc; b.addEventListener('click',e=>{ e.currentTarget.blur(); doSpec(b.dataset.k); }); });
@@ -3650,6 +3667,7 @@ function refreshSel(force){
   if(s.jamT>0) lines.push('<b>Jammed</b> by a Disruptor: offline for '+Math.ceil(s.jamT)+' s');
   if(s.chargeT>0) lines.push('<b>Supercharged</b> by lightning: 60% more damage for '+Math.ceil(s.chargeT)+' s');
   if(s.type==='pump') lines.push('Earns <b>'+Math.round(d.income*lvlMul(s,0.6))+'</b> supply every 3 s');
+  if(s.type==='post') lines.push('Build, deploy, upgrade and repair within <b>'+POST_R+' m</b>'+(s.jamT>0?' (jammed right now)':''));
   if(s.type==='wall') lines.push('Soaks damage and blocks movement');
   if(s.type==='fence') lines.push('Shocks ground hostiles touching it for <b>'+Math.round(sDmg(s)/s.def.rate)+'</b> a second and slows them');
   if(s.type==='bunker'){ const inn=units.filter(u=>u.alive&&u.inB===s); lines.push('Garrison <b>'+inn.length+' / '+s.def.garrison+'</b>'+(inn.length?': '+inn.map(u=>u.def.name).join(', '):'. Select infantry and right-click here.')); }
@@ -3699,7 +3717,7 @@ function showCardTip(b){
   tipEl.style.left=Math.round(clamp(r.left+r.width/2-w/2,8,innerWidth-w-8))+'px'; tipEl.style.bottom=Math.round(innerHeight-r.top+10)+'px';
 }
 function hideCardTip(){ if(tipEl) tipEl.hidden=true; }
-const SUPPORT_T=['pump','shield','repair','radar','decoy','bunker','barracks'];
+const SUPPORT_T=['pump','shield','repair','radar','decoy','bunker','barracks','post'];
 function tabOf(t){ const d=BUILD[t]; return !d.unit?(SUPPORT_T.includes(t)?'support':'build'):d.veh?'vehicles':'infantry'; }
 function setTrayTab(tab){ const tray=$('tray'); tray.dataset.tab=tab; tray.querySelectorAll('.trayTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab)); }
 (function buildTray(){
@@ -4181,7 +4199,7 @@ const GUIDE=[
   {id:'build',name:'Supply and building',html:()=>{
     const rows=ORDER.filter(t=>!BUILD[t].unit).map(t=>{ const d=BUILD[t]; return '<tr><td class="nm"><svg viewBox="0 0 24 24">'+d.icon+'</svg>'+d.name+'</td><td class="num">'+d.cost+'</td><td class="num">'+(d.range?d.range+' m':'&ndash;')+'</td><td class="num">Level '+TOWER_LEVEL[t]+'</td><td>'+d.blurb+'</td></tr>'; }).join('');
     return `<h2>Supply and building</h2>
-    <p>You can only deploy within <b>${BUILD_R} m</b> of the rover, shown by the teal ring. Drive to a site before you build there.</p>
+    <p>You can only deploy within <b>${BUILD_R} m</b> of the rover, shown by the teal ring, or within <b>20 m</b> of a <b>Forward Post</b> (light-blue ring). Drive to a site before you build there, or put a Forward Post beside a far outpost so you can reinforce it from anywhere.</p>
     <h3>Earning supply</h3>
     <ul><li>The HQ trickles <b>1 per second</b>. Each standing outpost adds <b>0.4</b>.</li>
       <li><b>Amber beacons</b> are supply drops. Drive over them. Far ones are worth more.</li>
@@ -4528,6 +4546,7 @@ function updateStructures(dt){
     if(s.boostT>0) s.boostT-=dt;
     if(s.hit>0){s.hit-=dt; const k=1+0.09*(s.level-1); s.g.scale.setScalar(k*(1+Math.max(0,s.hit)*0.4));}
     const y=H(s.x,s.z);
+    if(s.type==='post'){ if(s.ring) s.ring.visible=!!S.build&&!(s.jamT>0); if(s.g.userData.flag) s.g.userData.flag.rotation.y=Math.sin(S.time*3+s.x)*0.35; }
     if(s.type==='fence'){ s.cd-=dt; const wr=s.g.userData.wires; if(s.cd<=0){ s.cd=s.def.rate; let hit=0;
         for(const e of enemies){ if(e.dead||e.def.fly||e.burrowed) continue; if(cpoint(s,e.x,e.z).d<1.4+e.def.r){ hurtEnemy(e,sDmg(s),false,true); if(!e.dead){ e.slowT=Math.max(e.slowT||0,0.7); e.slowMul=Math.min(e.slowMul||1,0.55); } hit++; if(hit<=3) boom(e.x,H(e.x,e.z)+1.2,e.z,0.7,0x8ad8ff,0.15); } }
         if(hit) sfx('zap',s.x,s.z); s.zapT=hit?0.25:0; }
@@ -5703,6 +5722,7 @@ function drawMinimap(){
   if(player.alive){
     const px=X(player.x), pz=Z(player.z);
     c.strokeStyle='rgba(95,209,193,.5)'; c.lineWidth=1.5; c.beginPath(); c.arc(px,pz,BUILD_R*sc,0,TAU); c.stroke();
+    c.strokeStyle='rgba(159,216,255,.45)'; for(const st of structures){ if(st.alive&&st.type==='post'){ c.beginPath(); c.arc(X(st.x),Z(st.z),POST_R*sc,0,TAU); c.stroke(); } }
     c.save(); c.translate(px,pz); c.rotate(-camYaw); c.fillStyle='rgba(255,255,255,.12)'; c.beginPath(); c.moveTo(0,0); c.lineTo(-40,-70); c.lineTo(40,-70); c.closePath(); c.fill(); c.restore();
     c.save(); c.translate(px,pz); c.rotate(-player.yaw); c.fillStyle=S.ctrl==='rover'?'#ffffff':'rgba(255,255,255,.45)'; c.beginPath(); c.moveTo(0,-9); c.lineTo(6,7); c.lineTo(-6,7); c.closePath(); c.fill(); c.restore();
   }
