@@ -742,7 +742,7 @@ button.go:disabled{opacity:.45;cursor:default}
         <ul>
           <li><b>Heralds</b> (from Level 4): banner carriers that make every hostile within 15 m hit 30% harder and move 15% faster. Rallied raiders glow red underfoot. Take the Herald out first.</li>
           <li><b>Hero squads</b>: a squad or vehicle that reaches 20 kills becomes a hero with its own nickname, a gold star, 40% more damage and hull, and slow self-healing. Up to five at once.</li>
-          <li><b>Barracks</b> (Shift+9, from Level 2): each one raises your squad limit by 4, or 5 at level 2 and 6 at level 3, so you can field a bigger army.</li>
+          <li><b>Barracks</b> (Shift+9, from Level 2): each one raises your squad limit by 4, or 5 at level 2 and 6 at level 3, so you can field a bigger army. Upgraded Barracks train a free Rifle Squad every 90 s during waves (60 s at level 3).</li>
           <li><b>Disruptors</b> (from Level 8): flying jammers that knock every tower within 13 m offline for 4 s, every 6 s. Shoot them down and spread your gun line.</li>
           <li><b>Airlift</b> (Shift+G, or the button in the squad panel): a helicopter flies up to six selected ground squads or vehicles anywhere on the map. 75 s recharge.</li>
           <li><b>Pop-up turret</b> (on foot, weapon 8): throw down a small sentry gun that fights for 40 s. 45 s recharge.</li>
@@ -1187,7 +1187,7 @@ const BUILD={
     icon:'<path d="M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5L16 12l-4-4z"/>'},
   longtom:{key:'⇧6',name:'Long Tom',cost:320,hp:380,range:82,minRange:20,dmg:120,rate:5.5,splash:5,radius:2.4,barY:4.8,blurb:'Heavy artillery with an 82 m reach. Out-ranges Howitzers and Longbows. Cannot fire up close.',
     icon:'<path d="M4 19h16"/><path d="M7 19l2-5h6l2 5"/><path d="M11 14l8-9"/><circle cx="12" cy="15" r="1.6"/>'},
-  barracks:{key:'⇧9',name:'Barracks',cost:150,hp:650,radius:3.2,barY:4.0,cap:4,blurb:'Living quarters for more troops. Each Barracks raises your squad limit by 4, or 5 at level 2 and 6 at level 3. Build more to raise it further.',note:'Raises the squad limit while it stands. If it falls, the squads you already have stay, but you cannot deploy more until there is room.',
+  barracks:{key:'⇧9',name:'Barracks',cost:150,hp:650,radius:3.2,barY:4.0,cap:4,blurb:'Living quarters for more troops. Each Barracks raises your squad limit by 4, or 5 at level 2 and 6 at level 3. Build more to raise it further. At level 2 it also trains a free Rifle Squad every 90 s during waves, every 60 s at level 3.',note:'Raises the squad limit while it stands. If it falls, the squads you already have stay, but you cannot deploy more until there is room.',
     icon:'<path d="M3 20h18"/><path d="M4 20V11l8-5 8 5v9"/><path d="M10 20v-5h4v5"/><path d="M12 6V2l4 1.5-4 1.5"/>'},
   hangar:{key:'⇧8',name:'Drone Hangar',cost:200,hp:420,range:48,dmg:7,rate:0.4,radius:2.6,barY:4.2,drones:2,blurb:'Launches small attack drones that fly out to hostiles within 48 m, ground or air, and strafe them. Two drones at level 1, three at level 2, four at level 3.',note:'Drones last 30 s, then fly home and a fresh one launches. Hostiles cannot shoot them down.',
     icon:'<path d="M3 19h18"/><path d="M5 19v-5a7 7 0 0 1 14 0v5"/><path d="M10 19v-3h4v3"/><path d="M8 6l-2-2M16 6l2-2M12 5V2"/>'},
@@ -3585,6 +3585,7 @@ function refreshSel(force){
   if(s.type==='radar') lines.push('Reveals hidden hostiles within '+Math.round(sRange(s))+' m &middot; boosts towers within '+Math.round(d.boost*lvlMul(s,0.15))+' m');
   if(s.boostT>0&&s.type!=='radar') lines.push('<b>Radar boost</b>: 10% more range');
   if(s.type==='barracks') lines.push('Squad limit <b>+'+(s.def.cap+s.level-1)+'</b>'+(s.level<3?' (upgrade for +1 more)':'')+' &middot; limit now <b>'+unitCap()+'</b>');
+  if(s.type==='barracks') lines.push(s.level>=2?'Trains a free Rifle Squad every <b>'+(s.level>=3?60:90)+' s</b> during waves'+(s.trainT!==undefined&&S.mode==='wave'?' (next in '+Math.max(0,Math.ceil(s.trainT))+' s)':''):'Upgrade to level 2 to train a free Rifle Squad every 90 s during waves');
   if(s.jamT>0) lines.push('<b>Jammed</b> by a Disruptor: offline for '+Math.ceil(s.jamT)+' s');
   if(s.chargeT>0) lines.push('<b>Supercharged</b> by lightning: 60% more damage for '+Math.ceil(s.chargeT)+' s');
   if(s.type==='pump') lines.push('Earns <b>'+Math.round(d.income*lvlMul(s,0.6))+'</b> supply every 3 s');
@@ -3598,7 +3599,7 @@ function refreshSel(force){
   if(s.popup) lines.push('Pop-up turret: packs up in <b>'+Math.ceil(s.temp)+' s</b>');
   const reach=inReach(s), canUp=!s.isSite&&!s.popup&&s.level<3;
   const note=s.isSite?'Park the rover nearby to repair it slowly for free, or pay to repair it now.':(!reach?'Drive within '+BUILD_R+' m to modify.':'');
-  const key=[s.type,s.level,Math.ceil(s.hp),s.maxHp,reach,S.supply>=upCost(s),s.tmode,s.kills||0,fixAllCost(),S.supply>=1,S.ctrl,s.type==='bunker'?units.filter(u=>u.alive&&u.inB===s).length:0,s.spec||'',S.supply>=specCost(s)].join('|');
+  const key=[s.type,s.level,Math.ceil(s.hp),s.type==='barracks'?Math.ceil(s.trainT||0)+'|'+unitCap():'',s.maxHp,reach,S.supply>=upCost(s),s.tmode,s.kills||0,fixAllCost(),S.supply>=1,S.ctrl,s.type==='bunker'?units.filter(u=>u.alive&&u.inB===s).length:0,s.spec||'',S.supply>=specCost(s)].join('|');
   if(!force&&key===selCache) return; selCache=key;
   $('selName').textContent=s.name;
   $('selPips').innerHTML=s.isSite?'':[1,2,3].map(i=>'<i class="'+(i<=s.level?'on':'')+'"></i>').join('');
@@ -4463,6 +4464,8 @@ function updateStructures(dt){
     if(s.hit>0){s.hit-=dt; const k=1+0.09*(s.level-1); s.g.scale.setScalar(k*(1+Math.max(0,s.hit)*0.4));}
     const y=H(s.x,s.z);
     if(s.type==='barracks'&&s.g.userData.flag) s.g.userData.flag.rotation.y=Math.sin(S.time*3+s.x)*0.35;
+    if(s.type==='barracks'&&s.level>=2&&S.mode==='wave'&&!(s.jamT>0)){ const every=s.level>=3?60:90; if(s.trainT===undefined) s.trainT=every; s.trainT-=dt;
+      if(s.trainT<=0){ if(armyCount()<unitCap()){ s.trainT=every; const a=Math.random()*TAU, u=addUnit('trooper',clamp(s.x+Math.cos(a)*5,-MAP,MAP),clamp(s.z+Math.sin(a)*5,-MAP,MAP)); u.spent=0; u.postX=u.x; u.postZ=u.z; floatText(s.x,y+5,s.z,'Rifle Squad trained',COL.ally); sfx('build',s.x,s.z); } else s.trainT=5; } }
     if(s.jamT>0&&!s.isSite){ s.jamT-=dt; if(Math.random()<dt*5) boom(s.x+rand(-1,1),y+2+rand(0,2.5),s.z+rand(-1,1),0.5,0x8ab4ff,0.15); continue; }
     if(s.isSite){
       s.lastHit+=dt; s.warnT-=dt; if(s.isHQ) s.head.rotation.y+=dt*0.8; else { s.head.rotation.y=Math.sin(S.time*1.7+s.phase)*0.35; pumpIncome+=0.4; S.supply+=0.4*dt; }
