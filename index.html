@@ -615,7 +615,7 @@ button.go:disabled{opacity:.45;cursor:default}
     <div id="ctrlHint" class="panel" hidden></div>
     <div id="weapBar" hidden></div>
     <div id="scope" aria-hidden="true"></div>
-    <div id="ctrlDock"><button id="weapBtn" type="button">Weapon</button><button id="quadBtn" type="button">Bike</button><button id="siegeBtn" type="button" title="Siege mode (O)">Siege</button><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button></div>
+    <div id="ctrlDock"><button id="weapBtn" type="button">Weapon</button><button id="quadBtn" type="button">Bike</button><button id="siegeBtn" type="button" title="Siege mode (Shift+O)">Siege</button><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button></div>
     <div id="waveReport" class="panel" hidden></div>
     <div id="bossBar" hidden><div class="bbTop"><b id="bossName">Boss</b><span id="bossPhase"></span></div><div class="bbBar"><i id="bossFill"></i></div></div>
     <div id="perkPick" hidden><div class="eyebrow">Choose a commander perk</div><div class="pkCards"></div><div class="pkNote">The countdown waits while you choose. The perk lasts for this run.</div></div>
@@ -685,7 +685,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <b>Click</b> deploy or select &nbsp; <b>R</b> rotate barricade &nbsp; <b>N</b> repair, <b>Shift+N</b> repair all<br>
       <b>Right-click</b> cancel placing &nbsp; <b>T</b> rebuild ruins<br>
       <b>Drag</b> box-select units &nbsp; <b>Double-click</b> a unit to pick all of its type &nbsp; <b>Tab</b> all units<br>
-      <b>Right-click</b> move units (<b>Shift</b> adds waypoints) &nbsp; <b>Enter</b> get out of the rover, or in and out of vehicles and turrets &nbsp; <b>G</b> follow rover &nbsp; <b>Shift+G</b> airlift &nbsp; <b>O</b> rover siege mode &nbsp; <b>\</b> hold ground &nbsp; <b>`</b> squad special<br>
+      <b>Right-click</b> move units (<b>Shift</b> adds waypoints) &nbsp; <b>Enter</b> get out of the rover, or in and out of vehicles and turrets &nbsp; <b>G</b> follow rover &nbsp; <b>Shift+G</b> airlift &nbsp; <b>Shift+O</b> rover siege mode &nbsp; <b>\</b> hold ground &nbsp; <b>`</b> squad special<br>
       <b>U</b> upgrade (towers or units) &nbsp; <b>X</b> sell or dismiss<br>
       <b>Space</b> launch wave &nbsp; <b>F</b> speed 1-3&times; &nbsp; <b>P</b> pause<br>
       <b>Z</b> airstrike, <b>Shift+Z</b> paradrop &nbsp; <b>C</b> repair pulse &nbsp; <b>V</b> EMP<br>
@@ -750,6 +750,8 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Thunder SPG</b> (Vehicles tab, Shift+=, from Level 7): self-propelled artillery that lobs huge splash shells out to 60 m. Keep it behind your lines: it cannot hit anything closer than 14 m.</li>
+          <li><b>Key fixes</b>: rover siege mode is now <b>Shift+O</b>, and <b>N</b> repairs when a structure is selected. Before, both keys also picked a squad card by mistake.</li>
           <li><b>Forward Post</b> (Support tab, Shift+minus, from Level 5): a field command tent. Build, deploy, upgrade and repair within 20 m of it even when the rover is far away.</li>
           <li><b>Tidier build tray</b>: structures are now split into <b>Defence</b> (guns, mines and barricades) and <b>Support</b> (pumps, shields, repair, radar, decoys, bunkers and barracks) tabs.</li>
           <li><b>Shock Fence</b> (Shift+0, from Level 3): an electric barricade that blocks raiders and shocks and slows any ground hostile touching it. Press R to rotate it.</li>
@@ -767,7 +769,7 @@ button.go:disabled{opacity:.45;cursor:default}
           <li><b>Oil derricks</b> (from Level 2): neutral wells out on the map. Park the rover, a squad or the commander in the ring for 5 s with no raiders inside to capture one. Each pays 1.2 supply a second, and raiders will come to take it back.</li>
           <li><b>Tower specialisations</b>: a level 3 combat tower can specialise once: Rapid fire (40% faster), Long barrel (20% further) or Hardened (60% more hull, 25% less damage). A coloured ring shows the choice.</li>
           <li><b>Minelayers</b> (from Level 6): enemy tractors bury hidden mines around your outposts. Get within 10 m, or use Radar or a Scout Drone, to see them. Step on one on foot to defuse it, bring a Field Engineer, or clear them with EMP.</li>
-          <li><b>Rover siege mode</b> (O): the rover digs in on four legs. It can't move, but its guns reach 50% further and hit twice as hard, it takes 40% less damage, and its build ring grows by 8 m.</li>
+          <li><b>Rover siege mode</b> (Shift+O): the rover digs in on four legs. It can't move, but its guns reach 50% further and hit twice as hard, it takes 40% less damage, and its build ring grows by 8 m.</li>
           <li><b>Get out of the rover</b> (Enter) and fight in first person with five weapons, jump with Space, and call a quad bike with B.</li>
           <li><b>Drive and fly</b> your tanks, mechs, hovertanks, gunships and drones, or man your turrets.</li>
           <li><b>Sandbox</b>: any map, everything unlocked, spawn any hostile, change the sky and weather, save layouts.</li>
@@ -998,7 +1000,7 @@ const VSDEF={name:'Crossfire',vs:true,blurb:'',towers:['sentry','wall','mortar',
 const RUSHDEF=Object.assign({},LEVELS[9],{name:'Boss Rush',rush:true,waves:6,bosses:[],colossus:0,tyrant:0,allow:2,supply:Math.round(LEVELS[9].supply*1.6)});
 const ENDLESS=Object.assign({},LEVELS[4],{name:'Last Stand',endless:true,towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],mix:{juggernaut:1,phantom:1,burrower:1,carrier:1},blurb:'Night falls on the four outposts. Hold as long as you can.',waves:Infinity,off:4,supply:520,allow:1,bosses:[],
   ter:{ox:2600,oz:-700,amp:1.15,cA:0x4a5236,cB:0x5f5a44,sky:0x1b2130,night:true}});
-[['post',4],['fence',2],['barracks',1],['hangar',5],['bunker',4],['longtom',6],['decoy',3],['mine',2],['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
+[['thunder',6],['post',4],['fence',2],['barracks',1],['hangar',5],['bunker',4],['longtom',6],['decoy',3],['mine',2],['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
 LEVELS[5].ter.weather='ash'; LEVELS[8].ter.weather='snow'; LEVELS[9].ter.weather='embers';
 let TER={ox:0,oz:0,amp:1,flat:[{x:0,z:0}]};
 function H(x,z){
@@ -1258,6 +1260,8 @@ const BUILD={
     icon:'<circle cx="12" cy="7" r="3"/><path d="M6 21l2-8h8l2 8"/><path d="M4 11h16" stroke-dasharray="2 2"/>'},
   jammer:{veh:true,key:';',unit:true,name:'Jammer Truck',cost:130,hp:520,speed:12,range:14,dmg:0,rate:1,radius:1.8,barY:3.6,aura:0.35,spot:14,blurb:'No gun. Slows every hostile within 14 m by 35% and reveals Phantoms and Burrowers.',note:'Slows hostiles <b>35%</b> within <b>14 m</b> &middot; reveals hidden foes',
     icon:'<rect x="3" y="13" width="14" height="5" rx="1"/><path d="M17 15h3l1 3h-4"/><path d="M10 13V9"/><path d="M6 6a6 6 0 0 1 8 0M8 8a3 3 0 0 1 4 0"/>'},
+  thunder:{veh:true,key:'⇧=',unit:true,name:'Thunder SPG',cost:260,hp:460,speed:9,range:60,minRange:14,dmg:85,rate:4.2,splash:6,radius:2.0,barY:3.2,blurb:'Self-propelled artillery. Huge splash shells out to 60 m, but nothing closer than 14 m. Keep it behind your lines.',note:'Splash shells to <b>60 m</b> &middot; dead zone <b>14 m</b> &middot; ground only',
+    icon:'<rect x="3" y="13" width="13" height="5" rx="1"/><path d="M9 13l12-7"/><circle cx="6" cy="19" r="1.4"/><circle cx="13" cy="19" r="1.4"/>'},
   spear:{veh:true,key:'/',unit:true,name:'Spear Hovertank',cost:200,hp:600,speed:16,range:26,dmg:42,rate:1.7,radius:1.9,barY:3.4,pierceW:1.6,blurb:'Fast hover tank. Its beam punches through every ground hostile in a line.',note:'Beam <b>pierces</b> every ground hostile in its path &middot; fast',
     icon:'<path d="M3 15h14l3-3H6z"/><path d="M11 12l10-4"/><path d="M5 18h11"/>'},
 };
@@ -1284,9 +1288,9 @@ function applyTankTier(){
   if(ghosts.tank){ scene.remove(ghosts.tank); delete ghosts.tank; }
   const card=document.querySelector('.card[data-type="tank"] .nm'); if(card) card.textContent=t.name;
 }
-const ORDER=['sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship','bulwark','sniper','pyro','drone','mortarcrew','shock','demo','strider','stinger','commando','jammer','spear','repair','radar','silo','mine','decoy','longtom','bunker','hangar','barracks','fence','post'];
+const ORDER=['sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship','bulwark','sniper','pyro','drone','mortarcrew','shock','demo','strider','stinger','commando','jammer','spear','repair','radar','silo','mine','decoy','longtom','bunker','hangar','barracks','fence','post','thunder'];
 const KEY_IDX={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Digit5:4,Digit6:5,Digit7:6,Digit8:7,Digit9:8,Digit0:9,Minus:10,Equal:11,BracketLeft:12,BracketRight:13,KeyJ:14,KeyK:15,KeyL:16,KeyN:17,KeyY:18,KeyI:19,KeyO:20,KeyB:21,Comma:22,Period:23,Semicolon:24,Slash:25};
-const SHIFT_IDX={Digit1:26,Digit2:27,Digit3:28,Digit4:29,Digit5:30,Digit6:31,Digit7:32,Digit8:33,Digit9:34,Digit0:35,Minus:36};
+const SHIFT_IDX={Digit1:26,Digit2:27,Digit3:28,Digit4:29,Digit5:30,Digit6:31,Digit7:32,Digit8:33,Digit9:34,Digit0:35,Minus:36,Equal:37};
 const POST_R=20;
 function nearPost(x,z,pad){ for(const st of structures){ if(st.alive&&st.type==='post'&&!(st.jamT>0)&&Math.hypot(st.x-x,st.z-z)<=POST_R+(pad||0)) return true; } return false; }
 const isWall=t=>t==='wall'||t==='fence';
@@ -1402,7 +1406,7 @@ const SPECIALS={
   mark:{name:'Marked shot',cd:20,desc:'A huge shot at the toughest hostile in reach.'},
   barrage:{name:'Barrage',cd:32,desc:'Lands six shells around its target at once.'},
 };
-function specOf(t){ return t==='bulwark'?'fortify':t==='engineer'?'repair':(t==='sniper'||t==='commando')?'mark':(t==='mortarcrew'||t==='demo')?'barrage':'overcharge'; }
+function specOf(t){ return t==='bulwark'?'fortify':t==='engineer'?'repair':(t==='sniper'||t==='commando')?'mark':(t==='mortarcrew'||t==='demo'||t==='thunder')?'barrage':'overcharge'; }
 function useSpecial(list){
   let n=0;
   for(const u of list){ if(!u.alive||(u.spCd||0)>0) continue; const k=specOf(u.type), sp=SPECIALS[k], y=H(u.x,u.z), mul=1+0.35*(u.rank-1);
@@ -1509,7 +1513,7 @@ function renderMods(){
   $('modNote').innerHTML=on.length?on.map(m=>'<b>'+m[1]+'</b>: '+m[2]).join('<br>')+(on.length<3?'<br>Win with 3 or more on for the Daredevil medal.':''):'Optional twists for campaign and Endless. Win a level with 3 or more on for the Daredevil medal.';
 }
 const TOWER_LEVEL={}; ORDER_INIT();
-function ORDER_INIT(){ for(const t of ['post','fence','barracks','hangar','bunker','longtom','decoy','mine','repair','radar','silo','stinger','commando','jammer','spear','mortarcrew','shock','demo','strider','bulwark','sniper','pyro','drone','sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship']){ TOWER_LEVEL[t]=LEVELS.findIndex(L=>L.towers.includes(t))+1; } }
+function ORDER_INIT(){ for(const t of ['thunder','post','fence','barracks','hangar','bunker','longtom','decoy','mine','repair','radar','silo','stinger','commando','jammer','spear','mortarcrew','shock','demo','strider','bulwark','sniper','pyro','drone','sentry','mortar','frost','wall','pump','tesla','flak','rail','shield','trooper','engineer','tank','rocket','gunship']){ TOWER_LEVEL[t]=LEVELS.findIndex(L=>L.towers.includes(t))+1; } }
 
 // atk: shot = hitscan rifle fire, shell = lobbed splash round, melee = strike (cleave hits everything near the target), blast = suicide charge
 const FOES={
@@ -2013,6 +2017,15 @@ function modelJammer(){
   ring.rotation.x=-Math.PI/2; ring.position.y=0.35; g.add(ring); g.userData.dish=head;
   return {g,head};
 }
+function modelThunder(){
+  const g=new THREE.Group(); const hull=std(0x6f7752,{roughness:0.8}), dark=M.hullDark;
+  part(G.box,hull,2.6,0.9,4.4,0,0.75,0,g); for(const sx of [-1,1]) part(G.box,dark,0.55,0.8,4.6,sx*1.45,0.45,0,g);
+  const head=new THREE.Group(); head.position.y=1.45; g.add(head);
+  part(G.box,hull,2.0,1.1,2.4,0,0.4,0.5,head);
+  const brl=new THREE.Group(); brl.position.set(0,0.75,-0.4); brl.rotation.x=0.45; head.add(brl); part(G.box,dark,0.32,0.32,4.6,0,0,-2.2,brl); part(G.box,dark,0.5,0.5,0.6,0,0,-4.4,brl);
+  part(G.box,M.ally,2.05,0.1,0.3,0,1.0,1.4,head);
+  return {g,head};
+}
 function modelSpear(){
   const g=new THREE.Group();
   part(G.box,M.hullDark,2.4,0.5,3.6,0,0.9,0,g); part(G.box,GLOW_BLUE,2.0,0.08,3.0,0,0.6,0,g).castShadow=false;
@@ -2105,7 +2118,7 @@ function modelLongTom(){
   part(G.box,M.hull,1.8,1.2,2.2,0,0.3,0.3,head); const b=part(G.cyl6,M.steel,0.42,5.2,0.42,0,1.6,-1.6,head); b.rotation.x=-1.05; part(G.box,M.ally,1.82,0.12,0.5,0,0.9,0.9,head);
   return {g,head};
 }
-const MODEL={post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
+const MODEL={thunder:modelThunder,post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
 
 // ---------------------------------------------------------------- ground-hugging rings
 function makeRing(color,opacity){
@@ -3140,7 +3153,7 @@ function updateUnits(dt){
     if(u.hero){ if(u.hp<u.maxHp) u.hp=Math.min(u.maxHp,u.hp+u.maxHp*0.01*dt); if(u.heroG) u.heroG.children[0].rotation.y+=dt*2; }
     if(u.inB&&!u.inB.alive){ exitBunker(u); u.hp=Math.max(1,u.hp*0.6); }
     if(u.enterB){ const b=u.enterB; if(!b.alive) u.enterB=null; else if(Math.hypot(u.x-b.x,u.z-b.z)<b.def.radius+3){ u.enterB=null; u.inB=b; u.g.visible=false; u.ring.visible=false; boom(b.x,H(b.x,b.z)+2,b.z,1.6,COL.ally,0.25); sfx('build',b.x,b.z); } }
-    const d=u.def, ground=(u.type==='tank'||u.type==='pyro'||u.type==='mortarcrew'||u.type==='demo'||u.type==='spear')?1:0;
+    const d=u.def, ground=(u.type==='tank'||u.type==='thunder'||u.type==='pyro'||u.type==='mortarcrew'||u.type==='demo'||u.type==='spear')?1:0;
     u.lastHit+=dt; if(u.seenT>0) u.seenT-=dt; if(u.spCd>0) u.spCd-=dt; if(u.ocT>0) u.ocT-=dt; if(u.fortT>0) u.fortT-=dt;
     u.scan-=dt;
     if(u.scan<=0){
@@ -3188,6 +3201,7 @@ function updateUnits(dt){
           tracer(u.x+fx*2.6,y+1.5,u.z+fz*2.6,ex,H(ex,ez)+1,ez,0x9fe8ff); tracer(u.x+fx*2.6,y+1.55,u.z+fz*2.6,ex,H(ex,ez)+1.05,ez,0xffffff);
           for(const e of enemies){ if(e.dead||e.cloaked||e.def.fly) continue; const dx=e.x-u.x, dz=e.z-u.z, along=dx*fx+dz*fz; if(along<0||along>R) continue; if(Math.abs(dx*fz-dz*fx)<d.pierceW+e.def.r){ hurtEnemy(e,uDmg(u),true,false); boom(e.x,tY(e),e.z,0.8,0x9fe8ff,0.15); } }
           if(t.isFoe) hurtFoe(t,uDmg(u)); sfx('rail',u.x,u.z); }
+        else if(u.type==='thunder'){ const dist=Math.hypot(t.x-u.x,t.z-u.z), dur=1.1+dist*0.025, tvx=t.vx||0, tvz=t.vz||0; fireShell(u.x,y+2.4,u.z,t.x+tvx*dur,t.z+tvz*dur,dur,12+dist*0.3,'ally',{dmg:uDmg(u),splash:d.splash,src:u}); boom(u.x,y+2.6,u.z,1.8,0xffb060,0.25); sfx('thump',u.x,u.z); addShake(0.06,u.x,u.z); }
         else if(u.type==='mortarcrew'){ const dist=Math.hypot(t.x-u.x,t.z-u.z), dur=0.8+dist*0.03; fireShell(u.x,y+1.6,u.z,t.x+t.vx*dur,t.z+t.vz*dur,dur,7+dist*0.25,'ally',{dmg:uDmg(u),splash:d.splash,src:u}); sfx('thump',u.x,u.z); }
         else if(u.type==='shock'){ const ty=tY(t); zap(u.x,y+1.1,u.z,t.x,ty,t.z);
           const hit=e=>{ if(e.isFoe){ hurtFoe(e,uDmg(u)); return; } hurtEnemy(e,uDmg(u),false,true); if(!e.dead) e.stunT=Math.max(e.stunT||0,(e.def.big||e.type==='juggernaut'||e.type==='carrier')?0.1:d.stun); };
@@ -3488,6 +3502,8 @@ window.addEventListener('keydown',e=>{
   if(S.ctrl==='foot'){ if(/^Digit[1-8]$/.test(k)){ setWeapon(FOOT_WEAPONS[+k.slice(5)-1].id); return; } if(k==='KeyQ'){ cycleWeapon(1); return; } }
   if(S.ctrl!=='rover'&&!['Escape','KeyP','KeyM','KeyF','KeyH','Space'].includes(k)) return;
   if(S.perkOpen&&/^Digit[123]$/.test(k)){ const c=document.querySelectorAll('.pkCard')[+k.slice(5)-1]; if(c){ c.click(); e.preventDefault(); return; } }
+  if(k==='KeyO'&&e.shiftKey){ toggleSiege(); return; }
+  if(k==='KeyN'&&(e.shiftKey||S.sel)){ if(e.shiftKey) doFixAll(); else doFix(); return; }
   if(e.shiftKey&&k in SHIFT_IDX){const i=SHIFT_IDX[k]; if(ORDER[i]) setBuild(S.build===ORDER[i]?null:ORDER[i]);}
   else if(k in KEY_IDX){const i=KEY_IDX[k]; if(ORDER[i]) setBuild(S.build===ORDER[i]?null:ORDER[i]);}
   else if(k==='KeyZ') useAbility(e.shiftKey?'drop':'strike');
@@ -3508,7 +3524,6 @@ window.addEventListener('keydown',e=>{
   else if(k==='KeyN'){ if(e.shiftKey) doFixAll(); else doFix(); }
   else if(k==='KeyX'||k==='Delete'){ if(selUnits.length) dismissUnits(); else doSell(); }
   else if(k==='KeyM') toggleMute();
-  else if(k==='KeyO') toggleSiege();
 });
 window.addEventListener('keyup',e=>{keys[e.code]=false; if((e.code==='Space'||e.code==='Enter')&&(S.mode==='inter'||S.mode==='wave')) e.preventDefault();});
 window.addEventListener('blur',()=>{for(const k in keys) keys[k]=false;});
@@ -4329,7 +4344,7 @@ const GUIDE=[
       <li>Watch for red "under attack" banners and flashing markers.</li>
       <li>Send a squad with ${kb('G')} to follow the rover as a rapid-response team.</li>
       <li>Select up to six ground squads or vehicles and press ${kb('Shift')}+${kb('G')} (or <b>Airlift</b> in the squad panel), then click where they should land. A helicopter carries them there, safe from fire on the way. It recharges in 75 s and is radioed from the rover.</li>
-      <li>Press ${kb('O')} to put the rover in <b>siege mode</b> at a weak point. It takes 1.5 s to dig in, then reaches 50% further, hits twice as hard and takes 40% less damage, but can't move until you pack up with ${kb('O')} again.</li>
+      <li>Press ${kb('Shift')}+${kb('O')} to put the rover in <b>siege mode</b> at a weak point. It takes 1.5 s to dig in, then reaches 50% further, hits twice as hard and takes 40% less damage, but can't move until you pack up with ${kb('Shift')}+${kb('O')} again.</li>
       <li>Use ${kb('F')} for 2× speed during quiet stretches, and pause with ${kb('P')} whenever you need to think.</li></ul>`},
 ];
 let gIdx=0, gFrom='menu';
@@ -4470,7 +4485,7 @@ function updatePlayer(dt){
   if(keys.KeyW||keys.ArrowUp) iy+=1; if(keys.KeyS||keys.ArrowDown) iy-=1;
   if(keys.KeyD||keys.ArrowRight) ix+=1; if(keys.KeyA||keys.ArrowLeft) ix-=1;
   ix+=joy.x; iy-=joy.y; }
-  else if(S.ctrl==='rover'&&S.siege){ if((keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||Math.abs(joy.x)+Math.abs(joy.y)>0.3)&&S.time-(S.siegeTip||-9)>4){ S.siegeTip=S.time; floatText(player.x,H(player.x,player.z)+4,player.z,'Siege mode: press O to pack up',COL.signal); } player.vx*=0.8; player.vz*=0.8; }
+  else if(S.ctrl==='rover'&&S.siege){ if((keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||Math.abs(joy.x)+Math.abs(joy.y)>0.3)&&S.time-(S.siegeTip||-9)>4){ S.siegeTip=S.time; floatText(player.x,H(player.x,player.z)+4,player.z,'Siege mode: press Shift+O to pack up',COL.signal); } player.vx*=0.8; player.vz*=0.8; }
   if(S.look&&(ix||iy)) endLook();
   const L=Math.hypot(ix,iy); if(L>1){ix/=L;iy/=L;}
   const SPEED=(keys.ShiftLeft||keys.ShiftRight||boostHold)?RT.boost:RT.speed, mx=(rx*ix+fx_*iy)*SPEED, mz=(rz*ix+fz*iy)*SPEED;
@@ -5744,7 +5759,7 @@ const ADVICE=[
   {need:c=>(c.phantom||0)+(c.burrower||0)>0, have:['radar','frost','drone','jammer'], say:(c)=>'Hidden hostiles are coming ('+[c.phantom?c.phantom+' phantoms':'',c.burrower?c.burrower+' burrowers':''].filter(Boolean).join(', ')+'). You have nothing that reveals them.'},
   {need:c=>(c.juggernaut||0)+(c.colossus||0)+(c.tyrant||0)>0, have:['mortar','tesla','rail','silo','tank','rocket','spear','sniper','mortarcrew'], say:()=>'Armoured hostiles are coming. Small arms only do half damage to them.'},
   {need:c=>(c.mender||0)>0, have:['rail','silo','sniper','commando','stinger'], say:c=>c.mender+' Menders will heal the rest of the wave. Pick them off from long range.'},
-  {need:c=>(c.siege||0)>=3, have:['mortar','rail','silo','tank','mortarcrew'], say:c=>c.siege+' siege crawlers will shell you from 25 m, beyond your basic guns.'},
+  {need:c=>(c.siege||0)>=3, have:['mortar','rail','silo','tank','mortarcrew','thunder'], say:c=>c.siege+' siege crawlers will shell you from 25 m, beyond your basic guns.'},
   {need:c=>(c.stalker||0)>=3&&units.length>0, have:['bulwark','shock','repair','sentry'], say:c=>c.stalker+' Stalkers will hunt your squads. Keep them near guns.'},
 ];
 function advice(c){
