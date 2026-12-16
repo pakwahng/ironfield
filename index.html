@@ -222,11 +222,12 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 #uUpBtn{border-color:var(--signal)!important;color:var(--signal)}
 #uUpBtn:disabled{opacity:.4}
 .traySep{display:none}
-.trayTabs{display:flex;flex-direction:column;gap:3px;justify-content:center;margin-right:3px;position:sticky;left:0;z-index:1;background:var(--panel-solid);padding-right:3px}
+.trayTabs{display:grid;grid-template-columns:1fr 1fr;gap:3px;align-content:center;margin-right:3px;position:sticky;left:0;z-index:1;background:var(--panel-solid);padding-right:3px}
 .trayTabs button{border:1px solid var(--line);background:transparent;border-radius:4px;padding:3px 8px;font-family:var(--display);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .trayTabs button.on{border-color:var(--ally);color:var(--ally);background:rgba(95,209,193,.12)}
-.trayTabs button:not([data-tab="build"]).on{border-color:var(--signal);color:var(--signal);background:rgba(240,178,58,.12)}
-#tray[data-tab="build"] .card.unit,#tray[data-tab="infantry"] .card:not(.inf),#tray[data-tab="vehicles"] .card:not(.veh){display:none}
+.trayTabs button[data-tab="support"].on{border-color:#9fd8ff;color:#9fd8ff;background:rgba(159,216,255,.12)}
+.trayTabs button:not([data-tab="build"]):not([data-tab="support"]).on{border-color:var(--signal);color:var(--signal);background:rgba(240,178,58,.12)}
+#tray[data-tab="build"] .card.unit,#tray[data-tab="build"] .card.sup,#tray[data-tab="support"] .card:not(.sup),#tray[data-tab="infantry"] .card:not(.inf),#tray[data-tab="vehicles"] .card:not(.veh){display:none}
 .card.unit svg{stroke:var(--signal)}
 .card .cnt{position:absolute;right:4px;bottom:5px;font-family:var(--display);font-size:10px;font-weight:600;color:var(--ally)}
 #cardTip{position:fixed;z-index:40;width:250px;padding:10px 12px;background:var(--panel-solid);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-size:12px;line-height:1.4;pointer-events:none}
@@ -749,6 +750,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Tidier build tray</b>: structures are now split into <b>Defence</b> (guns, mines and barricades) and <b>Support</b> (pumps, shields, repair, radar, decoys, bunkers and barracks) tabs.</li>
           <li><b>Shock Fence</b> (Shift+0, from Level 3): an electric barricade that blocks raiders and shocks and slows any ground hostile touching it. Press R to rotate it.</li>
           <li><b>Sandworm</b> (new battlefield event): a giant worm bursts out under the busiest spot on the field, warned by a brown ring, and hits everything there, raiders included.</li>
           <li><b>Challenges</b> (title screen, from Level 5): three special missions with their own rules: <b>Boots on the ground</b> (infantry only), <b>Fortress</b> (towers only) and <b>Lone wolf</b> (no building at all).</li>
@@ -3697,18 +3699,19 @@ function showCardTip(b){
   tipEl.style.left=Math.round(clamp(r.left+r.width/2-w/2,8,innerWidth-w-8))+'px'; tipEl.style.bottom=Math.round(innerHeight-r.top+10)+'px';
 }
 function hideCardTip(){ if(tipEl) tipEl.hidden=true; }
-function tabOf(t){ const d=BUILD[t]; return !d.unit?'build':d.veh?'vehicles':'infantry'; }
+const SUPPORT_T=['pump','shield','repair','radar','decoy','bunker','barracks'];
+function tabOf(t){ const d=BUILD[t]; return !d.unit?(SUPPORT_T.includes(t)?'support':'build'):d.veh?'vehicles':'infantry'; }
 function setTrayTab(tab){ const tray=$('tray'); tray.dataset.tab=tab; tray.querySelectorAll('.trayTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab)); }
 (function buildTray(){
   const tray=$('tray');
   const tabs=document.createElement('div'); tabs.className='trayTabs';
-  tabs.innerHTML='<button type="button" data-tab="build">Build</button><button type="button" data-tab="infantry">Infantry</button><button type="button" data-tab="vehicles">Vehicles</button>';
+  tabs.innerHTML='<button type="button" data-tab="build">Defence</button><button type="button" data-tab="support">Support</button><button type="button" data-tab="infantry">Infantry</button><button type="button" data-tab="vehicles">Vehicles</button>';
   tabs.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); setTrayTab(b.dataset.tab); }));
   tray.appendChild(tabs);
   ORDER.forEach(t=>{
     const d=BUILD[t];
     if(d.unit&&!tray.querySelector('.traySep')){ const sep=document.createElement('div'); sep.className='traySep'; tray.appendChild(sep); }
-    const b=document.createElement('button'); b.type='button'; b.className='card'+(d.unit?(d.veh?' unit veh':' unit inf'):''); b.dataset.type=t; b.title=d.blurb;
+    const b=document.createElement('button'); b.type='button'; b.className='card'+(d.unit?(d.veh?' unit veh':' unit inf'):SUPPORT_T.includes(t)?' sup':''); b.dataset.type=t; b.title=d.blurb;
     b.innerHTML='<kbd>'+d.key+'</kbd><svg viewBox="0 0 24 24">'+d.icon+'</svg><span class="nm">'+d.name+'</span><span class="cost">'+d.cost+'</span>'+(d.unit?'<span class="cnt"></span>':'');
     b.removeAttribute('title');
     b.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') showCardTip(b); });
