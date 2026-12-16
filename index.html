@@ -749,6 +749,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Sandworm</b> (new battlefield event): a giant worm bursts out under the busiest spot on the field, warned by a brown ring, and hits everything there, raiders included.</li>
           <li><b>Challenges</b> (title screen, from Level 5): three special missions with their own rules: <b>Boots on the ground</b> (infantry only), <b>Fortress</b> (towers only) and <b>Lone wolf</b> (no building at all).</li>
           <li><b>Rival commanders</b> (Level 6 on): halfway through each level a named enemy commander arrives in a red rover. It raids your outposts and drives home to repair when badly hurt. Destroy it for 400 supply.</li>
           <li><b>Heralds</b> (from Level 4): banner carriers that make every hostile within 15 m hit 30% harder and move 15% faster. Rallied raiders glow red underfoot. Take the Herald out first.</li>
@@ -1421,6 +1422,7 @@ const EVENTS={
   ambush:['Ambush','A raiding party is coming at an outpost from an unexpected side.'],
   storm:['Thunderstorm','Lightning strikes the field. A white ring warns where it will hit. It hurts anything underneath, and a Tesla Coil struck nearby is supercharged for 20 s.'],
   bounty:['Bounty','Every hostile destroyed this wave pays half as much supply again.'],
+  worm:['Sandworm','A giant worm hunts under the field. A brown ring warns where it will burst out. It hits everything in the way, hostiles included, so lure raiders onto it and keep your own forces moving.'],
 };
 const evRange=()=>S.event==='dust'?0.8:1;
 function rollEvent(){
@@ -1430,6 +1432,7 @@ function rollEvent(){
   const live=sites.filter(st=>st.alive);
   if(k==='dust') setWeather('ash');
   if(k==='storm'){ setWeather('rain'); S.bolts=[]; S.boltT=3; }
+  if(k==='worm'){ S.worm={t:4,ph:'wait'}; }
   if(k==='drop') for(const st of live.slice(0,4)) spawnCrate(0,0,clamp(st.x+rand(-14,14),-MAP+10,MAP-10),clamp(st.z+rand(-14,14),-MAP+10,MAP-10),50+S.wave*4);
   if(k==='reinf') for(let i=0;i<2;i++){ const u=addUnit('trooper',hq.x+rand(-6,6),hq.z+10+i*3); u.spent=0; }
   if(k==='surge') for(const a in S.cd) S.cd[a]=0;
@@ -1437,7 +1440,7 @@ function rollEvent(){
     for(let i=0;i<8;i++) S.queue.unshift({t:i%4===3?'brute':'runner',sp:{a,to:idx}}); }
   showEventTag(); return EVENTS[k][0]+': '+EVENTS[k][1]+' ';
 }
-function endEvent(){ if(S.event==='dust'||S.event==='storm') setWeather(curWeather); S.bolts=[]; S.event=null; showEventTag(); }
+function endEvent(){ if(S.event==='dust'||S.event==='storm') setWeather(curWeather); S.bolts=[]; if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; S.event=null; showEventTag(); }
 function showEventTag(){ const t=$('eventTag'); if(!t) return; t.hidden=!S.event; if(S.event) t.innerHTML='Event &middot; <b>'+EVENTS[S.event][0]+'</b>'; }
 // Daily op: one level a day, chosen from the levels this player has unlocked, with two modifiers and a set perk.
 let dailyRun=null;
@@ -2261,7 +2264,7 @@ function clearWorld(){
   if(S.ruins) clearRuins();
   structures.forEach(s=>{ scene.remove(s.g); if(s.dome) scene.remove(s.dome); }); enemies.forEach(e=>scene.remove(e.g)); projectiles.forEach(p=>scene.remove(p.m)); crates.forEach(c=>scene.remove(c.g));
   fx.forEach(f=>{scene.remove(f.m);f.m.material.dispose();});
-  clearMines(); clearDerricks(); clearAllyDrones(); if(S.lifts){ for(const L of S.lifts) scene.remove(L.heli); } structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
+  clearMines(); clearDerricks(); clearAllyDrones(); if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; if(S.lifts){ for(const L of S.lifts) scene.remove(L.heli); } structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
   if(rover){ scene.remove(rover.g); rover=null; }
   clearFoeBase(); clearUnits(); pendingSpawns=[];
 }
@@ -4783,6 +4786,38 @@ function updateAllyDrones(dt){
     d.g.position.set(d.x,d.y,d.z); d.g.rotation.y=yawTo(dx,dz); d.g.rotation.z=Math.min(0.3,L*0.01);
   }
 }
+// ---------------------------------------------------------------- sandworm
+function modelWorm(){
+  const g=new THREE.Group(); const skin=std(0x8a6a48,{roughness:0.95}), dark=std(0x5a4430,{roughness:1}), tooth=std(0xe8dcc0,{roughness:0.6});
+  for(let i=0;i<6;i++){ const r=3.2-i*0.25; part(G.cyl,i%2?dark:skin,r,2.2,r,0,-i*2.1,0,g); }
+  for(let i=0;i<10;i++){ const a=i/10*TAU; const t=part(G.cone4,tooth,0.35,1.4,0.35,Math.cos(a)*2.5,1.6,Math.sin(a)*2.5,g); t.rotation.z=Math.cos(a)*0.5; t.rotation.x=-Math.sin(a)*0.5; }
+  part(G.cyl,std(0x2a1a12,{roughness:1}),2.2,0.3,2.2,0,1.15,0,g);
+  return g;
+}
+function wormTarget(){
+  // mostly hunts the thickest knot of raiders; your moving squads and the rover can get caught too
+  const foes=enemies.filter(e=>!e.dead&&!e.def.fly&&!e.burrowed), ours=units.filter(u=>u.alive&&!u.def.fly&&!u.lifted&&!u.inB);
+  if(player.alive) ours.push(player);
+  const pool=foes.length&&Math.random()<0.8?foes:(ours.length?ours:foes); if(!pool.length) return null;
+  let best=null,bs=-1;
+  for(let k=0;k<14;k++){ const c=pool[Math.floor(Math.random()*pool.length)]; let sc=0; for(const q of foes) if(Math.hypot(q.x-c.x,q.z-c.z)<9) sc+=2; for(const q of ours) if(Math.hypot(q.x-c.x,q.z-c.z)<9) sc+=1; if(sc>bs){ bs=sc; best=c; } }
+  return {x:clamp(best.x+rand(-2,2),-MAP,MAP),z:clamp(best.z+rand(-2,2),-MAP,MAP)};
+}
+function updateWorm(dt){
+  const w=S.worm; if(!w||S.event!=='worm'||S.mode!=='wave') return;
+  w.t-=dt;
+  if(w.ph==='wait'&&w.t<=0){ const p=wormTarget(); if(!p){ w.t=2; return; } w.x=p.x; w.z=p.z; w.ph='warn'; w.t=2.2; pulse(w.x,w.z,7,0x9a6a3a); sfx('thump',w.x,w.z); addShake(0.08,w.x,w.z); floatText(w.x,H(w.x,w.z)+4,w.z,'The ground is moving!',0xd8a060); }
+  else if(w.ph==='warn'){ if(Math.random()<dt*8) smoke(w.x+rand(-5,5),H(w.x,w.z)+0.3,w.z+rand(-5,5),false); if(w.t<=0){ w.ph='up'; w.t=1.6; if(!w.g){ w.g=modelWorm(); scene.add(w.g); } w.g.visible=true; w.g.position.set(w.x,H(w.x,w.z)-12,w.z); wormBite(w.x,w.z); } }
+  else if(w.ph==='up'){ const y0=H(w.x,w.z), k=1.6-w.t; w.g.position.y=y0+(k<0.35?-12+k/0.35*20:k<1.1?8:8-(k-1.1)/0.5*20); w.g.rotation.y+=dt*1.5; if(w.t<=0){ w.g.visible=false; w.ph='wait'; w.t=rand(7,11); } }
+}
+function wormBite(x,z){
+  const R=7, y=H(x,z); boom(x,y+2,z,7,0xb08050,0.5); sfx('boom',x,z); addShake(0.3,x,z); for(let i=0;i<6;i++) smoke(x+rand(-6,6),y+0.5,z+rand(-6,6),false);
+  for(const e of enemies.slice()){ if(e.dead||e.def.fly) continue; if(Math.hypot(e.x-x,e.z-z)<R+e.def.r) hurtEnemy(e,e.def.big?260:320,true); }
+  for(const st of structures.slice()){ if(st.alive&&!st.isSite&&cpoint(st,x,z).d<R) hurtTarget(st,120); }
+  for(const u of units.slice()){ if(u.alive&&!u.def.fly&&!u.inB&&!u.lifted&&Math.hypot(u.x-x,u.z-z)<R+u.radius) hurtTarget(u,120); }
+  if(player.alive&&Math.hypot(player.x-x,player.z-z)<R+player.radius) hurtTarget(player,90);
+  if(S.ctrl==='foot'&&cmd.alive&&Math.hypot(cmd.x-x,cmd.z-z)<R) hurtTarget(cmd,60);
+}
 // ---------------------------------------------------------------- thunderstorm
 function updateStorm(dt){
   if(S.event!=='storm'||S.mode!=='wave'){ return; }
@@ -5090,7 +5125,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*1.0*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateStorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
