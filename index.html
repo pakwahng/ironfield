@@ -750,6 +750,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Showdown tuning</b>: a 60 s ceasefire at the start, a tougher HQ (10,000 hull, armour and a stronger gun), 3.5 supply a second and a bounty for every enemy unit or tower you destroy.</li>
           <li><b>Showdown</b> (Versus): face to face on one battlefield with only your HQs. Build towers, raise an army, cross the field and destroy your rival's HQ before they destroy yours. Play online with a friend's code, or <b>Showdown vs AI</b> against a fortified enemy HQ.</li>
           <li><b>Restart</b> button on the pause screen (click twice to confirm), siege mode on a controller's left-stick click, and the / key no longer opens the browser's find bar.</li>
           <li><b>Thunder SPG</b> (Vehicles tab, Shift+=, from Level 7): self-propelled artillery that lobs huge splash shells out to 60 m. Keep it behind your lines: it cannot hit anything closer than 14 m.</li>
@@ -998,7 +999,7 @@ const LEVELS=[
 const TRAINDEF={name:'Boot Camp',training:true,blurb:'',towers:['sentry','wall','trooper'],waves:Infinity,off:0,supply:200,allow:1,bosses:[],
   ter:{ox:600,oz:900,amp:0.6,cA:0x617040,cB:0x8d8152,sky:0x2f3a48},foe:{x:250,z:250},
   sites:[{name:'Command HQ',x:0,z:30},{name:'Range Post',x:115,z:-85}],spawns:[{a:0,to:0}],k0:1,kStep:9};
-const DUEL_Z=125;
+const DUEL_Z=125, DUEL_HQ_HP=10000, DUEL_CEASE=60, DUEL_INC=2.5;
 const VSDEF={name:'Crossfire',vs:true,blurb:'',towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],waves:Infinity,off:0,supply:520,allow:1,bosses:[],
   ter:{ox:4100,oz:-3300,amp:1.0,cA:0x5d6a40,cB:0x88804e,sky:0x2e3846},foe:{x:240,z:240},
   sites:[{name:'Command HQ',x:0,z:20},{name:'East Post',x:150,z:-80},{name:'West Post',x:-150,z:-80}],
@@ -3987,7 +3988,7 @@ function duelEncode(){
   return out;
 }
 function duelDmgEncode(){ const list=[...duel.dmgOut.entries()].filter(([id,r])=>r.t>S.time-4).sort((a,b)=>b[1].t-a[1].t).slice(0,30); return list.map(([id,r])=>B36(id,2)+B36(r.v,4)).join(''); }
-function duelHit(e,dmg){ const r=duel.dmgOut.get(e.pid)||{v:0,t:0}; r.v+=dmg; r.t=S.time; duel.dmgOut.set(e.pid,r); e.flash=0.06; e.hp=Math.max(1,e.hp-dmg*100/(e.ptype==='hq'?HQDEF.hp:500)); }
+function duelHit(e,dmg){ if(duel.cease>0){ if(!(e.msgT>S.time)){ e.msgT=S.time+2; floatText(e.x,H(e.x,e.z)+(e.def.barY||3)+1,e.z,'Ceasefire: '+Math.ceil(duel.cease)+' s',0x9fd8ff); } return; } e.lastHitT=S.time; const r=duel.dmgOut.get(e.pid)||{v:0,t:0}; r.v+=dmg; r.t=S.time; duel.dmgOut.set(e.pid,r); e.flash=0.06; e.hp=Math.max(1,e.hp-dmg*100/(e.ptype==='hq'?DUEL_HQ_HP:500)); }
 function duelApplySnap(str){
   if(typeof str!=='string'||!duel) return; const seen=new Set();
   for(let i=0;i+10<=str.length&&i<1800;i+=10){
@@ -3997,35 +3998,40 @@ function duelApplySnap(str){
     if(!pr){ pr=makeProxy(id,t,clamp(x,-MAP,MAP),clamp(z,-MAP,MAP)); if(!pr) continue; duel.proxies.set(id,pr); }
     pr.tx=clamp(x,-MAP,MAP); pr.tz=clamp(z,-MAP,MAP); pr.tyaw=yaw; pr.hp=Math.max(1,hf*100);
   }
-  for(const [id,pr] of duel.proxies) if(!seen.has(id)){ removeProxy(pr,true); duel.proxies.delete(id); }
+  for(const [id,pr] of duel.proxies) if(!seen.has(id)){
+    if(pr.lastHitT&&S.time-pr.lastHitT<3&&pr.ptype!=='hq'){ const c=BUILD[pr.ptype]?BUILD[pr.ptype].cost:pr.ptype==='rover'?150:40, bty=Math.round(c*0.4); S.supply+=bty; S.kills++; floatText(pr.x,H(pr.x,pr.z)+4,pr.z,'+'+bty+' bounty',COL.signal); }
+    removeProxy(pr,true); duel.proxies.delete(id); }
 }
 function duelApplyDmg(str){
   if(typeof str!=='string'||!duel||!duel.mine) return;
   for(let i=0;i+6<=str.length&&i<600;i+=6){
     const id=parseInt(str.substr(i,2),36), v=parseInt(str.substr(i+2,4),36); if(!isFinite(v)) continue;
-    const prev=duel.dmgSeen.get(id)||0; if(v<=prev) continue; duel.dmgSeen.set(id,v);
+    const prev=duel.dmgSeen.get(id)||0; if(v<=prev) continue; duel.dmgSeen.set(id,v); if(duel.cease>0) continue;
     const t=duel.mine.get(id); if(!t) continue; const delta=v-prev;
     // show where the fire came from: the nearest red copy within reach
     let src=null,bd=75; for(const pr of duel.proxies.values()){ if(pr.dead) continue; const dd=Math.hypot(pr.x-t.x,pr.z-t.z); if(dd<bd){ bd=dd; src=pr; } }
     if(src&&!(t.fireFx>S.time)){ t.fireFx=S.time+0.15; tracer(src.x,H(src.x,src.z)+(src.def.fly?FLY_H:2),src.z,t.x,H(t.x,t.z)+1,t.z,0xff8a6a); }
-    hurtTarget(t,delta);
+    hurtTarget(t,t===hq?delta*0.6:delta);
   }
 }
 function startDuel(){
   const side=duelSide(); DUELDEF.sites=[{name:'Command HQ',x:0,z:side*DUEL_Z}]; DUELDEF.foe={x:0,z:-side*DUEL_Z};
   $('vs').hidden=true; $('menu').hidden=true;
   startLevel(4,false,'duel');
-  duel={side,nid:0,proxies:new Map(),dmgOut:new Map(),dmgSeen:new Map(),mine:new Map(),sync:0,goneT:0};
+  duel={side,nid:0,proxies:new Map(),dmgOut:new Map(),dmgSeen:new Map(),mine:new Map(),sync:0,goneT:0,cease:DUEL_CEASE};
+  if(hq){ hq.maxHp=hq.hp=DUEL_HQ_HP; }
   Object.assign(S,{mode:'wave',vsClock:0,vsInc:0,incoming:[],queue:[],vsSent:0,vsRecv:0});
   camYawT=side<0?Math.PI:0;
   MATCH.room.presence({lost:null,raids:[],hp:1,inMatch:true,s:'',d:''}).catch(()=>{});
   $('raidPanel').hidden=true;
   const nm=String(MATCH.opp&&MATCH.opp.presence.nick||'Rival').slice(0,16);
-  banner('Showdown: '+nm,'Their HQ is '+(DUEL_Z*2)+' m '+(side<0?'north':'south')+'. Build, gather an army and destroy it before they destroy yours.','');
+  banner('Showdown: '+nm,'Their HQ is '+(DUEL_Z*2)+' m '+(side<0?'north':'south')+'. A '+DUEL_CEASE+' s ceasefire lets you both build first. Then destroy their HQ before they destroy yours.','');
 }
 function updateDuel(dt){
   S.vsClock+=dt;
   if(!duel||!MATCH) return;
+  S.supply+=DUEL_INC*dt;
+  if(duel.cease>0){ duel.cease-=dt; if(duel.cease<=0){ banner('Ceasefire over','Weapons free. Their HQ is '+(DUEL_Z*2)+' m '+(duel.side<0?'north':'south')+'.','hostile'); sfx('alarm'); } }
   duel.sync-=dt;
   if(duel.sync<=0){ duel.sync=0.25; MATCH.room.presence({s:duelEncode(),d:duelDmgEncode(),hp:Math.round((hq&&hq.alive?hq.hp/hq.maxHp:0)*100)/100}).catch(()=>{}); }
   if(!MATCH.opp){ duel.goneT+=dt; if(duel.goneT>12) vsEnd(true,'Your rival left the match.'); } else duel.goneT=0;
@@ -4412,7 +4418,7 @@ const GUIDE=[
     const rows=RAIDS.map(r=>'<tr><td class="nm">'+r.name+'</td><td class="num">'+r.n+' '+FOE_NAMES[r.k][r.n>1?1:0]+'</td><td class="num">'+r.cost+'</td><td class="num">'+(r.at?fmtTime(r.at):'Start')+'</td><td class="num">+'+(r.cost*INC_PER).toFixed(2)+'/s</td></tr>').join('');
     return `<h2>Versus mode</h2>
     <h3>Showdown</h3>
-    <p>Pick <b>Showdown</b> before you create an online match (your friend gets the same type when they join). You both start on one battlefield, ${DUEL_Z*2} m apart, with only your Command HQ and 700 supply. There are no neutral waves: build towers to guard your HQ, raise squads and vehicles, then send them across with move orders or the <b>Hunt</b> order. Your rival's towers, squads, rover and HQ appear in red. Their HQ bar shows at the top of the screen. The first HQ to fall loses.</p>
+    <p>Pick <b>Showdown</b> before you create an online match (your friend gets the same type when they join). You both start on one battlefield, ${DUEL_Z*2} m apart, with only your Command HQ (10,000 hull, armour that soaks 40% of every hit, and a stronger gun than usual) and 700 supply, earning 3.5 supply a second plus pumps. The first 60 s are a ceasefire so you can both build. Destroying an enemy unit or tower pays a bounty of 40% of its cost. There are no neutral waves: build towers to guard your HQ, raise squads and vehicles, then send them across with move orders or the <b>Hunt</b> order. Your rival's towers, squads, rover and HQ appear in red. Their HQ bar shows at the top of the screen. The first HQ to fall loses.</p>
     <p><b>Showdown vs AI</b> pits your lone HQ against a fortified enemy HQ with shield pylons and turrets. It sends attackers from its gate every wave, more each time. Knock out the pylons, then destroy the HQ to win.</p>
     <h3>Raids</h3>
     <p>Choose <b>Versus</b> on the title screen. Two commanders get identical three-site sectors and face the same neutral waves every 45 s. Send <b>raids</b> into your rival's sector to break them. The first HQ to fall, or the first to lose both outposts, loses.</p>
@@ -4706,9 +4712,9 @@ function updateStructures(dt){
     if(s.isSite){
       s.lastHit+=dt; s.warnT-=dt; if(s.isHQ) s.head.rotation.y+=dt*0.8; else { s.head.rotation.y=Math.sin(S.time*1.7+s.phase)*0.35; pumpIncome+=0.4; S.supply+=0.4*dt; }
       // light self-defence gun: enough to break a stalemate, not enough to hold a site alone
-      const R=s.isHQ?20:17; s.scan-=dt; if(s.scan<=0){ s.scan=0.3; s.tgt=nearestEnemy(s.x,s.z,R+s.radius,0,0); }
+      const dq=s.isHQ&&S.vs==='duel', R=dq?28:s.isHQ?20:17; s.scan-=dt; if(s.scan<=0){ s.scan=0.3; s.tgt=nearestEnemy(s.x,s.z,R+s.radius,0,0); }
       const t=s.tgt; s.cd-=dt;
-      if(t&&!t.dead&&s.cd<=0){ s.cd=s.isHQ?0.5:0.6; tracer(s.x,y+(s.isHQ?10:5),s.z,t.x,tY(t),t.z,0xffe2a0); hurtEnemy(t,s.isHQ?9:6,false,true); sfx('shot',s.x,s.z); }
+      if(t&&!t.dead&&s.cd<=0){ s.cd=dq?0.4:s.isHQ?0.5:0.6; tracer(s.x,y+(s.isHQ?10:5),s.z,t.x,tY(t),t.z,0xffe2a0); hurtEnemy(t,dq?24:s.isHQ?9:6,false,true); sfx('shot',s.x,s.z); }
       continue;
     }
     if(s===S.ctrlObj) continue;
@@ -6078,9 +6084,9 @@ function updateHud(){
   $('foeTxt').parentElement.parentElement.hidden=!!(S.vs||S.training||(S.sandbox&&!foeCore));
   if(S.training){ setText('lvlNo','Training'); setText('waveNum',(trIdx+1)+' / '+TSTEPS.length); setText('statusTxt','Follow the training card at the top.'); lb.hidden=true; }
   else if(S.vs==='duel'){
-    setText('lvlNo','Online'); setText('waveNum',fmtTime(S.vsClock||0)); setText('income','+'+(1.0+pumpIncome).toFixed(1)+'/s');
+    setText('lvlNo','Online'); setText('waveNum',fmtTime(S.vsClock||0)); setText('income','+'+(1.0+DUEL_INC+pumpIncome).toFixed(1)+'/s');
     const pr=duel?[...duel.proxies.values()].filter(p=>!p.dead):[], rh=pr.find(p=>p.ptype==='hq');
-    setText('statusTxt',(MATCH&&MATCH.opp?'Destroy the rival HQ '+(DUEL_Z*2)+' m '+(duel&&duel.side<0?'north':'south')+'. Their forces in sight: '+Math.max(0,pr.length-(rh?1:0))+'.':'Waiting for your rival to reconnect…')); lb.hidden=true;
+    setText('statusTxt',(duel&&duel.cease>0?'Ceasefire: '+Math.ceil(duel.cease)+' s to build up before weapons are free. ':'')+(MATCH&&MATCH.opp?'Destroy the rival HQ '+(DUEL_Z*2)+' m '+(duel&&duel.side<0?'north':'south')+'. Their forces in sight: '+Math.max(0,pr.length-(rh?1:0))+'.':'Waiting for your rival to reconnect…')); lb.hidden=true;
   }
   else if(S.vs){
     setText('lvlNo',S.vs==='ai'?'Vs AI':'Online'); setText('waveNum',String(S.wave));
