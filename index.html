@@ -750,7 +750,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
-          <li><b>Showdown tuning</b>: a 60 s ceasefire at the start, a tougher HQ (10,000 hull, armour and a stronger gun), 3.5 supply a second and a bounty for every enemy unit or tower you destroy.</li>
+          <li><b>Showdown tuning</b>: a 60 s ceasefire at the start, a tougher HQ (8,000 hull, armour and a stronger gun), 3.5 supply a second and a bounty for every enemy unit or tower you destroy. <b>Showdown vs AI</b> is easier: a lighter enemy base with a gap in its wall, smaller waves, longer breaks and more supply.</li>
           <li><b>Showdown</b> (Versus): face to face on one battlefield with only your HQs. Build towers, raise an army, cross the field and destroy your rival's HQ before they destroy yours. Play online with a friend's code, or <b>Showdown vs AI</b> against a fortified enemy HQ.</li>
           <li><b>Restart</b> button on the pause screen (click twice to confirm), siege mode on a controller's left-stick click, and the / key no longer opens the browser's find bar.</li>
           <li><b>Thunder SPG</b> (Vehicles tab, Shift+=, from Level 7): self-propelled artillery that lobs huge splash shells out to 60 m. Keep it behind your lines: it cannot hit anything closer than 14 m.</li>
@@ -999,7 +999,7 @@ const LEVELS=[
 const TRAINDEF={name:'Boot Camp',training:true,blurb:'',towers:['sentry','wall','trooper'],waves:Infinity,off:0,supply:200,allow:1,bosses:[],
   ter:{ox:600,oz:900,amp:0.6,cA:0x617040,cB:0x8d8152,sky:0x2f3a48},foe:{x:250,z:250},
   sites:[{name:'Command HQ',x:0,z:30},{name:'Range Post',x:115,z:-85}],spawns:[{a:0,to:0}],k0:1,kStep:9};
-const DUEL_Z=125, DUEL_HQ_HP=10000, DUEL_CEASE=60, DUEL_INC=2.5;
+const DUEL_Z=125, DUEL_HQ_HP=8000, DUEL_CEASE=60, DUEL_INC=2.5;
 const VSDEF={name:'Crossfire',vs:true,blurb:'',towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],waves:Infinity,off:0,supply:520,allow:1,bosses:[],
   ter:{ox:4100,oz:-3300,amp:1.0,cA:0x5d6a40,cB:0x88804e,sky:0x2e3846},foe:{x:240,z:240},
   sites:[{name:'Command HQ',x:0,z:20},{name:'East Post',x:150,z:-80},{name:'West Post',x:-150,z:-80}],
@@ -2316,7 +2316,7 @@ const CHALLENGES=[
   {id:'darkest',req:12,name:'Darkest night',map:11,waves:10,blurb:'Iron Heart with Ironclad and Swarm forced on. The hardest challenge of all, for commanders who have finished the campaign.',towers:null,mul:0.7,mods:['ironclad','swarm']},
 ];
 CHALLENGES.sort((a,b)=>a.req-b.req);
-const DUEL_AI={id:'duelai',req:1,name:'Showdown vs AI',map:4,waves:Infinity,blurb:'Just your HQ against a fortified enemy HQ to the north. It sends attackers from its gate, more each wave. Destroy it to win.',towers:DUELDEF.towers,mul:0.8,duel:true};
+const DUEL_AI={id:'duelai',req:1,name:'Showdown vs AI',map:4,waves:Infinity,blurb:'Just your HQ against a fortified enemy HQ to the north. It sends attackers from its gate, more each wave. Destroy it to win.',towers:DUELDEF.towers,mul:0.45,duel:true};
 let chalPending=null;
 function chalDef(c){ return Object.assign({},LEVELS[c.map],c.duel?{sites:[LEVELS[c.map].sites[0]]}:{},{name:c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:[],colossus:0,tyrant:0,chal:c.id,blurb:c.blurb}); }
 function startChal(id){ const c=CHALLENGES.concat([DUEL_AI]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map); }
@@ -2355,7 +2355,7 @@ function setupLevel(i,endless){
   S.endless=!!endless; S.lvl=S.training?0:(S.vs||endless)?4:i; const L=LV();
   clearWorld(); buildTerrain(L);
   L.sites.forEach((d,k)=>{ const s=addStructure(k===0?'hq':'outpost',d.x,d.z,k===0?0:Math.atan2(d.x,d.z),d.name); if(k===0) hq=s; s.idx=k; });
-  if(!S.vs&&!S.training&&!(S.sandbox&&!S.sbCfg.hq)) buildFoeBase(S.lvl);
+  if(!S.vs&&!S.training&&!(S.sandbox&&!S.sbCfg.hq)) { if(S.chal&&S.chal.c.duel) buildFoeBase(1,0.8); else buildFoeBase(S.lvl); }
   focus.set(hq.x,0,hq.z);
 }
 const MEDALS=[
@@ -2496,6 +2496,7 @@ function startLevel(i,endless,vs,training){
   S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
   S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
+  if(S.chal&&S.chal.c.duel) S.supply+=400;
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
   rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs();
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
@@ -2640,7 +2641,7 @@ function waveCleared(){
   let autoFixed=null; if(OPT.autoFix&&!S.vs&&!S.training) autoFixed=fixAllQuiet(Math.floor(S.supply*0.5));
   showWaveReport(autoFixed);
   if(boonDue()) setTimeout(()=>{ if(S.mode==='inter'&&!S.perkOpen) openBoonPick(); },1800);
-  S.mode='inter'; S.inter=Math.max(22,30-S.wave*0.5)*(hasMod('blitz')?0.5:1); S.interT=0;
+  S.mode='inter'; S.inter=Math.max(22,30-S.wave*0.5)*(hasMod('blitz')?0.5:1)*(S.chal&&S.chal.c.duel?1.5:1); S.interT=0;
   S.nextSpawns=pickSpawns();
   saveGame();
   banner('Wave '+S.wave+' held','+'+bonus+' supply. Next: '+S.nextSpawns.map(sp=>targetName(sp)).filter((v,i,a)=>a.indexOf(v)===i).join(', ')+'.','good');
@@ -4418,8 +4419,8 @@ const GUIDE=[
     const rows=RAIDS.map(r=>'<tr><td class="nm">'+r.name+'</td><td class="num">'+r.n+' '+FOE_NAMES[r.k][r.n>1?1:0]+'</td><td class="num">'+r.cost+'</td><td class="num">'+(r.at?fmtTime(r.at):'Start')+'</td><td class="num">+'+(r.cost*INC_PER).toFixed(2)+'/s</td></tr>').join('');
     return `<h2>Versus mode</h2>
     <h3>Showdown</h3>
-    <p>Pick <b>Showdown</b> before you create an online match (your friend gets the same type when they join). You both start on one battlefield, ${DUEL_Z*2} m apart, with only your Command HQ (10,000 hull, armour that soaks 40% of every hit, and a stronger gun than usual) and 700 supply, earning 3.5 supply a second plus pumps. The first 60 s are a ceasefire so you can both build. Destroying an enemy unit or tower pays a bounty of 40% of its cost. There are no neutral waves: build towers to guard your HQ, raise squads and vehicles, then send them across with move orders or the <b>Hunt</b> order. Your rival's towers, squads, rover and HQ appear in red. Their HQ bar shows at the top of the screen. The first HQ to fall loses.</p>
-    <p><b>Showdown vs AI</b> pits your lone HQ against a fortified enemy HQ with shield pylons and turrets. It sends attackers from its gate every wave, more each time. Knock out the pylons, then destroy the HQ to win.</p>
+    <p>Pick <b>Showdown</b> before you create an online match (your friend gets the same type when they join). You both start on one battlefield, ${DUEL_Z*2} m apart, with only your Command HQ (8,000 hull, armour that soaks 40% of every hit, and a stronger gun than usual) and 700 supply, earning 3.5 supply a second plus pumps. The first 60 s are a ceasefire so you can both build. Destroying an enemy unit or tower pays a bounty of 40% of its cost. There are no neutral waves: build towers to guard your HQ, raise squads and vehicles, then send them across with move orders or the <b>Hunt</b> order. Your rival's towers, squads, rover and HQ appear in red. Their HQ bar shows at the top of the screen. The first HQ to fall loses.</p>
+    <p><b>Showdown vs AI</b> pits your lone HQ against an enemy HQ with two shield pylons, four turrets and a gap in its wall. It sends small groups of attackers from its gate every wave, a little more each time, with long breaks between. You start with extra supply and earn 3 a second. Knock out the pylons, then destroy the HQ to win.</p>
     <h3>Raids</h3>
     <p>Choose <b>Versus</b> on the title screen. Two commanders get identical three-site sectors and face the same neutral waves every 45 s. Send <b>raids</b> into your rival's sector to break them. The first HQ to fall, or the first to lose both outposts, loses.</p>
     <h3>Playing online</h3>
@@ -4714,7 +4715,7 @@ function updateStructures(dt){
       // light self-defence gun: enough to break a stalemate, not enough to hold a site alone
       const dq=s.isHQ&&S.vs==='duel', R=dq?28:s.isHQ?20:17; s.scan-=dt; if(s.scan<=0){ s.scan=0.3; s.tgt=nearestEnemy(s.x,s.z,R+s.radius,0,0); }
       const t=s.tgt; s.cd-=dt;
-      if(t&&!t.dead&&s.cd<=0){ s.cd=dq?0.4:s.isHQ?0.5:0.6; tracer(s.x,y+(s.isHQ?10:5),s.z,t.x,tY(t),t.z,0xffe2a0); hurtEnemy(t,dq?24:s.isHQ?9:6,false,true); sfx('shot',s.x,s.z); }
+      if(t&&!t.dead&&s.cd<=0){ s.cd=dq?0.4:s.isHQ?0.5:0.6; tracer(s.x,y+(s.isHQ?10:5),s.z,t.x,tY(t),t.z,0xffe2a0); hurtEnemy(t,dq?20:s.isHQ?9:6,false,true); sfx('shot',s.x,s.z); }
       continue;
     }
     if(s===S.ctrlObj) continue;
@@ -5319,7 +5320,7 @@ function updateGame(dt){
     else if(enemies.length===0&&!pods.length) waveCleared();
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
-  S.supply+=dt*1.0*modSup(); // trickle from HQ
+  S.supply+=dt*(1.0+(S.chal&&S.chal.c.duel?2:0))*modSup(); // trickle from HQ
   updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
