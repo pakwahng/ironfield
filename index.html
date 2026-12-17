@@ -750,6 +750,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Derricks in Showdown</b>: three oil derricks now stand between the two HQs, online and vs AI. Capture them for extra supply and fight over the middle. New medals: <b>High noon</b> (win an online Showdown) and <b>Siege breaker</b> (win Showdown vs AI).</li>
           <li><b>Showdown tuning</b>: a 60 s ceasefire at the start, a tougher HQ (8,000 hull, armour and a stronger gun), 3.5 supply a second and a bounty for every enemy unit or tower you destroy. <b>Showdown vs AI</b> is easier: a lighter enemy base with a gap in its wall, smaller waves, longer breaks and more supply.</li>
           <li><b>Showdown</b> (Versus): face to face on one battlefield with only your HQs. Build towers, raise an army, cross the field and destroy your rival's HQ before they destroy yours. Play online with a friend's code, or <b>Showdown vs AI</b> against a fortified enemy HQ.</li>
           <li><b>Restart</b> button on the pause screen (click twice to confirm), siege mode on a controller's left-stick click, and the / key no longer opens the browser's find bar.</li>
@@ -2375,6 +2376,8 @@ const MEDALS=[
   ['company','Full company','Command 12 units at once.'],
   ['titan','Heavy metal','Deploy a Titan Tank.'],
   ['duelist','Duelist','Win a Versus match.'],
+  ['showdown','High noon','Win an online Showdown.'],
+  ['siegebreaker','Siege breaker','Win Showdown vs AI.'],
   ['holdout','Holdout','Reach wave 10 in Endless.'],
   ['ironwill','Iron will','Reach wave 20 in Endless.'],
   ['campaign','Sector secured','Clear all twelve campaign levels.'],
@@ -2879,6 +2882,7 @@ function winLevel(how){
   if(S.chal){ const c=S.chal.c; PROG.chal=PROG.chal||{}; const r=PROG.chal[c.id]||{}; const first=!r.won; r.won=true; r.best=c.waves; PROG.chal[c.id]=r;
     gainXP(400+(S.mods||[]).length*50); saveProg(); logRun(true);
     { const nd=CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length; if(nd>=5) award('chal5'); if(nd>=10) award('chal10'); if(nd>=CHALLENGES.length) award('challenger'); }
+    if(c.duel) award('siegebreaker');
     $('wLevel').textContent=(c.duel?'Showdown won':'Challenge cleared')+(OPT.diff!=='regular'?' \u00b7 '+OPT.diff[0].toUpperCase()+OPT.diff.slice(1):'');
     $('bigStars').innerHTML=''; $('wNote').textContent=c.duel?'The enemy HQ is rubble. You won the showdown in '+fmtTime(S.time)+'.':c.name+(first?' cleared for the first time.':' cleared again.')+' '+CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length+' of '+CHALLENGES.length+' challenges done.';
     $('wReport').innerHTML=reportHtml(); $('wSites').textContent=sites.filter(x=>x.alive).length+' / '+sites.length; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
@@ -4124,7 +4128,7 @@ function updateAI(dt){
 function vsEnd(won,why){
   if(S.mode==='won'||S.mode==='over') return;
   S.mode=won?'won':'over'; setBuild(null); select(null); sfx(won?'clear':'lost');
-  if(won) award('duelist');
+  if(won){ award('duelist'); if(S.vs==='duel') award('showdown'); }
   $('wReport').innerHTML=reportHtml(); $('oReport').innerHTML=reportHtml();
   if(MATCH&&(S.vs==='online'||S.vs==='duel')){ MATCH.running=false; MATCH.ready=false; MATCH.room.presence({lost:won?null:true,ready:false,inMatch:false}).catch(()=>{}); }
   if(S.vs==='duel'){ for(const pr of (duel?duel.proxies.values():[])) if(!pr.dead) removeProxy(pr,false); }
@@ -4419,7 +4423,7 @@ const GUIDE=[
     const rows=RAIDS.map(r=>'<tr><td class="nm">'+r.name+'</td><td class="num">'+r.n+' '+FOE_NAMES[r.k][r.n>1?1:0]+'</td><td class="num">'+r.cost+'</td><td class="num">'+(r.at?fmtTime(r.at):'Start')+'</td><td class="num">+'+(r.cost*INC_PER).toFixed(2)+'/s</td></tr>').join('');
     return `<h2>Versus mode</h2>
     <h3>Showdown</h3>
-    <p>Pick <b>Showdown</b> before you create an online match (your friend gets the same type when they join). You both start on one battlefield, ${DUEL_Z*2} m apart, with only your Command HQ (8,000 hull, armour that soaks 40% of every hit, and a stronger gun than usual) and 700 supply, earning 3.5 supply a second plus pumps. The first 60 s are a ceasefire so you can both build. Destroying an enemy unit or tower pays a bounty of 40% of its cost. There are no neutral waves: build towers to guard your HQ, raise squads and vehicles, then send them across with move orders or the <b>Hunt</b> order. Your rival's towers, squads, rover and HQ appear in red. Their HQ bar shows at the top of the screen. The first HQ to fall loses.</p>
+    <p>Pick <b>Showdown</b> before you create an online match (your friend gets the same type when they join). You both start on one battlefield, ${DUEL_Z*2} m apart, with only your Command HQ (8,000 hull, armour that soaks 40% of every hit, and a stronger gun than usual) and 700 supply, earning 3.5 supply a second plus pumps. The first 60 s are a ceasefire so you can both build. Destroying an enemy unit or tower pays a bounty of 40% of its cost. There are no neutral waves: build towers to guard your HQ, raise squads and vehicles, then send them across with move orders or the <b>Hunt</b> order. Your rival's towers, squads, rover and HQ appear in red. Their HQ bar shows at the top of the screen. Three oil derricks stand in the middle of the field: hold one with the rover, a squad or the commander for 5 s to earn 1.2 supply a second from it, until your rival's forces take it back. The first HQ to fall loses.</p>
     <p><b>Showdown vs AI</b> pits your lone HQ against an enemy HQ with two shield pylons, four turrets and a gap in its wall. It sends small groups of attackers from its gate every wave, a little more each time, with long breaks between. You start with extra supply and earn 3 a second. Knock out the pylons, then destroy the HQ to win.</p>
     <h3>Raids</h3>
     <p>Choose <b>Versus</b> on the title screen. Two commanders get identical three-site sectors and face the same neutral waves every 45 s. Send <b>raids</b> into your rival's sector to break them. The first HQ to fall, or the first to lose both outposts, loses.</p>
@@ -5070,6 +5074,9 @@ function addDerrick(x,z,name,owner,v){
 function clearDerricks(){ for(const d of derricks) scene.remove(d.m.g); derricks=[]; }
 function placeDerricks(){
   clearDerricks();
+  if(S.vs==='duel'){ [[-110,'West Well'],[0,'Centre Well'],[110,'East Well']].forEach(([x,n])=>addDerrick(x,0,n)); return; }
+  if(S.chal&&S.chal.c.duel){ const L=LV(), ax=L.sites[0].x, az=L.sites[0].z, bx=L.foe.x, bz=L.foe.z, mx=(ax+bx)/2, mz=(az+bz)/2, dl=Math.hypot(bx-ax,bz-az)||1, px=-(bz-az)/dl, pz=(bx-ax)/dl;
+    [[-95,'West Well'],[0,'Centre Well'],[95,'East Well']].forEach(([o,n])=>addDerrick(clamp(mx+px*o,-MAP+20,MAP-20),clamp(mz+pz*o,-MAP+20,MAP-20),n)); return; }
   if(S.training||S.vs||S.rush||S.sandbox||S.chal) return;
   if(!(S.lvl>=1||S.endless)) return;
   if(restoring&&restoreDerricks){ for(const r of restoreDerricks) addDerrick(r.x,r.z,r.n,r.o,r.v); return; }
@@ -6085,7 +6092,7 @@ function updateHud(){
   $('foeTxt').parentElement.parentElement.hidden=!!(S.vs||S.training||(S.sandbox&&!foeCore));
   if(S.training){ setText('lvlNo','Training'); setText('waveNum',(trIdx+1)+' / '+TSTEPS.length); setText('statusTxt','Follow the training card at the top.'); lb.hidden=true; }
   else if(S.vs==='duel'){
-    setText('lvlNo','Online'); setText('waveNum',fmtTime(S.vsClock||0)); setText('income','+'+(1.0+DUEL_INC+pumpIncome).toFixed(1)+'/s');
+    setText('lvlNo','Online'); setText('waveNum',fmtTime(S.vsClock||0)); setText('income','+'+(1.0+DUEL_INC+pumpIncome+derrickIncome()).toFixed(1)+'/s');
     const pr=duel?[...duel.proxies.values()].filter(p=>!p.dead):[], rh=pr.find(p=>p.ptype==='hq');
     setText('statusTxt',(duel&&duel.cease>0?'Ceasefire: '+Math.ceil(duel.cease)+' s to build up before weapons are free. ':'')+(MATCH&&MATCH.opp?'Destroy the rival HQ '+(DUEL_Z*2)+' m '+(duel&&duel.side<0?'north':'south')+'. Their forces in sight: '+Math.max(0,pr.length-(rh?1:0))+'.':'Waiting for your rival to reconnect…')); lb.hidden=true;
   }
