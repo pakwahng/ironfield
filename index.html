@@ -750,6 +750,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Enemy commander</b> in Showdown vs AI: a named red rover that hunts your squads and rover, attacks your base, captures the middle wells and digs in sentry guns as it advances. Knock it out to buy 35 s.</li>
           <li><b>Derricks in Showdown</b>: three oil derricks now stand between the two HQs, online and vs AI. Capture them for extra supply and fight over the middle. New medals: <b>High noon</b> (win an online Showdown) and <b>Siege breaker</b> (win Showdown vs AI).</li>
           <li><b>Showdown tuning</b>: a 60 s ceasefire at the start, a tougher HQ (8,000 hull, armour and a stronger gun), 3.5 supply a second and a bounty for every enemy unit or tower you destroy. <b>Showdown vs AI</b> is easier: a lighter enemy base with a gap in its wall, smaller waves, longer breaks and more supply.</li>
           <li><b>Showdown</b> (Versus): face to face on one battlefield with only your HQs. Build towers, raise an army, cross the field and destroy your rival's HQ before they destroy yours. Play online with a friend's code, or <b>Showdown vs AI</b> against a fortified enemy HQ.</li>
@@ -869,7 +870,7 @@ button.go:disabled{opacity:.45;cursor:default}
         </div>
         <div class="gcard">
           <h4>Vs AI commander</h4>
-          <p><b>Showdown vs AI</b>: just your HQ against a fortified enemy HQ, which sends attackers from its gate. Destroy it to win. <b>Raids vs AI</b>: the classic race of sending raids.</p>
+          <p><b>Showdown vs AI</b>: just your HQ against an enemy HQ and its commander, who drives a red rover and builds sentries. Destroy their HQ to win. <b>Raids vs AI</b>: the classic race of sending raids.</p>
           <div class="btnRow"><button class="go" id="vsDuelAI" type="button">Showdown vs AI</button><button class="go alt" id="vsAI" type="button">Raids vs AI</button></div>
         </div>
       </div>
@@ -1309,7 +1310,7 @@ function barracksBonus(){ let b=0; for(const s of structures) if(s.alive&&s.type
 function unitCap(){ if(S.sandbox) return 60+barracksBonus(); return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length)+Math.min(BARRACKS_MAX,barracksBonus()); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
 const OUTDEF={name:'Outpost',hp:2200,radius:4.4,barY:9};
-const FOE_NAMES={rival:['rival commander','rival commanders'],herald:['herald','heralds'],disruptor:['disruptor','disruptors'],minelayer:['minelayer','minelayers'],grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],dropship:['dropship','dropships'],infiltrator:['infiltrator','infiltrators'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
+const FOE_NAMES={aicmd:['enemy commander','enemy commanders'],rival:['rival commander','rival commanders'],herald:['herald','heralds'],disruptor:['disruptor','disruptors'],minelayer:['minelayer','minelayers'],grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],dropship:['dropship','dropships'],infiltrator:['infiltrator','infiltrators'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
 const FOE_TIPS={
   sapper:['Sappers sighted','They sprint at your structures and blow up. Kill them before they arrive.'],
   warden:['Wardens sighted','Their purple field halves damage to every hostile inside it. Kill the Warden first, or use Tesla Coils.'],
@@ -1559,6 +1560,7 @@ const FOES={
   dropship:{hp:560,speed:11,dmg:8,rate:0.9,range:9,atk:'shot',reward:40,r:2.2,aggro:220,barY:2.8,fly:true,sapper:true,unload:6,prefer:['pump','repair','radar','shield','silo','longtom','rail','bunker','mortar']},
   carrier:{hp:950,speed:3,dmg:0,rate:99,range:16,atk:'none',reward:50,r:2.4,aggro:20,barY:2.8,fly:true,carrier:7},
 };
+FOES.aicmd=Object.assign({},FOES.rival,{hp:1500,sniper:true,aggro:46,reward:250});
 
 // ---------------------------------------------------------------- models
 function modelSentry(){
@@ -1665,7 +1667,7 @@ function modelRover(mk){
 }
 function modelFoe(type){
   const g=new THREE.Group(), body=new THREE.Group(); g.add(body);
-  if(type==='rival'){
+  if(type==='rival'||type==='aicmd'){
     part(G.box,M.foeDark,3.4,0.9,4.4,0,0.75,0,body); part(G.box,M.foe,2.8,0.6,3.4,0,1.45,0,body);
     for(const sx of [-1,1]) part(G.box,M.foeDark,0.6,0.8,4.6,sx*1.75,0.5,0,body);
     const tur=new THREE.Group(); tur.position.y=2.0; body.add(tur); part(G.box,M.foe,1.7,0.7,1.8,0,0,0,tur);
@@ -2320,7 +2322,8 @@ CHALLENGES.sort((a,b)=>a.req-b.req);
 const DUEL_AI={id:'duelai',req:1,name:'Showdown vs AI',map:4,waves:Infinity,blurb:'Just your HQ against a fortified enemy HQ to the north. It sends attackers from its gate, more each wave. Destroy it to win.',towers:DUELDEF.towers,mul:0.45,duel:true};
 let chalPending=null;
 function chalDef(c){ return Object.assign({},LEVELS[c.map],c.duel?{sites:[LEVELS[c.map].sites[0]]}:{},{name:c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:[],colossus:0,tyrant:0,chal:c.id,blurb:c.blurb}); }
-function startChal(id){ const c=CHALLENGES.concat([DUEL_AI]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map); }
+function startChal(id){ const c=CHALLENGES.concat([DUEL_AI]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
+  if(c.duel){ S.rivalName=['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
 function renderChal(){ const box=$('chalList'); if(!box) return; PROG.chal=PROG.chal||{};
   const un=PROG.unlocked||1;
   box.innerHTML=CHALLENGES.map(c=>{ const r=PROG.chal[c.id], lock=un<c.req; return '<button class="lvl chalCard" type="button" data-c="'+c.id+'"'+(lock?' disabled':'')+'><span class="no">'+(lock?'Reach Level '+c.req:r&&r.won?'Cleared ✓':'Challenge')+' · '+c.waves+' waves</span><span class="nm">'+c.name+'</span><span class="ds">'+c.blurb+'</span><span class="nw">Map: '+LEVELS[c.map].name+(r&&r.best?' · best: wave '+r.best:'')+'</span></button>'; }).join('');
@@ -2498,7 +2501,7 @@ function startLevel(i,endless,vs,training){
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
-  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
+  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   if(S.chal&&S.chal.c.duel) S.supply+=400;
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
   rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs();
@@ -2514,7 +2517,7 @@ function startLevel(i,endless,vs,training){
   if(!S.endless&&TANK_UNLOCK[i]) fresh.push(TANK_UNLOCK[i]);
   if(!S.endless&&!vs&&!training&&ROVER_UNLOCK[i]) fresh.push(ROVER_UNLOCK[i]);
   startTutorial(); showPerkTag();
-  if(!vs&&!training&&!restoring&&!S.daily&&!S.sandbox&&(i>0||S.endless)) openPerkPick();
+  if(!vs&&!training&&!restoring&&!S.daily&&!S.sandbox&&!S.chal&&(i>0||S.endless)) openPerkPick();
   if(S.sandbox){ S.supply=S.sbCfg.supply==='rich'?5000:S.sbCfg.supply==='inf'?99999:S.supply; $('sbBtn').hidden=false; renderSbPanel(); applyPendingLayout(); } else { $('sbBtn').hidden=true; $('sbPanel').hidden=true; }
   if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools (top right) to spawn hostiles, change the sky and more.','good');
   else if(S.chal) banner('Challenge: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
@@ -4424,7 +4427,7 @@ const GUIDE=[
     return `<h2>Versus mode</h2>
     <h3>Showdown</h3>
     <p>Pick <b>Showdown</b> before you create an online match (your friend gets the same type when they join). You both start on one battlefield, ${DUEL_Z*2} m apart, with only your Command HQ (8,000 hull, armour that soaks 40% of every hit, and a stronger gun than usual) and 700 supply, earning 3.5 supply a second plus pumps. The first 60 s are a ceasefire so you can both build. Destroying an enemy unit or tower pays a bounty of 40% of its cost. There are no neutral waves: build towers to guard your HQ, raise squads and vehicles, then send them across with move orders or the <b>Hunt</b> order. Your rival's towers, squads, rover and HQ appear in red. Their HQ bar shows at the top of the screen. Three oil derricks stand in the middle of the field: hold one with the rover, a squad or the commander for 5 s to earn 1.2 supply a second from it, until your rival's forces take it back. The first HQ to fall loses.</p>
-    <p><b>Showdown vs AI</b> pits your lone HQ against an enemy HQ with two shield pylons, four turrets and a gap in its wall. It sends small groups of attackers from its gate every wave, a little more each time, with long breaks between. You start with extra supply and earn 3 a second. Knock out the pylons, then destroy the HQ to win.</p>
+    <p><b>Showdown vs AI</b> pits your lone HQ against an enemy HQ with two shield pylons, four turrets and a gap in its wall. It sends small groups of attackers from its gate every wave, a little more each time, with long breaks between. An <b>enemy commander</b> in a red rover rolls out too: it hunts your squads and rover, attacks your base, grabs the wells and digs in sentry guns as it advances. Destroy it and it comes back 35 s later. You start with extra supply and earn 3 a second. Knock out the pylons, then destroy the HQ to win.</p>
     <h3>Raids</h3>
     <p>Choose <b>Versus</b> on the title screen. Two commanders get identical three-site sectors and face the same neutral waves every 45 s. Send <b>raids</b> into your rival's sector to break them. The first HQ to fall, or the first to lose both outposts, loses.</p>
     <h3>Playing online</h3>
@@ -5043,6 +5046,30 @@ function lightning(x,z){
   if(S.ctrl==='foot'&&cmd.alive&&Math.hypot(cmd.x-x,cmd.z-z)<R) hurtTarget(cmd,30);
   for(const st of structures){ if(st.alive&&st.type==='tesla'&&Math.hypot(st.x-x,st.z-z)<14){ st.chargeT=20; floatText(st.x,H(st.x,st.z)+7,st.z,'Supercharged!',0x9fd8ff); } }
 }
+// ---------------------------------------------------------------- enemy commander (Showdown vs AI)
+function aiCmdSpawn(){ const a=S.aiCmd; if(!a||!foeCore||foeCore.dead) return; const g=gatePos(); makeFoe('aicmd',g.x,g.z,sites[0]||hq); const e=enemies[enemies.length-1]; if(!e||e.type!=='aicmd') return; e.aiCmd=true; a.e=e; a.lives++;
+  banner(S.rivalName+(a.lives>1?' is back':' takes the field'),a.lives>1?'Repaired and rolling out of their gate again.':'The enemy commander drives a red rover. It hunts your squads and rover, grabs the wells and digs in sentry guns as it advances.','hostile'); sfx('alarm'); }
+function updateAICmd(dt){
+  const a=S.aiCmd; if(!a||!foeCore||foeCore.dead||S.mode==='won'||S.mode==='over'||S.perkOpen) return;
+  a.sup+=(3+S.wave*0.35)*dt;
+  const e=a.e;
+  if(!e||e.dead){ if(e&&e.dead){ a.e=null; a.respawnT=35; banner(S.rivalName+' is down','Their commander will be back in 35 s. Push now.','good'); } a.respawnT-=dt; if(a.respawnT<=0) aiCmdSpawn(); return; }
+  a.think-=dt; if(a.think>0) return; a.think=1;
+  if(e.retreat){ e.raid=null; return; }
+  const close=o=>Math.hypot(o.x-e.x,o.z-e.z)<32;
+  let near=player.alive&&close(player); if(!near) for(const u of units){ if(u.alive&&!u.lifted&&!u.inB&&close(u)){ near=true; break; } }
+  if(!near) for(const st of structures){ if(st.alive&&close(st)){ near=true; break; } }
+  if(near) e.raid=null;
+  else if(!e.raid){ const free=derricks.filter(d=>d.owner!=='foe').sort((p,q)=>Math.hypot(p.x-e.x,p.z-e.z)-Math.hypot(q.x-e.x,q.z-e.z))[0]; if(free&&Math.random()<0.8) e.raid=free; }
+  // dig in a sentry gun where it stands, if it can afford one and is out in the field
+  a.buildT-=1;
+  const built=foeStructs.filter(f=>!f.dead&&f.aiBuilt).length;
+  if(a.buildT<=0&&a.sup>=140&&built<10&&Math.hypot(e.x-hq.x,e.z-hq.z)>48&&Math.hypot(e.x-foeCore.x,e.z-foeCore.z)>38){
+    for(let k=0;k<6;k++){ const ang=Math.random()*TAU, x=clamp(e.x+Math.cos(ang)*7,-MAP+5,MAP-5), z=clamp(e.z+Math.sin(ang)*7,-MAP+5,MAP-5);
+      if(structures.some(st=>st.alive&&cpoint(st,x,z).d<5)||foeStructs.some(f=>!f.dead&&Math.hypot(f.x-x,f.z-z)<7)||derricks.some(d=>Math.hypot(d.x-x,d.z-z)<5)) continue;
+      const t=addFoe('turret',x,z,0,Math.round(FOEDEF.turret.hp*0.7)); t.aiBuilt=true; a.sup-=140; a.buildT=rand(16,26);
+      smoke(x,H(x,z)+0.5,z,false); boom(x,H(x,z)+1,z,2,0xff6a4a,0.3); floatText(x,H(x,z)+5,z,'Enemy sentry deployed',COL.hostile); sfx('build',x,z); break; } }
+}
 // ---------------------------------------------------------------- oil derricks (capture points)
 let derricks=[], restoreDerricks=null;
 const DK_NAMES=['North Well','Copper Well','Red Well','Dry Well','Last Well'];
@@ -5328,7 +5355,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*(1.0+(S.chal&&S.chal.c.duel?2:0))*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); if(S.chal&&S.chal.c.duel) updateAICmd(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
@@ -6057,9 +6084,9 @@ function updateBossBar(){
   const bb=$('bossBar'); if(!bb) return;
   let b=null; for(const e of enemies){ if(e.dead||!e.def.big) continue; if(!b||e.type==='tyrant'||(b.type==='boss'&&e.type==='colossus')) b=e; }
   bb.hidden=!b; if(!b) return;
-  const nm=(FOE_NAMES[b.type]||[b.type])[0]; setText('bossName',b.proxy?'Rival HQ':b.type==='boss'?'Warlord':b.type==='rival'?(S.rivalName||'Rival commander'):nm);
+  const nm=(FOE_NAMES[b.type]||[b.type])[0]; setText('bossName',b.proxy?'Rival HQ':b.type==='boss'?'Warlord':(b.type==='rival'||b.type==='aicmd')?(S.rivalName||'Rival commander'):nm);
   const ae=b.shieldOn?enemies.filter(a=>a.master===b&&!a.dead).length:0;
-  setText('bossPhase',b.type==='rival'?(b.retreat?'Retreating to repair · ':'')+Math.ceil(b.hp/b.maxHp*100)+'%':b.type!=='tyrant'?Math.ceil(b.hp/b.maxHp*100)+'%':b.shieldOn?'Shielded: '+ae+' Aegis drone'+(ae===1?'':'s')+' left':b.enraged?'Phase 3: enraged':b.ph2?'Phase 2':'Phase 1: advancing');
+  setText('bossPhase',(b.type==='rival'||b.type==='aicmd')?(b.retreat?'Retreating to repair · ':'')+Math.ceil(b.hp/b.maxHp*100)+'%':b.type!=='tyrant'?Math.ceil(b.hp/b.maxHp*100)+'%':b.shieldOn?'Shielded: '+ae+' Aegis drone'+(ae===1?'':'s')+' left':b.enraged?'Phase 3: enraged':b.ph2?'Phase 2':'Phase 1: advancing');
   $('bossFill').style.width=(Math.max(0,b.hp/b.maxHp)*100).toFixed(1)+'%';
   bb.classList.toggle('shield',!!b.shieldOn); bb.classList.toggle('rage',!!b.enraged);
 }
