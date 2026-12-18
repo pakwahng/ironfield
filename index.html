@@ -750,6 +750,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Smarter enemy commander</b> in Showdown vs AI: it now calls in artillery on groups of your forces, with a red warning ring first, and brings escort squads that follow it around the field.</li>
           <li><b>Showdown battlefields</b>: pick <b>Plains</b>, <b>Glacier</b> (snow) or <b>Ashfall night</b> on the Versus screen. Online, the host's choice is used; vs AI plays on the matching campaign map.</li>
           <li><b>Enemy commander</b> in Showdown vs AI: a named red rover that hunts your squads and rover, attacks your base, captures the middle wells and digs in sentry guns as it advances. Knock it out to buy 35 s.</li>
           <li><b>Derricks in Showdown</b>: three oil derricks now stand between the two HQs, online and vs AI. Capture them for extra supply and fight over the middle. New medals: <b>High noon</b> (win an online Showdown) and <b>Siege breaker</b> (win Showdown vs AI).</li>
@@ -850,6 +851,7 @@ button.go:disabled{opacity:.45;cursor:default}
         <button class="go alt" id="vsBack" type="button">Back</button>
       </div>
       <p><b>Showdown</b>: you and your rival face each other on one battlefield with only your HQs. Build towers, raise an army and send it across to destroy their HQ before they destroy yours. <b>Raids</b>: two commanders, two identical sectors. Both of you face the same neutral waves, every 45 s and growing. Spend supply on <b>raids</b> that land in your rival's sector, and every raid you send permanently raises your income. The first HQ to fall, or the first to lose both outposts, loses.</p>
+      <div id="vsMapRow" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center"><span class="lbl" id="vsMapLbl">Showdown battlefield</span><div class="seg" id="vsMapSeg"><button type="button" data-v="plains">Plains</button><button type="button" data-v="glacier">Glacier</button><button type="button" data-v="ashfall">Ashfall night</button></div></div>
       <div class="gcols" id="vsPick">
         <div class="gcard">
           <h4>Online match</h4>
@@ -857,8 +859,6 @@ button.go:disabled{opacity:.45;cursor:default}
           <div id="vsOnlineForm" style="display:grid;gap:8px">
             <span class="lbl">Match type</span>
             <div class="seg" id="vsModeSeg"><button type="button" data-m="duel">Showdown</button><button type="button" data-m="raids">Raids</button></div>
-            <span class="lbl" id="vsMapLbl">Showdown battlefield</span>
-            <div class="seg" id="vsMapSeg"><button type="button" data-v="plains">Plains</button><button type="button" data-v="glacier">Glacier</button><button type="button" data-v="ashfall">Ashfall night</button></div>
             <p id="vsModeNote" style="margin:0;font-size:12.5px;color:var(--mute)"></p>
             <label class="lbl" for="vsNick">Your callsign</label>
             <input class="vsin" id="vsNick" maxlength="16" autocomplete="off" placeholder="Callsign">
@@ -873,7 +873,7 @@ button.go:disabled{opacity:.45;cursor:default}
         </div>
         <div class="gcard">
           <h4>Vs AI commander</h4>
-          <p><b>Showdown vs AI</b>: just your HQ against an enemy HQ and its commander, who drives a red rover and builds sentries. Destroy their HQ to win. <b>Raids vs AI</b>: the classic race of sending raids. Showdown vs AI uses the battlefield picked on the left.</p>
+          <p><b>Showdown vs AI</b>: just your HQ against an enemy HQ and its commander, who drives a red rover and builds sentries. Destroy their HQ to win. <b>Raids vs AI</b>: the classic race of sending raids. Showdown vs AI uses the battlefield picked above.</p>
           <div class="btnRow"><button class="go" id="vsDuelAI" type="button">Showdown vs AI</button><button class="go alt" id="vsAI" type="button">Raids vs AI</button></div>
         </div>
       </div>
@@ -3901,7 +3901,7 @@ function renderVsPick(){
     :'This view could not connect to claude.ai multiplayer. Open the game on claude.ai in a desktop web browser (Chrome, Edge, Safari or Firefox) while signed in, then reload the page. The mobile app and public links do not support online play. Vs AI works right here.';
   ['vsCreate','vsJoin','vsCode'].forEach(id=>$(id).disabled=!ok);
 }
-function openVs(){ renderVsMode(); $('menu').hidden=true; $('vs').hidden=false; $('vsPick').hidden=!!MATCH; $('vsLobby').hidden=!MATCH; renderVsPick(); renderLobby(); }
+function openVs(){ renderVsMode(); $('menu').hidden=true; $('vs').hidden=false; $('vsPick').hidden=!!MATCH; $('vsMapRow').hidden=!!MATCH; $('vsLobby').hidden=!MATCH; renderVsPick(); renderLobby(); }
 $('vsBtn').addEventListener('click',()=>{ initAudio(); openVs(); });
 $('contBtn').addEventListener('click',()=>{ initAudio(); continueGame(); });
 $('medalsBtn').addEventListener('click',()=>{ renderMedals(); $('menu').hidden=true; $('medals').hidden=false; });
@@ -4436,7 +4436,7 @@ const GUIDE=[
     return `<h2>Versus mode</h2>
     <h3>Showdown</h3>
     <p>Pick <b>Showdown</b> and a battlefield (<b>Plains</b>, <b>Glacier</b> or <b>Ashfall night</b>) before you create an online match. Your friend gets the same type and battlefield when they join. You both start on one battlefield, ${DUEL_Z*2} m apart, with only your Command HQ (8,000 hull, armour that soaks 40% of every hit, and a stronger gun than usual) and 700 supply, earning 3.5 supply a second plus pumps. The first 60 s are a ceasefire so you can both build. Destroying an enemy unit or tower pays a bounty of 40% of its cost. There are no neutral waves: build towers to guard your HQ, raise squads and vehicles, then send them across with move orders or the <b>Hunt</b> order. Your rival's towers, squads, rover and HQ appear in red. Their HQ bar shows at the top of the screen. Three oil derricks stand in the middle of the field: hold one with the rover, a squad or the commander for 5 s to earn 1.2 supply a second from it, until your rival's forces take it back. The first HQ to fall loses.</p>
-    <p><b>Showdown vs AI</b> pits your lone HQ against an enemy HQ with two shield pylons, four turrets and a gap in its wall. It sends small groups of attackers from its gate every wave, a little more each time, with long breaks between. An <b>enemy commander</b> in a red rover rolls out too: it hunts your squads and rover, attacks your base, grabs the wells and digs in sentry guns as it advances. Destroy it and it comes back 35 s later. You start with extra supply and earn 3 a second. Knock out the pylons, then destroy the HQ to win.</p>
+    <p><b>Showdown vs AI</b> pits your lone HQ against an enemy HQ with two shield pylons, four turrets and a gap in its wall. It sends small groups of attackers from its gate every wave, a little more each time, with long breaks between. An <b>enemy commander</b> in a red rover rolls out too: it hunts your squads and rover, attacks your base, grabs the wells and digs in sentry guns as it advances. It also calls in <b>artillery</b> on groups of your forces (watch for the red warning ring) and brings an <b>escort squad</b> that follows it. Destroy it and it comes back 35 s later. You start with extra supply and earn 3 a second. Knock out the pylons, then destroy the HQ to win.</p>
     <h3>Raids</h3>
     <p>Choose <b>Versus</b> on the title screen. Two commanders get identical three-site sectors and face the same neutral waves every 45 s. Send <b>raids</b> into your rival's sector to break them. The first HQ to fall, or the first to lose both outposts, loses.</p>
     <h3>Playing online</h3>
@@ -5061,9 +5061,25 @@ function aiCmdSpawn(){ const a=S.aiCmd; if(!a||!foeCore||foeCore.dead) return; c
 function updateAICmd(dt){
   const a=S.aiCmd; if(!a||!foeCore||foeCore.dead||S.mode==='won'||S.mode==='over'||S.perkOpen) return;
   a.sup+=(3+S.wave*0.35)*dt;
+  // artillery it has called in lands after a short warning
+  a.strikes=a.strikes||[];
+  for(const st of a.strikes.slice()){ st.t-=dt; if(st.t>0){ if(Math.random()<dt*3) pulse(st.x,st.z,6,0xff4a2a); continue; }
+    a.strikes.splice(a.strikes.indexOf(st),1); const dmg=70*DF().dmg;
+    for(let k=0;k<6;k++){ const tx=st.x+rand(-5,5), tz=st.z+rand(-5,5); fireShell(tx+rand(-20,20),H(tx,tz)+70,tz+rand(-20,20),tx,tz,0.9+k*0.12,0,'foe',{dmg,splash:5}); }
+    sfx('thump',st.x,st.z); }
   const e=a.e;
   if(!e||e.dead){ if(e&&e.dead){ a.e=null; a.respawnT=35; banner(S.rivalName+' is down','Their commander will be back in 35 s. Push now.','good'); } a.respawnT-=dt; if(a.respawnT<=0) aiCmdSpawn(); return; }
   a.think-=dt; if(a.think>0) return; a.think=1;
+  // call in artillery on the thickest group of your forces it can see
+  a.strikeT=(a.strikeT===undefined?30:a.strikeT)-1;
+  if(a.strikeT<=0){ const pts=[]; if(player.alive) pts.push(player); for(const u of units) if(u.alive&&!u.lifted&&!u.inB&&!u.def.fly) pts.push(u); for(const st of structures) if(st.alive&&!st.isSite) pts.push(st);
+    let best=null,bn=0; for(const c of pts){ if(Math.hypot(c.x-e.x,c.z-e.z)>85) continue; let n=0; for(const q of pts) if(Math.hypot(q.x-c.x,q.z-c.z)<9) n++; if(c===player) n+=1; if(n>bn){ bn=n; best=c; } }
+    if(best&&bn>=2){ a.strikes.push({x:best.x,z:best.z,t:2.6}); pulse(best.x,best.z,7,0xff4a2a); floatText(best.x,H(best.x,best.z)+5,best.z,'Enemy artillery incoming!',COL.hostile); sfx('alarm'); a.strikeT=rand(40,55); } else a.strikeT=6; }
+  // bring up an escort that follows the commander
+  a.escortT=(a.escortT===undefined?20:a.escortT)-1;
+  if(a.escortT<=0){ a.escortT=rand(35,50); const have=enemies.filter(o=>!o.dead&&o.follow===e).length;
+    if(have<2){ const g=gatePos(), mix=S.wave>=4?['brute','rocketeer','grunt']:['grunt','runner','grunt']; for(let k=0;k<3;k++){ makeFoe(mix[k],g.x+rand(-3,3),g.z+rand(-3,3),sites[0]||hq); const f=enemies[enemies.length-1]; if(f) f.follow=e; }
+      floatText(g.x,H(g.x,g.z)+6,g.z,'Escort squad rolling out',COL.hostile); } }
   if(e.retreat){ e.raid=null; return; }
   const close=o=>Math.hypot(o.x-e.x,o.z-e.z)<32;
   let near=player.alive&&close(player); if(!near) for(const u of units){ if(u.alive&&!u.lifted&&!u.inB&&close(u)){ near=true; break; } }
@@ -5247,6 +5263,10 @@ function updateEnemies(dt){
         if(rl>6){ e.x+=rx/rl*d.speed*1.2*dt; e.z+=rz/rl*d.speed*1.2*dt; e.walking=true; }
         else { e.walking=false; e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.06*dt); if(e.hp>=e.maxHp*0.95){ e.retreat=false; e.fled=(e.fled||0)+1; e.retarget=0; banner((S.rivalName||'The rival')+' is back','Repaired and heading for your outposts again.','hostile'); sfx('alarm'); } }
         continue; } }
+    if(e.follow){ const f=e.follow; if(f.dead||!enemies.includes(f)) e.follow=null;
+      else { let busy=false; const nr=o=>Math.hypot(o.x-e.x,o.z-e.z)<16; if(player.alive&&nr(player)) busy=true; if(!busy) for(const u of units){ if(u.alive&&!u.lifted&&nr(u)){ busy=true; break; } } if(!busy) for(const st of structures){ if(st.alive&&cpoint(st,e.x,e.z).d<14){ busy=true; break; } }
+        if(!busy){ const fx=f.x-e.x, fz=f.z-e.z, fl=Math.hypot(fx,fz)||1, sl=e.slowT>0?e.slowMul:1; if(e.slowT>0) e.slowT-=dt; e.px=e.x; e.pz=e.z;
+          if(fl>9){ const sp=fl>18?Math.max(d.speed,f.def.speed*0.95):d.speed; e.x+=fx/fl*sp*sl*dt; e.z+=fz/fl*sp*sl*dt; e.walking=true; } else e.walking=false; e.yaw=angLerp(e.yaw,yawTo(fx,fz),dt*6); continue; } } }
     if(e.raid){ const dk=e.raid; if(dk.owner==='foe'||!derricks.includes(dk)) e.raid=null;
       else { const rx=dk.x-e.x, rz=dk.z-e.z, rl=Math.hypot(rx,rz)||1, sl=e.slowT>0?e.slowMul:1; if(e.slowT>0) e.slowT-=dt; e.px=e.x; e.pz=e.z;
         if(rl>3){ e.x+=rx/rl*d.speed*sl*dt; e.z+=rz/rl*d.speed*sl*dt; e.walking=true; } else e.walking=false; continue; } }
