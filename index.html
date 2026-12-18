@@ -703,9 +703,10 @@ button.go:disabled{opacity:.45;cursor:default}
   <div id="garage" class="screen" hidden>
     <div class="sheet">
       <div class="gtop"><div><div class="eyebrow">Paint shop</div><h1>Gar<span>age</span></h1></div><button class="go" id="garageClose" type="button">Done</button></div>
-      <p class="garNote">Pick the paint for your rover, tanks, squads and towers. The battlefield behind updates as you choose. Climb the commander ranks to unlock more.</p>
+      <p class="garNote">Pick the paint for your rover, tanks, squads and towers, and name your robot dog. The battlefield behind updates as you choose. Climb the commander ranks to unlock more.</p>
       <div class="sbRow"><span class="lbl">Hull</span><div class="swatches" id="swHull"></div></div>
       <div class="sbRow"><span class="lbl">Stripes and glow</span><div class="swatches" id="swAcc"></div></div>
+      <div class="sbRow"><span class="lbl">Robot dog</span><div class="seg" id="buddySeg"><button type="button" data-v="Sparky">Sparky</button><button type="button" data-v="Bolt">Bolt</button><button type="button" data-v="Rex">Rex</button><button type="button" data-v="Pixel">Pixel</button><button type="button" data-v="off">Off</button></div></div>
       <div class="armHead"><div><div class="eyebrow">Armoury</div><p class="garNote" id="armPts"></p></div><button class="go alt" id="armReset" type="button">Refund all</button></div>
       <div id="armGrid"></div>
     </div>
@@ -750,6 +751,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Robot dog</b>: a little robot dog now follows your rover (or your commander on foot) and snaps at nearby hostiles with a small blaster. Name it Sparky, Bolt, Rex or Pixel in the Garage, or switch it off. If it is knocked out, it reboots 20 s later.</li>
           <li><b>Smarter enemy commander</b> in Showdown vs AI: it now calls in artillery on groups of your forces, with a red warning ring first, and brings escort squads that follow it around the field.</li>
           <li><b>Showdown battlefields</b>: pick <b>Plains</b>, <b>Glacier</b> (snow) or <b>Ashfall night</b> on the Versus screen. Online, the host's choice is used; vs AI plays on the matching campaign map.</li>
           <li><b>Enemy commander</b> in Showdown vs AI: a named red rover that hunts your squads and rover, attacks your base, captures the middle wells and digs in sentry guns as it advances. Knock it out to buy 35 s.</li>
@@ -1268,6 +1270,7 @@ const BUILD={
   strider:{veh:true,key:'B',unit:true,name:'Strider Mech',cost:240,hp:1300,speed:7.5,range:22,dmg:9,rate:0.12,radius:2.2,barY:5.4,blurb:'Heavy walker. Twin machine guns that hit ground and air, and a lot of armour.',note:'Twin guns, <b>ground and air</b> &middot; very tough',
     icon:'<rect x="8" y="5" width="8" height="6" rx="1"/><path d="M10 11l-3 9M14 11l3 9M6 20h3M15 20h3"/><path d="M16 7h4"/>'},
   escort:{veh:true,key:'',unit:true,hidden:true,name:'Supply Truck',cost:0,hp:900,speed:7,range:0,dmg:0,rate:99,radius:1.8,barY:3.6,blurb:'Friendly supply truck. Escort it to the HQ.'},
+  buddy:{key:'',unit:true,hidden:true,name:'Robot dog',cost:0,hp:320,speed:15,range:15,dmg:5,rate:0.28,radius:0.6,barY:1.6,blurb:'Your robot dog. It follows you and snaps at nearby hostiles.',icon:''},
   quad:{veh:true,key:'',unit:true,hidden:true,name:'Quad Bike',cost:0,hp:180,speed:24,range:18,dmg:6,rate:0.16,radius:1.0,barY:2.0,blurb:'Fast quad bike with a light gun. Press B on foot to call one in.',
     icon:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-6h5l3 6M10 11l-1-3h3"/>'},
   stinger:{key:',',unit:true,name:'Stinger Team',cost:90,hp:170,speed:11,range:26,dmg:12,rate:1.1,radius:1.1,barY:2.6,airx:3,blurb:'Shoulder-launched missiles. Triple damage to anything that flies.',note:'Missiles to <b>26 m</b> &middot; <b>triple</b> damage to flyers',
@@ -1311,7 +1314,7 @@ const POST_R=20;
 function nearPost(x,z,pad){ for(const st of structures){ if(st.alive&&st.type==='post'&&!(st.jamT>0)&&Math.hypot(st.x-x,st.z-z)<=POST_R+(pad||0)) return true; } return false; }
 const isWall=t=>t==='wall'||t==='fence';
 const UNIT_CAP=12, UNIT_CAP_MAX=20, BARRACKS_MAX=20;
-function armyCount(){ return units.filter(u=>u.alive&&u.type!=='quad'&&u.type!=='escort').length; }
+function armyCount(){ return units.filter(u=>u.alive&&u.type!=='quad'&&u.type!=='escort'&&u.type!=='buddy').length; }
 function barracksBonus(){ let b=0; for(const s of structures) if(s.alive&&s.type==='barracks') b+=s.def.cap+(s.level-1); return b; }
 function unitCap(){ if(S.sandbox) return 60+barracksBonus(); return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length)+Math.min(BARRACKS_MAX,barracksBonus()); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
@@ -2034,6 +2037,19 @@ function modelJammer(){
   ring.rotation.x=-Math.PI/2; ring.position.y=0.35; g.add(ring); g.userData.dish=head;
   return {g,head};
 }
+function modelBuddy(){
+  const g=new THREE.Group(); const metal=std(0xc9ccd0,{roughness:0.45,metalness:0.6}), dark=std(0x3a3f44,{roughness:0.7});
+  const body=new THREE.Group(); body.position.y=0.62; g.add(body);
+  part(G.box,metal,0.55,0.4,1.0,0,0,0,body); part(G.box,M.ally,0.57,0.06,0.5,0,0.21,0,body).castShadow=false;
+  const head=new THREE.Group(); head.position.set(0,0.28,-0.55); body.add(head);
+  part(G.box,metal,0.42,0.36,0.42,0,0.05,0,head); part(G.box,dark,0.26,0.16,0.24,0,-0.04,-0.28,head);
+  for(const sx of [-0.11,0.11]){ part(G.box,M.ally,0.08,0.07,0.04,sx,0.1,-0.22,head).castShadow=false; part(G.box,dark,0.08,0.2,0.06,sx*1.5,0.3,0.05,head); }
+  const legs=[]; for(const [x,z] of [[-0.2,-0.35],[0.2,-0.35],[-0.2,0.35],[0.2,0.35]]){ const l=part(G.box,dark,0.12,0.45,0.12,x,-0.38,z,body); legs.push(l); }
+  const tail=part(G.box,metal,0.08,0.08,0.4,0,0.18,0.62,body); tail.rotation.x=-0.6;
+  part(G.box,dark,0.03,0.35,0.03,0.12,0.45,0.3,body);
+  g.userData.legs=legs; g.userData.tail=tail; g.userData.head=head; g.scale.setScalar(1.5);
+  return {g,head};
+}
 function modelThunder(){
   const g=new THREE.Group(); const hull=std(0x6f7752,{roughness:0.8}), dark=M.hullDark;
   part(G.box,hull,2.6,0.9,4.4,0,0.75,0,g); for(const sx of [-1,1]) part(G.box,dark,0.55,0.8,4.6,sx*1.45,0.45,0,g);
@@ -2135,7 +2151,7 @@ function modelLongTom(){
   part(G.box,M.hull,1.8,1.2,2.2,0,0.3,0.3,head); const b=part(G.cyl6,M.steel,0.42,5.2,0.42,0,1.6,-1.6,head); b.rotation.x=-1.05; part(G.box,M.ally,1.82,0.12,0.5,0,0.9,0.9,head);
   return {g,head};
 }
-const MODEL={thunder:modelThunder,post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
+const MODEL={buddy:modelBuddy,thunder:modelThunder,post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
 
 // ---------------------------------------------------------------- ground-hugging rings
 function makeRing(color,opacity){
@@ -2507,7 +2523,7 @@ function startLevel(i,endless,vs,training){
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
-  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
+  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; S.buddyT=undefined; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   if(S.chal&&S.chal.c.duel) S.supply+=400;
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
   rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs();
@@ -3112,9 +3128,10 @@ function addUnit(type,x,z){
 }
 function killUnit(u){
   if(u.type==='quad') S.quadCd=S.time+15;
+  if(u.type==='buddy'){ S.buddyT=20; floatText(u.x,H(u.x,u.z)+2,u.z,(u.dogName||'Your dog')+' needs a reboot: back in 20 s',COL.signal); }
   if(u===S.ctrlObj) ejectFrom(u,'Your '+u.def.name+' was destroyed.');
   u.alive=false; scene.remove(u.g); shatter(u.x,H(u.x,u.z)+1,u.z,6,M.hull,1.3); boom(u.x,H(u.x,u.z)+1,u.z,3.5,0xffb060,0.5); sfx('boom',u.x,u.z);
-  floatText(u.x,H(u.x,u.z)+3,u.z,u.def.name+' lost',COL.hostile);
+  if(u.type!=='buddy') floatText(u.x,H(u.x,u.z)+3,u.z,u.def.name+' lost',COL.hostile);
   units=units.filter(o=>o!==u); selUnits=selUnits.filter(o=>o!==u); reslotFollowers(); refreshUnitPanel(true);
 }
 function clearUnits(){ units.forEach(u=>scene.remove(u.g)); units=[]; selUnits=[]; boxSel=null; const pn=document.getElementById('unitPanel'); if(pn) pn.hidden=true; }
@@ -3174,7 +3191,7 @@ function makeHero(u,name,quiet){
 }
 const uUpCost=u=>Math.round(u.def.cost*0.6*u.rank);
 function upgradeUnits(){
-  const list=selUnits.filter(u=>u.rank<3);
+  const list=selUnits.filter(u=>u.rank<3&&u.type!=='buddy');
   if(!list.length){ sfx('deny'); return; }
   const near=list.filter(u=>(player.alive&&Math.hypot(u.x-player.x,u.z-player.z)<=BUILD_R+u.radius)||nearPost(u.x,u.z,u.radius));
   if(!near.length){ sfx('deny'); floatText(player.x,H(player.x,player.z)+4,player.z,'Drive within '+BUILD_R+' m to upgrade',COL.hostile); return; }
@@ -3561,7 +3578,7 @@ window.addEventListener('keydown',e=>{
   else if(k==='KeyC') useAbility('pulse');
   else if(k==='KeyV') useAbility('emp');
   else if(k==='Escape'){ if(S.aiming) S.aiming=false; else if(S.build) setBuild(null); else if(selUnits.length) setUnitSel([]); else if(S.sel) select(null); else togglePause(); }
-  else if(k==='Tab'){ e.preventDefault(); setUnitSel(units.slice()); }
+  else if(k==='Tab'){ e.preventDefault(); setUnitSel(units.filter(u=>u.type!=='buddy')); }
   else if(k==='KeyG'){ if(e.shiftKey) useAbility('lift'); else toggleFollow(); }
   else if(k==='Backslash') toggleHold();
   else if(k==='Backquote'){ if(selUnits.length) useSpecial(selUnits); }
@@ -5055,6 +5072,18 @@ function lightning(x,z){
   if(S.ctrl==='foot'&&cmd.alive&&Math.hypot(cmd.x-x,cmd.z-z)<R) hurtTarget(cmd,30);
   for(const st of structures){ if(st.alive&&st.type==='tesla'&&Math.hypot(st.x-x,st.z-z)<14){ st.chargeT=20; floatText(st.x,H(st.x,st.z)+7,st.z,'Supercharged!',0x9fd8ff); } }
 }
+// ---------------------------------------------------------------- robot dog companion
+const BUDDY_NAMES=['Sparky','Bolt','Rex','Pixel'];
+function buddyOn(){ return OPT.buddy!=='off'&&!S.vs&&!S.training; }
+function updateBuddy(dt){
+  if(!buddyOn()) return;
+  let b=units.find(u=>u.type==='buddy'&&u.alive);
+  if(!b){ S.buddyT=(S.buddyT===undefined?0:S.buddyT)-dt; if(S.buddyT>0||!player.alive) return;
+    const ld=S.ctrl==='foot'&&cmd.alive?cmd:player; b=addUnit('buddy',ld.x+3,ld.z+3); b.spent=0; b.mode='follow'; b.slot=0; b.slotN=1; b.dogName=OPT.buddy||'Sparky';
+    if(S.buddyT!==undefined&&S.time>5) floatText(b.x,H(b.x,b.z)+2.5,b.z,b.dogName+' is back!',COL.ally); S.buddyT=20; }
+  if(b.mode!=='follow'){ b.mode='follow'; b.slot=0; b.slotN=1; }
+  const ud=b.g.userData; if(ud.legs){ const w=Math.hypot(b.x-(b.lx||b.x),b.z-(b.lz||b.z))>0.01; b.lx=b.x; b.lz=b.z; const ph=S.time*14; ud.legs.forEach((l,i)=>l.rotation.x=w?Math.sin(ph+(i%2?Math.PI:0)+(i>1?Math.PI:0))*0.6:0); ud.tail.rotation.y=Math.sin(S.time*(b.tgt?18:8))*0.6; }
+}
 // ---------------------------------------------------------------- enemy commander (Showdown vs AI)
 function aiCmdSpawn(){ const a=S.aiCmd; if(!a||!foeCore||foeCore.dead) return; const g=gatePos(); makeFoe('aicmd',g.x,g.z,sites[0]||hq); const e=enemies[enemies.length-1]; if(!e||e.type!=='aicmd') return; e.aiCmd=true; a.e=e; a.lives++;
   banner(S.rivalName+(a.lives>1?' is back':' takes the field'),a.lives>1?'Repaired and rolling out of their gate again.':'The enemy commander drives a red rover. It hunts your squads and rover, grabs the wells and digs in sentry guns as it advances.','hostile'); sfx('alarm'); }
@@ -5384,7 +5413,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*(1.0+(S.chal&&S.chal.c.duel?2:0))*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); if(S.chal&&S.chal.c.duel) updateAICmd(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); if(S.chal&&S.chal.c.duel) updateAICmd(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
@@ -6013,7 +6042,9 @@ function buildSiteList(){
     b.addEventListener('click',()=>{ if(rankOf(PROG.xp||0)<(set[k][2]||1)){ sfx('deny'); return; } OPT.paint[key]=k; saveOpt(); applyPaint(); box.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b)); sfx('order'); }); box.appendChild(b); } };
   mk('swHull',PAINT_HULL,'hull'); mk('swAcc',PAINT_ACC,'acc');
   const lockPaint=()=>{ const r=rankOf(PROG.xp||0); document.querySelectorAll('#garage .sw').forEach(b=>{ const lk=r<+b.dataset.req; b.classList.toggle('locked',lk); b.querySelector('em').textContent=lk?' · Rank '+b.dataset.req:''; }); };
-  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderArmoury(); $('menu').hidden=true; $('garage').hidden=false; });
+  const renderBuddy=()=>document.querySelectorAll('#buddySeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(OPT.buddy||'Sparky')));
+  document.querySelectorAll('#buddySeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.buddy=b.dataset.v; saveOpt(); renderBuddy(); sfx('order'); }));
+  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderArmoury(); renderBuddy(); $('menu').hidden=true; $('garage').hidden=false; });
   $('garageClose').addEventListener('click',()=>{ $('garage').hidden=true; $('menu').hidden=false; });
   $('armReset').addEventListener('click',()=>{ PROG.arm={}; saveProg(); renderArmoury(); sfx('order'); });
   $('armGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-u]'); if(!b) return; b.blur(); const id=b.dataset.u; PROG.arm=PROG.arm||{}; const t=PROG.arm[id]||0, P=armPoints(); if(t>=3||P.earned-P.spent<ARM_COST[t]){ sfx('deny'); return; } PROG.arm[id]=t+1; saveProg(); sfx('build'); renderArmoury(); });
