@@ -794,6 +794,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Two new events</b>: <b>Meteor shower</b> drops burning rocks on hostiles (an orange ring warns where), and each rock leaves a supply crystal to drive over. <b>Air cover</b> sends an allied gunship to circle your HQ for the wave, firing on anything that comes near.</li>
           <li><b>New rank perks</b>: Private gives +50 starting supply, Lieutenant makes abilities recharge 10% faster, and Major General gives your HQ 15% more health. They work everywhere except Versus, training and Sandbox. Also fixed: the airstrike now gets every recharge bonus, like the other abilities.</li>
           <li><b>Rank rewards</b>: press <b>Rank rewards</b> under your commander rank on the title screen to see every rank, the XP it needs and what it unlocks. Promotions now list everything you just unlocked.</li>
           <li><b>Second wingman</b>: at commander rank 13 (Brigadier) a second wingman with a gold flag joins the first, at the same mark. Switch it in Garage &amp; armoury. Saved games no longer copy your wingmen or robot dog.</li>
@@ -1512,6 +1513,8 @@ const EVENTS={
   ambush:['Ambush','A raiding party is coming at an outpost from an unexpected side.'],
   storm:['Thunderstorm','Lightning strikes the field. A white ring warns where it will hit. It hurts anything underneath, and a Tesla Coil struck nearby is supercharged for 20 s.'],
   bounty:['Bounty','Every hostile destroyed this wave pays half as much supply again.'],
+  meteor:['Meteor shower','Burning rocks rain down on the hostiles. An orange ring warns where each one lands. They hurt anything underneath, and every rock leaves a supply crystal worth driving over.'],
+  aircover:['Air cover','An allied gunship circles your HQ this wave and fires on any hostile that comes near.'],
   worm:['Sandworm','A giant worm hunts under the field. A brown ring warns where it will burst out. It hits everything in the way, hostiles included, so lure raiders onto it and keep your own forces moving.'],
 };
 const evRange=()=>S.event==='dust'?0.8:1;
@@ -1523,6 +1526,8 @@ function rollEvent(){
   if(k==='dust') setWeather('ash');
   if(k==='storm'){ setWeather('rain'); S.bolts=[]; S.boltT=3; }
   if(k==='worm'){ S.worm={t:4,ph:'wait'}; }
+  if(k==='meteor'){ S.rocks=[]; S.meteorT=2; }
+  if(k==='aircover') spawnGunship();
   if(k==='drop') for(const st of live.slice(0,4)) spawnCrate(0,0,clamp(st.x+rand(-14,14),-MAP+10,MAP-10),clamp(st.z+rand(-14,14),-MAP+10,MAP-10),50+S.wave*4);
   if(k==='reinf') for(let i=0;i<2;i++){ const u=addUnit('trooper',hq.x+rand(-6,6),hq.z+10+i*3); u.spent=0; }
   if(k==='surge') for(const a in S.cd) S.cd[a]=0;
@@ -1530,7 +1535,7 @@ function rollEvent(){
     for(let i=0;i<8;i++) S.queue.unshift({t:i%4===3?'brute':'runner',sp:{a,to:idx}}); }
   showEventTag(); return EVENTS[k][0]+': '+EVENTS[k][1]+' ';
 }
-function endEvent(){ if(S.event==='dust'||S.event==='storm') setWeather(curWeather); S.bolts=[]; if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; S.event=null; showEventTag(); }
+function endEvent(){ if(S.event==='dust'||S.event==='storm') setWeather(curWeather); S.bolts=[]; S.rocks=[]; if(S.gship){ scene.remove(S.gship.g); S.gship=null; } if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; S.event=null; showEventTag(); }
 function showEventTag(){ const t=$('eventTag'); if(!t) return; t.hidden=!S.event; if(S.event) t.innerHTML='Event &middot; <b>'+EVENTS[S.event][0]+'</b>'; }
 // Daily op: one level a day, chosen from the levels this player has unlocked, with two modifiers and a set perk.
 let dailyRun=null;
@@ -5210,6 +5215,45 @@ function wormBite(x,z){
   if(player.alive&&Math.hypot(player.x-x,player.z-z)<R+player.radius) hurtTarget(player,90);
   if(S.ctrl==='foot'&&cmd.alive&&Math.hypot(cmd.x-x,cmd.z-z)<R) hurtTarget(cmd,60);
 }
+// ---------------------------------------------------------------- meteor shower and air cover events
+function updateMeteors(dt){
+  if(S.event!=='meteor'||S.mode!=='wave') return;
+  S.rocks=S.rocks||[]; S.meteorT-=dt;
+  if(S.meteorT<=0){ S.meteorT=rand(2.2,4);
+    const foes=enemies.filter(e=>!e.dead&&!e.def.fly&&!e.burrowed); let x,z;
+    if(foes.length&&Math.random()<0.75){ const e=foes[Math.floor(Math.random()*foes.length)]; x=e.x+(e.vx||0)*1.6+rand(-3,3); z=e.z+(e.vz||0)*1.6+rand(-3,3); }
+    else { const a=Math.random()*TAU, rr=rand(60,150); x=hq.x+Math.sin(a)*rr; z=hq.z-Math.cos(a)*rr; }
+    x=clamp(x,-MAP+6,MAP-6); z=clamp(z,-MAP+6,MAP-6); S.rocks.push({x,z,t:1.6}); pulse(x,z,5,0xff8a3a); }
+  for(const r of S.rocks.slice()){ r.t-=dt; if(r.t>0) continue; S.rocks.splice(S.rocks.indexOf(r),1); meteorHit(r.x,r.z); }
+}
+function meteorHit(x,z){
+  const y=H(x,z); for(let k=0;k<3;k++) tracer(x+40+rand(-2,2),y+110,z-30+rand(-2,2),x,y+0.5,z,k?0xffb060:0xff5a1a);
+  boom(x,y+1,z,5.5,0xff7a2a,0.45); sfx('boom',x,z);
+  const R=5, sc=foeDmgScale();
+  for(const e of enemies.slice()){ if(e.dead||e.def.fly) continue; if(Math.hypot(e.x-x,e.z-z)<R+e.def.r) hurtEnemy(e,190*sc,true); }
+  for(const st of structures.slice()){ if(st.alive&&cpoint(st,x,z).d<R) hurtTarget(st,40); }
+  for(const u of units.slice()){ if(u.alive&&!u.def.fly&&!u.inB&&Math.hypot(u.x-x,u.z-z)<R+u.radius) hurtTarget(u,40); }
+  if(player.alive&&Math.hypot(player.x-x,player.z-z)<R+player.radius) hurtTarget(player,30);
+  if(S.ctrl==='foot'&&cmd.alive&&Math.hypot(cmd.x-x,cmd.z-z)<R) hurtTarget(cmd,25);
+  spawnCrate(0,0,x,z,30+S.wave*3);
+}
+function spawnGunship(){
+  if(S.gship||!hq) return; const g=new THREE.Group(), body=std(0x5f7f9e), dark=std(0x2c3a48), glow=std(0x6ab8ff,{emissive:0x3a88ff,emissiveIntensity:0.9});
+  part(G.box,body,2.2,1.3,5.2,0,0,0,g); part(G.box,dark,1.4,0.7,1.4,0,0.2,2.4,g); part(G.box,body,0.6,0.6,4,0,0.3,-4.2,g); part(G.box,body,0.2,1.4,0.9,0,1,-6,g);
+  part(G.box,dark,5.2,0.25,0.9,0,-0.1,0.2,g); part(G.box,glow,0.5,0.25,0.5,-2.5,-0.1,0.2,g); part(G.box,glow,0.5,0.25,0.5,2.5,-0.1,0.2,g);
+  const rotor=new THREE.Group(); rotor.position.y=1.05; g.add(rotor); part(G.box,dark,9,0.1,0.45,0,0,0,rotor); part(G.box,dark,0.45,0.1,9,0,0,0,rotor);
+  scene.add(g);
+  S.gship={g,rotor,a:Math.random()*TAU,cd:0.5,x:hq.x,z:hq.z};
+  floatText(hq.x,H(hq.x,hq.z)+14,hq.z,'Air cover on station',COL.ally);
+}
+function updateGunship(dt){
+  const gs=S.gship; if(!gs) return; if(!hq||!hq.alive){ scene.remove(gs.g); S.gship=null; return; }
+  gs.a+=dt*0.32; const R=30; gs.x=hq.x+Math.sin(gs.a)*R; gs.z=hq.z-Math.cos(gs.a)*R; const y=H(hq.x,hq.z)+24;
+  gs.g.position.set(gs.x,y,gs.z); gs.g.rotation.y=-gs.a+Math.PI; gs.g.rotation.z=0.18; gs.rotor.rotation.y+=dt*22;
+  if(S.mode!=='wave') return; gs.cd-=dt; if(gs.cd>0) return;
+  const e=nearestEnemy(gs.x,gs.z,42); if(!e){ gs.cd=0.3; return; } gs.cd=0.28;
+  const ey=(e.g?e.g.position.y:H(e.x,e.z))+(e.def.barY||1)*0.5; tracer(gs.x,y-0.6,gs.z,e.x,ey,e.z,0x9fd8ff); hurtEnemy(e,16*(1+0.04*S.wave)); if(Math.random()<0.3) sfx('shot',gs.x,gs.z);
+}
 // ---------------------------------------------------------------- thunderstorm
 function updateStorm(dt){
   if(S.event!=='storm'||S.mode!=='wave'){ return; }
@@ -5249,7 +5293,7 @@ function wingStep(w,dt){
   if(!u){ w.t-=dt; if(w.t>0||!hq||!hq.alive) return; const tier=w.tier||1; S.wingBuilding=w.slot===1; u=addUnit('wingman',hq.x+(w.slot?-8:8),hq.z+8); S.wingBuilding=false; u.wingRef=w; u.spent=0; u.mode='hunt'; u.wing=true; u.rank=tier; u.maxHp=u.hp=Math.round(u.def.hp*(1+0.3*(tier-1))); w.salvo=6; w.lives++; banner('Wingman '+w.name+' (Mk '+WING_TIERS[tier-1].mk+')'+(w.lives>1?' is back':' reporting'),w.lives>1?'Repaired and back in the fight.':'A friendly commander will hunt hostiles across the field for you.','good'); w.t=30; return; }
   const tier=w.tier||1;
   if(tier>=3&&u.hp<u.maxHp&&!nearestEnemy(u.x,u.z,35)){ u.hp=Math.min(u.maxHp,u.hp+u.maxHp*0.03*dt); }
-  if(tier>=4){ w.salvo-=dt; if(w.salvo<=0){ const t=nearestEnemy(u.x,u.z,48,6,'ground'); if(t){ w.salvo=10; const y=H(u.x,u.z);
+  if(tier>=4){ w.salvo-=dt; if(w.salvo<=0){ const t=nearestEnemy(u.x,u.z,48,6,1); if(t){ w.salvo=10; const y=H(u.x,u.z);
     for(let i=0;i<4;i++){ const dist=Math.hypot(t.x-u.x,t.z-u.z), dur=0.6+dist*0.02+i*0.12; fireShell(u.x,y+2.6,u.z,t.x+(t.vx||0)*dur+rand(-3,3),t.z+(t.vz||0)*dur+rand(-3,3),dur,5+dist*0.2,'ally',{dmg:40,splash:4,src:u}); }
     sfx('thump',u.x,u.z); } else w.salvo=1; } }
   w.think-=dt; if(w.think>0) return; w.think=2;
@@ -5596,7 +5640,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*(1.0+(S.chal&&S.chal.c.duel?2:0))*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); updateWingman(dt); twinkle(); updateSleigh(dt); if(S.aiCmd) updateAICmd(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); updateWingman(dt); twinkle(); updateSleigh(dt); if(S.aiCmd) updateAICmd(dt); updateStorm(dt); updateMeteors(dt); updateGunship(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
