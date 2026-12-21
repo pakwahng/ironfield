@@ -794,6 +794,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>New rank perks</b>: Private gives +50 starting supply, Lieutenant makes abilities recharge 10% faster, and Major General gives your HQ 15% more health. They work everywhere except Versus, training and Sandbox. Also fixed: the airstrike now gets every recharge bonus, like the other abilities.</li>
           <li><b>Rank rewards</b>: press <b>Rank rewards</b> under your commander rank on the title screen to see every rank, the XP it needs and what it unlocks. Promotions now list everything you just unlocked.</li>
           <li><b>Second wingman</b>: at commander rank 13 (Brigadier) a second wingman with a gold flag joins the first, at the same mark. Switch it in Garage &amp; armoury. Saved games no longer copy your wingmen or robot dog.</li>
           <li><b>Photo mode filters</b>: pause, press Photo, then pick Normal, Vivid, Old film, Night vision or Frost (or press F), and press <b>Save picture</b> (or S) to download the shot.</li>
@@ -2445,7 +2446,7 @@ function addStructure(type,x,z,rot,name){
 function setupLevel(i,endless){
   S.endless=!!endless; S.lvl=S.training?0:(S.vs||endless)?4:i; const L=LV();
   clearWorld(); buildTerrain(L);
-  L.sites.forEach((d,k)=>{ const s=addStructure(k===0?'hq':'outpost',d.x,d.z,k===0?0:Math.atan2(d.x,d.z),d.name); if(k===0) hq=s; s.idx=k; });
+  L.sites.forEach((d,k)=>{ const s=addStructure(k===0?'hq':'outpost',d.x,d.z,k===0?0:Math.atan2(d.x,d.z),d.name); if(k===0){ hq=s; if(rankPerk(14)){ s.maxHp=s.hp=Math.round(s.maxHp*1.15); } } s.idx=k; });
   if(!S.vs&&!S.training&&!(S.sandbox&&!S.sbCfg.hq)) { if(S.chal&&S.chal.c.duel) buildFoeBase(1,0.8); else buildFoeBase(S.lvl); }
   focus.set(hq.x,0,hq.z);
 }
@@ -2591,6 +2592,7 @@ function startLevel(i,endless,vs,training){
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
   S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; S.wing=(!vs&&!training&&!S.chal&&!S.sandbox&&OPT.wingman==='on'&&rankOf(PROG.xp||0)>=WING_RANK)?newWing(wingTier(),0):null; S.wing2=(S.wing&&OPT.wingman2!=='off'&&rankOf(PROG.xp||0)>=WING2_RANK)?newWing(wingTier(),1,S.wing.name):null; S.buddyT=undefined; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   if(S.chal&&S.chal.c.duel) S.supply+=400;
+  if(rankPerk(2)) S.supply+=50;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
   rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decorateFestive();
@@ -3029,7 +3031,9 @@ function gainXP(n){
 }
 const WING_RANK=5, WING2_RANK=13, WING_NAMES=['Echo','Falcon','Viper','Nova','Talon','Raven'];
 const WING_TIERS=[{r:5,mk:'I',perk:'Twin cannon rover'},{r:7,mk:'II',perk:'+30% armour, +35% damage, +10% range'},{r:9,mk:'III',perk:'Heavier hull, repairs itself out of combat'},{r:11,mk:'IV',perk:'Rocket salvo every 10 s'}];
-function rewardsAt(r){ const out=[];
+const RANK_PERKS={2:'Field kit: +50 starting supply',8:'Radio net: abilities recharge 10% faster',14:'Command bunker: HQ +15% health'};
+function rankPerk(r){ return !S.vs&&!S.training&&!S.sandbox&&rankOf(PROG.xp||0)>=r; }
+function rewardsAt(r){ const out=[]; if(RANK_PERKS[r]) out.push(RANK_PERKS[r]);
   const pt=unlocksAt(r); if(pt.length) out.push('Paint: '+pt.join(', '));
   if(r===WING_RANK) out.push('Wingman Mk I'); WING_TIERS.forEach(t=>{ if(t.r===r&&t.r!==WING_RANK) out.push('Wingman Mk '+t.mk+' ('+t.perk.charAt(0).toLowerCase()+t.perk.slice(1)+')'); });
   if(r===WING2_RANK) out.push('Second wingman'); if(r>1) out.push('+1 armoury point'); return out; }
@@ -3553,6 +3557,7 @@ const ABIL={
   lift:{name:'Airlift',cd:75,radius:7},
 };
 const aimRing=makeRing(COL.signal,0.85); aimRing.visible=false;
+function abilCd(k){ return ABIL[k].cd*(pk('air')?0.65:1)*(1-0.06*au('support'))*Math.pow(0.85,bn('reserve'))*(rankPerk(8)?0.9:1); }
 function useAbility(k,x,z){
   if(!(S.mode==='inter'||S.mode==='wave')||S.paused) return;
   if(S.ctrl!=='rover'){ sfx('deny'); banner('Call it from the rover','Abilities are radioed from the command vehicle. Get back in first.',''); return; }
@@ -3568,7 +3573,7 @@ function useAbility(k,x,z){
       refreshUnitPanel(true); return; }
     const sq=(S.liftSet||[]).filter(u=>u.alive&&!u.lifted); S.aiming=false; S.aimK='strike';
     if(!sq.length){ sfx('deny'); return; }
-    S.cd.lift=ABIL.lift.cd*(pk('air')?0.65:1)*(1-0.06*au('support'))*Math.pow(0.85,bn('reserve'));
+    S.cd.lift=abilCd('lift');
     let cx=0,cz=0; for(const u of sq){ cx+=u.x; cz+=u.z; if(u.inB) exitBunker(u); u.enterB=null; u.lifted=true; u.g.visible=false; u.wp=[]; u.patrol=false; u.chase=null; } cx/=sq.length; cz/=sq.length;
     const heli=modelHeli(); heli.position.set(cx,H(cx,cz)+2,cz); scene.add(heli);
     S.lifts.push({units:sq,x,z,hx:cx,hz:cz,hy:H(cx,cz)+2,phase:'up',heli});
@@ -3577,18 +3582,18 @@ function useAbility(k,x,z){
   }
   if(k==='drop'){
     if(x===undefined){ const on=!(S.aiming&&S.aimK==='drop'); S.aiming=on; S.aimK='drop'; if(on){ setBuild(null); banner('Paradrop ready',isTouch?'Tap the ground or the sector map to drop three Rifle Squads.':'Click the ground or the sector map to drop three Rifle Squads. Right-click or Esc to cancel.',''); } return; }
-    S.aiming=false; S.aimK='strike'; S.cd.drop=ABIL.drop.cd*(pk('air')?0.65:1)*(1-0.06*au('support'))*Math.pow(0.85,bn('reserve'));
+    S.aiming=false; S.aimK='strike'; S.cd.drop=abilCd('drop');
     S.drops.push({x,z,t:3}); pulse(x,z,ABIL.drop.radius,COL.ally); sfx('alarm'); floatText(x,H(x,z)+5,z,'Paratroopers inbound',COL.ally);
     return;
   }
   if(k==='strike'){
     if(x===undefined){ S.aiming=!(S.aiming&&S.aimK==='strike'); S.aimK='strike'; if(S.aiming){ setBuild(null); banner('Airstrike ready',isTouch?'Tap the ground or the sector map to call it in.':'Click the ground or the sector map to call it in. Right-click or Esc cancels.',''); } return; }
-    S.aiming=false; S.cd.strike=ABIL.strike.cd;
+    S.aiming=false; S.cd.strike=abilCd('strike');
     const a=camYaw+Math.PI/2; S.strikes.push({x,z,dx:Math.sin(a),dz:Math.cos(a),t:-1.4,n:0,acc:0});
     pulse(x,z,ABIL.strike.radius,0xff8a3a); sfx('alarm');
     return;
   }
-  S.cd[k]=ABIL[k].cd*(pk('air')?0.65:1)*(1-0.06*au('support'))*Math.pow(0.85,bn('reserve'));
+  S.cd[k]=abilCd(k);
   const R=ABIL[k].radius, px=player.x, pz=player.z;
   if(k==='pulse'){
     for(const st of structures){ if(cpoint(st,px,pz).d<R){ st.hp=Math.min(st.maxHp,st.hp+st.maxHp*0.3); st.repairing=0.6; } }
