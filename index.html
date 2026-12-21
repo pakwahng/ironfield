@@ -714,6 +714,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <p class="garNote">Pick the paint for your rover, tanks, squads and towers, and name your robot dog. The battlefield behind updates as you choose. Climb the commander ranks to unlock more.</p>
       <div class="sbRow"><span class="lbl">Hull</span><div class="swatches" id="swHull"></div></div>
       <div class="sbRow"><span class="lbl">Stripes and glow</span><div class="swatches" id="swAcc"></div></div>
+      <div class="sbRow"><span class="lbl">Wingman</span><div class="seg" id="wingSeg"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></div><span class="garNote" id="wingNote" style="margin:0"></span></div>
       <div class="sbRow"><span class="lbl">Robot dog</span><div class="seg" id="buddySeg"><button type="button" data-v="Sparky">Sparky</button><button type="button" data-v="Bolt">Bolt</button><button type="button" data-v="Rex">Rex</button><button type="button" data-v="Pixel">Pixel</button><button type="button" data-v="off">Off</button></div></div>
       <div class="armHead"><div><div class="eyebrow">Armoury</div><p class="garNote" id="armPts"></p></div><button class="go alt" id="armReset" type="button">Refund all</button></div>
       <div id="armGrid"></div>
@@ -773,6 +774,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Wingman</b> in the campaign: from commander rank 5 (Sergeant), switch on a friendly wingman rover in Garage &amp; armoury. It hunts hostiles for you in the campaign, Endless and daily ops. Select it and press <b>Follow</b> to keep it by your side, press it again to send it hunting.</li>
           <li><b>Skirmish</b> (title screen): a quick custom battle. Pick any of the 12 maps, 5 to 20 waves, normal or rich supply, the enemy style (balanced, air, heavy, stealth, fast or swarm), an <b>enemy commander</b> in a red rover, a friendly <b>wingman</b> rover that hunts for you and a <b>Colossus</b> finale, or press <b>Random</b>. Every tower and unit is open.</li>
           <li><b>Winter siege</b> (title screen, festive season): a snowy night mission on the Glacier Line. On the last wave <b>King Coal</b>, a crowned coal-black giant, stomps in. Beat him and he drops a sack of presents.</li>
           <li><b>Festive hats</b>: in the festive season your soldiers, vehicles and robot dog wear Santa hats, and the raiders turn up in green elf hats. Even the bosses get one.</li>
@@ -2563,7 +2565,7 @@ function startLevel(i,endless,vs,training){
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
-  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; S.wing=null; S.buddyT=undefined; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
+  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; S.wing=(!vs&&!training&&!S.chal&&!S.sandbox&&OPT.wingman==='on'&&rankOf(PROG.xp||0)>=WING_RANK)?{t:4,think:0,lives:0,name:['Echo','Falcon','Viper','Nova'][Math.floor(Math.random()*4)]}:null; S.buddyT=undefined; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   if(S.chal&&S.chal.c.duel) S.supply+=400;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
@@ -5201,11 +5203,13 @@ function lightning(x,z){
 // ---------------------------------------------------------------- robot dog companion
 const BUDDY_NAMES=['Sparky','Bolt','Rex','Pixel'];
 function buddyOn(){ return OPT.buddy!=='off'&&!S.vs&&!S.training; }
+const WING_RANK=5;
 function updateWingman(dt){
   const w=S.wing; if(!w) return;
   let u=units.find(x=>x.type==='wingman'&&x.alive);
   if(!u){ w.t-=dt; if(w.t>0||!hq||!hq.alive) return; u=addUnit('wingman',hq.x+8,hq.z+8); u.spent=0; u.mode='hunt'; u.wing=true; w.lives++; banner('Wingman '+w.name+(w.lives>1?' is back':' reporting'),w.lives>1?'Repaired and back in the fight.':'A friendly commander will hunt hostiles across the field for you.','good'); w.t=30; return; }
   w.think-=dt; if(w.think>0) return; w.think=2;
+  if(u.mode==='follow'||u.hold) return;
   const any=enemies.some(e=>!e.dead&&!e.cloaked&&Math.hypot(e.x-u.x,e.z-u.z)<170);
   if(any){ if(u.mode!=='hunt') u.mode='hunt'; }
   else { const hit=sites.filter(st=>st.alive).sort((a,b)=>(a.lastHit||99)-(b.lastHit||99))[0]||hq; u.mode='guard'; u.chase=null; u.postX=hit.x+6; u.postZ=hit.z+6; }
@@ -6184,7 +6188,10 @@ function buildSiteList(){
   const lockPaint=()=>{ const r=rankOf(PROG.xp||0); document.querySelectorAll('#garage .sw').forEach(b=>{ const lk=r<+b.dataset.req; b.classList.toggle('locked',lk); b.querySelector('em').textContent=lk?' · Rank '+b.dataset.req:''; }); };
   const renderBuddy=()=>document.querySelectorAll('#buddySeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(OPT.buddy||'Sparky')));
   document.querySelectorAll('#buddySeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.buddy=b.dataset.v; saveOpt(); renderBuddy(); sfx('order'); }));
-  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderArmoury(); renderBuddy(); $('menu').hidden=true; $('garage').hidden=false; });
+  const renderWing=()=>{ const ok=rankOf(PROG.xp||0)>=WING_RANK; document.querySelectorAll('#wingSeg button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===(OPT.wingman==='on'&&ok?'on':'off')); b.disabled=!ok&&b.dataset.v==='on'; });
+    $('wingNote').textContent=ok?'A friendly rover that hunts hostiles for you in the campaign, Endless and daily ops. Select it and press Follow to keep it by your side.':'Unlocks at commander rank '+WING_RANK+' ('+RANKS[WING_RANK-1]+').'; };
+  document.querySelectorAll('#wingSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman=b.dataset.v; saveOpt(); renderWing(); sfx('order'); }));
+  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderArmoury(); renderBuddy(); renderWing(); $('menu').hidden=true; $('garage').hidden=false; });
   $('garageClose').addEventListener('click',()=>{ $('garage').hidden=true; $('menu').hidden=false; });
   $('armReset').addEventListener('click',()=>{ PROG.arm={}; saveProg(); renderArmoury(); sfx('order'); });
   $('armGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-u]'); if(!b) return; b.blur(); const id=b.dataset.u; PROG.arm=PROG.arm||{}; const t=PROG.arm[id]||0, P=armPoints(); if(t>=3||P.earned-P.spent<ARM_COST[t]){ sfx('deny'); return; } PROG.arm[id]=t+1; saveProg(); sfx('build'); renderArmoury(); });
