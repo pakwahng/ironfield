@@ -387,6 +387,14 @@ button.go:disabled{opacity:.45;cursor:default}
 .rkBar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
 .rkBar i{display:block;height:100%;background:linear-gradient(90deg,var(--ally),var(--signal))}
 @media (max-width:560px){ #rankCard{grid-template-columns:1fr} }
+#festCard{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;margin:4px 0 10px;padding:12px 14px;border:1px solid rgba(208,42,42,.55);border-radius:8px;background:linear-gradient(90deg,rgba(208,42,42,.12),rgba(42,154,74,.12))}
+#festCard .dHead{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px}
+#festCard .eyebrow{color:#ff7a7a}
+#festCard .dBody{display:grid;gap:2px;font-size:13px}
+#festCard .dBody b{font-family:var(--display);font-size:16px}
+#festCard .dBody span{color:var(--mute)}
+#festCard .dStreak{font-family:var(--display);font-size:12px;font-weight:600;color:#7dff9a}
+@media (max-width:560px){ #festCard{grid-template-columns:1fr} }
 #dailyCard{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;margin:4px 0 14px;padding:12px 14px;border:1px solid rgba(240,178,58,.45);border-radius:8px;background:rgba(240,178,58,.06)}
 #dailyCard .dHead{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px}
 #dailyCard .eyebrow{color:var(--signal)}
@@ -751,6 +759,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Winter siege</b> (title screen, festive season): a snowy night mission on the Glacier Line. On the last wave <b>King Coal</b>, a crowned coal-black giant, stomps in. Beat him and he drops a sack of presents.</li>
           <li><b>Festive hats</b>: in the festive season your soldiers, vehicles and robot dog wear Santa hats, and the raiders turn up in green elf hats. Even the bosses get one.</li>
           <li><b>Santa's sleigh and snowballs</b>: in the festive season, Santa's sleigh flies over once per level and drops presents worth extra supply, and the commander on foot can throw <b>snowballs</b> (weapon 9) that slow hostiles to half speed.</li>
           <li><b>Festive season</b>: from 15 December to 6 January, supply crates are wrapped presents, your HQ twinkles with lights beside a decorated tree, and the rover wears a Santa hat. Turn it on or off with <b>Festive</b> on the title screen.</li>
@@ -807,6 +816,7 @@ button.go:disabled{opacity:.45;cursor:default}
           <li><b>Elites</b> with glowing rings, <b>squad specials</b> (the ` key), and the <b>Iron Tyrant</b> on the last level.</li>
         </ul></details>
       <div id="rankCard"></div>
+      <div id="festCard" hidden></div>
       <div id="dailyCard"></div>
       <div class="levels" id="levels"></div>
       <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button><button type="button" data-d="commander">Commander</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl" title="After each wave, spend up to half your supply repairing damage">Auto-repair</span><span class="seg fixSeg"><button type="button" data-f="0">Off</button><button type="button" data-f="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl" title="Presents, lights and a Santa hat. Auto turns it on from 15 December to 6 January.">Festive</span><span class="seg" id="festSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
@@ -1322,7 +1332,7 @@ function barracksBonus(){ let b=0; for(const s of structures) if(s.alive&&s.type
 function unitCap(){ if(S.sandbox) return 60+barracksBonus(); return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length)+Math.min(BARRACKS_MAX,barracksBonus()); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
 const OUTDEF={name:'Outpost',hp:2200,radius:4.4,barY:9};
-const FOE_NAMES={aicmd:['enemy commander','enemy commanders'],rival:['rival commander','rival commanders'],herald:['herald','heralds'],disruptor:['disruptor','disruptors'],minelayer:['minelayer','minelayers'],grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],dropship:['dropship','dropships'],infiltrator:['infiltrator','infiltrators'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
+const FOE_NAMES={coalking:['King Coal','King Coals'],aicmd:['enemy commander','enemy commanders'],rival:['rival commander','rival commanders'],herald:['herald','heralds'],disruptor:['disruptor','disruptors'],minelayer:['minelayer','minelayers'],grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],dropship:['dropship','dropships'],infiltrator:['infiltrator','infiltrators'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
 const FOE_TIPS={
   sapper:['Sappers sighted','They sprint at your structures and blow up. Kill them before they arrive.'],
   warden:['Wardens sighted','Their purple field halves damage to every hostile inside it. Kill the Warden first, or use Tesla Coils.'],
@@ -1491,7 +1501,10 @@ function dailySpec(){
   return {key,lvl,mods,perk};
 }
 function dailyStreak(){ let n=0; const d=new Date(); for(;;){ const r=PROG.daily&&PROG.daily[dayKey(d)]; if(r&&r.won){ n++; d.setDate(d.getDate()-1); } else if(n===0&&dayKey(d)===dayKey()){ d.setDate(d.getDate()-1); if(!(PROG.daily&&PROG.daily[dayKey(d)]&&PROG.daily[dayKey(d)].won)) break; } else break; } return n; }
-function renderDaily(){
+function renderFestCard(){ const el=$('festCard'); if(!el) return; const on=festiveOn(); el.hidden=!on; if(!on) return; const r=PROG.chal&&PROG.chal.winter;
+  el.innerHTML='<div class="dHead"><span class="eyebrow">Festive mission</span>'+(r&&r.won?'<span class="dStreak">Won ✓</span>':'')+'</div><div class="dBody"><b>Winter siege</b><span>'+WINTER.blurb+'</span></div><button type="button" class="go" id="festGo">Play Winter siege</button>';
+  $('festGo').addEventListener('click',()=>{ $('festGo').blur(); $('menu').hidden=true; startChal.force=true; startChal('winter'); startChal.force=false; }); }
+function renderDaily(){ renderFestCard();
   const el=$('dailyCard'); if(!el) return; const sp=dailySpec(), L=LEVELS[sp.lvl], r=PROG.daily&&PROG.daily[sp.key];
   const dt=new Date(), when=dt.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
   el.innerHTML='<div class="dHead"><span class="eyebrow">Daily op &middot; '+when+'</span>'+(dailyStreak()?'<span class="dStreak">Streak '+dailyStreak()+'</span>':'')+'</div>'+
@@ -1572,6 +1585,7 @@ const FOES={
   dropship:{hp:560,speed:11,dmg:8,rate:0.9,range:9,atk:'shot',reward:40,r:2.2,aggro:220,barY:2.8,fly:true,sapper:true,unload:6,prefer:['pump','repair','radar','shield','silo','longtom','rail','bunker','mortar']},
   carrier:{hp:950,speed:3,dmg:0,rate:99,range:16,atk:'none',reward:50,r:2.4,aggro:20,barY:2.8,fly:true,carrier:7},
 };
+FOES.coalking=Object.assign({},FOES.colossus,{hp:Math.round(FOES.colossus.hp*0.75),reward:600});
 FOES.aicmd=Object.assign({},FOES.rival,{hp:1500,sniper:true,aggro:46,reward:250});
 
 // ---------------------------------------------------------------- models
@@ -2345,9 +2359,10 @@ const CHALLENGES=[
 ];
 CHALLENGES.sort((a,b)=>a.req-b.req);
 const DUEL_AI={id:'duelai',req:1,name:'Showdown vs AI',map:4,waves:Infinity,blurb:'Just your HQ against a fortified enemy HQ to the north. It sends attackers from its gate, more each wave. Destroy it to win.',towers:DUELDEF.towers,mul:0.45,duel:true};
+const WINTER={id:'winter',req:1,name:'Winter siege',map:8,waves:10,blurb:'A snowy night on the Glacier Line. Raiders in elf hats march on your outposts, and on the last wave King Coal himself stomps in. Beat him and his sack of presents is yours.',towers:null,mul:0.85,festive:true,bossLast:'coalking'};
 let chalPending=null;
-function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:[],colossus:0,tyrant:0,chal:c.id,blurb:c.blurb}); }
-function startChal(id){ const c=CHALLENGES.concat([DUEL_AI]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
+function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:[],colossus:0,tyrant:0,chal:c.id,blurb:c.blurb}); }
+function startChal(id){ const c=CHALLENGES.concat([DUEL_AI,WINTER]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
   if(c.duel){ S.rivalName=['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
 function renderChal(){ const box=$('chalList'); if(!box) return; PROG.chal=PROG.chal||{};
   const un=PROG.unlocked||1;
@@ -2410,6 +2425,7 @@ const MEDALS=[
   ['ironwill','Iron will','Reach wave 20 in Endless.'],
   ['campaign','Sector secured','Clear all twelve campaign levels.'],
   ['giantslayer','Giant slayer','Bring down the Colossus.'],
+  ['kingcoal','Coal crusher','Beat King Coal in the Winter siege.'],
   ['rival','Rivalry settled','Destroy a rival commander’s rover.'],
   ['tyrant','Tyrant toppled','Defeat the Iron Tyrant on Iron Heart.'],
   ['dailyop','Daily duty','Win a daily op.'],
@@ -2629,6 +2645,7 @@ function startWave(early){
   const n=effN(S.wave), bc=bossCount(S.wave);
   let list=S.rush?rushList(S.wave):waveList(n,bc,LV().colossus===S.wave,LV().tyrant===S.wave);
   if(S.chal&&S.chal.c.swap){ const sw=Object.entries(S.chal.c.swap), tot=sw.reduce((a,x)=>a+x[1],0); list=list.map(t=>{ if(FOES[t]&&FOES[t].big) return t; let r=Math.random()*tot; for(const [k,w] of sw){ r-=w; if(r<=0) return k; } return sw[0][0]; }); }
+  if(S.chal&&S.chal.c.bossLast&&S.wave>=LV().waves) list.push(S.chal.c.bossLast);
   if(S.chal&&S.chal.c.bossEvery){ list.push('boss'); if(S.wave>=LV().waves) list.push('colossus'); }
   if(S.chal&&S.chal.c.air){ list=list.map(t=>{ if(FOES[t]&&(FOES[t].fly||FOES[t].big)) return t; const r=Math.random(); return r<0.68?'wasp':r<0.8?'bomber':r<0.88?'dropship':r<0.95?'disruptor':'carrier'; }); }
   if(S.chal&&S.chal.c.mul<1){ const keep=Math.max(4,Math.round(list.length*S.chal.c.mul)); list=list.filter(t=>FOES[t]&&FOES[t].big).concat(list.filter(t=>!(FOES[t]&&FOES[t].big)).sort(()=>Math.random()-0.5).slice(0,keep)); }
@@ -2700,7 +2717,7 @@ function makeElite(e,trait){
 }
 function makeFoe(type,x,z,home){
   const def=FOES[type];
-  const mdl=modelFoe(type); if(!def.fly&&type!=='convoy'&&type!=='aegis') addHats(mdl.g,true); mdl.g.position.set(x,H(x,z),z); scene.add(mdl.g);
+  const mdl=modelFoe(type==='coalking'?'colossus':type); if(type==='coalking') coalKingDress(mdl.g); if(!def.fly&&type!=='convoy'&&type!=='aegis'&&type!=='coalking') addHats(mdl.g,true); mdl.g.position.set(x,H(x,z),z); scene.add(mdl.g);
   const n=effN(Math.max(1,S.wave))-1, scale=1+0.2*n+0.012*n*n;
   const hp=Math.round(def.hp*scale*DF().hp*modHp());
   const _n0=enemies.length; if(def.rival){ S.rivalSpawn={x,z}; }
@@ -2749,6 +2766,13 @@ function updateSleigh(dt){
   const sp=Math.min(L,42*dt); s.x+=dx/L*sp; s.z+=dz/L*sp; s.g.position.set(s.x,Math.max(H(s.x,s.z),0)+28+Math.sin(S.time*2)*1.2,s.z); s.g.rotation.y=yawTo(dx,dz);
   s.nextDrop-=sp; if(s.nextDrop<=0&&Math.abs(s.x)<MAP-12&&Math.abs(s.z)<MAP-12&&s.drops<6){ s.nextDrop=55; s.drops++; spawnCrate(0,0,s.x,s.z,60+S.wave*6); sfx('pickup',s.x,s.z); }
 }
+function coalKingDress(g){
+  const coal=std(0x2a2a30,{roughness:0.95}), ember=std(0xff5a1a,{emissive:0xff4010,emissiveIntensity:1.2}), gold=std(0xe8c050,{roughness:0.35,metalness:0.6});
+  g.traverse(o=>{ if(!o.isMesh) return; if(o.material===M.boss||o.material===M.foe||o.material===M.foeDark) o.material=coal; else if(o.material===M.bossGlow||o.material===M.foeGlow) o.material=ember; });
+  g.updateMatrixWorld(true); const bb=new THREE.Box3().setFromObject(g); const top=bb.max.y, cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2, w=Math.min(4,(bb.max.x-bb.min.x)*0.35);
+  const crown=new THREE.Group(); crown.position.set(cx,top+0.2,cz); g.add(crown);
+  part(G.cyl,gold,w,0.6,w,0,0.3,0,crown); for(let i=0;i<6;i++){ const a=i/6*TAU; part(G.cone4,gold,0.35,1.2,0.35,Math.cos(a)*w*0.85,1.1,Math.sin(a)*w*0.85,crown); const j=new THREE.Mesh(G.ico,new THREE.MeshBasicMaterial({color:i%2?0xff3040:0x40a0ff})); j.scale.setScalar(0.22); j.position.set(Math.cos(a)*w*1.0,0.35,Math.sin(a)*w*1.0); crown.add(j); }
+}
 // Festive hats: find the tops of a model's heads and sit a hat on each one.
 let hatMats=null;
 function hatMat(){ if(!hatMats) hatMats={red:std(0xd02a2a,{roughness:0.8}),green:std(0x2a9a4a,{roughness:0.8}),white:std(0xffffff,{roughness:1}),pom:std(0xff3030,{roughness:0.9})}; return hatMats; }
@@ -2772,7 +2796,7 @@ function decorateRover(){ if(!festiveOn()||!rover) return; const h=new THREE.Gro
   part(G.cyl,std(0xffffff,{roughness:1}),0.75,0.2,0.75,0,0,0,h); const c=part(G.cone6,std(0xd02a2a,{roughness:0.8}),0.62,1.1,0.62,0,0.65,0,h); c.rotation.z=0.25; const pom=new THREE.Mesh(G.ico,std(0xffffff,{roughness:1})); pom.scale.setScalar(0.22); pom.position.set(0.3,1.2,0); h.add(pom); }
 function twinkle(){ if(!festLights.length) return; const t=S.time||0; for(const L of festLights){ const on=L.star?0.6+0.4*Math.sin(t*3):(Math.sin(t*2.2+L.ph*1.3)>-0.2); if(L.star) L.m.scale.setScalar(0.5+0.12*on); else L.m.material.color.setHex(on?L.c:0x222222); } }
 function spawnCrate(minR,maxR,fx,fz,val){
-  if(crates.length>=(S.sleigh?14:7)) return;
+  if(crates.length>=(S.bigDrop?24:S.sleigh?14:7)) return;
   const a=Math.random()*TAU, r=rand(minR||45,maxR||MAP-15);
   const x=fx!==undefined?fx:clamp(Math.sin(a)*r,-MAP+10,MAP-10), z=fz!==undefined?fz:clamp(-Math.cos(a)*r,-MAP+10,MAP-10);
   const g=new THREE.Group(); g.position.set(x,H(x,z),z);
@@ -2850,10 +2874,10 @@ function hurtEnemy(e,dmg,pierce,small){
     if(S.ws){ S.ws.kills++; if(curSrc) S.ws.by.set(curSrc,(S.ws.by.get(curSrc)||0)+1); }
     if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; if(curSrc.isUnit&&curSrc.alive&&!curSrc.hero&&curSrc.type!=='escort'&&curSrc.kills>=HERO_AT&&units.filter(o=>o.alive&&o.hero).length<HERO_MAX) makeHero(curSrc); if(curSrc.def&&!curSrc.isUnit&&!curSrc.isSite&&curSrc!==player&&!curSrc.ability&&curSrc.g) vetPromote(curSrc); const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
       if(!S.training){ if(curSrc.type==='commando'&&curSrc.kills>=10) award('ghost'); if(curSrc.type==='stinger'&&e.type==='carrier') award('skyguard'); } }
-    shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:e.type==='colossus'?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
+    shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:(e.type==='colossus'||e.type==='coalking')?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
     if(e.def.brood) for(let k=0;k<e.def.brood;k++) pendingSpawns.push({t:'mite',x:e.x+rand(-1.6,1.6),z:e.z+rand(-1.6,1.6),home:e.home});
     const y=H(e.x,e.z);
-    boom(e.x,y+e.def.r,e.z,e.def.r*2.2,0xff8a4a,0.4); sfx(e.def.big?'boom':'die',e.x,e.z); if(e.type==='colossus'&&!S.training) award('giantslayer'); if(e.type==='rival'){ banner((S.rivalName||'The rival')+' defeated','Their rover is scrap. +'+e.def.reward+' supply.','good'); if(!S.training&&!S.sandbox) award('rival'); S.rivalsBeaten=(S.rivalsBeaten||0)+1; }
+    boom(e.x,y+e.def.r,e.z,e.def.r*2.2,0xff8a4a,0.4); sfx(e.def.big?'boom':'die',e.x,e.z); if(e.type==='colossus'&&!S.training) award('giantslayer'); if(e.type==='coalking'){ award('kingcoal'); banner('King Coal is beaten!','He dropped his sack: presents everywhere.','good'); S.bigDrop=true; for(let k=0;k<10;k++){ const a=k/10*TAU; spawnCrate(0,0,clamp(e.x+Math.cos(a)*rand(6,16),-MAP+8,MAP-8),clamp(e.z+Math.sin(a)*rand(6,16),-MAP+8,MAP-8),80+S.wave*5); } S.bigDrop=false; } if(e.type==='rival'){ banner((S.rivalName||'The rival')+' defeated','Their rover is scrap. +'+e.def.reward+' supply.','good'); if(!S.training&&!S.sandbox) award('rival'); S.rivalsBeaten=(S.rivalsBeaten||0)+1; }
     if(e.type==='tyrant'){ if(!S.training) award('tyrant'); for(const a of enemies) if(a.master===e&&!a.dead){ a.hp=0.01; hurtEnemy(a,1,true); }
       for(let k=0;k<8;k++) setTimeout(()=>{ boom(e.x+rand(-7,7),y+rand(2,12),e.z+rand(-7,7),rand(4,8),0xffa050,0.5); sfx('boom',e.x,e.z); },k*180);
       addShake(0.8,e.x,e.z); banner('The Iron Tyrant has fallen','Its forge-heart army is breaking. Hold on to the end of the wave.','good'); }
@@ -2976,6 +3000,7 @@ function winLevel(how){
     gainXP(400+(S.mods||[]).length*50); saveProg(); logRun(true);
     { const nd=CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length; if(nd>=5) award('chal5'); if(nd>=10) award('chal10'); if(nd>=CHALLENGES.length) award('challenger'); }
     if(c.duel) award('siegebreaker');
+    if(c.festive){ $('wLevel').textContent='Winter siege won'; }
     $('wLevel').textContent=(c.duel?'Showdown won':'Challenge cleared')+(OPT.diff!=='regular'?' \u00b7 '+OPT.diff[0].toUpperCase()+OPT.diff.slice(1):'');
     $('bigStars').innerHTML=''; $('wNote').textContent=c.duel?'The enemy HQ is rubble. You won the showdown in '+fmtTime(S.time)+'.':c.name+(first?' cleared for the first time.':' cleared again.')+' '+CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length+' of '+CHALLENGES.length+' challenges done.';
     $('wReport').innerHTML=reportHtml(); $('wSites').textContent=sites.filter(x=>x.alive).length+' / '+sites.length; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
@@ -3507,7 +3532,7 @@ function useAbility(k,x,z){
     pulse(px,pz,R,COL.ok); pulse(px,pz,R*0.6,COL.ok); floatText(px,H(px,pz)+4,pz,'Repair pulse',COL.ok); sfx('clear');
   } else if(k==='emp'){
     let n=0;
-    for(const e of enemies){ if(e.dead) continue; if(Math.hypot(e.x-px,e.z-pz)<R){ e.stunT=e.type==='tyrant'?(e.enraged?0.6:0.4):e.type==='colossus'?0.8:e.def.big||e.type==='juggernaut'||e.type==='carrier'?1.5:3.5; e.revealT=5; if(e.burrowed) surface(e); n++; } }
+    for(const e of enemies){ if(e.dead) continue; if(Math.hypot(e.x-px,e.z-pz)<R){ e.stunT=e.type==='tyrant'?(e.enraged?0.6:0.4):(e.type==='colossus'||e.type==='coalking')?0.8:e.def.big||e.type==='juggernaut'||e.type==='carrier'?1.5:3.5; e.revealT=5; if(e.burrowed) surface(e); n++; } }
     for(const f of foeStructs){ if(!f.dead&&f.kind==='turret'&&Math.hypot(f.x-px,f.z-pz)<R+4) f.stunT=6; }
     let mc=0; for(const m of foeMines.slice()){ if(Math.hypot(m.x-px,m.z-pz)<R){ scene.remove(m.g); foeMines.splice(foeMines.indexOf(m),1); boom(m.x,H(m.x,m.z)+0.5,m.z,1.5,0x9fd8ff,0.3); mc++; } }
     pulse(px,pz,R,0x9fd8ff); pulse(px,pz,R*0.5,0x9fd8ff); floatText(px,H(px,pz)+4,pz,(n?n+' hostiles stunned':'EMP burst')+(mc?', '+mc+' mine'+(mc>1?'s':'')+' cleared':''),0x9fd8ff); sfx('zap'); sfx('frost');
@@ -4643,7 +4668,7 @@ const SOUND_LABEL_P={all:'Sound: all',fx:'Effects only',off:'Muted'};
 function applyHud(){ const z={s:0.88,m:1,l:1.18}[OPT.hud||'m']||1; document.documentElement.style.setProperty('--hudZ',z); document.querySelectorAll('#hudSeg button').forEach(b=>b.classList.toggle('on',b.dataset.h===(OPT.hud||'m'))); }
 document.querySelectorAll('#hudSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.hud=b.dataset.h; saveOpt(); applyHud(); }));
 function renderFest(){ const v=OPT.festive||'auto'; document.querySelectorAll('#festSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
-document.querySelectorAll('#festSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.festive=b.dataset.v; saveOpt(); renderFest(); }));
+document.querySelectorAll('#festSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.festive=b.dataset.v; saveOpt(); renderFest(); renderFestCard(); }));
 renderFest();
 applyHud();
 document.querySelectorAll('#gfxSeg button,.gfxSegAny button').forEach(b=>b.addEventListener('click',()=>{ OPT.gfx=b.dataset.g; saveOpt(); applyGfx(); }));
@@ -6043,7 +6068,7 @@ function drawMinimap(){
   }
   for(const d of derricks){ c.fillStyle=d.owner==='us'?'#5fd1c1':d.owner==='foe'?'#e3623f':'#9aa4ab'; c.save(); c.translate(X(d.x),Z(d.z)); c.rotate(Math.PI/4); c.fillRect(-3.5,-3.5,7,7); c.restore(); }
   c.fillStyle='#ffb040'; for(const m of foeMines){ if(!m.g.visible) continue; c.fillRect(X(m.x)-1.5,Z(m.z)-1.5,3,3); }
-  for(const e of enemies){ if(e.cloaked) continue; const r=e.type==='tyrant'?10:e.type==='aegis'?4:e.type==='colossus'?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; if(e.lrT>0){ c.strokeStyle='#ff4a2a'; c.lineWidth=1.5; c.beginPath(); c.arc(X(e.x),Z(e.z),7+Math.sin(S.time*8)*1.5,0,TAU); c.stroke(); } c.fillStyle=e.type==='convoy'?'#f0b23a':e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='herald'?'#ff4a2a':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
+  for(const e of enemies){ if(e.cloaked) continue; const r=e.type==='tyrant'?10:e.type==='aegis'?4:(e.type==='colossus'||e.type==='coalking')?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; if(e.lrT>0){ c.strokeStyle='#ff4a2a'; c.lineWidth=1.5; c.beginPath(); c.arc(X(e.x),Z(e.z),7+Math.sin(S.time*8)*1.5,0,TAU); c.stroke(); } c.fillStyle=e.type==='convoy'?'#f0b23a':e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='herald'?'#ff4a2a':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
   for(const u of units){ const hit=u.lastHit<1.5&&Math.sin(S.time*14)>0; c.fillStyle=hit?'#e3623f':selUnits.includes(u)?'#ffffff':'#5fd1c1'; c.beginPath(); c.arc(X(u.x),Z(u.z),u.type==='tank'?4.5:3.5,0,TAU); c.fill(); if(u.lastHit<1.5){ c.strokeStyle='rgba(227,98,63,.7)'; c.lineWidth=1.2; c.beginPath(); c.arc(X(u.x),Z(u.z),6+((S.time*8)%4),0,TAU); c.stroke(); } }
   if(player.alive){
     const px=X(player.x), pz=Z(player.z);
