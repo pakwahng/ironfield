@@ -774,6 +774,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Wingman upgrades</b>: your wingman grows with your commander rank. Mk II at rank 7 (more armour, damage and range), Mk III at rank 9 (heavier hull that repairs itself out of combat), Mk IV at rank 11 (a rocket salvo every 10 s). The Garage shows your current mark and the next one.</li>
           <li><b>Wingman</b> in the campaign: from commander rank 5 (Sergeant), switch on a friendly wingman rover in Garage &amp; armoury. It hunts hostiles for you in the campaign, Endless and daily ops. Select it and press <b>Follow</b> to keep it by your side, press it again to send it hunting.</li>
           <li><b>Skirmish</b> (title screen): a quick custom battle. Pick any of the 12 maps, 5 to 20 waves, normal or rich supply, the enemy style (balanced, air, heavy, stealth, fast or swarm), an <b>enemy commander</b> in a red rover, a friendly <b>wingman</b> rover that hunts for you and a <b>Colossus</b> finale, or press <b>Random</b>. Every tower and unit is open.</li>
           <li><b>Winter siege</b> (title screen, festive season): a snowy night mission on the Glacier Line. On the last wave <b>King Coal</b>, a crowned coal-black giant, stomps in. Beat him and he drops a sack of presents.</li>
@@ -2186,7 +2187,7 @@ function modelLongTom(){
   part(G.box,M.hull,1.8,1.2,2.2,0,0.3,0.3,head); const b=part(G.cyl6,M.steel,0.42,5.2,0.42,0,1.6,-1.6,head); b.rotation.x=-1.05; part(G.box,M.ally,1.82,0.12,0.5,0,0.9,0.9,head);
   return {g,head};
 }
-const MODEL={wingman:()=>{ const m=modelRover(2); const flag=part(G.box,std(0x6ab8ff,{emissive:0x3a88ff,emissiveIntensity:0.8}),0.7,0.4,0.04,-0.9,3.1,0.9,m.g); flag.castShadow=false; part(G.box,M.steel,0.06,1.6,0.06,-1.25,2.4,0.9,m.g); return {g:m.g,head:m.head||null}; },buddy:modelBuddy,thunder:modelThunder,post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
+const MODEL={wingman:()=>{ const tier=(S.wing&&S.wing.tier)||1; const m=modelRover(tier>=3?3:2); if(tier>=4){ for(const sx of [-0.75,0.75]){ const pod=part(G.box,M.steel,0.42,0.42,1.3,sx,2.15,-0.4,m.g); pod.rotation.x=-0.25; } } const flag=part(G.box,std(0x6ab8ff,{emissive:0x3a88ff,emissiveIntensity:0.8}),0.7,0.4,0.04,-0.9,3.1,0.9,m.g); flag.castShadow=false; part(G.box,M.steel,0.06,1.6,0.06,-1.25,2.4,0.9,m.g); return {g:m.g,head:m.head||null}; },buddy:modelBuddy,thunder:modelThunder,post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
 
 // ---------------------------------------------------------------- ground-hugging rings
 function makeRing(color,opacity){
@@ -2385,7 +2386,7 @@ function skirmishSet(){ const o=OPT.sk||{}; const st=SK_STYLES[o.style||'balance
 let chalPending=null;
 function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:[],colossus:0,tyrant:0,chal:c.id,blurb:c.blurb}); }
 function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
-  if(c.wingman){ S.wing={t:4,think:0,lives:0,name:['Echo','Falcon','Viper','Nova'][Math.floor(Math.random()*4)]}; }
+  if(c.wingman){ S.wing={tier:Math.max(1,wingTier()),t:4,think:0,lives:0,name:['Echo','Falcon','Viper','Nova'][Math.floor(Math.random()*4)]}; }
   if(c.duel||c.aiCmd){ S.rivalName=['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
 function renderChal(){ const box=$('chalList'); if(!box) return; PROG.chal=PROG.chal||{};
   const un=PROG.unlocked||1;
@@ -2565,7 +2566,7 @@ function startLevel(i,endless,vs,training){
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
-  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; S.wing=(!vs&&!training&&!S.chal&&!S.sandbox&&OPT.wingman==='on'&&rankOf(PROG.xp||0)>=WING_RANK)?{t:4,think:0,lives:0,name:['Echo','Falcon','Viper','Nova'][Math.floor(Math.random()*4)]}:null; S.buddyT=undefined; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
+  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; S.wing=(!vs&&!training&&!S.chal&&!S.sandbox&&OPT.wingman==='on'&&rankOf(PROG.xp||0)>=WING_RANK)?{tier:wingTier(),t:4,think:0,lives:0,name:['Echo','Falcon','Viper','Nova'][Math.floor(Math.random()*4)]}:null; S.buddyT=undefined; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   if(S.chal&&S.chal.c.duel) S.supply+=400;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
@@ -5204,10 +5205,17 @@ function lightning(x,z){
 const BUDDY_NAMES=['Sparky','Bolt','Rex','Pixel'];
 function buddyOn(){ return OPT.buddy!=='off'&&!S.vs&&!S.training; }
 const WING_RANK=5;
+const WING_TIERS=[{r:5,mk:'I',perk:'Twin cannon rover'},{r:7,mk:'II',perk:'+30% armour, +35% damage, +10% range'},{r:9,mk:'III',perk:'Heavier hull, repairs itself out of combat'},{r:11,mk:'IV',perk:'Rocket salvo every 10 s'}];
+function wingTier(){ const r=rankOf(PROG.xp||0); return WING_TIERS.filter(t=>r>=t.r).length; }
 function updateWingman(dt){
   const w=S.wing; if(!w) return;
   let u=units.find(x=>x.type==='wingman'&&x.alive);
-  if(!u){ w.t-=dt; if(w.t>0||!hq||!hq.alive) return; u=addUnit('wingman',hq.x+8,hq.z+8); u.spent=0; u.mode='hunt'; u.wing=true; w.lives++; banner('Wingman '+w.name+(w.lives>1?' is back':' reporting'),w.lives>1?'Repaired and back in the fight.':'A friendly commander will hunt hostiles across the field for you.','good'); w.t=30; return; }
+  if(!u){ w.t-=dt; if(w.t>0||!hq||!hq.alive) return; const tier=w.tier||1; u=addUnit('wingman',hq.x+8,hq.z+8); u.spent=0; u.mode='hunt'; u.wing=true; u.rank=tier; u.maxHp=u.hp=Math.round(u.def.hp*(1+0.3*(tier-1))); w.salvo=6; w.lives++; banner('Wingman '+w.name+' (Mk '+WING_TIERS[tier-1].mk+')'+(w.lives>1?' is back':' reporting'),w.lives>1?'Repaired and back in the fight.':'A friendly commander will hunt hostiles across the field for you.','good'); w.t=30; return; }
+  const tier=w.tier||1;
+  if(tier>=3&&u.hp<u.maxHp&&!nearestEnemy(u.x,u.z,35)){ u.hp=Math.min(u.maxHp,u.hp+u.maxHp*0.03*dt); }
+  if(tier>=4){ w.salvo-=dt; if(w.salvo<=0){ const t=nearestEnemy(u.x,u.z,48,6,'ground'); if(t){ w.salvo=10; const y=H(u.x,u.z);
+    for(let i=0;i<4;i++){ const dist=Math.hypot(t.x-u.x,t.z-u.z), dur=0.6+dist*0.02+i*0.12; fireShell(u.x,y+2.6,u.z,t.x+(t.vx||0)*dur+rand(-3,3),t.z+(t.vz||0)*dur+rand(-3,3),dur,5+dist*0.2,'ally',{dmg:40,splash:4,src:u}); }
+    sfx('thump',u.x,u.z); } else w.salvo=1; } }
   w.think-=dt; if(w.think>0) return; w.think=2;
   if(u.mode==='follow'||u.hold) return;
   const any=enemies.some(e=>!e.dead&&!e.cloaked&&Math.hypot(e.x-u.x,e.z-u.z)<170);
@@ -6189,7 +6197,7 @@ function buildSiteList(){
   const renderBuddy=()=>document.querySelectorAll('#buddySeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(OPT.buddy||'Sparky')));
   document.querySelectorAll('#buddySeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.buddy=b.dataset.v; saveOpt(); renderBuddy(); sfx('order'); }));
   const renderWing=()=>{ const ok=rankOf(PROG.xp||0)>=WING_RANK; document.querySelectorAll('#wingSeg button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===(OPT.wingman==='on'&&ok?'on':'off')); b.disabled=!ok&&b.dataset.v==='on'; });
-    $('wingNote').textContent=ok?'A friendly rover that hunts hostiles for you in the campaign, Endless and daily ops. Select it and press Follow to keep it by your side.':'Unlocks at commander rank '+WING_RANK+' ('+RANKS[WING_RANK-1]+').'; };
+    $('wingNote').textContent=ok?(()=>{ const t=wingTier(), nx=WING_TIERS[t]; return 'Mk '+WING_TIERS[t-1].mk+': '+WING_TIERS.slice(0,t).map((x,i)=>i?x.perk.charAt(0).toLowerCase()+x.perk.slice(1):x.perk).join(', ')+'. '+(nx?'Mk '+nx.mk+' at rank '+nx.r+' ('+RANKS[nx.r-1]+'): '+nx.perk.toLowerCase()+'.':'Fully upgraded.')+' Select it and press Follow to keep it by your side.'; })():'Unlocks at commander rank '+WING_RANK+' ('+RANKS[WING_RANK-1]+').'; };
   document.querySelectorAll('#wingSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman=b.dataset.v; saveOpt(); renderWing(); sfx('order'); }));
   $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderArmoury(); renderBuddy(); renderWing(); $('menu').hidden=true; $('garage').hidden=false; });
   $('garageClose').addEventListener('click',()=>{ $('garage').hidden=true; $('menu').hidden=false; });
