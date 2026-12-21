@@ -805,7 +805,8 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
-          <li><b>Three more lessons</b>: Vehicles and turrets, Upgrades and orders, and Boss battle. How to play now has 10 lessons.</li>
+          <li><b>Four more lessons</b>: Specialist troops, Air power, Support buildings, and Traps and artillery. How to play now has 14 lessons.</li>
+          <li><b>Three more lessons</b>: Vehicles and turrets, Upgrades and orders, and Boss battle.</li>
           <li><b>How to play is now 7 lessons</b>: Boot Camp, On foot, Squad orders, Smarter defences, Abilities, Supply and siege, and Know your enemy. Each is hands on, ticks off when done, and there is a medal for finishing them all.</li>
           <li><b>Two new events</b>: <b>Meteor shower</b> drops burning rocks on hostiles (an orange ring warns where), and each rock leaves a supply crystal to drive over. <b>Air cover</b> sends an allied gunship to circle your HQ for the wave, firing on anything that comes near.</li>
           <li><b>New rank perks</b>: Private gives +50 starting supply, Lieutenant makes abilities recharge 10% faster, and Major General gives your HQ 15% more health. They work everywhere except Versus, training and Sandbox. Also fixed: the airstrike now gets every recharge bonus, like the other abilities.</li>
@@ -4571,7 +4572,62 @@ const LESSONS=[
      enter(){ S.supply=Math.max(S.supply,1500); for(const k in S.cd) S.cd[k]=0; clearCue(); trSpawn('colossus',1,hq.x,hq.z-120,2); { const c=trSpawned[trSpawned.length-1]; if(c){ c.hp*=0.5; if(c.maxHp) c.maxHp*=0.5; } } banner(FOE_TIPS.colossus[0],'Build a Rail Cannon and call your airstrike.','hostile'); },
      done:trClear},
   ]},
+  {id:'troops',name:'Specialist troops',blurb:'Flamers for swarms, rockets for armour, shield walls, snipers and engineers.',towers:['trooper','engineer','sniper','pyro','rocket','bulwark'],
+   note:'You know which squad to send for swarms, armour, tough shooters and repairs.',steps:[
+    buildStep('pyro','Deploy a Pyro Squad','L','Flamers scorch everything in a cone. Great against swarms.',600,true),
+    foeWave('Burn the swarm','Keep the Pyro Squad between the runners and your rover.',[['runner',10]]),
+    buildStep('rocket','Deploy a Rocket Squad','[','Rockets hit ground and air, with extra damage to heavy targets.',400,true),
+    foeWave('Crack the Juggernaut','Small arms do half damage to it. Rockets do full damage.',[['juggernaut',1]]),
+    buildStep('bulwark','Deploy a Bulwark Squad','J','Hostiles within 14 m must attack the shield wall first.',400,true),
+    foeWave('Let the Bulwark soak the fire','The Bulwark holds their attention while everyone else shoots.',[['grunt',7]]),
+    buildStep('sniper','Deploy a Sniper Team','K','Snipers pick the toughest target and shoot straight through shields and armour.',400,true),
+    foeWave('Snipe the Shieldbearers','Their shield blocks shots from the front, but not a sniper.',[['shieldbearer',2]]),
+    buildStep('engineer','Deploy a Field Engineer','-','Engineers repair every squad and structure near them, all by themselves.',300,true),
+  ]},
+  {id:'air',name:'Air power',blurb:'Fly a gunship over the walls, launch drones and fire long-range missiles.',towers:['gunship','hangar','silo','flak'],
+   note:'You can use gunships, drone hangars and missile silos to rule the sky.',steps:[
+    buildStep('gunship','Build a Gunship',']','Attack helicopters fly over walls and hit ground and air.',600,true),
+    {say:'Fly it to the far beacon',keys:()=>dev('Click the gunship, then right-click the beacon','Tap the gunship, then tap the beacon'),
+     enter(){ setHL(null); trData.p=hqP(85,-85); setBeacon(trData.p.x,trData.p.z,8); },done:()=>units.some(u=>u.alive&&u.type==='gunship'&&Math.hypot(u.x-trData.p.x,u.z-trData.p.z)<10)},
+    foeWave('Strafe the raiders below','Melee hostiles can not reach a gunship at all.',[['grunt',5]],()=>trData.p),
+    buildStep('hangar','Build a Drone Hangar','⇧8','It launches attack drones at any hostile within 48 m.',400,false,[-14,-20]),
+    foeWave('Let the drones hunt the wasps','More drones launch as the hangar is upgraded.',[['wasp',6]]),
+    buildStep('silo','Build a Missile Silo','⇧3','Very long-range missiles that hit ground and air. It can not fire up close.',600,false,[14,-8]),
+    foeWave('Shoot down the Carrier','Carriers launch wasp drones. Kill them fast, from far away.',[['carrier',1]]),
+  ]},
+  {id:'support',name:'Support buildings',blurb:'Bunkers, repair bays, shields, barracks and forward posts.',towers:['sentry','trooper','bunker','repair','shield','barracks','post'],
+   note:'You can garrison bunkers, heal and shield your base, raise your squad limit and build far from the rover.',steps:[
+    buildStep('bunker','Build a Bunker','⇧7','Up to four infantry squads can climb inside, safe from harm.',500,false,[0,-30]),
+    {say:'Deploy two Rifle Squads',keys:()=>dev(K('0')+' then click near the rover, twice','Tap Rifle Squad, then tap near the rover, twice'),
+     enter(){ clearBeacon(); S.supply=Math.max(S.supply,300); setHL('.card[data-type="trooper"]'); },done:()=>units.filter(u=>u.alive&&u.type==='trooper').length>=2},
+    {say:'Send them into the bunker',keys:()=>dev('Select the squads, then right-click the bunker','Select the squads, then tap the bunker')+'. They shoot 30% further from inside.',
+     enter(){ setHL(null); const b=firstOf('bunker'); if(b) setBeacon(b.x,b.z,4); },done:()=>units.some(u=>u.alive&&u.inB)},
+    foeWave('Hold the bunker','The bunker takes the hits while your squads fire from inside.',[['grunt',8]]),
+    buildStep('repair','Build a Repair Bay','⇧1','It repairs every squad and structure within 12 m.',400,false,[-12,-22]),
+    buildStep('shield','Build a Shield Generator','9','A dome that soaks up damage for everything within 14 m.',500,false,[12,-22]),
+    buildStep('barracks','Build a Barracks','⇧9','Each Barracks lets you deploy 4 more squads. Upgraded, it trains free Rifle Squads.',500,false,[-24,4]),
+    {say:'Drive out and set up a Forward Post',keys:()=>dev(K('Shift')+' '+K('-')+' then click near the rover','Tap Forward Post, then tap near the rover')+'. You can build within 20 m of it even after the rover leaves.',
+     enter(){ S.supply=Math.max(S.supply,400); trData.p=hqP(-70,-70); setBeacon(trData.p.x,trData.p.z,8); setHL('.card[data-type="post"]'); },done:()=>!!firstOf('post')},
+  ]},
+  {id:'traps',name:'Traps and artillery',blurb:'Landmines, shock fences, decoys and the Long Tom gun.',towers:['sentry','mine','fence','decoy','longtom'],
+   setup(){ addStructure('sentry',hq.x+8,hq.z-26,0); addStructure('sentry',hq.x-8,hq.z-26,0); },
+   note:'You can trap, trick and out-range the enemy.',steps:[
+    {say:'Lay two landmines on the path',keys:()=>dev(K('Shift')+' '+K('4')+' then click the marker, twice','Tap Landmine, then tap the marker, twice')+'. Each blows up under the first ground hostile.',
+     enter(){ S.supply=Math.max(S.supply,300); trData.p=hqP(0,-60); setBeacon(trData.p.x,trData.p.z,5,true); setHL('.card[data-type="mine"]'); },done:()=>structures.filter(st=>st.alive&&st.type==='mine').length>=2},
+    foeWave('Watch the mines go off','Mines are single use, so lay more after each wave.',[['grunt',6]]),
+    buildStep('fence','Build a Shock Fence','⇧0','It blocks the path like a barricade and shocks anything touching it. '+K('R')+' rotates.',300,false,[0,-42]),
+    buildStep('decoy','Put down a Decoy','⇧5','An inflatable tank. Hostiles within 20 m shoot it instead of your real defences.',300,false,[-20,-50]),
+    foeWave('Raiders fall for the decoy','Place decoys where your guns can hit whatever stops to shoot them.',[['grunt',6],['brute',1]]),
+    buildStep('longtom','Build a Long Tom','⇧6','Heavy artillery with an 82 m reach. It can not fire up close.',700,false,[0,0]),
+    foeWave('Out-range the Howitzers','Howitzers shell you from far away. The Long Tom reaches further.',[['howitzer',2]]),
+  ]},
 ];
+function buildStep(t,say,key,tip,sup,unit,pos){ const nm=BUILD[t].name;
+  return {say,keys:()=>dev(key.split(' ').map(k=>k.startsWith('⇧')?K('Shift')+' '+K(k.slice(1)):K(k)).join(' ')+(unit?' then click near the rover':' then click the marker'),'Tap '+nm+(unit?', then tap near the rover':', then tap the marker'))+'. '+tip,
+    enter(){ S.supply=Math.max(S.supply,sup); clearBeacon(); if(pos){ const q=hqP(pos[0],pos[1]); setBeacon(q.x,q.z,3,true); } setHL('.card[data-type="'+t+'"]'); },
+    done:()=>unit?units.some(u=>u.alive&&u.type===t):structures.some(st=>st.alive&&st.type===t)}; }
+function foeWave(say,tip,list,at){ return {say,keys:()=>tip,
+  enter(){ clearCue(); const p=at?at():{x:hq.x,z:hq.z-110}; for(const [t,n] of list) trSpawn(t,n,p.x+(at?0:rand(-12,12)),p.z+(at?-30:0),7); banner(say,'','hostile'); },done:trClear}; }
 function lessonById(id){ return LESSONS.find(l=>l.id===id)||LESSONS[0]; }
 let curLesson=LESSONS[0], curList=TSTEPS;
 function setBeacon(x,z,r,build){ trBeacon={x,z,r,build}; trRing.visible=true; setRing(trRing,x,z,r); trCol.visible=true; trCol.position.set(x,H(x,z)+15,z); trCol.scale.set(build?0.25:0.6,30,build?0.25:0.6); }
