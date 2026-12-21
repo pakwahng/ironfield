@@ -478,6 +478,17 @@ button.go:disabled{opacity:.45;cursor:default}
 /* how-to-play guide */
 #guide{place-items:start center;background:rgba(14,19,25,.95)}
 #guide .sheet{max-width:900px;gap:16px}
+#lessons .sheet{max-width:860px;gap:14px}
+.lsIntro{margin:0;color:var(--mute);font-size:13.5px;line-height:1.5}
+.lsIntro span{color:var(--signal);font-weight:600}
+#lessonList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.lsCard{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;text-align:left;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;font:inherit}
+.lsCard:hover,.lsCard:focus-visible{border-color:var(--signal)}
+.lsCard .lsNo{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);font-family:var(--display);font-weight:700}
+.lsCard.done .lsNo{background:var(--ally);color:#0b1a10}
+.lsCard b{display:block;font-family:var(--display);font-size:15px;margin-bottom:3px}
+.lsCard small{display:block;color:var(--mute);font-size:12.5px;line-height:1.4}
+.lsCard em{display:block;margin-top:6px;font-style:normal;font-size:11.5px;color:var(--signal)}
 .gtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .gtop h1{font-size:clamp(32px,6vw,54px)}
 .gnav{display:flex;flex-wrap:wrap;gap:6px}
@@ -794,6 +805,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>How to play is now 7 lessons</b>: Boot Camp, On foot, Squad orders, Smarter defences, Abilities, Supply and siege, and Know your enemy. Each is hands on, ticks off when done, and there is a medal for finishing them all.</li>
           <li><b>Two new events</b>: <b>Meteor shower</b> drops burning rocks on hostiles (an orange ring warns where), and each rock leaves a supply crystal to drive over. <b>Air cover</b> sends an allied gunship to circle your HQ for the wave, firing on anything that comes near.</li>
           <li><b>New rank perks</b>: Private gives +50 starting supply, Lieutenant makes abilities recharge 10% faster, and Major General gives your HQ 15% more health. They work everywhere except Versus, training and Sandbox. Also fixed: the airstrike now gets every recharge bonus, like the other abilities.</li>
           <li><b>Rank rewards</b>: press <b>Rank rewards</b> under your commander rank on the title screen to see every rank, the XP it needs and what it unlocks. Promotions now list everything you just unlocked.</li>
@@ -954,6 +966,17 @@ button.go:disabled{opacity:.45;cursor:default}
       <nav class="gnav" id="gNav" aria-label="Guide sections"></nav>
       <div class="gbody" id="gBody"></div>
       <div class="gfoot"><div class="btnRow"><button class="go alt" id="gPrev" type="button">Previous</button><button class="go alt" id="gNext" type="button">Next</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="gNote"></span><button class="go alt" id="tutReset" type="button">Play the training</button></div></div>
+    </div>
+  </div>
+
+  <div id="lessons" class="screen" hidden>
+    <div class="sheet">
+      <div class="gtop">
+        <div><div class="eyebrow">How to play</div><h1>Training <span>lessons</span></h1></div>
+        <button class="go" id="lessonsClose" type="button">Close</button>
+      </div>
+      <p class="lsIntro">Hands-on lessons on a safe training field. Nothing can be lost here. Start with Boot Camp, then pick any lesson you like. <span id="lessonCount"></span></p>
+      <div id="lessonList"></div>
     </div>
   </div>
 
@@ -2457,6 +2480,7 @@ function setupLevel(i,endless){
 }
 const MEDALS=[
   ['recruit','Recruit','Finish Boot Camp.'],
+  ['scholar','Top of the class','Finish every training lesson in How to play.'],
   ['bossrush','Boss slayer','Clear the Boss Rush.'],
   ['chal5','Challenge seeker','Clear five challenges.'],
   ['chal10','Challenge veteran','Clear ten challenges.'],
@@ -4357,7 +4381,7 @@ function vsRematch(){
 
 // ---------------------------------------------------------------- interactive training (Boot Camp)
 // Each step: a short prompt, the controls for this device, an on-screen highlight or a beacon in the world, and a check that ends it.
-let trIdx=-1, trBeacon=null, trHL=null, trSpawned=[], trStepT=0, trData={};
+let trNextLesson=null, trIdx=-1, trBeacon=null, trHL=null, trSpawned=[], trStepT=0, trData={};
 const beaconMat=new THREE.MeshBasicMaterial({color:COL.signal,transparent:true,opacity:0.28,depthWrite:false});
 const trRing=makeRing(COL.signal,0.95); trRing.visible=false;
 const trCol=new THREE.Mesh(G.cyl,beaconMat); trCol.scale.set(0.6,30,0.6); trCol.visible=false; scene.add(trCol);
@@ -4407,41 +4431,140 @@ const TSTEPS=[
    enter(){ S.supply=Math.max(S.supply,160); const rp=sites[1]; trSpawn('grunt',5,rp.x+70,rp.z-60,6,rp); trSpawn('runner',3,rp.x+75,rp.z-50,6,rp); setBeacon(rp.x,rp.z,8); setHL('#mmWrap'); banner('Range Post under attack','Use the sector map to find it.','hostile'); },
    done:trClear},
 ];
+// ---- more lessons: each runs on the Boot Camp field with its own towers
+const stunAll=list=>{ for(const e of list) e.stunT=999; };
+const unstunAll=()=>{ for(const e of enemies) if(e.stunT>100) e.stunT=0; };
+const onFootSay=()=>dev(K('Enter')+' or the Get in / Get out button','Tap Get in or Get out');
+function meetFoe(t,n,extra){ return {say:FOE_TIPS[t][0],keys:()=>FOE_TIPS[t][1],
+  enter(){ S.supply=Math.max(S.supply,500); clearCue(); trSpawn(t,n,hq.x+rand(-20,20),hq.z-105,6); if(extra) trSpawn(extra[0],extra[1],hq.x,hq.z-112,8); banner(FOE_TIPS[t][0],'They are coming from the north.','hostile'); },
+  done:trClear}; }
+const LESSONS=[
+  {id:'basic',name:'Boot Camp',blurb:'Drive, build, fight, command a squad and defend a distant site.',towers:['sentry','wall','trooper'],steps:TSTEPS,
+   note:'You can drive, build, fight, command troops, use abilities and defend a distant site.'},
+  {id:'foot',name:'On foot',blurb:'Climb out of the rover, jump, aim, switch weapons and ride a quad bike.',towers:['sentry'],foot:true,
+   note:'You can leave the rover, fight on foot with every weapon, call a quad bike and get back in.',steps:[
+    {say:'Get out of the rover',keys:onFootSay,enter(){ setHL('#ctrlBtn'); },done:()=>S.ctrl==='foot'},
+    {say:'Jump',touchOff:true,keys:()=>K('Space')+' jumps. Handy for hopping over rocks.',enter(){ setHL(null); },done:()=>cmd.jy>0},
+    {say:'Walk to the beacon',keys:()=>dev(K('W','A','S','D')+' walk &nbsp; move the mouse to look','Use the joystick, drag to look'),
+     enter(){ setHL(null); trData.p={x:cmd.x+16,z:cmd.z-20}; setBeacon(trData.p.x,trData.p.z,3); },done:()=>Math.hypot(cmd.x-trData.p.x,cmd.z-trData.p.z)<4},
+    {say:'Shoot the frozen targets',keys:()=>dev('Aim with the mouse, hold the left button to fire','Drag to aim, hold the fire button'),
+     enter(){ clearBeacon(); trSpawn('grunt',3,cmd.x+rand(-6,6),cmd.z-24,5); stunAll(trSpawned.slice(-3)); },done:trClear},
+    {say:'Switch weapon',keys:()=>dev(K('1')+' to '+K('9')+' pick a weapon, '+K('Q')+' cycles','Tap Weapon to cycle'),enter(){ setHL('#weapBtn'); },done:()=>cmd.weap!=='rifle'},
+    {say:'Try it on the brute',keys:()=>'Rockets and grenades hit hard but need time to refill. The rifle never runs out.',
+     enter(){ setHL(null); trSpawn('brute',1,cmd.x,cmd.z-28,2); stunAll(trSpawned.slice(-1)); },done:trClear},
+    {say:'Call your quad bike',keys:()=>dev(K('B')+' calls a bike and hops on','Tap Bike'),enter(){ setHL('#quadBtn'); },done:()=>S.ctrl!=='foot'&&S.ctrl!=='rover'},
+    {say:'Ride back and get in the rover',keys:()=>'Ride to the rover, hop off with '+dev(K('Enter'),'Get out')+', then get in next to the rover.',
+     enter(){ setHL(null); setBeacon(player.x,player.z,5); },done:()=>S.ctrl==='rover'},
+  ]},
+  {id:'squads',name:'Squad orders',blurb:'Select squads, make them follow, hold, use specials and hunt.',towers:['trooper'],
+   note:'You can select squads, make them follow you, hold ground, use their special and send them hunting.',steps:[
+    {say:'Deploy two Rifle Squads',keys:()=>dev(K('0')+' then click near the rover, twice','Tap Rifle Squad, then tap near the rover, twice'),
+     enter(){ S.supply=Math.max(S.supply,200); setHL('.card[data-type="trooper"]'); },done:()=>units.filter(u=>u.alive&&u.type==='trooper').length>=2},
+    {say:'Select all your units',keys:()=>dev(K('Tab')+' selects every unit','Tap a squad, then All units'),enter(){ setHL(null); },done:()=>selUnits.length>=2},
+    {say:'Make them follow you',keys:()=>dev('Press Follow rover, or '+K('G'),'Tap Follow rover'),tick(){ setHL(selUnits.length?'#followBtn':null); },
+     enter(){},done:()=>units.filter(u=>u.alive&&u.type==='trooper').every(u=>u.mode==='follow')},
+    {say:'Drive to the beacon. They come too.',keys:()=>'Squads on Follow stay close and fight beside you.',
+     enter(){ setHL(null); trData.p=hqP(-60,-55); setBeacon(trData.p.x,trData.p.z,6); },
+     done:()=>Math.hypot(player.x-trData.p.x,player.z-trData.p.z)<7&&units.filter(u=>u.alive&&u.type==='trooper').every(u=>Math.hypot(u.x-player.x,u.z-player.z)<20)},
+    {say:'Tell them to hold ground',keys:()=>dev('Select them, then Hold ground or '+K('\\'),'Select them, then tap Hold ground'),
+     enter(){ clearBeacon(); },tick(){ setHL(selUnits.length?'#holdBtn':null); },done:()=>units.some(u=>u.alive&&u.hold)},
+    {say:'Use their special move',keys:()=>dev('Select them, then Special or '+K('`'),'Select them, then tap Special'),
+     tick(){ setHL(selUnits.length?'#specBtn':null); },enter(){},done:()=>units.some(u=>u.alive&&(u.spCd||0)>0)},
+    {say:'Send them hunting',keys:()=>dev('Select them, then press Hunt','Select them, then tap Hunt')+'. Hunting squads chase hostiles on their own.',
+     enter(){ trSpawn('grunt',5,hq.x-60,hq.z-140,6); stunAll(trSpawned.slice(-5)); },tick(){ setHL(selUnits.length?'#huntBtn':null); },done:()=>units.some(u=>u.alive&&u.mode==='hunt')},
+    {say:'Let them clear the raiders',keys:()=>'Keep the rover nearby if they need help.',enter(){ setHL(null); unstunAll(); },done:trClear},
+  ]},
+  {id:'defence',name:'Smarter defences',blurb:'Slow runners, shoot down flyers, shell groups and repair everything.',towers:['sentry','mortar','frost','wall','tesla','flak'],
+   setup(){ addStructure('sentry',hq.x+8,hq.z-26,0); addStructure('sentry',hq.x-8,hq.z-26,0); },
+   note:'You know which tower beats which threat, and how to repair everything at once.',steps:[
+    {say:'Build a Frost Pylon',keys:()=>dev(K('3')+' then click the marker','Tap Frost Pylon, then tap the marker')+'. It slows every hostile in its ring.',
+     enter(){ S.supply=Math.max(S.supply,200); trData.p=hqP(0,-40); setBeacon(trData.p.x,trData.p.z,3,true); setHL('.card[data-type="frost"]'); },done:()=>!!firstOf('frost')},
+    {say:'Runners are fast. Watch them slow down.',keys:()=>'Frost plus guns is the best answer to fast packs.',enter(){ clearCue(); trSpawn('runner',10,hq.x,hq.z-120,8); },done:trClear},
+    {say:'Flyers ignore walls. Build a Flak Battery.',keys:()=>dev(K('7')+' then click the marker','Tap Flak Battery, then tap the marker'),
+     enter(){ S.supply=Math.max(S.supply,250); trData.p=hqP(14,-16); setBeacon(trData.p.x,trData.p.z,3,true); setHL('.card[data-type="flak"]'); },done:()=>!!firstOf('flak')},
+    {say:'Shoot down the wasps',keys:()=>'Flak bursts hit every flyer near the shell.',enter(){ clearCue(); trSpawn('wasp',6,hq.x,hq.z-110,8); },done:trClear},
+    {say:'Mortars shell groups from far away',keys:()=>dev(K('2')+' then click the marker','Tap Mortar Pit, then tap the marker')+'. They can not hit anything too close.',
+     enter(){ S.supply=Math.max(S.supply,250); trData.p=hqP(-14,-12); setBeacon(trData.p.x,trData.p.z,3,true); setHL('.card[data-type="mortar"]'); },done:()=>!!firstOf('mortar')},
+    {say:'Brutes hit hard. Hold the line.',keys:()=>'Mortars soften the group while sentries and frost hold it.',enter(){ clearCue(); trSpawn('brute',2,hq.x,hq.z-120,6); trSpawn('grunt',6,hq.x,hq.z-128,8); },done:trClear},
+    {say:'Repair everything at once',keys:()=>dev('Press Repair all damaged, or '+K('Shift')+' '+K('N'),'Tap Repair all damaged'),
+     enter(){ S.supply=Math.max(S.supply,600); for(const st of structures) if(!st.isSite&&st.alive) st.hp=st.maxHp*0.4; setHL('#fixAllBtn'); },
+     done:()=>structures.filter(st=>!st.isSite&&st.alive).every(st=>st.hp>=st.maxHp*0.95)},
+  ]},
+  {id:'abil',name:'Abilities',blurb:'Freeze a pack with EMP, drop troops from the sky and airlift squads.',towers:['trooper'],
+   note:'You can use the EMP burst, the paradrop and the airlift. The airstrike and repair pulse are in Boot Camp.',steps:[
+    {say:'Freeze the pack with an EMP burst',keys:()=>dev(K('V')+' or the button','Tap EMP burst')+'. It stuns hostiles around your rover.',
+     enter(){ S.cd.emp=0; trSpawn('grunt',6,player.x+4,player.z-22,4); setHL('.abil[data-a="emp"]'); },done:()=>S.cd.emp>0},
+    {say:'Finish them while they are stunned',keys:()=>'Stunned hostiles can not move or shoot for a few seconds.',enter(){ setHL(null); },done:trClear},
+    {say:'Call a paradrop',keys:()=>dev(K('Shift')+' '+K('Z')+' then click the beacon','Tap Paradrop, then tap the beacon')+'. Three free Rifle Squads land.',
+     enter(){ S.cd.drop=0; trData.p=hqP(-30,-30); setBeacon(trData.p.x,trData.p.z,6); setHL('.abil[data-a="drop"]'); },done:()=>S.cd.drop>0},
+    {say:'Airlift your squads to the far beacon',keys:()=>dev('Select squads, press Airlift or '+K('Shift')+' '+K('G')+', then click the beacon','Select squads, tap Airlift, then tap the beacon'),
+     enter(){ S.cd.lift=0; trData.p=hqP(90,-90); setBeacon(trData.p.x,trData.p.z,8); setHL(null); },tick(){ setHL(selUnits.length?'#liftBtn':null); },done:()=>S.cd.lift>0},
+  ]},
+  {id:'econ',name:'Supply and siege',blurb:'Earn more supply with pumps and derricks, and turn the rover into artillery.',towers:['sentry','pump'],siege:true,
+   note:'You can grow your supply with pumps and derricks, and use siege mode.',steps:[
+    {say:'Build a Supply Pump',keys:()=>dev(K('5')+' then click the marker','Tap Supply Pump, then tap the marker')+'. Pumps add supply every second.',
+     enter(){ S.supply=Math.max(S.supply,200); trData.p=hqP(-16,-6); setBeacon(trData.p.x,trData.p.z,3,true); setHL('.card[data-type="pump"]'); },done:()=>!!firstOf('pump')},
+    {say:'Capture the oil derrick',keys:()=>'Park inside its ring for 5 seconds with no hostiles near. A captured derrick pays supply every second.',
+     enter(){ setHL(null); trData.d=addDerrick(hq.x+70,hq.z-45,'Training Well'); setBeacon(trData.d.x,trData.d.z,8); },done:()=>trData.d&&trData.d.owner==='us'},
+    {say:'Deploy siege mode',keys:()=>dev(K('Shift')+' '+K('O')+' or the Siege button','Tap Siege')+'. The rover digs in and its guns reach much further.',
+     enter(){ clearBeacon(); setHL('#siegeBtn'); },done:()=>!!S.siege},
+    {say:'Shell the raiders from range',keys:()=>'Siege mode can not move, so pick a good spot first.',enter(){ setHL(null); trSpawn('grunt',6,player.x+rand(-10,10),player.z-70,6); trSpawn('brute',1,player.x,player.z-76,2); },done:trClear},
+    {say:'Pack up siege mode',keys:()=>dev(K('Shift')+' '+K('O')+' again','Tap Siege again'),enter(){ setHL('#siegeBtn'); },done:()=>!S.siege},
+  ]},
+  {id:'foes',name:'Know your enemy',blurb:'Meet the tricky hostiles one at a time and learn how to beat each one.',towers:['sentry','mortar','frost','tesla','flak','radar'],
+   setup(){ addStructure('sentry',hq.x+8,hq.z-26,0); addStructure('sentry',hq.x-8,hq.z-26,0); addStructure('flak',hq.x,hq.z-18,0); },
+   note:'You know how to handle Shieldbearers, Menders, Stalkers, Phantoms, Sappers and Bombers.',steps:[
+    meetFoe('shieldbearer',2),
+    meetFoe('mender',2,['grunt',5]),
+    meetFoe('stalker',3),
+    {say:'Build a Radar Station',keys:()=>dev(K('Shift')+' '+K('2')+' then click the marker','Tap Radar Station, then tap the marker')+'. Radar shows cloaked hostiles so your guns can hit them.',
+     enter(){ S.supply=Math.max(S.supply,400); trData.p=hqP(0,-10); setBeacon(trData.p.x,trData.p.z,3,true); setHL('.card[data-type="radar"]'); },done:()=>!!firstOf('radar')},
+    meetFoe('phantom',3),
+    meetFoe('sapper',4),
+    meetFoe('bomber',2),
+  ]},
+];
+function lessonById(id){ return LESSONS.find(l=>l.id===id)||LESSONS[0]; }
+let curLesson=LESSONS[0], curList=TSTEPS;
 function setBeacon(x,z,r,build){ trBeacon={x,z,r,build}; trRing.visible=true; setRing(trRing,x,z,r); trCol.visible=true; trCol.position.set(x,H(x,z)+15,z); trCol.scale.set(build?0.25:0.6,30,build?0.25:0.6); }
 function clearBeacon(){ trBeacon=null; trRing.visible=false; trCol.visible=false; }
 function setHL(sel){ if(trHL===sel) return; document.querySelectorAll('.tHL').forEach(e=>e.classList.remove('tHL')); trHL=sel; if(sel){ const el=document.querySelector(sel); if(el){ if(el.classList.contains('card')&&BUILD[el.dataset.type]) setTrayTab(tabOf(el.dataset.type)); el.classList.add('tHL'); if(el.closest('#tray')) el.scrollIntoView({block:'nearest',inline:'center'}); } } }
 function clearCue(){ clearBeacon(); setHL(null); }
 function focusOn(p){ /* nudge the view toward a far target so it shows on screen */ camYawT=Math.atan2(player.x-p.x,player.z-p.z); }
-function startTraining(){
-  initAudio(); ['menu','guide','pause','vs'].forEach(id=>$(id).hidden=true);
+function startTraining(id){
+  curLesson=lessonById(id||'basic'); curList=curLesson.steps.filter(st=>!(st.touchOff&&isTouch)); TRAINDEF.towers=curLesson.towers.slice(); TRAINDEF.name=curLesson.name;
+  initAudio(); ['menu','guide','pause','vs','lessons'].forEach(k=>{ const el=$(k); if(el) el.hidden=true; });
   startLevel(0,false,null,true);
   Object.assign(S,{mode:'wave',supply:200,queue:[]});
-  trIdx=-1; trSpawned=[]; trData={}; $('app').classList.add('training'); $('train').hidden=false; $('tip').hidden=true; $('help').hidden=true; $('helpBtn').hidden=true;
-  if(!isTouch) banner('Boot Camp','Learn by doing. Follow the card at the top.','');
+  trIdx=-1; trSpawned=[]; trData={}; if(curLesson.setup) curLesson.setup();
+  $('trExit').textContent='Exit lesson'; $('app').classList.add('training'); $('train').hidden=false; $('tip').hidden=true; $('help').hidden=true; $('helpBtn').hidden=true;
+  if(!isTouch) banner(curLesson.name,'Learn by doing. Follow the card at the top.','');
   trNext();
 }
 function trNext(){
-  const prev=TSTEPS[trIdx]; if(prev&&prev.leave) prev.leave();
+  const prev=curList[trIdx]; if(prev&&prev.leave) prev.leave();
   trIdx++; trStepT=0;
-  if(trIdx>=TSTEPS.length){ trFinish(); return; }
-  const st=TSTEPS[trIdx]; setHL(null); st.enter();
-  $('trStep').textContent='Step '+(trIdx+1)+' of '+TSTEPS.length; $('trSay').textContent=st.say; $('trKeys').innerHTML=st.keys();
-  $('trBarFill').style.width=(trIdx/TSTEPS.length*100)+'%';
+  if(trIdx>=curList.length){ trFinish(); return; }
+  const st=curList[trIdx]; setHL(null); st.enter();
+  $('trStep').textContent=curLesson.name+' · step '+(trIdx+1)+' of '+curList.length; $('trSay').textContent=st.say; $('trKeys').innerHTML=st.keys();
+  $('trBarFill').style.width=(trIdx/curList.length*100)+'%';
 }
 function updateTraining(dt){
-  if(trIdx<0||trIdx>=TSTEPS.length) return;
+  if(trIdx<0||trIdx>=curList.length) return;
   if(S.queue.length){ S.spawnT-=dt; while(S.spawnT<=0&&S.queue.length){ const q=S.queue.shift(); spawnFoe(q.t,q.sp); S.spawnT+=0.4; } }
-  const st=TSTEPS[trIdx]; trStepT+=dt; if(st.tick) st.tick();
+  const st=curList[trIdx]; trStepT+=dt; if(st.tick) st.tick();
   if(trStepT>0.4&&st.done()){ sfx('clear'); const c=$('train'); c.classList.remove('done'); void c.offsetWidth; c.classList.add('done'); floatText(player.x,H(player.x,player.z)+4,player.z,'Done',COL.ok); trNext(); }
 }
 function trFinish(){
   clearCue(); $('train').hidden=true; $('trBarFill').style.width='100%';
-  PROG.trained=1; saveProg(); award('recruit'); S.mode='won'; setBuild(null); select(null);
-  $('wLevel').textContent='Boot Camp complete'; $('bigStars').innerHTML=''; $('wReport').innerHTML=reportHtml();
-  $('wNote').textContent='You can drive, build, fight, command troops, use abilities and defend a distant site. Level 1 is next. The Field manual has every number if you want the detail.';
+  unstunAll(); PROG.lessons=PROG.lessons||{}; PROG.lessons[curLesson.id]=1; if(curLesson.id==='basic'){ PROG.trained=1; award('recruit'); }
+  if(LESSONS.every(l=>PROG.lessons[l.id])) award('scholar'); saveProg(); S.mode='won'; setBuild(null); select(null);
+  const nx=curLesson.id==='basic'?null:LESSONS.slice(LESSONS.indexOf(curLesson)+1).find(l=>!PROG.lessons[l.id])||null; trNextLesson=nx;
+  $('wLevel').textContent=curLesson.name+' complete'; $('bigStars').innerHTML=''; $('wReport').innerHTML=reportHtml();
+  $('wNote').textContent=curLesson.note+' '+(nx?'Next lesson: '+nx.name+'.':curLesson.id==='basic'?'Level 1 is next. More lessons wait in How to play.':'Level 1 is a good place to try it.')+' The Field manual has every number if you want the detail.';
   $('wSites').textContent=sites.length+' / '+sites.length; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
-  $('nextBtn').hidden=false; $('nextBtn').textContent='Start Level 1'; $('winLvls').textContent='Back to menu';
-  banner('Training complete','','good');
+  $('nextBtn').hidden=false; $('nextBtn').textContent=nx?'Next lesson: '+nx.name:'Start Level 1'; $('winLvls').textContent='Back to menu';
+  banner('Lesson complete',curLesson.name,'good');
   setTimeout(()=>{ if(S.mode==='won'){ $('win').hidden=false; $('hud').hidden=true; } },1200);
 }
 function trainStop(){ const ap=document.getElementById('app'); if(ap) ap.classList.remove('training'); const wasOn=trIdx>=0; trIdx=-1; clearCue(); if(wasOn&&typeof renderHelp==='function') renderHelp(); const t=document.getElementById('train'); if(t) t.hidden=true; const a=document.getElementById('tArrow'); if(a) a.hidden=true; }
@@ -4694,7 +4817,12 @@ function renderGuide(){
 }
 function openGuide(from){ gFrom=from; $('gNote').textContent=''; renderGuide(); $('guide').hidden=false; if(from==='pause') $('pause').hidden=true; else $('menu').hidden=true; }
 function closeGuide(){ $('guide').hidden=true; if(gFrom==='pause'&&S.paused) $('pause').hidden=false; else if(S.mode==='menu') $('menu').hidden=false; }
-$('guideBtn').addEventListener('click',()=>startTraining());
+$('guideBtn').addEventListener('click',()=>{ initAudio(); renderLessons(); $('menu').hidden=true; $('lessons').hidden=false; });
+$('lessonsClose').addEventListener('click',()=>{ $('lessons').hidden=true; $('menu').hidden=false; });
+function renderLessons(){ const done=PROG.lessons||{}; if(PROG.trained) done.basic=1; const n=LESSONS.filter(l=>done[l.id]).length;
+  $('lessonCount').textContent=n+' of '+LESSONS.length+' lessons done';
+  $('lessonList').innerHTML=LESSONS.map((l,i)=>'<button type="button" class="lsCard'+(done[l.id]?' done':'')+'" data-l="'+l.id+'"><span class="lsNo">'+(done[l.id]?'✓':(i+1))+'</span><span><b>'+l.name+'</b><small>'+l.blurb+'</small><em>'+l.steps.filter(st=>!(st.touchOff&&isTouch)).length+' steps</em></span></button>').join('');
+  $('lessonList').querySelectorAll('.lsCard').forEach(b=>b.addEventListener('click',()=>startTraining(b.dataset.l))); }
 $('manualBtn').addEventListener('click',()=>openGuide('menu'));
 $('pauseGuide').addEventListener('click',()=>openGuide('pause'));
 $('guideClose').addEventListener('click',closeGuide);
@@ -4705,7 +4833,7 @@ window.addEventListener('keydown',e=>{ if($('guide').hidden) return; if(e.code==
 function togglePause(){ renderAimOpts(); if(S.photo) return; if(S.mode!=='inter'&&S.mode!=='wave') return; if(!$('guide').hidden) return; S.paused=!S.paused; $('pause').hidden=!S.paused; if(S.paused){ renderPauseRun(); const rb=$('restartBtn'); if(rb){ rb.hidden=!!(S.vs||S.training); rb.textContent='Restart'; restartArm=0; } } }
 function renderPauseRun(){
   const bits=[]; const L=LV();
-  bits.push(S.vs?'Versus':S.training?'Boot Camp':S.chal?'Challenge: '+S.chal.c.name:S.rush?'Boss Rush':S.daily?'Daily op: '+L.name:S.endless?'Endless: '+L.name:'Level '+(S.lvl+1)+': '+L.name);
+  bits.push(S.vs?'Versus':S.training?curLesson.name:S.chal?'Challenge: '+S.chal.c.name:S.rush?'Boss Rush':S.daily?'Daily op: '+L.name:S.endless?'Endless: '+L.name:'Level '+(S.lvl+1)+': '+L.name);
   if(!S.vs&&!S.training) bits.push(DIFFS[OPT.diff]?OPT.diff[0].toUpperCase()+OPT.diff.slice(1):'');
   if(S.perk) bits.push('Perk: '+perkName(S.perk));
   if(S.mods&&S.mods.length) bits.push('Modifiers: '+S.mods.map(m=>MODS.find(x=>x[0]===m)[1]).join(', '));
@@ -4762,7 +4890,7 @@ $('restartBtn').addEventListener('click',e=>{ const b=e.currentTarget; b.blur();
   if(performance.now()-restartArm>3000){ restartArm=performance.now(); b.textContent='Restart? Click again'; setTimeout(()=>{ if(performance.now()-restartArm>=2900) b.textContent='Restart'; },3000); return; }
   restartArm=0; b.textContent='Restart'; S.paused=false; $('pause').hidden=true; $('againBtn').click(); });
 $('againBtn').addEventListener('click',()=>{ if(S.chal) startChal(S.chal.c.id); else if(S.rush) startRush(); else if(S.vs) vsRematch(); else if(S.sandbox&&lastSandbox) startSandbox(lastSandbox); else if(S.daily) startDaily(); else startLevel(S.lvl,S.endless); });
-$('nextBtn').addEventListener('click',()=>{ if(S.training){ startLevel(0); return; } if(S.vs) vsRematch(); else startLevel(Math.min(S.lvl+1,LEVELS.length-1)); });
+$('nextBtn').addEventListener('click',()=>{ if(S.training){ if(trNextLesson) startTraining(trNextLesson.id); else startLevel(0); return; } if(S.vs) vsRematch(); else startLevel(Math.min(S.lvl+1,LEVELS.length-1)); });
 ['overLvls','winLvls','quitBtn'].forEach(id=>$(id).addEventListener('click',()=>{ const wasVs=S.vs; showMenu(); if(wasVs==='online') vsLeave(); }));
 function showMenu(){
   if(typeof endLook==='function'){ S.look=null; const lc=document.getElementById('lookChip'); if(lc) lc.hidden=true; }
@@ -4808,7 +4936,7 @@ function buildSiegeLegs(){
 function siegeOn(){ return !!(S.siege&&S.siegeT>=1); }
 function applySiegeReach(){ BUILD_R=RT.reach+(siegeOn()?8:0); }
 function toggleSiege(){
-  if(S.ctrl!=='rover'||!player.alive||S.training) return;
+  if(S.ctrl!=='rover'||!player.alive||(S.training&&!curLesson.siege)) return;
   S.siege=!S.siege; sfx('click');
   if(S.siege){ S.siegeT=0; player.vx=player.vz=0; floatText(player.x,H(player.x,player.z)+4,player.z,'Deploying siege mode',COL.signal); }
   else { S.siegeT=0; applySiegeReach(); floatText(player.x,H(player.x,player.z)+4,player.z,'Packing up',COL.ally); }
@@ -5677,7 +5805,7 @@ function setFpsView(on){
 function placeCmdBeside(o){ const r=(o.radius||2)+2.2, a=aim.y+Math.PI/2; cmd.x=clamp(o.x+Math.cos(a)*r,-MAP,MAP); cmd.z=clamp(o.z-Math.sin(a)*r,-MAP,MAP); }
 function resetWeapons(){ cmd.desCd=0; cmd.turCd=0; cmd.weap='rifle'; cmd.ammo={rocket:6,grenade:4}; cmd.refillT={rocket:0,grenade:0}; weapKey=''; }
 function leaveRover(){
-  if(S.training){ banner('Stay in the rover','Boot Camp keeps you in the rover.',''); return; }
+  if(S.training&&!curLesson.foot){ banner('Stay in the rover','This lesson keeps you in the rover. The On foot lesson teaches getting out.',''); return; }
   if(!player.alive) return;
   if(S.exitLockT>S.time){ sfx('deny'); floatText(player.x,H(player.x,player.z)+4,player.z,'Commander recovering: '+Math.ceil(S.exitLockT-S.time)+' s',COL.hostile); return; }
   aim.y=camYaw; aim.p=-0.05; placeCmdBeside(player); cmd.alive=true; cmd.lastHit=99; weapKey=''; showWeaponVM();
@@ -6444,7 +6572,7 @@ function updateHud(){
   setText('unitCount','Units '+armyCount()+'/'+unitCap());
   const lb=$('launchBtn');
   $('foeTxt').parentElement.parentElement.hidden=!!(S.vs||S.training||(S.sandbox&&!foeCore));
-  if(S.training){ setText('lvlNo','Training'); setText('waveNum',(trIdx+1)+' / '+TSTEPS.length); setText('statusTxt','Follow the training card at the top.'); lb.hidden=true; }
+  if(S.training){ setText('lvlNo','Training'); setText('waveNum',(trIdx+1)+' / '+curList.length); setText('statusTxt','Follow the training card at the top.'); lb.hidden=true; }
   else if(S.vs==='duel'){
     { const wc=$('waveChips'); if(wc&&wc.innerHTML) wc.innerHTML=''; const wa=$('waveAdvice'); if(wa) wa.hidden=true; }
     setText('lvlNo','Online'); setText('waveNum',fmtTime(S.vsClock||0)); setText('income','+'+(1.0+DUEL_INC+pumpIncome+derrickIncome()).toFixed(1)+'/s');
