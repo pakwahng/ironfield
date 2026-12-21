@@ -751,6 +751,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Santa's sleigh and snowballs</b>: in the festive season, Santa's sleigh flies over once per level and drops presents worth extra supply, and the commander on foot can throw <b>snowballs</b> (weapon 9) that slow hostiles to half speed.</li>
           <li><b>Festive season</b>: from 15 December to 6 January, supply crates are wrapped presents, your HQ twinkles with lights beside a decorated tree, and the rover wears a Santa hat. Turn it on or off with <b>Festive</b> on the title screen.</li>
           <li><b>Robot dog</b>: a little robot dog now follows your rover (or your commander on foot) and snaps at nearby hostiles with a small blaster. Name it Sparky, Bolt, Rex or Pixel in the Garage, or switch it off. If it is knocked out, it reboots 20 s later.</li>
           <li><b>Smarter enemy commander</b> in Showdown vs AI: it now calls in artillery on groups of your forces, with a red warning ring first, and brings escort squads that follow it around the field.</li>
@@ -2361,7 +2362,7 @@ function clearWorld(){
   if(S.ruins) clearRuins();
   structures.forEach(s=>{ scene.remove(s.g); if(s.ring) scene.remove(s.ring); if(s.dome) scene.remove(s.dome); }); enemies.forEach(e=>scene.remove(e.g)); projectiles.forEach(p=>scene.remove(p.m)); crates.forEach(c=>scene.remove(c.g));
   fx.forEach(f=>{scene.remove(f.m);f.m.material.dispose();});
-  clearMines(); clearDerricks(); clearAllyDrones(); if(hq&&hq.festTree) scene.remove(hq.festTree); festLights=[]; if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; if(S.lifts){ for(const L of S.lifts) scene.remove(L.heli); } structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
+  clearMines(); clearDerricks(); clearAllyDrones(); if(hq&&hq.festTree) scene.remove(hq.festTree); festLights=[]; if(S.sleigh){ scene.remove(S.sleigh.g); S.sleigh=null; } S.sleighDone=false; if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; if(S.lifts){ for(const L of S.lifts) scene.remove(L.heli); } structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
   if(rover){ scene.remove(rover.g); rover=null; }
   clearFoeBase(); clearUnits(); pendingSpawns=[];
 }
@@ -2646,6 +2647,7 @@ function startWave(early){
   if(!S.op&&!S.vs&&!S.training&&!S.sandbox&&!S.rush&&!S.chal&&(S.lvl>=2||S.endless)&&S.wave>=3&&S.wave%4===3) setTimeout(()=>{ if(S.mode==='wave'&&!S.op) startOp(); },4500);
   banner('Wave '+S.wave+(L.endless||L.waves===Infinity?'':' of '+L.waves)+(S.event?' \u00b7 '+EVENTS[S.event][0]:''),evTxt+(S.rivalDue?S.rivalName+' is leading this wave in a red rover. ':'')+(bc?'Heavy contact. ':'')+lines.join(' \u00b7 '),'hostile');
   sfx('alarm');
+  if(festiveOn()&&!S.sleighDone&&S.wave>=2&&!S.vs&&!S.training){ S.sleighDone=true; setTimeout(()=>{ if(S.mode==='wave'||S.mode==='inter') launchSleigh(); },6000); }
   if(!S.vs&&!S.training&&!S.sandbox&&!S.rush&&!S.chal) sendDerrickRaid();
   // first sighting of a new hostile type gets a short briefing
   PROG.seen=PROG.seen||{};
@@ -2724,11 +2726,33 @@ function decorateFestive(){
   const star=new THREE.Mesh(G.ico,new THREE.MeshBasicMaterial({color:0xffe066})); star.scale.setScalar(0.55); star.position.y=6; tg.add(star); festLights.push({m:star,c:0xffe066,ph:0,star:true});
   for(let i=0;i<14;i++){ const a=i*2.3, y=1.6+i*0.28, r=2.9-i*0.17, m=new THREE.Mesh(G.ico,new THREE.MeshBasicMaterial({color:cols[i%4]})); m.scale.setScalar(0.24); m.position.set(Math.sin(a)*r,y,Math.cos(a)*r); tg.add(m); festLights.push({m,c:cols[i%4],ph:i*3}); }
 }
+function modelSleigh(){
+  const g=new THREE.Group(); const red=std(0xc81e1e,{roughness:0.6}), gold=std(0xe8c050,{roughness:0.4,metalness:0.4}), brown=std(0x7a4a28,{roughness:0.9});
+  part(G.box,red,1.6,1.0,3.0,0,0.7,0,g); part(G.box,red,1.6,1.2,0.4,0,1.1,1.3,g);
+  for(const sx of [-0.85,0.85]) part(G.box,gold,0.12,0.12,3.6,sx,0.1,-0.1,g);
+  part(G.box,std(0x6a2a90,{roughness:0.7}),1.2,0.8,1.0,0,1.4,0.3,g);
+  part(G.box,std(0xd02a2a),0.7,0.9,0.6,0,1.6,-0.5,g); part(G.ico,std(0xffffff),0.32,0.32,0.32,0,2.2,-0.5,g);
+  for(let i=0;i<4;i++){ const z=-3.4-Math.floor(i/2)*2.2, x=i%2?0.6:-0.6; part(G.box,brown,0.5,0.55,1.3,x,0.9,z,g); part(G.box,brown,0.3,0.4,0.4,x,1.35,z-0.7,g); if(i===0){ const nose=new THREE.Mesh(G.ico,new THREE.MeshBasicMaterial({color:0xff2020})); nose.scale.setScalar(0.12); nose.position.set(x,1.35,z-0.95); g.add(nose); }
+    for(const lz of [-0.4,0.4]) part(G.box,brown,0.12,0.6,0.12,x,0.35,z+lz,g); }
+  return g;
+}
+function launchSleigh(){
+  const a=Math.random()*TAU, R=MAP+40, sx=hq.x+Math.sin(a)*R, sz=hq.z-Math.cos(a)*R, ex=hq.x-Math.sin(a)*R, ez=hq.z+Math.cos(a)*R;
+  const g=modelSleigh(); g.scale.setScalar(1.6); scene.add(g);
+  S.sleigh={g,x:sx,z:sz,ex,ez,drops:0,nextDrop:0};
+  banner('Ho ho ho!','Santa’s sleigh is flying over your sector. Grab the presents it drops for extra supply.','good'); sfx('pickup');
+}
+function updateSleigh(dt){
+  const s=S.sleigh; if(!s) return;
+  const dx=s.ex-s.x, dz=s.ez-s.z, L=Math.hypot(dx,dz); if(L<4){ scene.remove(s.g); S.sleigh=null; return; }
+  const sp=Math.min(L,42*dt); s.x+=dx/L*sp; s.z+=dz/L*sp; s.g.position.set(s.x,Math.max(H(s.x,s.z),0)+28+Math.sin(S.time*2)*1.2,s.z); s.g.rotation.y=yawTo(dx,dz);
+  s.nextDrop-=sp; if(s.nextDrop<=0&&Math.abs(s.x)<MAP-12&&Math.abs(s.z)<MAP-12&&s.drops<6){ s.nextDrop=55; s.drops++; spawnCrate(0,0,s.x,s.z,60+S.wave*6); sfx('pickup',s.x,s.z); }
+}
 function decorateRover(){ if(!festiveOn()||!rover) return; const h=new THREE.Group(); h.position.set(0,2.45,0.2); rover.g.add(h);
   part(G.cyl,std(0xffffff,{roughness:1}),0.75,0.2,0.75,0,0,0,h); const c=part(G.cone6,std(0xd02a2a,{roughness:0.8}),0.62,1.1,0.62,0,0.65,0,h); c.rotation.z=0.25; const pom=new THREE.Mesh(G.ico,std(0xffffff,{roughness:1})); pom.scale.setScalar(0.22); pom.position.set(0.3,1.2,0); h.add(pom); }
 function twinkle(){ if(!festLights.length) return; const t=S.time||0; for(const L of festLights){ const on=L.star?0.6+0.4*Math.sin(t*3):(Math.sin(t*2.2+L.ph*1.3)>-0.2); if(L.star) L.m.scale.setScalar(0.5+0.12*on); else L.m.material.color.setHex(on?L.c:0x222222); } }
 function spawnCrate(minR,maxR,fx,fz,val){
-  if(crates.length>=7) return;
+  if(crates.length>=(S.sleigh?14:7)) return;
   const a=Math.random()*TAU, r=rand(minR||45,maxR||MAP-15);
   const x=fx!==undefined?fx:clamp(Math.sin(a)*r,-MAP+10,MAP-10), z=fz!==undefined?fz:clamp(-Math.cos(a)*r,-MAP+10,MAP-10);
   const g=new THREE.Group(); g.position.set(x,H(x,z),z);
@@ -3591,7 +3615,7 @@ window.addEventListener('keydown',e=>{
   if(S.ctrl==='foot'&&k==='Space'){ e.preventDefault(); if(!(cmd.jy>0)){ cmd.vy=8.2; cmd.jy=0.01; sfx('order',cmd.x,cmd.z); } return; }
   if(S.ctrl!=='rover'&&k==='KeyG'){ rallyToCommander(); return; }
   if(S.ctrl==='foot'&&k==='KeyB'){ callQuad(); return; }
-  if(S.ctrl==='foot'){ if(/^Digit[1-8]$/.test(k)){ setWeapon(FOOT_WEAPONS[+k.slice(5)-1].id); return; } if(k==='KeyQ'){ cycleWeapon(1); return; } }
+  if(S.ctrl==='foot'){ if(/^Digit[1-9]$/.test(k)){ const w=activeWeapons()[+k.slice(5)-1]; if(w) setWeapon(w.id); return; } if(k==='KeyQ'){ cycleWeapon(1); return; } }
   if(S.ctrl!=='rover'&&!['Escape','KeyP','KeyM','KeyF','KeyH','Space'].includes(k)) return;
   if(S.perkOpen&&/^Digit[123]$/.test(k)){ const c=document.querySelectorAll('.pkCard')[+k.slice(5)-1]; if(c){ c.click(); e.preventDefault(); return; } }
   if(k==='KeyO'&&e.shiftKey){ toggleSiege(); return; }
@@ -4494,7 +4518,7 @@ const GUIDE=[
     <h2>Leave the rover</h2>
     <p>Press ${kb('Enter')} (or <b>Get out</b>) and your commander climbs out to fight in first person. The rover stays parked and keeps shooting, but it is your command vehicle: <b>building, squad orders and abilities only work from inside it</b>.</p>
     <ul><li><b>Look and shoot</b>: click the battlefield to aim with the mouse, then click to fire. ${kb('W')}${kb('A')}${kb('S')}${kb('D')} move, ${kb('Shift')} runs, ${kb('Space')} jumps, high enough to clear a barricade. On touch, drag to look and hold <b>Fire</b>.</li>
-      <li><b>Weapons</b>: press ${kb('1')} to ${kb('8')}, ${kb('Q')} or roll the mouse wheel to switch (on touch, tap <b>Weapon</b> or a slot). ${FOOT_WEAPONS.map(w=>'<b>'+w.name+'</b>: '+w.desc).join(' ')} Rockets and grenades refill slowly, and fully from any supply crate, which also heals you. A white X on the crosshair means a hit, a red one a kill, and a red arc shows where damage is coming from.</li>
+      <li><b>Weapons</b>: press ${kb('1')} to ${kb('8')} (${kb('9')} for snowballs in the festive season), ${kb('Q')} or roll the mouse wheel to switch (on touch, tap <b>Weapon</b> or a slot). ${FOOT_WEAPONS.map(w=>'<b>'+w.name+'</b>: '+w.desc).join(' ')} Rockets and grenades refill slowly, and fully from any supply crate, which also heals you. A white X on the crosshair means a hit, a red one a kill, and a red arc shows where damage is coming from.</li>
       <li><b>Quad bike</b>: press ${kb('B')} on foot (or <b>Bike</b> on touch) to call in a fast quad bike with a light gun and jump straight on. One at a time; if it is wrecked, a new one is ready in 15 s. Quick kills of your own in a row show a streak and earn bonus XP.</li>
       <li><b>Squads</b>: press ${kb('G')} on foot to call every squad to follow you, and again to have them hold. Squads set to follow escort whatever you are in or on.</li>
       <li><b>Get in</b>: walk up to a Titan Tank, Strider Mech, Spear Hovertank, Jammer Truck, Gunship or Scout Drone and press ${kb('Enter')} or ${kb('E')} to drive it. Walk up to a Sentry Gun, Mortar Pit, Rail Cannon, Flak Battery, Tesla Coil or Missile Silo to man it. Manned weapons reach further and hit a quarter harder.</li>
@@ -5440,7 +5464,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*(1.0+(S.chal&&S.chal.c.duel?2:0))*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); twinkle(); if(S.chal&&S.chal.c.duel) updateAICmd(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); twinkle(); updateSleigh(dt); if(S.chal&&S.chal.c.duel) updateAICmd(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
@@ -5530,19 +5554,21 @@ const FOOT_WEAPONS=[
   {id:'designator',name:'Designator',rate:0.4,range:160,recharge:40,desc:'Marks a spot for a six-shell artillery strike. 40 s recharge.'},
   {id:'torch',name:'Repair torch',rate:0.1,range:9,desc:'Hold fire on your towers, vehicles, outposts or the rover to repair them.'},
   {id:'turret',name:'Pop-up turret',rate:0.5,range:12,recharge:45,desc:'Throws down a small sentry gun that fights for 40 s. 45 s recharge.'},
+  {id:'snowball',name:'Snowballs',rate:0.35,range:45,festive:true,desc:'Festive season only. A snowball that slows a hostile to half speed for 3 s.'},
 ];
+const activeWeapons=()=>FOOT_WEAPONS.filter(w=>!w.festive||festiveOn());
 const FW=id=>FOOT_WEAPONS.find(w=>w.id===id);
 cmd.weap='rifle'; cmd.ammo={rocket:6,grenade:4}; cmd.refillT={rocket:0,grenade:0};
 let weapKey='';
 function setWeapon(id){
-  if(!FW(id)||S.ctrl!=='foot') return; if(cmd.weap===id) return;
+  if(!FW(id)||S.ctrl!=='foot'||(FW(id).festive&&!festiveOn())) return; if(cmd.weap===id) return;
   cmd.weap=id; cmd.mcd=Math.max(cmd.mcd||0,0.25); sfx('order'); showWeaponVM(); renderWeapBar();
 }
-function cycleWeapon(dir){ const i=FOOT_WEAPONS.findIndex(w=>w.id===cmd.weap); setWeapon(FOOT_WEAPONS[(i+dir+FOOT_WEAPONS.length)%FOOT_WEAPONS.length].id); }
+function cycleWeapon(dir){ const L=activeWeapons(), i=L.findIndex(w=>w.id===cmd.weap); setWeapon(L[(i+dir+L.length)%L.length].id); }
 function renderWeapBar(){
   const el=$('weapBar'); if(!el) return; const on=S.ctrl==='foot'; el.hidden=!on; if(!on) return;
   const dcd=Math.max(0,Math.ceil((cmd.desCd||0)-S.time)), tcd=Math.max(0,Math.ceil((cmd.turCd||0)-S.time)), key=cmd.weap+'|'+cmd.ammo.rocket+'|'+cmd.ammo.grenade+'|'+dcd+'|'+tcd; if(key===weapKey) return; weapKey=key;
-  el.innerHTML=FOOT_WEAPONS.map((w,i)=>'<button type="button" class="wslot'+(w.id===cmd.weap?' on':'')+(w.ammo&&!cmd.ammo[w.id]?' empty':'')+'" data-w="'+w.id+'" title="'+w.desc+'">'+(isTouch?'':'<kbd>'+(i+1)+'</kbd>')+'<b>'+w.name+'</b>'+(w.ammo?'<span>'+cmd.ammo[w.id]+' / '+w.ammo+'</span>':w.recharge?'<span>'+((w.id==='turret'?tcd:dcd)?(w.id==='turret'?tcd:dcd)+' s':'Ready')+'</span>':w.id==='torch'?'<span>Repairs</span>':'<span>&infin;</span>')+'</button>').join('');
+  el.innerHTML=activeWeapons().map((w,i)=>'<button type="button" class="wslot'+(w.id===cmd.weap?' on':'')+(w.ammo&&!cmd.ammo[w.id]?' empty':'')+'" data-w="'+w.id+'" title="'+w.desc+'">'+(isTouch?'':'<kbd>'+(i+1)+'</kbd>')+'<b>'+w.name+'</b>'+(w.ammo?'<span>'+cmd.ammo[w.id]+' / '+w.ammo+'</span>':w.recharge?'<span>'+((w.id==='turret'?tcd:dcd)?(w.id==='turret'?tcd:dcd)+' s':'Ready')+'</span>':w.id==='torch'?'<span>Repairs</span>':'<span>&infin;</span>')+'</button>').join('');
   el.querySelectorAll('.wslot').forEach(b=>b.addEventListener('click',e=>{ e.currentTarget.blur(); setWeapon(b.dataset.w); }));
 }
 // Side ops: optional missions on some waves. Destroy a convoy, or rescue a downed pilot on foot.
@@ -5674,7 +5700,9 @@ function footFire(){
   cmd.mcd=w.rate; const eye=ctrlEye(), dir=aimDir(), mk=RT.mk, arm=pk('armour')?1.5:1;
   const mz={x:eye.x+dir.x*1.2-Math.cos(aim.y)*0.25,y:eye.y+dir.y*1.2-0.25,z:eye.z+dir.z*1.2+Math.sin(aim.y)*0.25};
   curSrc=player; if(gunVM) gunVM.userData.kick=w.id==='rifle'?1:2.2;
-  if(w.id==='rifle'){ const h=castAim(eye,dir,w.range); tracer(mz.x,mz.y,mz.z,h.end.x,h.end.y,h.end.z,COL.ally); if(h.t){ hurtHostile(h.t,(9+mk*3)*arm,true); markHit(h.t); } else boom(h.end.x,h.end.y+0.2,h.end.z,0.6,0xd8c8a0,0.12); sfx('pshot',cmd.x,cmd.z); }
+  if(w.id==='snowball'){ const h=castAim(eye,dir,w.range); tracer(mz.x,mz.y,mz.z,h.end.x,h.end.y,h.end.z,0xffffff); boom(h.end.x,h.end.y+0.2,h.end.z,0.9,0xffffff,0.25);
+    if(h.t){ hurtHostile(h.t,4,false); if(!h.t.isFoe&&!h.t.dead){ h.t.slowT=Math.max(h.t.slowT||0,3); h.t.slowMul=Math.min(h.t.slowMul||1,0.5); } markHit(h.t); floatText(h.end.x,h.end.y+1.5,h.end.z,'Splat!',0xffffff); } sfx('order',cmd.x,cmd.z); }
+  else if(w.id==='rifle'){ const h=castAim(eye,dir,w.range); tracer(mz.x,mz.y,mz.z,h.end.x,h.end.y,h.end.z,COL.ally); if(h.t){ hurtHostile(h.t,(9+mk*3)*arm,true); markHit(h.t); } else boom(h.end.x,h.end.y+0.2,h.end.z,0.6,0xd8c8a0,0.12); sfx('pshot',cmd.x,cmd.z); }
   else if(w.id==='shotgun'){ for(let i=0;i<w.pellets;i++){ const sy=aim.y+rand(-0.07,0.07), sp=aim.p+rand(-0.05,0.05), c=Math.cos(sp), d={x:-Math.sin(sy)*c,y:Math.sin(sp),z:-Math.cos(sy)*c};
       const h=castAim(eye,d,w.range); tracer(mz.x,mz.y,mz.z,h.end.x,h.end.y,h.end.z,0xffd28a); if(h.t){ hurtHostile(h.t,(7+mk*2.5)*arm,true); markHit(h.t); } }
     sfx('thump',cmd.x,cmd.z); addShake(0.05,cmd.x,cmd.z); }
@@ -5818,6 +5846,7 @@ function makeGunVM(){
   h=grp('rocket'); { const t=q(h,G.cyl,M.hull,0.16,0.85,0.16,0,0.03,-0.15); t.rotation.x=Math.PI/2; const n=q(h,G.cyl,M.amber,0.17,0.08,0.17,0,0.03,-0.58); n.rotation.x=Math.PI/2; } q(h,G.box,M.hullDark,0.06,0.15,0.08,0,-0.12,0.02); q(h,G.box,M.ally,0.04,0.06,0.12,0.09,0.1,-0.05);
   h=grp('grenade'); q(h,G.ico,M.hullDark,0.12,0.13,0.12,0,0,-0.12); q(h,G.box,M.steel,0.03,0.05,0.03,0,0.13,-0.12); q(h,G.box,M.ally,0.13,0.02,0.13,0,0,-0.12); q(h,G.box,M.hull,0.09,0.09,0.2,-0.02,-0.12,0.05);
   h=grp('designator'); q(h,G.box,M.hullDark,0.14,0.12,0.34,0,0,-0.1); q(h,G.box,M.steel,0.05,0.05,0.12,0,0.02,-0.32); { const l=q(h,G.ico,M.foeGlow,0.04,0.04,0.04,0,0.02,-0.39); } q(h,G.box,M.hull,0.07,0.14,0.07,0,-0.11,0.04); q(h,G.box,M.ally,0.15,0.02,0.1,0,0.07,-0.08);
+  h=grp('snowball'); { const sb=q(h,G.ico,std(0xffffff,{roughness:0.9}),0.12,0.12,0.12,0.06,0,-0.3); } q(h,G.box,M.hull,0.07,0.14,0.07,0.06,-0.12,-0.2);
   h=grp('turret'); q(h,G.box,M.hullDark,0.2,0.14,0.2,0,-0.02,-0.16); q(h,G.box,M.steel,0.04,0.04,0.2,0,0.06,-0.3); q(h,G.box,M.ally,0.21,0.02,0.21,0,0.06,-0.16); q(h,G.box,M.hull,0.07,0.14,0.07,0,-0.12,0.02);
   h=grp('torch'); { const n=q(h,G.cyl,M.steel,0.045,0.3,0.045,0,0.01,-0.46); n.rotation.x=Math.PI/2; } q(h,G.box,M.amber,0.08,0.1,0.2,0,-0.01,-0.22); q(h,G.ico,M.ally,0.04,0.04,0.04,0,0.01,-0.62); q(h,G.box,M.hull,0.06,0.12,0.06,0,-0.1,-0.1);
   h=grp('marksman'); q(h,G.box,M.hullDark,0.08,0.1,0.7,0,0,-0.05); q(h,G.box,M.steel,0.03,0.03,0.5,0,0.02,-0.62); { const sc=q(h,G.cyl,M.steel,0.06,0.28,0.06,0,0.1,-0.1); sc.rotation.x=Math.PI/2; } q(h,G.box,M.ally,0.02,0.02,0.02,0,0.1,-0.25); q(h,G.box,M.hull,0.07,0.15,0.08,0,-0.1,0.12);
