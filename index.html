@@ -722,6 +722,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="sbRow"><span class="lbl">Hull</span><div class="swatches" id="swHull"></div></div>
       <div class="sbRow"><span class="lbl">Stripes and glow</span><div class="swatches" id="swAcc"></div></div>
       <div class="sbRow"><span class="lbl">Wingman</span><div class="seg" id="wingSeg"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></div><span class="garNote" id="wingNote" style="margin:0"></span></div>
+      <div class="sbRow"><span class="lbl">Second wingman</span><div class="seg" id="wing2Seg"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></div><span class="garNote" id="wing2Note" style="margin:0"></span></div>
       <div class="sbRow"><span class="lbl">Robot dog</span><div class="seg" id="buddySeg"><button type="button" data-v="Sparky">Sparky</button><button type="button" data-v="Bolt">Bolt</button><button type="button" data-v="Rex">Rex</button><button type="button" data-v="Pixel">Pixel</button><button type="button" data-v="off">Off</button></div></div>
       <div class="armHead"><div><div class="eyebrow">Armoury</div><p class="garNote" id="armPts"></p></div><button class="go alt" id="armReset" type="button">Refund all</button></div>
       <div id="armGrid"></div>
@@ -783,6 +784,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Second wingman</b>: at commander rank 13 (Brigadier) a second wingman with a gold flag joins the first, at the same mark. Switch it in Garage &amp; armoury. Saved games no longer copy your wingmen or robot dog.</li>
           <li><b>Photo mode filters</b>: pause, press Photo, then pick Normal, Vivid, Old film, Night vision or Frost (or press F), and press <b>Save picture</b> (or S) to download the shot.</li>
           <li><b>Wingman upgrades</b>: your wingman grows with your commander rank. Mk II at rank 7 (more armour, damage and range), Mk III at rank 9 (heavier hull that repairs itself out of combat), Mk IV at rank 11 (a rocket salvo every 10 s). The Garage shows your current mark and the next one.</li>
           <li><b>Wingman</b> in the campaign: from commander rank 5 (Sergeant), switch on a friendly wingman rover in Garage &amp; armoury. It hunts hostiles for you in the campaign, Endless and daily ops. Select it and press <b>Follow</b> to keep it by your side, press it again to send it hunting.</li>
@@ -2197,7 +2199,7 @@ function modelLongTom(){
   part(G.box,M.hull,1.8,1.2,2.2,0,0.3,0.3,head); const b=part(G.cyl6,M.steel,0.42,5.2,0.42,0,1.6,-1.6,head); b.rotation.x=-1.05; part(G.box,M.ally,1.82,0.12,0.5,0,0.9,0.9,head);
   return {g,head};
 }
-const MODEL={wingman:()=>{ const tier=(S.wing&&S.wing.tier)||1; const m=modelRover(tier>=3?3:2); if(tier>=4){ for(const sx of [-0.75,0.75]){ const pod=part(G.box,M.steel,0.42,0.42,1.3,sx,2.15,-0.4,m.g); pod.rotation.x=-0.25; } } const flag=part(G.box,std(0x6ab8ff,{emissive:0x3a88ff,emissiveIntensity:0.8}),0.7,0.4,0.04,-0.9,3.1,0.9,m.g); flag.castShadow=false; part(G.box,M.steel,0.06,1.6,0.06,-1.25,2.4,0.9,m.g); return {g:m.g,head:m.head||null}; },buddy:modelBuddy,thunder:modelThunder,post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
+const MODEL={wingman:()=>{ const tier=(S.wing&&S.wing.tier)||1, second=!!S.wingBuilding; const m=modelRover(tier>=3?3:2); if(tier>=4){ for(const sx of [-0.75,0.75]){ const pod=part(G.box,M.steel,0.42,0.42,1.3,sx,2.15,-0.4,m.g); pod.rotation.x=-0.25; } } const flag=part(G.box,std(second?0xffc24a:0x6ab8ff,{emissive:second?0xc08a1a:0x3a88ff,emissiveIntensity:0.8}),0.7,0.4,0.04,-0.9,3.1,0.9,m.g); flag.castShadow=false; part(G.box,M.steel,0.06,1.6,0.06,-1.25,2.4,0.9,m.g); return {g:m.g,head:m.head||null}; },buddy:modelBuddy,thunder:modelThunder,post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
 
 // ---------------------------------------------------------------- ground-hugging rings
 function makeRing(color,opacity){
@@ -2396,7 +2398,7 @@ function skirmishSet(){ const o=OPT.sk||{}; const st=SK_STYLES[o.style||'balance
 let chalPending=null;
 function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:[],colossus:0,tyrant:0,chal:c.id,blurb:c.blurb}); }
 function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
-  if(c.wingman){ S.wing={tier:Math.max(1,wingTier()),t:4,think:0,lives:0,name:['Echo','Falcon','Viper','Nova'][Math.floor(Math.random()*4)]}; }
+  if(c.wingman){ S.wing=newWing(Math.max(1,wingTier()),0); S.wing2=null; }
   if(c.duel||c.aiCmd){ S.rivalName=['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
 function renderChal(){ const box=$('chalList'); if(!box) return; PROG.chal=PROG.chal||{};
   const un=PROG.unlocked||1;
@@ -2529,7 +2531,7 @@ function saveGame(){
     rebuildAt:S.rebuildAt||0,rebuilds:S.rebuilds||0,
     sites:sites.map(st=>({alive:st.alive,hp:Math.round(st.hp)})),
     structs:structures.filter(st=>!st.isSite&&!st.popup).map(st=>({tm:st.tmode||null,t:st.type,x:+st.x.toFixed(1),z:+st.z.toFixed(1),r:+(st.rot||0).toFixed(3),l:st.level,hp:Math.round(st.hp),sp:st.spent,sc:st.spec||null})),
-    units:units.filter(u=>u.type!=='escort').map(u=>({t:u.type,x:+u.x.toFixed(1),z:+u.z.toFixed(1),k:u.rank,hp:Math.round(u.hp),sp:u.spent,m:u.mode,h:u.hold?1:0,w:(u.wp||[]).map(p=>[+p.x.toFixed(1),+p.z.toFixed(1)]),pt:u.patrol?1:0,px:+u.postX.toFixed(1),pz:+u.postZ.toFixed(1),hr:u.hero||null,kl:u.kills||0})),
+    units:units.filter(u=>u.type!=='escort'&&u.type!=='wingman'&&u.type!=='buddy').map(u=>({t:u.type,x:+u.x.toFixed(1),z:+u.z.toFixed(1),k:u.rank,hp:Math.round(u.hp),sp:u.spent,m:u.mode,h:u.hold?1:0,w:(u.wp||[]).map(p=>[+p.x.toFixed(1),+p.z.toFixed(1)]),pt:u.patrol?1:0,px:+u.postX.toFixed(1),pz:+u.postZ.toFixed(1),hr:u.hero||null,kl:u.kills||0})),
     foe:foeCore?{coreDead:!!foeCore.dead,parts:foeStructs.filter(f=>!f.dead).map(f=>({i:f.idx,hp:Math.round(f.hp)}))}:null};
   try{ localStorage.setItem(SAVE_KEY,JSON.stringify(sv)); }catch(e){}
 }
@@ -2549,7 +2551,7 @@ function continueGame(){
     if(d.sc&&SPECS[d.sc]){ st.spec=d.sc; specMark(st); }
     if(st.level>1||st.spec){ st.maxHp=specMaxHp(st); st.g.scale.setScalar(1+0.09*(st.level-1)); } st.hp=Math.min(st.maxHp,d.hp); });
   restoring=true;
-  sv.units.forEach(d=>{ if(!BUILD[d.t]||!BUILD[d.t].unit) return; const u=addUnit(d.t,d.x,d.z); u.rank=d.k||1; u.spent=d.sp||u.spent;
+  sv.units.forEach(d=>{ if(!BUILD[d.t]||!BUILD[d.t].unit||d.t==='wingman'||d.t==='buddy') return; const u=addUnit(d.t,d.x,d.z); u.rank=d.k||1; u.spent=d.sp||u.spent;
     u.maxHp=Math.round(u.def.hp*(1+0.3*(u.rank-1))); u.hp=Math.min(u.maxHp,d.hp); u.mode=d.m==='follow'?'follow':'guard'; u.hold=!!d.h; u.wp=(d.w||[]).map(a=>({x:a[0],z:a[1]})); u.patrol=!!d.pt; u.postX=d.px; u.postZ=d.pz; u.kills=d.kl||0; if(d.hr){ makeHero(u,d.hr,true); u.hp=Math.min(u.maxHp,d.hp); } });
   restoring=false;
   reslotFollowers();
@@ -2576,7 +2578,7 @@ function startLevel(i,endless,vs,training){
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
-  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; S.wing=(!vs&&!training&&!S.chal&&!S.sandbox&&OPT.wingman==='on'&&rankOf(PROG.xp||0)>=WING_RANK)?{tier:wingTier(),t:4,think:0,lives:0,name:['Echo','Falcon','Viper','Nova'][Math.floor(Math.random()*4)]}:null; S.buddyT=undefined; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
+  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; S.wing=(!vs&&!training&&!S.chal&&!S.sandbox&&OPT.wingman==='on'&&rankOf(PROG.xp||0)>=WING_RANK)?newWing(wingTier(),0):null; S.wing2=(S.wing&&OPT.wingman2!=='off'&&rankOf(PROG.xp||0)>=WING2_RANK)?newWing(wingTier(),1,S.wing.name):null; S.buddyT=undefined; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   if(S.chal&&S.chal.c.duel) S.supply+=400;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
@@ -3263,7 +3265,7 @@ function addUnit(type,x,z){
 }
 function killUnit(u){
   if(u.type==='quad') S.quadCd=S.time+15;
-  if(u.type==='wingman'&&S.wing){ S.wing.t=30; banner('Wingman '+S.wing.name+' is down','Back in 30 s.','hostile'); }
+  if(u.type==='wingman'&&u.wingRef){ const w=u.wingRef; w.t=30; banner('Wingman '+w.name+' is down','Back in 30 s.','hostile'); }
   if(u.type==='buddy'){ S.buddyT=20; floatText(u.x,H(u.x,u.z)+2,u.z,(u.dogName||'Your dog')+' needs a reboot: back in 20 s',COL.signal); }
   if(u===S.ctrlObj) ejectFrom(u,'Your '+u.def.name+' was destroyed.');
   u.alive=false; scene.remove(u.g); shatter(u.x,H(u.x,u.z)+1,u.z,6,M.hull,1.3); boom(u.x,H(u.x,u.z)+1,u.z,3.5,0xffb060,0.5); sfx('boom',u.x,u.z);
@@ -5214,13 +5216,14 @@ function lightning(x,z){
 // ---------------------------------------------------------------- robot dog companion
 const BUDDY_NAMES=['Sparky','Bolt','Rex','Pixel'];
 function buddyOn(){ return OPT.buddy!=='off'&&!S.vs&&!S.training; }
-const WING_RANK=5;
+const WING_RANK=5, WING2_RANK=13, WING_NAMES=['Echo','Falcon','Viper','Nova','Talon','Raven'];
+function newWing(tier,slot,avoid){ const pool=WING_NAMES.filter(n=>n!==avoid); return {tier,slot,t:4+slot*3,think:slot,lives:0,name:pool[Math.floor(Math.random()*pool.length)]}; }
 const WING_TIERS=[{r:5,mk:'I',perk:'Twin cannon rover'},{r:7,mk:'II',perk:'+30% armour, +35% damage, +10% range'},{r:9,mk:'III',perk:'Heavier hull, repairs itself out of combat'},{r:11,mk:'IV',perk:'Rocket salvo every 10 s'}];
 function wingTier(){ const r=rankOf(PROG.xp||0); return WING_TIERS.filter(t=>r>=t.r).length; }
-function updateWingman(dt){
-  const w=S.wing; if(!w) return;
-  let u=units.find(x=>x.type==='wingman'&&x.alive);
-  if(!u){ w.t-=dt; if(w.t>0||!hq||!hq.alive) return; const tier=w.tier||1; u=addUnit('wingman',hq.x+8,hq.z+8); u.spent=0; u.mode='hunt'; u.wing=true; u.rank=tier; u.maxHp=u.hp=Math.round(u.def.hp*(1+0.3*(tier-1))); w.salvo=6; w.lives++; banner('Wingman '+w.name+' (Mk '+WING_TIERS[tier-1].mk+')'+(w.lives>1?' is back':' reporting'),w.lives>1?'Repaired and back in the fight.':'A friendly commander will hunt hostiles across the field for you.','good'); w.t=30; return; }
+function updateWingman(dt){ if(S.wing) wingStep(S.wing,dt); if(S.wing2) wingStep(S.wing2,dt); }
+function wingStep(w,dt){
+  let u=units.find(x=>x.type==='wingman'&&x.alive&&x.wingRef===w);
+  if(!u){ w.t-=dt; if(w.t>0||!hq||!hq.alive) return; const tier=w.tier||1; S.wingBuilding=w.slot===1; u=addUnit('wingman',hq.x+(w.slot?-8:8),hq.z+8); S.wingBuilding=false; u.wingRef=w; u.spent=0; u.mode='hunt'; u.wing=true; u.rank=tier; u.maxHp=u.hp=Math.round(u.def.hp*(1+0.3*(tier-1))); w.salvo=6; w.lives++; banner('Wingman '+w.name+' (Mk '+WING_TIERS[tier-1].mk+')'+(w.lives>1?' is back':' reporting'),w.lives>1?'Repaired and back in the fight.':'A friendly commander will hunt hostiles across the field for you.','good'); w.t=30; return; }
   const tier=w.tier||1;
   if(tier>=3&&u.hp<u.maxHp&&!nearestEnemy(u.x,u.z,35)){ u.hp=Math.min(u.maxHp,u.hp+u.maxHp*0.03*dt); }
   if(tier>=4){ w.salvo-=dt; if(w.salvo<=0){ const t=nearestEnemy(u.x,u.z,48,6,'ground'); if(t){ w.salvo=10; const y=H(u.x,u.z);
@@ -5230,7 +5233,7 @@ function updateWingman(dt){
   if(u.mode==='follow'||u.hold) return;
   const any=enemies.some(e=>!e.dead&&!e.cloaked&&Math.hypot(e.x-u.x,e.z-u.z)<170);
   if(any){ if(u.mode!=='hunt') u.mode='hunt'; }
-  else { const hit=sites.filter(st=>st.alive).sort((a,b)=>(a.lastHit||99)-(b.lastHit||99))[0]||hq; u.mode='guard'; u.chase=null; u.postX=hit.x+6; u.postZ=hit.z+6; }
+  else { const hit=sites.filter(st=>st.alive).sort((a,b)=>(a.lastHit||99)-(b.lastHit||99))[0]||hq; u.mode='guard'; u.chase=null; u.postX=hit.x+(w.slot?-6:6); u.postZ=hit.z+6; }
 }
 function updateBuddy(dt){
   if(!buddyOn()) return;
@@ -6208,8 +6211,12 @@ function buildSiteList(){
   document.querySelectorAll('#buddySeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.buddy=b.dataset.v; saveOpt(); renderBuddy(); sfx('order'); }));
   const renderWing=()=>{ const ok=rankOf(PROG.xp||0)>=WING_RANK; document.querySelectorAll('#wingSeg button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===(OPT.wingman==='on'&&ok?'on':'off')); b.disabled=!ok&&b.dataset.v==='on'; });
     $('wingNote').textContent=ok?(()=>{ const t=wingTier(), nx=WING_TIERS[t]; return 'Mk '+WING_TIERS[t-1].mk+': '+WING_TIERS.slice(0,t).map((x,i)=>i?x.perk.charAt(0).toLowerCase()+x.perk.slice(1):x.perk).join(', ')+'. '+(nx?'Mk '+nx.mk+' at rank '+nx.r+' ('+RANKS[nx.r-1]+'): '+nx.perk.toLowerCase()+'.':'Fully upgraded.')+' Select it and press Follow to keep it by your side.'; })():'Unlocks at commander rank '+WING_RANK+' ('+RANKS[WING_RANK-1]+').'; };
-  document.querySelectorAll('#wingSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman=b.dataset.v; saveOpt(); renderWing(); sfx('order'); }));
-  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderArmoury(); renderBuddy(); renderWing(); $('menu').hidden=true; $('garage').hidden=false; });
+  const renderWing2=()=>{ const r=rankOf(PROG.xp||0), ok=r>=WING2_RANK&&OPT.wingman==='on', v=ok&&OPT.wingman2!=='off'?'on':'off';
+    document.querySelectorAll('#wing2Seg button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===v); b.disabled=!ok&&b.dataset.v==='on'; });
+    $('wing2Note').textContent=r<WING2_RANK?'Unlocks at commander rank '+WING2_RANK+' ('+RANKS[WING2_RANK-1]+'): a second wingman with a gold flag flies with the first.':OPT.wingman!=='on'?'Switch on your first wingman to bring a second.':'A second wingman with a gold flag joins the first, at the same mark.'; };
+  document.querySelectorAll('#wing2Seg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman2=b.dataset.v; saveOpt(); renderWing2(); sfx('order'); }));
+  document.querySelectorAll('#wingSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman=b.dataset.v; saveOpt(); renderWing(); renderWing2(); sfx('order'); }));
+  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderArmoury(); renderBuddy(); renderWing(); renderWing2(); $('menu').hidden=true; $('garage').hidden=false; });
   $('garageClose').addEventListener('click',()=>{ $('garage').hidden=true; $('menu').hidden=false; });
   $('armReset').addEventListener('click',()=>{ PROG.arm={}; saveProg(); renderArmoury(); sfx('order'); });
   $('armGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-u]'); if(!b) return; b.blur(); const id=b.dataset.u; PROG.arm=PROG.arm||{}; const t=PROG.arm[id]||0, P=armPoints(); if(t>=3||P.earned-P.spent<ARM_COST[t]){ sfx('deny'); return; } PROG.arm[id]=t+1; saveProg(); sfx('build'); renderArmoury(); });
