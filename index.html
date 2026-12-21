@@ -2776,11 +2776,19 @@ function coalKingDress(g){
 // Festive hats: find the tops of a model's heads and sit a hat on each one.
 let hatMats=null;
 function hatMat(){ if(!hatMats) hatMats={red:std(0xd02a2a,{roughness:0.8}),green:std(0x2a9a4a,{roughness:0.8}),white:std(0xffffff,{roughness:1}),pom:std(0xff3030,{roughness:0.9})}; return hatMats; }
-function makeHat(r,foe){ const m=hatMat(), h=new THREE.Group();
-  const brim=new THREE.Mesh(G.cyl,foe?m.red:m.white); brim.scale.set(r*1.05,r*0.35,r*1.05); h.add(brim);
-  const cone=new THREE.Mesh(G.cone6,foe?m.green:m.red); cone.scale.set(r*0.9,r*2.1,r*0.9); cone.position.set(r*0.15,r*1.1,0); cone.rotation.z=-0.28; h.add(cone);
-  const pom=new THREE.Mesh(G.ico,foe?m.pom:m.white); pom.scale.setScalar(r*0.32); pom.position.set(r*0.55,r*2.05,0); h.add(pom);
-  h.traverse(o=>{ if(o.isMesh) o.castShadow=false; }); return h; }
+// Each hat is one merged mesh (brim, cone and pom-pom with vertex colours), so it costs a single draw call.
+let hatGeos=null;
+function buildHatGeo(cone,brim,pom){
+  const parts=[[G.cyl,brim,[1.05,0.35,1.05],[0,0,0],0],[G.cone6,cone,[0.9,2.1,0.9],[0.15,1.1,0],-0.28],[G.ico,pom,[0.32,0.32,0.32],[0.55,2.05,0],0]];
+  const pos=[], nor=[], col=[], m=new THREE.Matrix4(), nm=new THREE.Matrix3(), c=new THREE.Color(), v=new THREE.Vector3();
+  for(const [geo,hex,sc,tr,rz] of parts){ const g=geo.index?geo.toNonIndexed():geo.clone(); m.compose(new THREE.Vector3(...tr),new THREE.Quaternion().setFromEuler(new THREE.Euler(0,0,rz)),new THREE.Vector3(...sc)); g.applyMatrix4(m); if(!g.attributes.normal) g.computeVertexNormals();
+    c.setHex(hex); const P=g.attributes.position, N=g.attributes.normal; for(let i=0;i<P.count;i++){ pos.push(P.getX(i),P.getY(i),P.getZ(i)); nor.push(N.getX(i),N.getY(i),N.getZ(i)); col.push(c.r,c.g,c.b); } }
+  const out=new THREE.BufferGeometry(); out.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); out.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3)); out.setAttribute('color',new THREE.Float32BufferAttribute(col,3)); out.computeBoundingBox(); return out;
+}
+function makeHat(r,foe){
+  if(!hatGeos) hatGeos={santa:buildHatGeo(0xd02a2a,0xffffff,0xffffff),elf:buildHatGeo(0x2a9a4a,0xd02a2a,0xff3030),mat:new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.85,flatShading:true})};
+  const h=new THREE.Mesh(foe?hatGeos.elf:hatGeos.santa,hatGeos.mat); h.scale.setScalar(r); h.castShadow=false; h.userData.hat=1; return h;
+}
 function addHats(root,foe){
   if(!festiveOn()) return;
   root.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(), bb=new THREE.Box3(), list=[];
@@ -2788,7 +2796,7 @@ function addHats(root,foe){
     list.push({o,x:(bb.min.x+bb.max.x)/2,z:(bb.min.z+bb.max.z)/2,y:bb.max.y,w:Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)}); });
   if(!list.length) return;
   const top=Math.max(...list.map(t=>t.y)), cand=list.filter(t=>t.y>=top-0.2).sort((a,b)=>b.y-a.y), picked=[];
-  for(const c of cand){ if(picked.length>=4) break; if(picked.some(p=>Math.hypot(p.x-c.x,p.z-c.z)<0.45)) continue; picked.push(c); }
+  for(const c of cand){ if(picked.length>=(foe?1:3)) break; if(picked.some(p=>Math.hypot(p.x-c.x,p.z-c.z)<0.45)) continue; picked.push(c); }
   for(const c of picked){ const r=clamp(c.w*0.33,0.16,0.75), hat=makeHat(r,foe), par=c.o.parent||root;
     const wp=new THREE.Vector3(c.x,c.y,c.z).applyMatrix4(root.matrixWorld); par.updateMatrixWorld(true); par.worldToLocal(wp); hat.position.copy(wp); par.add(hat); }
 }
