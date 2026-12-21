@@ -805,6 +805,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Three more lessons</b>: Vehicles and turrets, Upgrades and orders, and Boss battle. How to play now has 10 lessons.</li>
           <li><b>How to play is now 7 lessons</b>: Boot Camp, On foot, Squad orders, Smarter defences, Abilities, Supply and siege, and Know your enemy. Each is hands on, ticks off when done, and there is a medal for finishing them all.</li>
           <li><b>Two new events</b>: <b>Meteor shower</b> drops burning rocks on hostiles (an orange ring warns where), and each rock leaves a supply crystal to drive over. <b>Air cover</b> sends an allied gunship to circle your HQ for the wave, firing on anything that comes near.</li>
           <li><b>New rank perks</b>: Private gives +50 starting supply, Lieutenant makes abilities recharge 10% faster, and Major General gives your HQ 15% more health. They work everywhere except Versus, training and Sandbox. Also fixed: the airstrike now gets every recharge bonus, like the other abilities.</li>
@@ -3001,7 +3002,7 @@ function hurtTarget(t,dmg){
 // Ruins: a destroyed tower leaves a marker. Click it, or press T, to rebuild everything in reach.
 const ruinGeo=new THREE.CylinderGeometry(1,1,0.12,12), ruinMat=new THREE.MeshBasicMaterial({color:0x5fd1c1,transparent:true,opacity:0.28,depthWrite:false});
 function addRuin(s){
-  if(S.training||S.vs===undefined&&false) return;
+  if(S.training&&!(curLesson&&curLesson.id==='orders')) return;
   S.ruins=S.ruins||[]; if(S.ruins.length>=24){ const old=S.ruins.shift(); scene.remove(old.m); }
   const m=new THREE.Mesh(ruinGeo,ruinMat); const r=isWall(s.type)?2:s.def.radius+0.6; m.scale.set(r,1,r); m.position.set(s.x,H(s.x,s.z)+0.15,s.z); scene.add(m);
   S.ruins.push({type:s.type,x:s.x,z:s.z,rot:s.rot||0,m});
@@ -4522,6 +4523,53 @@ const LESSONS=[
     meetFoe('phantom',3),
     meetFoe('sapper',4),
     meetFoe('bomber',2),
+  ]},
+  {id:'vehicles',name:'Vehicles and turrets',blurb:'Build a tank, drive it yourself, then take over a Sentry Gun by hand.',towers:['sentry','tank'],foot:true,
+   setup(){ trData.sentry=addStructure('sentry',hq.x+12,hq.z-26,0); },
+   note:'You can drive any vehicle you build and take over towers to aim them yourself.',steps:[
+    {say:'Build a Lancer Tank',keys:()=>dev(K('=')+' then click near the rover','Open Vehicles, tap Lancer Tank, then tap near the rover'),
+     enter(){ S.supply=Math.max(S.supply,300); setHL('.card[data-type="tank"]'); },done:()=>units.some(u=>u.alive&&u.type==='tank')},
+    {say:'Get out of the rover',keys:onFootSay,enter(){ setHL('#ctrlBtn'); },done:()=>S.ctrl==='foot'},
+    {say:'Climb into the tank',keys:()=>'Walk right up to it, then '+dev('press '+K('Enter'),'tap Get in')+'.',
+     enter(){ setHL(null); const t=units.find(u=>u.alive&&u.type==='tank'); if(t) setBeacon(t.x,t.z,3); },tick(){ const t=units.find(u=>u.alive&&u.type==='tank'); if(t&&trBeacon) setRing(trRing,t.x,t.z,3); },
+     done:()=>S.ctrl==='veh'&&S.ctrlObj&&S.ctrlObj.type==='tank'},
+    {say:'Drive it and blast the targets',keys:()=>dev(K('W','A','S','D')+' drive, aim with the mouse, click to fire','Drive with the joystick, drag to aim, hold fire'),
+     enter(){ clearBeacon(); const t=S.ctrlObj||player; trSpawn('grunt',4,t.x,t.z-32,6); stunAll(trSpawned.slice(-4)); },done:trClear},
+    {say:'Hop out and walk to the Sentry Gun',keys:()=>dev(K('Enter')+' gets out','Tap Get out'),
+     enter(){ const st=trData.sentry; if(st) setBeacon(st.x,st.z,3); },done:()=>S.ctrl==='foot'},
+    {say:'Take over the Sentry Gun',keys:()=>'Stand next to it, then '+dev('press '+K('Enter'),'tap Get in')+'. You aim and fire it yourself, and it hits harder.',
+     enter(){}, done:()=>S.ctrl==='tur'},
+    {say:'Stop the runners yourself',keys:()=>dev('Aim with the mouse, hold the left button','Drag to aim, hold fire'),
+     enter(){ clearBeacon(); const st=trData.sentry||hq; trSpawn('runner',6,st.x,st.z-70,6); },done:trClear},
+    {say:'Get back in the rover',keys:()=>'Hop out, walk to the rover and get in.',enter(){ setBeacon(player.x,player.z,5); },done:()=>S.ctrl==='rover'},
+  ]},
+  {id:'orders',name:'Upgrades and orders',blurb:'Sell, promote squads, plan patrols, rebuild ruins and speed up time.',towers:['sentry','wall','trooper'],
+   setup(){ trData.wall=addStructure('wall',hq.x-10,hq.z-22,0); trData.sentry=addStructure('sentry',hq.x+10,hq.z-24,0); },
+   note:'You can sell, promote squads, plan patrols, rebuild ruins and change the game speed.',steps:[
+    {say:'Sell the barricade',keys:()=>dev('Click the barricade, then Sell','Tap the barricade, then tap Sell')+'. You get most of its cost back.',
+     enter(){ const w=trData.wall; if(w){ player.x=w.x+6; player.z=w.z+8; setBeacon(w.x,w.z,3); } },tick(){ setHL(S.sel&&S.sel.type==='wall'?'#sellBtn':null); },
+     done:()=>!structures.some(st=>st.alive&&st.type==='wall')},
+    {say:'Deploy a Rifle Squad',keys:()=>dev(K('0')+' then click near the rover','Tap Rifle Squad, then tap near the rover'),
+     enter(){ clearBeacon(); S.supply=Math.max(S.supply,200); setHL('.card[data-type="trooper"]'); },done:()=>units.some(u=>u.alive&&u.type==='trooper')},
+    {say:'Promote your squad',keys:()=>dev('Select it, then Upgrade or '+K('U'),'Tap it, then tap Upgrade')+'. Each rank adds health, damage and range.',
+     enter(){ S.supply=Math.max(S.supply,600); setHL(null); },tick(){ setHL(selUnits.length?'#uUpBtn':null); },done:()=>units.some(u=>u.alive&&u.type==='trooper'&&u.rank>=2)},
+    {say:'Plan a patrol',touchOff:true,keys:()=>'Select the squad, hold '+K('Shift')+' and right-click two spots, then press Patrol. It walks the route forever.',
+     enter(){}, tick(){ setHL(selUnits.length?'#patrolBtn':null); },done:()=>units.some(u=>u.alive&&u.patrol)},
+    {say:'Rebuild from the ruins',touchOff:true,keys:()=>'Raiders wrecked your sentry. '+K('T')+' rebuilds every ruin within reach, for its build cost.',
+     enter(){ setHL(null); S.supply=Math.max(S.supply,300); const st=trData.sentry; if(st&&st.alive){ hurtTarget(st,1e6); player.x=st.x+6; player.z=st.z+8; } },
+     done:()=>structures.some(st=>st.alive&&st.type==='sentry')},
+    {say:'Speed up time',keys:()=>dev(K('F')+' or the 1× button by the sector map','Tap the 1× button by the sector map')+'. Up to three times faster when you are waiting.',
+     enter(){ setHL('#speedBtn'); },done:()=>OPT.speed>1,leave(){ OPT.speed=1; saveOpt(); renderSpeed(); }},
+  ]},
+  {id:'bosses',name:'Boss battle',blurb:'Face armoured giants, flying carriers and the Colossus with a full base.',towers:['sentry','mortar','frost','tesla','flak','rail','trooper','tank'],
+   setup(){ [[10,-26,'sentry'],[-10,-26,'sentry'],[0,-14,'mortar'],[18,-14,'flak'],[-18,-14,'tesla'],[0,-34,'frost']].forEach(([dx,dz,t])=>addStructure(t,hq.x+dx,hq.z+dz,0)); },
+   note:'You have beaten the biggest threats on the field. The campaign bosses work the same way, only tougher.',steps:[
+    meetFoe('juggernaut',1,['grunt',4]),
+    meetFoe('brood',2),
+    meetFoe('carrier',1),
+    {say:FOE_TIPS.colossus[0],keys:()=>FOE_TIPS.colossus[1]+' This training Colossus has half the usual armour. Every ability is ready, and you have plenty of supply.',
+     enter(){ S.supply=Math.max(S.supply,1500); for(const k in S.cd) S.cd[k]=0; clearCue(); trSpawn('colossus',1,hq.x,hq.z-120,2); { const c=trSpawned[trSpawned.length-1]; if(c){ c.hp*=0.5; if(c.maxHp) c.maxHp*=0.5; } } banner(FOE_TIPS.colossus[0],'Build a Rail Cannon and call your airstrike.','hostile'); },
+     done:trClear},
   ]},
 ];
 function lessonById(id){ return LESSONS.find(l=>l.id===id)||LESSONS[0]; }
