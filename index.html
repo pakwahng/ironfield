@@ -729,7 +729,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="sbMaps" id="skMaps"></div>
       <div class="opts" style="margin-top:12px"><span class="lbl">Waves</span><span class="seg" id="skWaves"><button type="button" data-v="5">5</button><button type="button" data-v="10">10</button><button type="button" data-v="15">15</button><button type="button" data-v="20">20</button></span>
         <span class="lbl">Supply</span><span class="seg" id="skSupply"><button type="button" data-v="normal">Normal</button><button type="button" data-v="rich">Rich</button></span></div>
-      <div class="opts" style="margin-top:8px"><span class="lbl">Enemy commander</span><span class="seg" id="skCmdr"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></span><span class="lbl">Boss finale</span><span class="seg" id="skBoss"><button type="button" data-v="off">Off</button><button type="button" data-v="on">Colossus</button></span></div>
+      <div class="opts" style="margin-top:8px"><span class="lbl">Enemy commander</span><span class="seg" id="skCmdr"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></span><span class="lbl">Boss finale</span><span class="seg" id="skBoss"><button type="button" data-v="off">Off</button><button type="button" data-v="on">Colossus</button></span><span class="lbl">Wingman</span><span class="seg" id="skWing"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></span></div>
       <div class="opts" style="margin-top:8px"><span class="lbl">Enemies</span><span class="seg" id="skStyle"><button type="button" data-v="balanced">Balanced</button><button type="button" data-v="air">Air</button><button type="button" data-v="heavy">Heavy</button><button type="button" data-v="stealth">Stealth</button><button type="button" data-v="fast">Fast</button><button type="button" data-v="swarm">Swarm</button></span></div>
       <div class="btnRow" style="margin-top:14px"><button class="go" id="skStart" type="button">Start skirmish</button><button class="go alt" id="skRandom" type="button">🎲 Random</button><button class="go alt" id="skBack" type="button">Back</button></div>
     </div>
@@ -773,7 +773,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
-          <li><b>Skirmish</b> (title screen): a quick custom battle. Pick any of the 12 maps, 5 to 20 waves, normal or rich supply, the enemy style (balanced, air, heavy, stealth, fast or swarm), an <b>enemy commander</b> in a red rover and a <b>Colossus</b> finale, or press <b>Random</b>. Every tower and unit is open.</li>
+          <li><b>Skirmish</b> (title screen): a quick custom battle. Pick any of the 12 maps, 5 to 20 waves, normal or rich supply, the enemy style (balanced, air, heavy, stealth, fast or swarm), an <b>enemy commander</b> in a red rover, a friendly <b>wingman</b> rover that hunts for you and a <b>Colossus</b> finale, or press <b>Random</b>. Every tower and unit is open.</li>
           <li><b>Winter siege</b> (title screen, festive season): a snowy night mission on the Glacier Line. On the last wave <b>King Coal</b>, a crowned coal-black giant, stomps in. Beat him and he drops a sack of presents.</li>
           <li><b>Festive hats</b>: in the festive season your soldiers, vehicles and robot dog wear Santa hats, and the raiders turn up in green elf hats. Even the bosses get one.</li>
           <li><b>Santa's sleigh and snowballs</b>: in the festive season, Santa's sleigh flies over once per level and drops presents worth extra supply, and the commander on foot can throw <b>snowballs</b> (weapon 9) that slow hostiles to half speed.</li>
@@ -1298,6 +1298,7 @@ const BUILD={
   strider:{veh:true,key:'B',unit:true,name:'Strider Mech',cost:240,hp:1300,speed:7.5,range:22,dmg:9,rate:0.12,radius:2.2,barY:5.4,blurb:'Heavy walker. Twin machine guns that hit ground and air, and a lot of armour.',note:'Twin guns, <b>ground and air</b> &middot; very tough',
     icon:'<rect x="8" y="5" width="8" height="6" rx="1"/><path d="M10 11l-3 9M14 11l3 9M6 20h3M15 20h3"/><path d="M16 7h4"/>'},
   escort:{veh:true,key:'',unit:true,hidden:true,name:'Supply Truck',cost:0,hp:900,speed:7,range:0,dmg:0,rate:99,radius:1.8,barY:3.6,blurb:'Friendly supply truck. Escort it to the HQ.'},
+  wingman:{veh:true,key:'',unit:true,hidden:true,name:'Wingman',cost:0,hp:950,speed:15,range:24,dmg:15,rate:0.32,twin:true,radius:1.8,barY:3.2,blurb:'A friendly commander in a rover. It hunts hostiles across the field on its own.',icon:''},
   buddy:{key:'',unit:true,hidden:true,name:'Robot dog',cost:0,hp:320,speed:15,range:15,dmg:5,rate:0.28,radius:0.6,barY:1.6,blurb:'Your robot dog. It follows you and snaps at nearby hostiles.',icon:''},
   quad:{veh:true,key:'',unit:true,hidden:true,name:'Quad Bike',cost:0,hp:180,speed:24,range:18,dmg:6,rate:0.16,radius:1.0,barY:2.0,blurb:'Fast quad bike with a light gun. Press B on foot to call one in.',
     icon:'<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l4-6h5l3 6M10 11l-1-3h3"/>'},
@@ -1342,7 +1343,7 @@ const POST_R=20;
 function nearPost(x,z,pad){ for(const st of structures){ if(st.alive&&st.type==='post'&&!(st.jamT>0)&&Math.hypot(st.x-x,st.z-z)<=POST_R+(pad||0)) return true; } return false; }
 const isWall=t=>t==='wall'||t==='fence';
 const UNIT_CAP=12, UNIT_CAP_MAX=20, BARRACKS_MAX=20;
-function armyCount(){ return units.filter(u=>u.alive&&u.type!=='quad'&&u.type!=='escort'&&u.type!=='buddy').length; }
+function armyCount(){ return units.filter(u=>u.alive&&u.type!=='quad'&&u.type!=='escort'&&u.type!=='buddy'&&u.type!=='wingman').length; }
 function barracksBonus(){ let b=0; for(const s of structures) if(s.alive&&s.type==='barracks') b+=s.def.cap+(s.level-1); return b; }
 function unitCap(){ if(S.sandbox) return 60+barracksBonus(); return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length)+Math.min(BARRACKS_MAX,barracksBonus()); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
@@ -2183,7 +2184,7 @@ function modelLongTom(){
   part(G.box,M.hull,1.8,1.2,2.2,0,0.3,0.3,head); const b=part(G.cyl6,M.steel,0.42,5.2,0.42,0,1.6,-1.6,head); b.rotation.x=-1.05; part(G.box,M.ally,1.82,0.12,0.5,0,0.9,0.9,head);
   return {g,head};
 }
-const MODEL={buddy:modelBuddy,thunder:modelThunder,post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
+const MODEL={wingman:()=>{ const m=modelRover(2); const flag=part(G.box,std(0x6ab8ff,{emissive:0x3a88ff,emissiveIntensity:0.8}),0.7,0.4,0.04,-0.9,3.1,0.9,m.g); flag.castShadow=false; part(G.box,M.steel,0.06,1.6,0.06,-1.25,2.4,0.9,m.g); return {g:m.g,head:m.head||null}; },buddy:modelBuddy,thunder:modelThunder,post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:modelGunship,rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
 
 // ---------------------------------------------------------------- ground-hugging rings
 function makeRing(color,opacity){
@@ -2378,10 +2379,11 @@ const WINTER={id:'winter',req:1,name:'Winter siege',map:8,waves:10,blurb:'A snow
 const SK_STYLES={balanced:{name:'Balanced'},air:{name:'Air raid',air:true,mul:0.6},heavy:{name:'Heavy metal',swap:{brute:0.5,juggernaut:0.3,shieldbearer:0.2},mul:0.5},stealth:{name:'Stealth',swap:{phantom:0.4,burrower:0.3,infiltrator:0.3},mul:0.55},fast:{name:'Fast',swap:{runner:0.75,stalker:0.25},mul:1.1},swarm:{name:'Swarm',mods:['swarm']}};
 let SKIRMISH={id:'skirmish',req:1,name:'Skirmish',map:0,waves:10,towers:ORDER.filter(t=>!BUILD[t].hidden),mul:1,skirmish:true};
 function skirmishSet(){ const o=OPT.sk||{}; const st=SK_STYLES[o.style||'balanced'];
-  SKIRMISH=Object.assign({id:'skirmish',req:1,map:o.map|0,waves:o.waves||10,towers:ORDER.filter(t=>!BUILD[t].hidden),mul:1,skirmish:true,supplyMul:o.supply==='rich'?2:1,aiCmd:o.cmdr==='on',bossLast:o.boss==='on'?'colossus':null},st,{name:'Skirmish · '+LEVELS[o.map|0].name+' · '+st.name,blurb:''}); }
+  SKIRMISH=Object.assign({id:'skirmish',req:1,map:o.map|0,waves:o.waves||10,towers:ORDER.filter(t=>!BUILD[t].hidden),mul:1,skirmish:true,supplyMul:o.supply==='rich'?2:1,aiCmd:o.cmdr==='on',wingman:o.wing==='on',bossLast:o.boss==='on'?'colossus':null},st,{name:'Skirmish · '+LEVELS[o.map|0].name+' · '+st.name,blurb:''}); }
 let chalPending=null;
 function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:[],colossus:0,tyrant:0,chal:c.id,blurb:c.blurb}); }
 function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
+  if(c.wingman){ S.wing={t:4,think:0,lives:0,name:['Echo','Falcon','Viper','Nova'][Math.floor(Math.random()*4)]}; }
   if(c.duel||c.aiCmd){ S.rivalName=['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
 function renderChal(){ const box=$('chalList'); if(!box) return; PROG.chal=PROG.chal||{};
   const un=PROG.unlocked||1;
@@ -2561,7 +2563,7 @@ function startLevel(i,endless,vs,training){
   S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
-  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; S.buddyT=undefined; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
+  S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; S.wing=null; S.buddyT=undefined; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
   if(S.chal&&S.chal.c.duel) S.supply+=400;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
@@ -3248,6 +3250,7 @@ function addUnit(type,x,z){
 }
 function killUnit(u){
   if(u.type==='quad') S.quadCd=S.time+15;
+  if(u.type==='wingman'&&S.wing){ S.wing.t=30; banner('Wingman '+S.wing.name+' is down','Back in 30 s.','hostile'); }
   if(u.type==='buddy'){ S.buddyT=20; floatText(u.x,H(u.x,u.z)+2,u.z,(u.dogName||'Your dog')+' needs a reboot: back in 20 s',COL.signal); }
   if(u===S.ctrlObj) ejectFrom(u,'Your '+u.def.name+' was destroyed.');
   u.alive=false; scene.remove(u.g); shatter(u.x,H(u.x,u.z)+1,u.z,6,M.hull,1.3); boom(u.x,H(u.x,u.z)+1,u.z,3.5,0xffb060,0.5); sfx('boom',u.x,u.z);
@@ -3698,7 +3701,7 @@ window.addEventListener('keydown',e=>{
   else if(k==='KeyC') useAbility('pulse');
   else if(k==='KeyV') useAbility('emp');
   else if(k==='Escape'){ if(S.aiming) S.aiming=false; else if(S.build) setBuild(null); else if(selUnits.length) setUnitSel([]); else if(S.sel) select(null); else togglePause(); }
-  else if(k==='Tab'){ e.preventDefault(); setUnitSel(units.filter(u=>u.type!=='buddy')); }
+  else if(k==='Tab'){ e.preventDefault(); setUnitSel(units.filter(u=>u.type!=='buddy'&&u.type!=='wingman')); }
   else if(k==='KeyG'){ if(e.shiftKey) useAbility('lift'); else toggleFollow(); }
   else if(k==='Backslash') toggleHold();
   else if(k==='Backquote'){ if(selUnits.length) useSpecial(selUnits); }
@@ -5198,6 +5201,15 @@ function lightning(x,z){
 // ---------------------------------------------------------------- robot dog companion
 const BUDDY_NAMES=['Sparky','Bolt','Rex','Pixel'];
 function buddyOn(){ return OPT.buddy!=='off'&&!S.vs&&!S.training; }
+function updateWingman(dt){
+  const w=S.wing; if(!w) return;
+  let u=units.find(x=>x.type==='wingman'&&x.alive);
+  if(!u){ w.t-=dt; if(w.t>0||!hq||!hq.alive) return; u=addUnit('wingman',hq.x+8,hq.z+8); u.spent=0; u.mode='hunt'; u.wing=true; w.lives++; banner('Wingman '+w.name+(w.lives>1?' is back':' reporting'),w.lives>1?'Repaired and back in the fight.':'A friendly commander will hunt hostiles across the field for you.','good'); w.t=30; return; }
+  w.think-=dt; if(w.think>0) return; w.think=2;
+  const any=enemies.some(e=>!e.dead&&!e.cloaked&&Math.hypot(e.x-u.x,e.z-u.z)<170);
+  if(any){ if(u.mode!=='hunt') u.mode='hunt'; }
+  else { const hit=sites.filter(st=>st.alive).sort((a,b)=>(a.lastHit||99)-(b.lastHit||99))[0]||hq; u.mode='guard'; u.chase=null; u.postX=hit.x+6; u.postZ=hit.z+6; }
+}
 function updateBuddy(dt){
   if(!buddyOn()) return;
   let b=units.find(u=>u.type==='buddy'&&u.alive);
@@ -5536,7 +5548,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*(1.0+(S.chal&&S.chal.c.duel?2:0))*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); twinkle(); updateSleigh(dt); if(S.aiCmd) updateAICmd(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); updateWingman(dt); twinkle(); updateSleigh(dt); if(S.aiCmd) updateAICmd(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
@@ -6199,13 +6211,13 @@ function startSandbox(cfg){ lastSandbox=cfg; sandboxCfg=cfg; $('sandbox').hidden
   $('chalBack').addEventListener('click',()=>{ $('chalScreen').hidden=true; $('menu').hidden=false; });
   $('rushBtn').addEventListener('click',()=>{ if((PROG.unlocked||1)<8){ sfx('deny'); return; } $('menu').hidden=true; startRush(); });
   $('sandboxBtn').addEventListener('click',()=>{ initAudio(); $('menu').hidden=true; $('sandbox').hidden=false; });
-  { const sk=()=>{ OPT.sk=Object.assign({map:0,waves:10,supply:'normal',style:'balanced',cmdr:'off',boss:'off'},OPT.sk||{}); return OPT.sk; };
+  { const sk=()=>{ OPT.sk=Object.assign({map:0,waves:10,supply:'normal',style:'balanced',cmdr:'off',boss:'off',wing:'off'},OPT.sk||{}); return OPT.sk; };
     const render=()=>{ const o=sk(); $('skMaps').innerHTML=LEVELS.map((L,i)=>'<button type="button" data-i="'+i+'" class="'+(i===(o.map|0)?'on':'')+'">'+L.name+'</button>').join('');
       $('skMaps').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); sk().map=+b.dataset.i; saveOpt(); render(); }));
-      [['skWaves','waves',v=>+v],['skSupply','supply',v=>v],['skStyle','style',v=>v],['skCmdr','cmdr',v=>v],['skBoss','boss',v=>v]].forEach(([id,k,f])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',String(o[k])===b.dataset.v))); };
-    [['skWaves','waves',v=>+v],['skSupply','supply',v=>v],['skStyle','style',v=>v],['skCmdr','cmdr',v=>v],['skBoss','boss',v=>v]].forEach(([id,k,f])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); sk()[k]=f(b.dataset.v); saveOpt(); render(); })));
+      [['skWaves','waves',v=>+v],['skSupply','supply',v=>v],['skStyle','style',v=>v],['skCmdr','cmdr',v=>v],['skBoss','boss',v=>v],['skWing','wing',v=>v]].forEach(([id,k,f])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',String(o[k])===b.dataset.v))); };
+    [['skWaves','waves',v=>+v],['skSupply','supply',v=>v],['skStyle','style',v=>v],['skCmdr','cmdr',v=>v],['skBoss','boss',v=>v],['skWing','wing',v=>v]].forEach(([id,k,f])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); sk()[k]=f(b.dataset.v); saveOpt(); render(); })));
     $('skBtn').addEventListener('click',()=>{ initAudio(); render(); $('menu').hidden=true; $('skScreen').hidden=false; });
-    $('skRandom').addEventListener('click',e=>{ e.currentTarget.blur(); const o=sk(), pick=a=>a[Math.floor(Math.random()*a.length)]; o.map=Math.floor(Math.random()*LEVELS.length); o.waves=pick([5,10,10,15]); o.supply=pick(['normal','rich']); o.style=pick(Object.keys(SK_STYLES)); o.cmdr=pick(['off','on']); o.boss=pick(['off','on']); saveOpt(); render(); sfx('order'); });
+    $('skRandom').addEventListener('click',e=>{ e.currentTarget.blur(); const o=sk(), pick=a=>a[Math.floor(Math.random()*a.length)]; o.map=Math.floor(Math.random()*LEVELS.length); o.waves=pick([5,10,10,15]); o.supply=pick(['normal','rich']); o.style=pick(Object.keys(SK_STYLES)); o.cmdr=pick(['off','on']); o.boss=pick(['off','on']); o.wing=pick(['off','on']); saveOpt(); render(); sfx('order'); });
     $('skBack').addEventListener('click',()=>{ $('skScreen').hidden=true; $('menu').hidden=false; });
     $('skStart').addEventListener('click',()=>{ $('skScreen').hidden=true; startChal.force=true; startChal('skirmish'); startChal.force=false; }); }
   $('sbClose').addEventListener('click',()=>{ $('sandbox').hidden=true; $('menu').hidden=false; });
