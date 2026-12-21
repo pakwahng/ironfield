@@ -751,6 +751,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Festive hats</b>: in the festive season your soldiers, vehicles and robot dog wear Santa hats, and the raiders turn up in green elf hats. Even the bosses get one.</li>
           <li><b>Santa's sleigh and snowballs</b>: in the festive season, Santa's sleigh flies over once per level and drops presents worth extra supply, and the commander on foot can throw <b>snowballs</b> (weapon 9) that slow hostiles to half speed.</li>
           <li><b>Festive season</b>: from 15 December to 6 January, supply crates are wrapped presents, your HQ twinkles with lights beside a decorated tree, and the rover wears a Santa hat. Turn it on or off with <b>Festive</b> on the title screen.</li>
           <li><b>Robot dog</b>: a little robot dog now follows your rover (or your commander on foot) and snaps at nearby hostiles with a small blaster. Name it Sparky, Bolt, Rex or Pixel in the Garage, or switch it off. If it is knocked out, it reboots 20 s later.</li>
@@ -2699,7 +2700,7 @@ function makeElite(e,trait){
 }
 function makeFoe(type,x,z,home){
   const def=FOES[type];
-  const mdl=modelFoe(type); mdl.g.position.set(x,H(x,z),z); scene.add(mdl.g);
+  const mdl=modelFoe(type); if(!def.fly&&type!=='convoy'&&type!=='aegis') addHats(mdl.g,true); mdl.g.position.set(x,H(x,z),z); scene.add(mdl.g);
   const n=effN(Math.max(1,S.wave))-1, scale=1+0.2*n+0.012*n*n;
   const hp=Math.round(def.hp*scale*DF().hp*modHp());
   const _n0=enemies.length; if(def.rival){ S.rivalSpawn={x,z}; }
@@ -2747,6 +2748,25 @@ function updateSleigh(dt){
   const dx=s.ex-s.x, dz=s.ez-s.z, L=Math.hypot(dx,dz); if(L<4){ scene.remove(s.g); S.sleigh=null; return; }
   const sp=Math.min(L,42*dt); s.x+=dx/L*sp; s.z+=dz/L*sp; s.g.position.set(s.x,Math.max(H(s.x,s.z),0)+28+Math.sin(S.time*2)*1.2,s.z); s.g.rotation.y=yawTo(dx,dz);
   s.nextDrop-=sp; if(s.nextDrop<=0&&Math.abs(s.x)<MAP-12&&Math.abs(s.z)<MAP-12&&s.drops<6){ s.nextDrop=55; s.drops++; spawnCrate(0,0,s.x,s.z,60+S.wave*6); sfx('pickup',s.x,s.z); }
+}
+// Festive hats: find the tops of a model's heads and sit a hat on each one.
+let hatMats=null;
+function hatMat(){ if(!hatMats) hatMats={red:std(0xd02a2a,{roughness:0.8}),green:std(0x2a9a4a,{roughness:0.8}),white:std(0xffffff,{roughness:1}),pom:std(0xff3030,{roughness:0.9})}; return hatMats; }
+function makeHat(r,foe){ const m=hatMat(), h=new THREE.Group();
+  const brim=new THREE.Mesh(G.cyl,foe?m.red:m.white); brim.scale.set(r*1.05,r*0.35,r*1.05); h.add(brim);
+  const cone=new THREE.Mesh(G.cone6,foe?m.green:m.red); cone.scale.set(r*0.9,r*2.1,r*0.9); cone.position.set(r*0.15,r*1.1,0); cone.rotation.z=-0.28; h.add(cone);
+  const pom=new THREE.Mesh(G.ico,foe?m.pom:m.white); pom.scale.setScalar(r*0.32); pom.position.set(r*0.55,r*2.05,0); h.add(pom);
+  h.traverse(o=>{ if(o.isMesh) o.castShadow=false; }); return h; }
+function addHats(root,foe){
+  if(!festiveOn()) return;
+  root.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(root.matrixWorld).invert(), bb=new THREE.Box3(), list=[];
+  root.traverse(o=>{ if(!o.isMesh||!o.geometry||o.material&&o.material.transparent) return; if(!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).applyMatrix4(inv);
+    list.push({o,x:(bb.min.x+bb.max.x)/2,z:(bb.min.z+bb.max.z)/2,y:bb.max.y,w:Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z)}); });
+  if(!list.length) return;
+  const top=Math.max(...list.map(t=>t.y)), cand=list.filter(t=>t.y>=top-0.2).sort((a,b)=>b.y-a.y), picked=[];
+  for(const c of cand){ if(picked.length>=4) break; if(picked.some(p=>Math.hypot(p.x-c.x,p.z-c.z)<0.45)) continue; picked.push(c); }
+  for(const c of picked){ const r=clamp(c.w*0.33,0.16,0.75), hat=makeHat(r,foe), par=c.o.parent||root;
+    const wp=new THREE.Vector3(c.x,c.y,c.z).applyMatrix4(root.matrixWorld); par.updateMatrixWorld(true); par.worldToLocal(wp); hat.position.copy(wp); par.add(hat); }
 }
 function decorateRover(){ if(!festiveOn()||!rover) return; const h=new THREE.Group(); h.position.set(0,2.45,0.2); rover.g.add(h);
   part(G.cyl,std(0xffffff,{roughness:1}),0.75,0.2,0.75,0,0,0,h); const c=part(G.cone6,std(0xd02a2a,{roughness:0.8}),0.62,1.1,0.62,0,0.65,0,h); c.rotation.z=0.25; const pom=new THREE.Mesh(G.ico,std(0xffffff,{roughness:1})); pom.scale.setScalar(0.22); pom.position.set(0.3,1.2,0); h.add(pom); }
@@ -3164,7 +3184,7 @@ let units=[], selUnits=[], pendingSpawns=[];
 const selRingGeo=new THREE.RingGeometry(1.5,1.8,32); selRingGeo.rotateX(-Math.PI/2);
 const selRingMat=new THREE.MeshBasicMaterial({color:COL.ally,transparent:true,opacity:0.9,depthWrite:false});
 function addUnit(type,x,z){
-  const def=BUILD[type], mdl=MODEL[type]();
+  const def=BUILD[type], mdl=MODEL[type](); if(!def.fly&&type!=='escort') addHats(mdl.g,false);
   mdl.g.position.set(x,H(x,z),z); scene.add(mdl.g);
   const ring=new THREE.Mesh(selRingGeo,selRingMat); ring.scale.setScalar(def.radius/1.1); ring.position.y=0.15; ring.visible=false; mdl.g.add(ring);
   const u={type,def,rank:1,isUnit:true,g:mdl.g,head:mdl.head,ring,x,z,yaw:camYaw+Math.PI,hp:Math.round(def.hp*(1+0.06*au('drill'))),maxHp:Math.round(def.hp*(1+0.06*au('drill'))),radius:def.radius,alive:true,cd:rand(0,0.3),tgt:null,chase:null,scan:0,
