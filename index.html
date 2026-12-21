@@ -394,6 +394,16 @@ button.go:disabled{opacity:.45;cursor:default}
 .rkBar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
 .rkBar i{display:block;height:100%;background:linear-gradient(90deg,var(--ally),var(--signal))}
 @media (max-width:560px){ #rankCard{grid-template-columns:1fr} }
+#rankCard .rkRoadBtn{grid-column:1/-1;justify-self:start;font:600 12px/1 var(--display);padding:6px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:transparent;color:var(--fg);cursor:pointer}
+#rankRoad{grid-column:1/-1;display:grid;gap:4px;max-height:260px;overflow:auto;padding-right:4px}
+#rankRoad[hidden]{display:none}
+#rankRoad .rr{display:grid;grid-template-columns:22px 150px 1fr;gap:8px;align-items:baseline;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.035)}
+#rankRoad .rr.done{opacity:.62}
+#rankRoad .rr.next{background:rgba(255,200,80,.12);outline:1px solid rgba(255,200,80,.45)}
+#rankRoad .rr b{font-size:13px}
+#rankRoad .rr small{display:block;font-size:11px;color:var(--mute)}
+#rankRoad .rr span{font-size:12px;color:var(--fg)}
+@media (max-width:560px){ #rankRoad .rr{grid-template-columns:22px 1fr} #rankRoad .rr span{grid-column:2} }
 #festCard{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;margin:4px 0 10px;padding:12px 14px;border:1px solid rgba(208,42,42,.55);border-radius:8px;background:linear-gradient(90deg,rgba(208,42,42,.12),rgba(42,154,74,.12))}
 #festCard .dHead{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px}
 #festCard .eyebrow{color:#ff7a7a}
@@ -784,6 +794,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Rank rewards</b>: press <b>Rank rewards</b> under your commander rank on the title screen to see every rank, the XP it needs and what it unlocks. Promotions now list everything you just unlocked.</li>
           <li><b>Second wingman</b>: at commander rank 13 (Brigadier) a second wingman with a gold flag joins the first, at the same mark. Switch it in Garage &amp; armoury. Saved games no longer copy your wingmen or robot dog.</li>
           <li><b>Photo mode filters</b>: pause, press Photo, then pick Normal, Vivid, Old film, Night vision or Frost (or press F), and press <b>Save picture</b> (or S) to download the shot.</li>
           <li><b>Wingman upgrades</b>: your wingman grows with your commander rank. Mk II at rank 7 (more armour, damage and range), Mk III at rank 9 (heavier hull that repairs itself out of combat), Mk IV at rank 11 (a rocket salvo every 10 s). The Garage shows your current mark and the next one.</li>
@@ -3014,12 +3025,21 @@ const xpFor=r=>200*(r-1)*r/2;
 function rankOf(xp){ let r=1; while(r<RANKS.length&&xp>=xpFor(r+1)) r++; return r; }
 function gainXP(n){
   if(S.sandbox||S.training||S.vs||!n) return; n*=(DIFFS[OPT.diff]&&DIFFS[OPT.diff].xp)||1; PROG.xp=PROG.xp||0; const r0=rankOf(PROG.xp); PROG.xp+=Math.round(n); S.xpRun=(S.xpRun||0)+Math.round(n);
-  const r1=rankOf(PROG.xp); if(r1>r0){ saveProg(); setTimeout(()=>banner('Promoted: '+RANKS[r1-1],'Commander rank '+r1+'.'+(unlocksAt(r1).length?' New paint in the Garage: '+unlocksAt(r1).join(', ')+'.':''),'good'),900); sfx('clear'); if(r1>=5) award('sergeant'); if(r1>=RANKS.length) award('general'); }
+  const r1=rankOf(PROG.xp); if(r1>r0){ saveProg(); setTimeout(()=>banner('Promoted: '+RANKS[r1-1],'Commander rank '+r1+'. Unlocked: '+rewardsAt(r1).join(', ')+'.','good'),900); sfx('clear'); if(r1>=5) award('sergeant'); if(r1>=RANKS.length) award('general'); }
 }
+const WING_RANK=5, WING2_RANK=13, WING_NAMES=['Echo','Falcon','Viper','Nova','Talon','Raven'];
+const WING_TIERS=[{r:5,mk:'I',perk:'Twin cannon rover'},{r:7,mk:'II',perk:'+30% armour, +35% damage, +10% range'},{r:9,mk:'III',perk:'Heavier hull, repairs itself out of combat'},{r:11,mk:'IV',perk:'Rocket salvo every 10 s'}];
+function rewardsAt(r){ const out=[];
+  const pt=unlocksAt(r); if(pt.length) out.push('Paint: '+pt.join(', '));
+  if(r===WING_RANK) out.push('Wingman Mk I'); WING_TIERS.forEach(t=>{ if(t.r===r&&t.r!==WING_RANK) out.push('Wingman Mk '+t.mk+' ('+t.perk.charAt(0).toLowerCase()+t.perk.slice(1)+')'); });
+  if(r===WING2_RANK) out.push('Second wingman'); if(r>1) out.push('+1 armoury point'); return out; }
 function unlocksAt(r){ const out=[]; for(const k in PAINT_HULL) if(PAINT_HULL[k][2]===r) out.push(PAINT_HULL[k][0]); for(const k in PAINT_ACC) if(PAINT_ACC[k][2]===r) out.push(PAINT_ACC[k][0]); return out; }
 function renderRank(){
   const el=$('rankCard'); if(!el) return; const xp=PROG.xp||0, r=rankOf(xp), top=r>=RANKS.length, a=xpFor(r), b=xpFor(r+1);
-  el.innerHTML='<div><span class="eyebrow">Commander rank '+r+'</span><b>'+RANKS[r-1]+'</b></div><div class="rkBar"><i style="width:'+(top?100:Math.round((xp-a)/(b-a)*100))+'%"></i></div><span class="rkXp">'+(top?xp.toLocaleString('en-AU')+' XP, top rank':(xp-a).toLocaleString('en-AU')+' / '+(b-a).toLocaleString('en-AU')+' XP to '+RANKS[r])+'</span>';
+  el.innerHTML='<div><span class="eyebrow">Commander rank '+r+'</span><b>'+RANKS[r-1]+'</b></div><div class="rkBar"><i style="width:'+(top?100:Math.round((xp-a)/(b-a)*100))+'%"></i></div><span class="rkXp">'+(top?xp.toLocaleString('en-AU')+' XP, top rank':(xp-a).toLocaleString('en-AU')+' / '+(b-a).toLocaleString('en-AU')+' XP to '+RANKS[r])+'</span>'
+    +'<button type="button" class="rkRoadBtn" id="rkRoadBtn">'+(renderRank.open?'Hide rank rewards':'Rank rewards')+'</button><div id="rankRoad"'+(renderRank.open?'':' hidden')+'>'
+    +RANKS.map((n,i)=>{ const k=i+1, rw=rewardsAt(k); return '<div class="rr'+(k<=r?' done':k===r+1?' next':'')+'"><b>'+(k<=r?'✓':k)+'</b><div><b>'+n+'</b><small>'+xpFor(k).toLocaleString('en-AU')+' XP</small></div><span>'+(rw.length?rw.join(' · '):'Starting rank')+'</span></div>'; }).join('')+'</div>';
+  $('rkRoadBtn').addEventListener('click',e=>{ e.currentTarget.blur(); renderRank.open=!renderRank.open; renderRank(); if(renderRank.open){ const nx=document.querySelector('#rankRoad .rr.next'); if(nx) nx.scrollIntoView({block:'nearest'}); } });
 }
 function reportHtml(){
   const k=S.kcat||{}; let mvp=null;
@@ -5216,9 +5236,7 @@ function lightning(x,z){
 // ---------------------------------------------------------------- robot dog companion
 const BUDDY_NAMES=['Sparky','Bolt','Rex','Pixel'];
 function buddyOn(){ return OPT.buddy!=='off'&&!S.vs&&!S.training; }
-const WING_RANK=5, WING2_RANK=13, WING_NAMES=['Echo','Falcon','Viper','Nova','Talon','Raven'];
 function newWing(tier,slot,avoid){ const pool=WING_NAMES.filter(n=>n!==avoid); return {tier,slot,t:4+slot*3,think:slot,lives:0,name:pool[Math.floor(Math.random()*pool.length)]}; }
-const WING_TIERS=[{r:5,mk:'I',perk:'Twin cannon rover'},{r:7,mk:'II',perk:'+30% armour, +35% damage, +10% range'},{r:9,mk:'III',perk:'Heavier hull, repairs itself out of combat'},{r:11,mk:'IV',perk:'Rocket salvo every 10 s'}];
 function wingTier(){ const r=rankOf(PROG.xp||0); return WING_TIERS.filter(t=>r>=t.r).length; }
 function updateWingman(dt){ if(S.wing) wingStep(S.wing,dt); if(S.wing2) wingStep(S.wing2,dt); }
 function wingStep(w,dt){
