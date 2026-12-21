@@ -729,8 +729,9 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="sbMaps" id="skMaps"></div>
       <div class="opts" style="margin-top:12px"><span class="lbl">Waves</span><span class="seg" id="skWaves"><button type="button" data-v="5">5</button><button type="button" data-v="10">10</button><button type="button" data-v="15">15</button><button type="button" data-v="20">20</button></span>
         <span class="lbl">Supply</span><span class="seg" id="skSupply"><button type="button" data-v="normal">Normal</button><button type="button" data-v="rich">Rich</button></span></div>
+      <div class="opts" style="margin-top:8px"><span class="lbl">Enemy commander</span><span class="seg" id="skCmdr"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></span><span class="lbl">Boss finale</span><span class="seg" id="skBoss"><button type="button" data-v="off">Off</button><button type="button" data-v="on">Colossus</button></span></div>
       <div class="opts" style="margin-top:8px"><span class="lbl">Enemies</span><span class="seg" id="skStyle"><button type="button" data-v="balanced">Balanced</button><button type="button" data-v="air">Air</button><button type="button" data-v="heavy">Heavy</button><button type="button" data-v="stealth">Stealth</button><button type="button" data-v="fast">Fast</button><button type="button" data-v="swarm">Swarm</button></span></div>
-      <div class="btnRow" style="margin-top:14px"><button class="go" id="skStart" type="button">Start skirmish</button><button class="go alt" id="skBack" type="button">Back</button></div>
+      <div class="btnRow" style="margin-top:14px"><button class="go" id="skStart" type="button">Start skirmish</button><button class="go alt" id="skRandom" type="button">🎲 Random</button><button class="go alt" id="skBack" type="button">Back</button></div>
     </div>
   </div>
   <div id="chalScreen" class="screen" hidden>
@@ -772,7 +773,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
-          <li><b>Skirmish</b> (title screen): a quick custom battle. Pick any of the 12 maps, 5 to 20 waves, normal or rich supply, and the enemy style: balanced, air, heavy, stealth, fast or swarm. Every tower and unit is open.</li>
+          <li><b>Skirmish</b> (title screen): a quick custom battle. Pick any of the 12 maps, 5 to 20 waves, normal or rich supply, the enemy style (balanced, air, heavy, stealth, fast or swarm), an <b>enemy commander</b> in a red rover and a <b>Colossus</b> finale, or press <b>Random</b>. Every tower and unit is open.</li>
           <li><b>Winter siege</b> (title screen, festive season): a snowy night mission on the Glacier Line. On the last wave <b>King Coal</b>, a crowned coal-black giant, stomps in. Beat him and he drops a sack of presents.</li>
           <li><b>Festive hats</b>: in the festive season your soldiers, vehicles and robot dog wear Santa hats, and the raiders turn up in green elf hats. Even the bosses get one.</li>
           <li><b>Santa's sleigh and snowballs</b>: in the festive season, Santa's sleigh flies over once per level and drops presents worth extra supply, and the commander on foot can throw <b>snowballs</b> (weapon 9) that slow hostiles to half speed.</li>
@@ -2377,11 +2378,11 @@ const WINTER={id:'winter',req:1,name:'Winter siege',map:8,waves:10,blurb:'A snow
 const SK_STYLES={balanced:{name:'Balanced'},air:{name:'Air raid',air:true,mul:0.6},heavy:{name:'Heavy metal',swap:{brute:0.5,juggernaut:0.3,shieldbearer:0.2},mul:0.5},stealth:{name:'Stealth',swap:{phantom:0.4,burrower:0.3,infiltrator:0.3},mul:0.55},fast:{name:'Fast',swap:{runner:0.75,stalker:0.25},mul:1.1},swarm:{name:'Swarm',mods:['swarm']}};
 let SKIRMISH={id:'skirmish',req:1,name:'Skirmish',map:0,waves:10,towers:ORDER.filter(t=>!BUILD[t].hidden),mul:1,skirmish:true};
 function skirmishSet(){ const o=OPT.sk||{}; const st=SK_STYLES[o.style||'balanced'];
-  SKIRMISH=Object.assign({id:'skirmish',req:1,map:o.map|0,waves:o.waves||10,towers:ORDER.filter(t=>!BUILD[t].hidden),mul:1,skirmish:true,supplyMul:o.supply==='rich'?2:1},st,{name:'Skirmish · '+LEVELS[o.map|0].name+' · '+st.name,blurb:''}); }
+  SKIRMISH=Object.assign({id:'skirmish',req:1,map:o.map|0,waves:o.waves||10,towers:ORDER.filter(t=>!BUILD[t].hidden),mul:1,skirmish:true,supplyMul:o.supply==='rich'?2:1,aiCmd:o.cmdr==='on',bossLast:o.boss==='on'?'colossus':null},st,{name:'Skirmish · '+LEVELS[o.map|0].name+' · '+st.name,blurb:''}); }
 let chalPending=null;
 function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:[],colossus:0,tyrant:0,chal:c.id,blurb:c.blurb}); }
 function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
-  if(c.duel){ S.rivalName=['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
+  if(c.duel||c.aiCmd){ S.rivalName=['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
 function renderChal(){ const box=$('chalList'); if(!box) return; PROG.chal=PROG.chal||{};
   const un=PROG.unlocked||1;
   box.innerHTML=CHALLENGES.map(c=>{ const r=PROG.chal[c.id], lock=un<c.req; return '<button class="lvl chalCard" type="button" data-c="'+c.id+'"'+(lock?' disabled':'')+'><span class="no">'+(lock?'Reach Level '+c.req:r&&r.won?'Cleared ✓':'Challenge')+' · '+c.waves+' waves</span><span class="nm">'+c.name+'</span><span class="ds">'+c.blurb+'</span><span class="nw">Map: '+LEVELS[c.map].name+(r&&r.best?' · best: wave '+r.best:'')+'</span></button>'; }).join('');
@@ -5535,7 +5536,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*(1.0+(S.chal&&S.chal.c.duel?2:0))*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); twinkle(); updateSleigh(dt); if(S.chal&&S.chal.c.duel) updateAICmd(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); twinkle(); updateSleigh(dt); if(S.aiCmd) updateAICmd(dt); updateStorm(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
@@ -6198,12 +6199,13 @@ function startSandbox(cfg){ lastSandbox=cfg; sandboxCfg=cfg; $('sandbox').hidden
   $('chalBack').addEventListener('click',()=>{ $('chalScreen').hidden=true; $('menu').hidden=false; });
   $('rushBtn').addEventListener('click',()=>{ if((PROG.unlocked||1)<8){ sfx('deny'); return; } $('menu').hidden=true; startRush(); });
   $('sandboxBtn').addEventListener('click',()=>{ initAudio(); $('menu').hidden=true; $('sandbox').hidden=false; });
-  { const sk=()=>{ OPT.sk=OPT.sk||{map:0,waves:10,supply:'normal',style:'balanced'}; return OPT.sk; };
+  { const sk=()=>{ OPT.sk=Object.assign({map:0,waves:10,supply:'normal',style:'balanced',cmdr:'off',boss:'off'},OPT.sk||{}); return OPT.sk; };
     const render=()=>{ const o=sk(); $('skMaps').innerHTML=LEVELS.map((L,i)=>'<button type="button" data-i="'+i+'" class="'+(i===(o.map|0)?'on':'')+'">'+L.name+'</button>').join('');
       $('skMaps').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); sk().map=+b.dataset.i; saveOpt(); render(); }));
-      [['skWaves','waves',v=>+v],['skSupply','supply',v=>v],['skStyle','style',v=>v]].forEach(([id,k,f])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',String(o[k])===b.dataset.v))); };
-    [['skWaves','waves',v=>+v],['skSupply','supply',v=>v],['skStyle','style',v=>v]].forEach(([id,k,f])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); sk()[k]=f(b.dataset.v); saveOpt(); render(); })));
+      [['skWaves','waves',v=>+v],['skSupply','supply',v=>v],['skStyle','style',v=>v],['skCmdr','cmdr',v=>v],['skBoss','boss',v=>v]].forEach(([id,k,f])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',String(o[k])===b.dataset.v))); };
+    [['skWaves','waves',v=>+v],['skSupply','supply',v=>v],['skStyle','style',v=>v],['skCmdr','cmdr',v=>v],['skBoss','boss',v=>v]].forEach(([id,k,f])=>document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); sk()[k]=f(b.dataset.v); saveOpt(); render(); })));
     $('skBtn').addEventListener('click',()=>{ initAudio(); render(); $('menu').hidden=true; $('skScreen').hidden=false; });
+    $('skRandom').addEventListener('click',e=>{ e.currentTarget.blur(); const o=sk(), pick=a=>a[Math.floor(Math.random()*a.length)]; o.map=Math.floor(Math.random()*LEVELS.length); o.waves=pick([5,10,10,15]); o.supply=pick(['normal','rich']); o.style=pick(Object.keys(SK_STYLES)); o.cmdr=pick(['off','on']); o.boss=pick(['off','on']); saveOpt(); render(); sfx('order'); });
     $('skBack').addEventListener('click',()=>{ $('skScreen').hidden=true; $('menu').hidden=false; });
     $('skStart').addEventListener('click',()=>{ $('skScreen').hidden=true; startChal.force=true; startChal('skirmish'); startChal.force=false; }); }
   $('sbClose').addEventListener('click',()=>{ $('sandbox').hidden=true; $('menu').hidden=false; });
