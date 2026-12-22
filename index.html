@@ -53,6 +53,9 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 /* stats */
 #stats{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:calc(12px + env(safe-area-inset-left,0px));width:220px;padding:12px 14px;display:grid;gap:8px}
 #stats .wave{display:flex;align-items:baseline;justify-content:space-between}
+#stats .waveProg{height:4px;margin:4px 0 2px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+#stats .waveProg[hidden]{display:none}
+#stats .waveProg i{display:block;height:100%;width:0;background:var(--signal);transition:width .6s}
 #stats .wave b{font-family:var(--display);font-size:26px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 .bar{height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;width:100%;background:var(--ally);transition:width .15s}
@@ -660,6 +663,7 @@ button.go:disabled{opacity:.45;cursor:default}
     <div id="stats" class="panel">
       <div id="lvlTitle"><span id="lvlName">Dry Creek</span><span class="lbl" id="lvlNo">Level 1</span></div>
       <div class="wave"><span class="lbl" id="waveLbl">Wave</span><b id="waveNum">0 / 5</b></div>
+      <div id="waveProg" class="waveProg" hidden><i></i></div>
       <div class="meter"><div class="lbl"><span>Sites held</span><span id="sitesTxt">2 / 2</span></div><div id="sites"></div></div>
       <div class="meter"><div class="lbl"><span>Enemy HQ</span><span id="foeTxt">Shielded</span></div><div class="bar"><i id="foeBar" style="background:var(--hostile)"></i></div></div>
       <div class="meter"><div class="lbl"><span id="roverName">Rover hull</span><span id="pTxt">100%</span></div><div class="bar"><i id="pBar"></i></div></div>
@@ -807,6 +811,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Long levels made easier</b>: a progress bar under the wave counter, an "about N min to go" estimate between waves, and a "Halfway there" message on longer levels reminding you that progress is saved, so you can take a break and Continue later.</li>
           <li><b>Victory fireworks</b>: win a level, a challenge or a lesson and rockets burst in colour over your rover and HQ.</li>
           <li><b>Fairer lesson fights</b>: every lesson fight was timed. The slow ones are now quicker: one Shieldbearer with a ready Mortar Pit, a lighter training Juggernaut, a training Colossus at a quarter strength that calls fewer Stalkers, and a Long Tom placed where it can reach the Longbow.</li>
           <li><b>Lessons where you need them</b>: when a new hostile first shows up, its warning names the lesson that teaches how to beat it. If a level beats you, a <b>Practise</b> button offers the right lesson, and How to play marks the lesson that is up next.</li>
@@ -2768,6 +2773,7 @@ function showWaveReport(fx){ const w=S.ws; if(!w) return; let mvp=null,mk=0; for
   el.innerHTML='<div class="wrH">Wave '+S.wave+' report</div><div class="wrS">'+bits.join(' &middot; ')+'</div>'+(mvp?'<div class="wrM">MVP: <b>'+srcName(mvp)+'</b> with '+mk+' kill'+(mk===1?'':'s')+'</div>':'')+(fx&&fx.n?'<div class="wrF">Auto-repair fixed '+fx.n+' structure'+(fx.n===1?'':'s')+' for '+fx.spent+' supply</div>':'');
   el.hidden=false; clearTimeout(showWaveReport.t); showWaveReport.t=setTimeout(()=>{el.hidden=true;},7500); S.ws=null; }
 function fixAllQuiet(budget){ if(typeof damagedList!=='function') return null; const L=damagedList().sort((a,b)=>(b.isHQ-a.isHQ)||(b.isSite-a.isSite)||(a.hp/a.maxHp-b.hp/b.maxHp)); let spent=0,n=0; for(const s of L){ if(budget-spent<1) break; const c=fixOne(s,budget-spent); if(c>0){spent+=c;n++;} } S.supply-=spent; return {n,spent}; }
+function timeLeftTxt(){ const L=LV(); if(S.sandbox||S.vs||S.training||L.endless||L.waves===Infinity||S.wave<2) return ''; const left=(L.waves-S.wave)*S.time/S.wave; return left>45?' About '+Math.max(1,Math.round(left/60))+' min to go.':' Nearly there!'; }
 function waveCleared(){
   const L=LV(); endEvent();
   if(S.wave>=L.waves){ winLevel(); return; }
@@ -2783,6 +2789,7 @@ function waveCleared(){
   S.mode='inter'; S.inter=Math.max(22,30-S.wave*0.5)*(hasMod('blitz')?0.5:1)*(S.chal&&S.chal.c.duel?1.5:1); S.interT=0;
   S.nextSpawns=pickSpawns();
   saveGame();
+  if(!S.vs&&!S.training&&!S.sandbox&&!L.endless&&L.waves!==Infinity&&L.waves>=8&&S.wave===Math.floor(L.waves/2)) setTimeout(()=>{ if(S.mode==='inter') banner('Halfway there!','Wave '+S.wave+' of '+L.waves+' held. Your progress is saved, so you can take a break and press Continue later.','good'); },3600);
   banner('Wave '+S.wave+' held','+'+bonus+' supply. Next: '+S.nextSpawns.map(sp=>targetName(sp)).filter((v,i,a)=>a.indexOf(v)===i).join(', ')+'.','good');
   sfx('clear');
 }
@@ -6713,6 +6720,8 @@ function updateHud(){
   if((helpChkT=(helpChkT+1)%45)===0) fitHelp();
   const L=LV();
   setText('lvlName',L.name); setText('lvlNo',(S.sandbox?'Sandbox':S.chal?'Challenge':S.rush?'Boss Rush':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
+  { const wp=$('waveProg'), fin=!S.sandbox&&!S.vs&&!S.training&&!L.endless&&L.waves!==Infinity; if(wp.hidden===fin) wp.hidden=!fin;
+    if(fin){ const done=Math.max(0,S.mode==='wave'?S.wave-1:S.wave), w=Math.round(done/L.waves*100)+'%'; if(wp.firstChild.style.width!==w) wp.firstChild.style.width=w; } }
   setText('waveNum',S.sandbox?String(S.wave):L.endless?S.wave+(PROG.endlessBest?' \u00b7 best '+PROG.endlessBest:''):L.waves===Infinity?String(S.wave):S.wave+' / '+L.waves);
   let held=0;
   for(const r of siteRows){
@@ -6748,7 +6757,7 @@ function updateHud(){
   }
   else if(S.mode==='inter'){
     const tg=S.nextSpawns.map(sp=>targetName(sp)).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
-    if(S.sandbox&&!S.sbWaves) setText('statusTxt','Sandbox: waves are off. Use the tools, or Launch now for a wave.'); else setText('statusTxt','Wave '+(S.wave+1)+' in '+Math.ceil(S.inter)+' s'+(OPT.auto&&S.wave>=1?' (auto in '+Math.max(0,Math.ceil(8-(S.interT||0)))+' s)':'')+'. Targets: '+tg+'.'); renderWaveChips(); lb.hidden=false; setText('launchBtn','Launch now \u00b7 +'+Math.ceil(S.inter)*2);
+    if(S.sandbox&&!S.sbWaves) setText('statusTxt','Sandbox: waves are off. Use the tools, or Launch now for a wave.'); else setText('statusTxt','Wave '+(S.wave+1)+' in '+Math.ceil(S.inter)+' s'+(OPT.auto&&S.wave>=1?' (auto in '+Math.max(0,Math.ceil(8-(S.interT||0)))+' s)':'')+'.'+timeLeftTxt()+' Targets: '+tg+'.'); renderWaveChips(); lb.hidden=false; setText('launchBtn','Launch now \u00b7 +'+Math.ceil(S.inter)*2);
   }
   else if(S.mode==='wave'){ setText('statusTxt','Hostiles remaining: '+(enemies.length+S.queue.length)); lb.hidden=true; renderWaveChips(true); }
   refreshTray(); if(S.sel) refreshSel(false); refreshUnitPanel(false); refreshAbil(); updateTutorial();
