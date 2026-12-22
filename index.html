@@ -2484,8 +2484,8 @@ let rover=null;
 // headlights: one spot light that stays in the scene and only brightens when it gets dark
 const headLight=new THREE.SpotLight(0xfff2d0,0,70,0.55,0.45,1.2); headLight.castShadow=false; const headTarget=new THREE.Object3D();
 const lampMat=new THREE.MeshBasicMaterial({color:0x4a4a42});
-function addHeadlights(){ if(!rover) return; headLight.intensity=0; headLight.position.set(0,2.2,1.6); headTarget.position.set(0,0,16); rover.g.add(headLight); rover.g.add(headTarget); headLight.target=headTarget;
-  for(const x of [-0.75,0.75]) part(G.box,lampMat,0.42,0.26,0.12,x,1.25,2.05,rover.g); }
+function addHeadlights(){ if(!rover) return; headLight.intensity=0; headLight.position.set(0,2.2,-1.6); headTarget.position.set(0,0,-16); rover.g.add(headLight); rover.g.add(headTarget); headLight.target=headTarget;
+  for(const x of [-0.75,0.75]) part(G.box,lampMat,0.42,0.26,0.12,x,1.25,-2.05,rover.g); }
 function darkness(){ if(curNight) return 1; if(duskShown>0) return clamp((duskShown-0.5)*2,0,1); return 0; }
 function updateHeadlights(){ const d=darkness(), on=player&&player.alive&&d>0.05; const want=on?2.2*d:0; headLight.intensity+=(want-headLight.intensity)*0.1; lampMat.color.setHex(on?0xfff2c0:0x4a4a42); }
 const S={mode:'menu',lvl:0,supply:0,wave:0,inter:0,queue:[],spawnT:0,spawns:[],nextSpawns:[],kills:0,built:0,time:0,crateT:5,build:null,rot:0,sel:null,paused:false,lost:0};
