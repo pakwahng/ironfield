@@ -821,6 +821,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Endless day and night</b>: Endless now cycles through day, dusk, a starry night and dawn every 12 waves. Night is darker, but every hostile destroyed pays 25% more supply until dawn.</li>
           <li><b>Victory dance</b>: when you win, your squads and vehicles hop for joy and the robot dog spins in circles under the fireworks.</li>
           <li><b>Sunset</b>: on long levels the light slowly turns golden and the sky drifts to dusk over the second half, so the last waves feel like a final stand.</li>
           <li><b>Wanted board</b>: Most Wanted raiders now show as a gold star on the sector map, and every one you take down gets a poster on the new Wanted board in the Medal case.</li>
@@ -1125,8 +1126,8 @@ const VSDEF={name:'Crossfire',vs:true,blurb:'',towers:['sentry','wall','mortar',
   spawns:[{a:20,to:1},{a:70,to:1},{a:340,to:2},{a:290,to:2},{a:150,to:0},{a:210,to:0}],k0:1,kStep:3};
 const RUSHDEF=Object.assign({},LEVELS[9],{name:'Boss Rush',rush:true,waves:6,bosses:[],colossus:0,tyrant:0,allow:2,supply:Math.round(LEVELS[9].supply*1.6)});
 const DUELDEF=Object.assign({},VSDEF,{name:'Showdown',duel:true,supply:700,allow:0,towers:['sentry','mortar','frost','flak','pump','tesla','rail','shield','repair','radar','silo','hangar','barracks','trooper','engineer','tank','rocket','gunship','sniper','pyro','drone','bulwark','mortarcrew','stinger','spear','strider','thunder'],sites:[{name:'Command HQ',x:0,z:-DUEL_Z}],foe:{x:0,z:DUEL_Z},spawns:[]});
-const ENDLESS=Object.assign({},LEVELS[4],{name:'Last Stand',endless:true,towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],mix:{juggernaut:1,phantom:1,burrower:1,carrier:1},blurb:'Night falls on the four outposts. Hold as long as you can.',waves:Infinity,off:4,supply:520,allow:1,bosses:[],
-  ter:{ox:2600,oz:-700,amp:1.15,cA:0x4a5236,cB:0x5f5a44,sky:0x1b2130,night:true}});
+const ENDLESS=Object.assign({},LEVELS[4],{name:'Last Stand',endless:true,towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],mix:{juggernaut:1,phantom:1,burrower:1,carrier:1},blurb:'Day turns to night and back on the four outposts. Hold as long as you can.',waves:Infinity,off:4,supply:520,allow:1,bosses:[],
+  ter:{ox:2600,oz:-700,amp:1.15,cA:0x4a5236,cB:0x5f5a44,sky:0x8fb0c8}});
 [['thunder',6],['post',4],['fence',2],['barracks',1],['hangar',5],['bunker',4],['longtom',6],['decoy',3],['mine',2],['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
 LEVELS[5].ter.weather='ash'; LEVELS[8].ter.weather='snow'; LEVELS[9].ter.weather='embers';
 // Showdown battlefields: online uses only the ground and sky; vs AI uses the whole campaign map.
@@ -1188,13 +1189,23 @@ window.addEventListener('resize',resize); resize();
 let weather=null, curWeather=null, curNight=false;
 // late in a long level the light slowly turns to dusk
 let duskT=0, duskShown=-1, duskBase=null; const DUSK={sky:0x6e4a62,hemi:0.55,sun:0.74,sunC:0xff9a60};
-function duskOn(){ const L=LV(); return duskBase&&!curNight&&!curWeather&&!S.vs&&!S.training&&!S.sandbox&&!L.endless&&L.waves!==Infinity&&L.waves>=8&&S.event!=='dust'&&S.event!=='storm'; }
+function duskOn(){ const L=LV(); if(!duskBase||duskBase.night||curWeather||S.vs||S.training||S.sandbox||S.event==='dust'||S.event==='storm') return false; return L.endless||(L.waves!==Infinity&&L.waves>=8); }
+const NIGHT={sky:0x0c1220,hemi:0.4,sun:0.48,sunC:0xa8bcff};
+function endlessPhase(){ const c=(Math.max(1,S.wave)-1)%12; return c<5?0:c<7?(c-4)*0.25:c<10?1:c===10?0.5:0.15; }
 function updateDusk(dt){
-  if(!duskOn()) return; const L=LV(), f=clamp((S.wave/L.waves-0.5)/0.5,0,1); duskT+=(f-duskT)*Math.min(1,dt*0.3);
-  const q=Math.round(duskT*40)/40; if(q===duskShown) return; duskShown=q;
-  const c=new THREE.Color(duskBase.sky).lerp(new THREE.Color(DUSK.sky),q*0.75); scene.background=c; scene.fog.color.copy(c); paintSky(c.getHex());
-  hemi.intensity=0.7+(DUSK.hemi-0.7)*q; sun.intensity=0.95+(DUSK.sun-0.95)*q; sun.color.copy(new THREE.Color(0xffd9ab).lerp(new THREE.Color(DUSK.sunC),q));
+  if(!duskOn()) return; const L=LV(), f=L.endless?endlessPhase():clamp((S.wave/L.waves-0.5)/0.5,0,1)*0.5; duskT+=(f-duskT)*Math.min(1,dt*0.3);
+  const q=Math.round(duskT*60)/60; if(q===duskShown) return; duskShown=q;
+  // q: 0 day, 0.5 dusk, 1 night
+  const a=Math.min(1,q*2), b=Math.max(0,q*2-1);
+  const c=new THREE.Color(duskBase.sky).lerp(new THREE.Color(DUSK.sky),a*0.75).lerp(new THREE.Color(NIGHT.sky),b);
+  scene.background=c; scene.fog.color.copy(c); paintSky(c.getHex());
+  hemi.intensity=0.7+(DUSK.hemi-0.7)*a+(NIGHT.hemi-DUSK.hemi)*b; sun.intensity=0.95+(DUSK.sun-0.95)*a+(NIGHT.sun-DUSK.sun)*b;
+  sun.color.copy(new THREE.Color(0xffd9ab).lerp(new THREE.Color(DUSK.sunC),a).lerp(new THREE.Color(NIGHT.sunC),b));
+  scene.fog.near=150-80*b; scene.fog.far=430-160*b; starField.visible=b>0.5&&OPT.gfx!=='low';
 }
+function nightCheck(){ const L=LV(); if(!L.endless||!duskOn()){ S.nightShift=false; return; } const n=endlessPhase()>=1;
+  if(n&&!S.nightShift){ S.nightShift=true; setTimeout(()=>{ if(S.mode==='inter'||S.mode==='wave') banner('Night falls','Visibility drops until dawn, but every hostile destroyed pays 25% more supply.','hostile'); },2600); }
+  else if(!n&&S.nightShift){ S.nightShift=false; setTimeout(()=>{ if(S.mode==='inter'||S.mode==='wave') banner('Dawn breaks','The night shift bonus ends. Well held.','good'); },2600); } }
 const softDot=(()=>{ const c=document.createElement('canvas'); c.width=c.height=32; const g=c.getContext('2d'), r=g.createRadialGradient(16,16,0,16,16,16);
   r.addColorStop(0,'rgba(255,255,255,1)'); r.addColorStop(0.45,'rgba(255,255,255,0.75)'); r.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=r; g.fillRect(0,0,32,32);
   return new THREE.CanvasTexture(c); })();
@@ -1244,7 +1255,7 @@ function buildTerrain(L){
   curWeather=L.ter.weather||null; curNight=!!L.ter.night; setWeather(curWeather); starField.visible=curNight&&OPT.gfx!=='low';
   scene.background=new THREE.Color(L.ter.sky); scene.fog.color.setHex(L.ter.sky); paintSky(L.ter.sky);
   const night=!!L.ter.night; hemi.intensity=night?0.42:0.7; sun.intensity=night?0.5:0.95; sun.color.setHex(night?0xa8bcff:0xffd9ab); scene.fog.near=night?70:150; scene.fog.far=night?270:430;
-  duskT=0; duskShown=-1; duskBase={sky:L.ter.sky};
+  duskT=0; duskShown=-1; duskBase={sky:L.ter.sky,night:night}; S.nightShift=false;
   const geo=new THREE.PlaneGeometry(760,760,152,152); geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position, cols=new Float32Array(pos.count*3);
   const cA=new THREE.Color(L.ter.cA), cB=new THREE.Color(L.ter.cB), cLow=new THREE.Color(L.ter.cA).multiplyScalar(0.62), pad=new THREE.Color(0x6d6c63), c=new THREE.Color();
@@ -2820,7 +2831,7 @@ function showWaveReport(fx){ const w=S.ws; if(!w) return; let mvp=null,mk=0; for
 function fixAllQuiet(budget){ if(typeof damagedList!=='function') return null; const L=damagedList().sort((a,b)=>(b.isHQ-a.isHQ)||(b.isSite-a.isSite)||(a.hp/a.maxHp-b.hp/b.maxHp)); let spent=0,n=0; for(const s of L){ if(budget-spent<1) break; const c=fixOne(s,budget-spent); if(c>0){spent+=c;n++;} } S.supply-=spent; return {n,spent}; }
 function timeLeftTxt(){ const L=LV(); if(S.sandbox||S.vs||S.training||L.endless||L.waves===Infinity||S.wave<2) return ''; const left=(L.waves-S.wave)*S.time/S.wave; return left>45?' About '+Math.max(1,Math.round(left/60))+' min to go.':' Nearly there!'; }
 function waveCleared(){
-  const L=LV(); endEvent();
+  const L=LV(); endEvent(); if(L.endless) setTimeout(nightCheck,10);
   if(S.wave>=L.waves){ winLevel(); return; }
   if(L.endless){
     if(S.wave>(PROG.endlessBest||0)){ PROG.endlessBest=S.wave; saveProg(); }
@@ -3022,7 +3033,7 @@ function hurtEnemy(e,dmg,pierce,small){
   if(e.def.shieldFront&&curSrc){ const sp=curSrc===player&&S.ctrl==='foot'?cmd:curSrc; if(sp&&sp.x!==undefined){ let a=yawTo(sp.x-e.x,sp.z-e.z)-(e.yaw||0); a=((a+Math.PI)%TAU+TAU)%TAU-Math.PI; if(Math.abs(a)<1.15){ dmg*=0.2; if(!(e.blkT>S.time)){ e.blkT=S.time+0.6; floatText(e.x,H(e.x,e.z)+3.6,e.z,'Blocked',0x6fc4ff); } } } }
   if(e.shieldOn){ e.flash=0.05; if(!(e.msgT>0)){ e.msgT=1.2; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Shielded: destroy the Aegis drones',COL.hostile); } return; } if(e.burrowed) surface(e); if(small&&e.def.armour) dmg*=e.def.armour; if(e.def.cloak) e.revealT=2.5; if(!pierce&&e.warded>0) dmg*=0.5; e.hp-=dmg; e.flash=0.08; if(e.type==='tyrant'&&e.hp>0) tyrantPhase(e);
   if(e.hp<=0){
-    e.dead=true; S.kills++; S.supply+=e.def.reward*(S.event==='bounty'?1.5:1); gainXP(e.def.big?60:e.elite?4:1);
+    e.dead=true; S.kills++; S.supply+=e.def.reward*(S.event==='bounty'?1.5:1)*(S.nightShift?1.25:1); gainXP(e.def.big?60:e.elite?4:1);
     if(S.ctrl&&S.ctrl!=='rover'&&(curSrc===player||(curSrc&&curSrc===S.ctrlObj))) noteStreak();
     if(e.type==='convoy'&&S.op&&S.op.kind==='convoy') opEnd(true);
     if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
