@@ -807,6 +807,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Victory fireworks</b>: win a level, a challenge or a lesson and rockets burst in colour over your rover and HQ.</li>
           <li><b>Fairer lesson fights</b>: every lesson fight was timed. The slow ones are now quicker: one Shieldbearer with a ready Mortar Pit, a lighter training Juggernaut, a training Colossus at a quarter strength that calls fewer Stalkers, and a Long Tom placed where it can reach the Longbow.</li>
           <li><b>Lessons where you need them</b>: when a new hostile first shows up, its warning names the lesson that teaches how to beat it. If a level beats you, a <b>Practise</b> button offers the right lesson, and How to play marks the lesson that is up next.</li>
           <li><b>Four more lessons</b>: More troops, Heavy vehicles, Know your enemy 2 and Know your enemy 3. How to play now has 18 lessons, covering every squad, vehicle, tower and hostile.</li>
@@ -2614,6 +2615,7 @@ function continueGame(){
   banner('Welcome back',(S.endless?'Endless':'Level '+(S.lvl+1))+', wave '+(S.wave+1)+' is up next. Your sector is as you left it.','good');
 }
 function startLevel(i,endless,vs,training){
+  clearFireworks();
   initAudio();
   S.vs=vs||null; S.training=!!training; trainStop(); S.rush=!!(rushPending&&!vs&&!training); rushPending=false; S.chal=(chalPending&&!vs&&!training)?{c:chalPending,def:chalDef(chalPending)}:null; chalPending=null;
   S.sandbox=!!(sandboxCfg&&!vs&&!training); S.sbCfg=S.sandbox?sandboxCfg:null; sandboxCfg=null;
@@ -3103,7 +3105,7 @@ function winLevel(how){
   if(S.mode==='won'||S.mode==='over') return;
   if(S.vs) return;
   $('nextBtn').textContent='Next level'; $('winLvls').textContent='Level select';
-  S.mode='won'; setBuild(null); select(null); sfx('clear');
+  S.mode='won'; setBuild(null); select(null); sfx('clear'); launchFireworks();
   if(S.chal){ const c=S.chal.c; PROG.chal=PROG.chal||{}; const r=PROG.chal[c.id]||{}; const first=!r.won; r.won=true; r.best=c.waves; PROG.chal[c.id]=r;
     gainXP(400+(S.mods||[]).length*50); saveProg(); logRun(true);
     { const nd=CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length; if(nd>=5) award('chal5'); if(nd>=10) award('chal10'); if(nd>=CHALLENGES.length) award('challenger'); }
@@ -4715,7 +4717,7 @@ function updateTraining(dt){
 function trFinish(){
   clearCue(); $('train').hidden=true; $('trBarFill').style.width='100%';
   unstunAll(); PROG.lessons=PROG.lessons||{}; PROG.lessons[curLesson.id]=1; if(curLesson.id==='basic'){ PROG.trained=1; award('recruit'); }
-  if(LESSONS.every(l=>PROG.lessons[l.id])) award('scholar'); saveProg(); S.mode='won'; setBuild(null); select(null);
+  if(LESSONS.every(l=>PROG.lessons[l.id])) award('scholar'); saveProg(); S.mode='won'; setBuild(null); select(null); launchFireworks(8);
   const nx=curLesson.id==='basic'?null:LESSONS.slice(LESSONS.indexOf(curLesson)+1).find(l=>!PROG.lessons[l.id])||null; trNextLesson=nx;
   $('wLevel').textContent=curLesson.name+' complete'; $('bigStars').innerHTML=''; $('wReport').innerHTML=reportHtml();
   $('wNote').textContent=curLesson.note+' '+(nx?'Next lesson: '+nx.name+'.':curLesson.id==='basic'?'Level 1 is next. More lessons wait in How to play.':'Level 1 is a good place to try it.')+' The Field manual has every number if you want the detail.';
@@ -6780,6 +6782,37 @@ function pollPad(dt){
   for(let i=0;i<g.buttons.length;i++) if(i!==7) pad.prev[i]=btn(i);
 }
 window.addEventListener('gamepadconnected',e=>{ banner('Controller connected',(e.gamepad&&e.gamepad.id?e.gamepad.id.split('(')[0].trim()+'. ':'')+'Left stick moves, right stick looks, A launches or jumps, B gets in and out, RT fires, LT boosts. Start pauses. The Field manual lists every button.','good'); });
+// ---------------------------------------------------------------- victory fireworks
+const FW_COLS=[0xff5a5a,0xffd34a,0x5fd1c1,0x6ab8ff,0xff8ad8,0x9be35a,0xffffff,0xff9a3c];
+let fireworks=[], fwTex=null;
+function fwSprite(){ if(fwTex) return fwTex; const c=document.createElement('canvas'); c.width=c.height=32; const x=c.getContext('2d'); const g=x.createRadialGradient(16,16,0,16,16,16); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.35,'rgba(255,255,255,.8)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,32,32); fwTex=new THREE.CanvasTexture(c); return fwTex; }
+function launchFireworks(n){
+  n=n||(OPT.gfx==='low'?8:14); const spots=[]; if(player&&player.alive) spots.push({x:player.x,z:player.z}); if(hq) spots.push({x:hq.x,z:hq.z}); for(const st of sites) if(st.alive&&st!==hq) spots.push({x:st.x,z:st.z});
+  if(!spots.length) return; const near=spots.slice(0,2);
+  for(let i=0;i<n;i++){ const sp=near[i%near.length], x=sp.x+rand(-22,22), z=sp.z+rand(-22,22);
+    fireworks.push({kind:'rocket',x,z,y:H(x,z)+1,vy:rand(20,25),t:-i*rand(0.14,0.26),fuse:rand(0.75,0.95),col:FW_COLS[Math.floor(Math.random()*FW_COLS.length)]}); }
+}
+function fwBurst(r){
+  const N=OPT.gfx==='low'?50:90, pos=new Float32Array(N*3), vel=[]; const c2=Math.random()<0.4?FW_COLS[Math.floor(Math.random()*FW_COLS.length)]:r.col;
+  const col=new Float32Array(N*3), ca=new THREE.Color(r.col), cb=new THREE.Color(c2);
+  for(let i=0;i<N;i++){ pos[i*3]=r.x; pos[i*3+1]=r.y; pos[i*3+2]=r.z; const u=Math.random()*2-1, a=Math.random()*TAU, s2=Math.sqrt(1-u*u), sp=rand(9,13);
+    vel.push(Math.cos(a)*s2*sp,u*sp,Math.sin(a)*s2*sp); const c=i%2?ca:cb; col[i*3]=c.r; col[i*3+1]=c.g; col[i*3+2]=c.b; }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const m=new THREE.PointsMaterial({size:1.2,map:fwSprite(),vertexColors:true,transparent:true,opacity:1,depthWrite:false});
+  const pts=new THREE.Points(g,m); scene.add(pts);
+  fireworks.push({kind:'burst',pts,vel,life:0,max:rand(1.6,2.1)}); boom(r.x,r.y,r.z,2.5,r.col,0.25); sfx('boom',r.x,r.z);
+}
+function updateFireworks(dt){
+  if(!fireworks.length) return;
+  for(const f of fireworks.slice()){
+    if(f.kind==='rocket'){ f.t+=dt; if(f.t<0) continue; if(!f.m){ f.m=new THREE.Mesh(G.box,new THREE.MeshBasicMaterial({color:0xffe0a0})); f.m.scale.set(0.25,0.9,0.25); scene.add(f.m); } f.y+=f.vy*dt; f.vy-=9*dt; f.m.position.set(f.x,f.y,f.z); 
+      if(f.t>=f.fuse){ scene.remove(f.m); f.m.material.dispose(); fireworks.splice(fireworks.indexOf(f),1); fwBurst(f); } }
+    else { f.life+=dt; const a=f.pts.geometry.attributes.position, v=f.vel; for(let i=0;i<v.length;i+=3){ v[i]*=0.985; v[i+2]*=0.985; v[i+1]=v[i+1]*0.985-9*dt; a.array[i]+=v[i]*dt; a.array[i+1]+=v[i+1]*dt; a.array[i+2]+=v[i+2]*dt; }
+      a.needsUpdate=true; f.pts.material.opacity=Math.max(0,1-f.life/f.max);
+      if(f.life>=f.max){ scene.remove(f.pts); f.pts.geometry.dispose(); f.pts.material.dispose(); fireworks.splice(fireworks.indexOf(f),1); } }
+  }
+}
+function clearFireworks(){ for(const f of fireworks){ if(f.m){ scene.remove(f.m); f.m.material.dispose(); } } for(const f of fireworks) if(f.pts){ scene.remove(f.pts); f.pts.geometry.dispose(); f.pts.material.dispose(); } fireworks=[]; }
 function frame(now){
   requestAnimationFrame(frame);
   pollPad(Math.min(0.05,(now-last)/1000||0));
@@ -6790,7 +6823,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
