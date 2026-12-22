@@ -486,6 +486,8 @@ button.go:disabled{opacity:.45;cursor:default}
 .lsCard:hover,.lsCard:focus-visible{border-color:var(--signal)}
 .lsCard .lsNo{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.07);font-family:var(--display);font-weight:700}
 .lsCard.done .lsNo{background:var(--ally);color:#0b1a10}
+.lsCard.next{border-color:var(--signal)}
+.lsTag{font-style:normal;font-family:var(--body,inherit);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#111;background:var(--signal);padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:2px}
 .lsCard b{display:block;font-family:var(--display);font-size:15px;margin-bottom:3px}
 .lsCard small{display:block;color:var(--mute);font-size:12.5px;line-height:1.4}
 .lsCard em{display:block;margin-top:6px;font-style:normal;font-size:11.5px;color:var(--signal)}
@@ -805,6 +807,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Lessons where you need them</b>: when a new hostile first shows up, its warning names the lesson that teaches how to beat it. If a level beats you, a <b>Practise</b> button offers the right lesson, and How to play marks the lesson that is up next.</li>
           <li><b>Four more lessons</b>: More troops, Heavy vehicles, Know your enemy 2 and Know your enemy 3. How to play now has 18 lessons, covering every squad, vehicle, tower and hostile.</li>
           <li><b>Four more lessons</b>: Specialist troops, Air power, Support buildings, and Traps and artillery.</li>
           <li><b>Three more lessons</b>: Vehicles and turrets, Upgrades and orders, and Boss battle.</li>
@@ -913,7 +916,8 @@ button.go:disabled{opacity:.45;cursor:default}
         <div><span class="lbl">Time</span><b id="oTime">0:00</b></div>
       </div>
       <div class="report" id="oReport"></div>
-      <div class="btnRow"><button class="go" id="againBtn" type="button">Retry</button><button class="go alt" id="overLvls" type="button">Level select</button></div>
+      <div class="btnRow"><button class="go" id="againBtn" type="button">Retry</button><button class="go alt" id="overLvls" type="button">Level select</button><button class="go alt" id="practiseBtn" type="button" hidden>Practise</button></div>
+      <p id="practiseNote" class="lsIntro" hidden></p>
     </div>
   </div>
 
@@ -2731,7 +2735,7 @@ function startWave(early){
   if(S.chal&&S.chal.c.bossEvery){ list.push('boss'); if(S.wave>=LV().waves) list.push('colossus'); }
   if(S.chal&&S.chal.c.air){ list=list.map(t=>{ if(FOES[t]&&(FOES[t].fly||FOES[t].big)) return t; const r=Math.random(); return r<0.68?'wasp':r<0.8?'bomber':r<0.88?'dropship':r<0.95?'disruptor':'carrier'; }); }
   if(S.chal&&S.chal.c.mul<1){ const keep=Math.max(4,Math.round(list.length*S.chal.c.mul)); list=list.filter(t=>FOES[t]&&FOES[t].big).concat(list.filter(t=>!(FOES[t]&&FOES[t].big)).sort(()=>Math.random()-0.5).slice(0,keep)); }
-  S.queue=list.map((t,i)=>({t,sp:S.spawns[i%S.spawns.length]}));
+  S.queue=list.map((t,i)=>({t,sp:S.spawns[i%S.spawns.length]})); S.waveFoes=[...new Set(list)];
   if(S.chal&&S.chal.c.duel) S.queue.forEach(q=>{ q.sp={fromBase:true,to:0}; });
   if(foeCore&&!foeCore.dead&&!(S.chal&&(S.chal.c.air||S.chal.c.swap))){
     const tgt=baseTarget(), cnt=2+Math.floor(S.wave/2);
@@ -2752,7 +2756,7 @@ function startWave(early){
   // first sighting of a new hostile type gets a short briefing
   PROG.seen=PROG.seen||{};
   const fresh=[...new Set(list)].filter(t=>FOE_TIPS[t]&&!PROG.seen[t]);
-  if(fresh.length){ fresh.forEach(t=>PROG.seen[t]=1); saveProg(); let d=3900; fresh.forEach(t=>{ setTimeout(()=>{ if(S.mode==='wave') banner(FOE_TIPS[t][0],FOE_TIPS[t][1],'hostile'); },d); d+=4300; }); }
+  if(fresh.length){ fresh.forEach(t=>PROG.seen[t]=1); saveProg(); let d=3900; fresh.forEach(t=>{ setTimeout(()=>{ if(S.mode==='wave'){ const ls=lessonForFoe(t); banner(FOE_TIPS[t][0],FOE_TIPS[t][1]+(ls&&!lessonDone(ls)?' Practise in How to play: '+ls.name+'.':''),'hostile'); } },d); d+=4300; }); }
 }
 function srcName(o){ if(!o) return ''; if(o===player) return 'Your rover'; if(o===cmd) return 'Commander'; if(o.ability) return o.name||'Airstrike'; if(o.isUnit) return o.def.name; if(o.def&&o.def.name) return o.name||o.def.name; return ''; }
 function showWaveReport(fx){ const w=S.ws; if(!w) return; let mvp=null,mk=0; for(const [o,k] of w.by){ if(k>mk&&srcName(o)){mk=k;mvp=o;} }
@@ -3050,6 +3054,8 @@ function gameOver(why){
   S.mode='over'; setBuild(null); select(null); sfx('lost');
   $('oWhy').textContent=why+' \u00b7 '+(S.rush?'Boss Rush, wave '+S.wave+' of 6':S.endless?'Endless, best '+(PROG.endlessBest||0)+' waves':'Level '+(S.lvl+1)+', '+LV().name);
   $('oReport').innerHTML=reportHtml();
+  { const pick=(S.waveFoes||[]).slice().sort((a,b)=>(FOE_TIPS[b]?1:0)-(FOE_TIPS[a]?1:0)).map(lessonForFoe).find(l=>l&&!lessonDone(l))||(!lessonDone(LESSONS[0])?LESSONS[0]:null), pb=$('practiseBtn'), pn=$('practiseNote');
+    pb.hidden=pn.hidden=!pick||!!S.vs; if(pick){ pb.textContent='Practise: '+pick.name; pb.dataset.l=pick.id; pn.textContent='Tip: the '+pick.name+' lesson in How to play teaches how to handle what beat you, on a safe training field.'; } }
   $('oWave').textContent=Math.max(0,S.wave-1); $('oKills').textContent=S.kills; $('oBuilt').textContent=S.built; $('oTime').textContent=fmtTime(S.time);
   setTimeout(()=>{ if(S.mode==='over'){ $('over').hidden=false; $('hud').hidden=true; } },1400);
 }
@@ -4438,7 +4444,7 @@ const TSTEPS=[
 const stunAll=list=>{ for(const e of list) e.stunT=999; };
 const unstunAll=()=>{ for(const e of enemies) if(e.stunT>100) e.stunT=0; };
 const onFootSay=()=>dev(K('Enter')+' or the Get in / Get out button','Tap Get in or Get out');
-function meetFoe(t,n,extra){ return {say:FOE_TIPS[t][0],keys:()=>FOE_TIPS[t][1],
+function meetFoe(t,n,extra){ return {foes:[t],say:FOE_TIPS[t][0],keys:()=>FOE_TIPS[t][1],
   enter(){ S.supply=Math.max(S.supply,500); clearCue(); trSpawn(t,n,hq.x+rand(-20,20),hq.z-105,6); if(extra) trSpawn(extra[0],extra[1],hq.x,hq.z-112,8); banner(FOE_TIPS[t][0],'They are coming from the north.','hostile'); },
   done:trClear}; }
 const LESSONS=[
@@ -4482,13 +4488,13 @@ const LESSONS=[
    note:'You know which tower beats which threat, and how to repair everything at once.',steps:[
     {say:'Build a Frost Pylon',keys:()=>dev(K('3')+' then click the marker','Tap Frost Pylon, then tap the marker')+'. It slows every hostile in its ring.',
      enter(){ S.supply=Math.max(S.supply,200); trData.p=hqP(0,-40); setBeacon(trData.p.x,trData.p.z,3,true); setHL('.card[data-type="frost"]'); },done:()=>!!firstOf('frost')},
-    {say:'Runners are fast. Watch them slow down.',keys:()=>'Frost plus guns is the best answer to fast packs.',enter(){ clearCue(); trSpawn('runner',10,hq.x,hq.z-120,8); },done:trClear},
+    {foes:['runner'],say:'Runners are fast. Watch them slow down.',keys:()=>'Frost plus guns is the best answer to fast packs.',enter(){ clearCue(); trSpawn('runner',10,hq.x,hq.z-120,8); },done:trClear},
     {say:'Flyers ignore walls. Build a Flak Battery.',keys:()=>dev(K('7')+' then click the marker','Tap Flak Battery, then tap the marker'),
      enter(){ S.supply=Math.max(S.supply,250); trData.p=hqP(14,-16); setBeacon(trData.p.x,trData.p.z,3,true); setHL('.card[data-type="flak"]'); },done:()=>!!firstOf('flak')},
-    {say:'Shoot down the wasps',keys:()=>'Flak bursts hit every flyer near the shell.',enter(){ clearCue(); trSpawn('wasp',6,hq.x,hq.z-110,8); },done:trClear},
+    {foes:['wasp'],say:'Shoot down the wasps',keys:()=>'Flak bursts hit every flyer near the shell.',enter(){ clearCue(); trSpawn('wasp',6,hq.x,hq.z-110,8); },done:trClear},
     {say:'Mortars shell groups from far away',keys:()=>dev(K('2')+' then click the marker','Tap Mortar Pit, then tap the marker')+'. They can not hit anything too close.',
      enter(){ S.supply=Math.max(S.supply,250); trData.p=hqP(-14,-12); setBeacon(trData.p.x,trData.p.z,3,true); setHL('.card[data-type="mortar"]'); },done:()=>!!firstOf('mortar')},
-    {say:'Brutes hit hard. Hold the line.',keys:()=>'Mortars soften the group while sentries and frost hold it.',enter(){ clearCue(); trSpawn('brute',2,hq.x,hq.z-120,6); trSpawn('grunt',6,hq.x,hq.z-128,8); },done:trClear},
+    {foes:['brute'],say:'Brutes hit hard. Hold the line.',keys:()=>'Mortars soften the group while sentries and frost hold it.',enter(){ clearCue(); trSpawn('brute',2,hq.x,hq.z-120,6); trSpawn('grunt',6,hq.x,hq.z-128,8); },done:trClear},
     {say:'Repair everything at once',keys:()=>dev('Press Repair all damaged, or '+K('Shift')+' '+K('N'),'Tap Repair all damaged'),
      enter(){ S.supply=Math.max(S.supply,600); for(const st of structures) if(!st.isSite&&st.alive) st.hp=st.maxHp*0.4; setHL('#fixAllBtn'); },
      done:()=>structures.filter(st=>!st.isSite&&st.alive).every(st=>st.hp>=st.maxHp*0.95)},
@@ -4569,7 +4575,7 @@ const LESSONS=[
     meetFoe('juggernaut',1,['grunt',4]),
     meetFoe('brood',2),
     meetFoe('carrier',1),
-    {say:FOE_TIPS.colossus[0],keys:()=>FOE_TIPS.colossus[1]+' This training Colossus has half the usual armour. Every ability is ready, and you have plenty of supply.',
+    {foes:['colossus'],say:FOE_TIPS.colossus[0],keys:()=>FOE_TIPS.colossus[1]+' This training Colossus has half the usual armour. Every ability is ready, and you have plenty of supply.',
      enter(){ S.supply=Math.max(S.supply,1500); for(const k in S.cd) S.cd[k]=0; clearCue(); trSpawn('colossus',1,hq.x,hq.z-120,2); { const c=trSpawned[trSpawned.length-1]; if(c){ c.hp*=0.5; if(c.maxHp) c.maxHp*=0.5; } } banner(FOE_TIPS.colossus[0],'Build a Rail Cannon and call your airstrike.','hostile'); },
      done:trClear},
   ]},
@@ -4670,8 +4676,10 @@ function buildStep(t,say,key,tip,sup,unit,pos){ const nm=BUILD[t].name;
   return {say,keys:()=>dev(key.split(' ').map(k=>k.startsWith('⇧')?K('Shift')+' '+K(k.slice(1)):K(k)).join(' ')+(unit?' then click near the rover':' then click the marker'),'Tap '+nm+(unit?', then tap near the rover':', then tap the marker'))+'. '+tip,
     enter(){ S.supply=Math.max(S.supply,sup); clearBeacon(); if(pos){ const q=hqP(pos[0],pos[1]); setBeacon(q.x,q.z,3,true); } setHL('.card[data-type="'+t+'"]'); },
     done:()=>unit?units.some(u=>u.alive&&u.type===t):structures.some(st=>st.alive&&st.type===t)}; }
-function foeWave(say,tip,list,at){ return {say,keys:()=>tip,
+function foeWave(say,tip,list,at){ return {foes:list.map(x=>x[0]),say,keys:()=>tip,
   enter(){ clearCue(); const p=at?at():{x:hq.x,z:hq.z-110}; for(const [t,n] of list) trSpawn(t,n,p.x+(at?0:rand(-12,12)),p.z+(at?-30:0),7); banner(say,'','hostile'); },done:trClear}; }
+function lessonForFoe(t){ if(t==='grunt') return null; return LESSONS.find(l=>l.steps.some(st=>st.foes&&st.foes[0]===t))||LESSONS.find(l=>l.steps.some(st=>st.foes&&st.foes.includes(t)))||null; }
+function lessonDone(l){ const d=PROG.lessons||{}; return !!(d[l.id]||(l.id==='basic'&&PROG.trained)); }
 function lessonById(id){ return LESSONS.find(l=>l.id===id)||LESSONS[0]; }
 let curLesson=LESSONS[0], curList=TSTEPS;
 function setBeacon(x,z,r,build){ trBeacon={x,z,r,build}; trRing.visible=true; setRing(trRing,x,z,r); trCol.visible=true; trCol.position.set(x,H(x,z)+15,z); trCol.scale.set(build?0.25:0.6,30,build?0.25:0.6); }
@@ -4966,10 +4974,12 @@ function renderGuide(){
 function openGuide(from){ gFrom=from; $('gNote').textContent=''; renderGuide(); $('guide').hidden=false; if(from==='pause') $('pause').hidden=true; else $('menu').hidden=true; }
 function closeGuide(){ $('guide').hidden=true; if(gFrom==='pause'&&S.paused) $('pause').hidden=false; else if(S.mode==='menu') $('menu').hidden=false; }
 $('guideBtn').addEventListener('click',()=>{ initAudio(); renderLessons(); $('menu').hidden=true; $('lessons').hidden=false; });
+$('practiseBtn').addEventListener('click',e=>{ e.currentTarget.blur(); $('over').hidden=true; startTraining(e.currentTarget.dataset.l); });
 $('lessonsClose').addEventListener('click',()=>{ $('lessons').hidden=true; $('menu').hidden=false; });
 function renderLessons(){ const done=PROG.lessons||{}; if(PROG.trained) done.basic=1; const n=LESSONS.filter(l=>done[l.id]).length;
   $('lessonCount').textContent=n+' of '+LESSONS.length+' lessons done';
-  $('lessonList').innerHTML=LESSONS.map((l,i)=>'<button type="button" class="lsCard'+(done[l.id]?' done':'')+'" data-l="'+l.id+'"><span class="lsNo">'+(done[l.id]?'✓':(i+1))+'</span><span><b>'+l.name+'</b><small>'+l.blurb+'</small><em>'+l.steps.filter(st=>!(st.touchOff&&isTouch)).length+' steps</em></span></button>').join('');
+  const nextL=LESSONS.find(l=>!done[l.id]);
+  $('lessonList').innerHTML=LESSONS.map((l,i)=>'<button type="button" class="lsCard'+(done[l.id]?' done':'')+(l===nextL?' next':'')+'" data-l="'+l.id+'"><span class="lsNo">'+(done[l.id]?'✓':(i+1))+'</span><span><b>'+l.name+(l===nextL?' <i class="lsTag">Up next</i>':'')+'</b><small>'+l.blurb+'</small><em>'+l.steps.filter(st=>!(st.touchOff&&isTouch)).length+' steps</em></span></button>').join('');
   $('lessonList').querySelectorAll('.lsCard').forEach(b=>b.addEventListener('click',()=>startTraining(b.dataset.l))); }
 $('manualBtn').addEventListener('click',()=>openGuide('menu'));
 $('pauseGuide').addEventListener('click',()=>openGuide('pause'));
