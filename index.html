@@ -785,6 +785,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="sbRow"><span class="lbl">Wingman</span><div class="seg" id="wingSeg"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></div><span class="garNote" id="wingNote" style="margin:0"></span></div>
       <div class="sbRow"><span class="lbl">Second wingman</span><div class="seg" id="wing2Seg"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></div><span class="garNote" id="wing2Note" style="margin:0"></span></div>
       <div class="sbRow"><span class="lbl">Robot dog</span><div class="seg" id="buddySeg"><button type="button" data-v="Sparky">Sparky</button><button type="button" data-v="Bolt">Bolt</button><button type="button" data-v="Rex">Rex</button><button type="button" data-v="Pixel">Pixel</button><button type="button" data-v="off">Off</button></div></div>
+      <div class="sbRow"><span class="lbl">Dog paint</span><div class="seg" id="dogPaint"><button type="button" data-v="silver">Silver</button><button type="button" data-v="gold">Gold</button><button type="button" data-v="red">Red</button><button type="button" data-v="blue">Blue</button><button type="button" data-v="pink">Pink</button><button type="button" data-v="black">Black</button></div></div>
       <div class="armHead"><div><div class="eyebrow">Armoury</div><p class="garNote" id="armPts"></p></div><button class="go alt" id="armReset" type="button">Refund all</button></div>
       <div id="armGrid"></div>
     </div>
@@ -846,6 +847,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch four</b>: a new <b>Fog bank</b> event; unspent supply earns a savings bonus of up to 60 between waves; tips on the pause screen; paint your robot dog (silver, gold, red, blue, pink or black) in Garage &amp; armoury; and a warning when your rover's hull drops below a quarter.</li>
           <li><b>Batch three</b>: hostiles you have never met get a gold NEW tag in the wave preview; Hoppers now show in the wave preview; legendary towers wear their nickname; the Endless card shows your best on the chosen map; and wingmen call out their kills.</li>
           <li><b>Five more extras</b>: a slow-motion moment when a boss goes down; fireworks when you are promoted; towers that reach 25 kills earn a nickname like "Old Faithful"; a tip the first time a tower is wrecked; and the Continue button names your Endless map. New medals: Speedster and Living legend.</li>
           <li><b>Five small extras</b>: a 3, 2, 1 countdown with beeps before each wave; a big <b>Final wave!</b> call on the last wave; your best time on each level card (and a note when you beat it); squads answer your orders ("On it!", "Roger that!"); and Endless pays a milestone bonus every 10 waves, with supply, every ability ready and fireworks.</li>
@@ -1234,7 +1236,7 @@ window.addEventListener('resize',resize); resize();
 let weather=null, curWeather=null, curNight=false;
 // late in a long level the light slowly turns to dusk
 let duskT=0, duskShown=-1, duskBase=null; const DUSK={sky:0x6e4a62,hemi:0.55,sun:0.74,sunC:0xff9a60};
-function duskOn(){ const L=LV(); if(!duskBase||duskBase.night||curWeather||S.vs||S.training||S.sandbox||S.event==='dust'||S.event==='storm') return false; return L.endless||(L.waves!==Infinity&&L.waves>=8); }
+function duskOn(){ const L=LV(); if(!duskBase||duskBase.night||curWeather||S.vs||S.training||S.sandbox||S.event==='dust'||S.event==='storm'||S.event==='fog') return false; return L.endless||(L.waves!==Infinity&&L.waves>=8); }
 const NIGHT={sky:0x0c1220,hemi:0.4,sun:0.48,sunC:0xa8bcff};
 function endlessPhase(){ const c=(Math.max(1,S.wave)-1)%12; return c<5?0:c<7?(c-4)*0.25:c<10?1:c===10?0.5:0.15; }
 function updateDusk(dt){
@@ -1637,6 +1639,7 @@ const EVENTS={
   storm:['Thunderstorm','Lightning strikes the field. A white ring warns where it will hit. It hurts anything underneath, and a Tesla Coil struck nearby is supercharged for 20 s.'],
   bounty:['Bounty','Every hostile destroyed this wave pays half as much supply again.'],
   meteor:['Meteor shower','Burning rocks rain down on the hostiles. An orange ring warns where each one lands. They hurt anything underneath, and every rock leaves a supply crystal worth driving over.'],
+  fog:['Fog bank','Thick fog rolls in. You can see much less, so keep guns close to your sites and watch the sector map.'],
   aircover:['Air cover','An allied gunship circles your HQ this wave and fires on any hostile that comes near.'],
   worm:['Sandworm','A giant worm hunts under the field. A brown ring warns where it will burst out. It hits everything in the way, hostiles included, so lure raiders onto it and keep your own forces moving.'],
 };
@@ -1651,6 +1654,7 @@ function rollEvent(){
   if(k==='worm'){ S.worm={t:4,ph:'wait'}; }
   if(k==='meteor'){ S.rocks=[]; S.meteorT=2; }
   if(k==='aircover') spawnGunship();
+  if(k==='fog'){ S.fogSave=[scene.fog.near,scene.fog.far,scene.fog.color.getHex()]; scene.fog.near=25; scene.fog.far=110; scene.fog.color.setHex(0xb9c2c8); }
   if(k==='drop') for(const st of live.slice(0,4)) spawnCrate(0,0,clamp(st.x+rand(-14,14),-MAP+10,MAP-10),clamp(st.z+rand(-14,14),-MAP+10,MAP-10),50+S.wave*4);
   if(k==='reinf') for(let i=0;i<2;i++){ const u=addUnit('trooper',hq.x+rand(-6,6),hq.z+10+i*3); u.spent=0; }
   if(k==='surge') for(const a in S.cd) S.cd[a]=0;
@@ -1658,7 +1662,7 @@ function rollEvent(){
     for(let i=0;i<8;i++) S.queue.unshift({t:i%4===3?'brute':'runner',sp:{a,to:idx}}); }
   showEventTag(); return EVENTS[k][0]+': '+EVENTS[k][1]+' ';
 }
-function endEvent(){ if(S.event==='dust'||S.event==='storm'){ setWeather(curWeather); duskShown=-1; } S.bolts=[]; S.rocks=[]; if(S.gship){ scene.remove(S.gship.g); S.gship=null; } if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; S.event=null; showEventTag(); }
+function endEvent(){ if(S.event==='dust'||S.event==='storm'){ setWeather(curWeather); duskShown=-1; } if(S.event==='fog'&&S.fogSave){ scene.fog.near=S.fogSave[0]; scene.fog.far=S.fogSave[1]; scene.fog.color.setHex(S.fogSave[2]); S.fogSave=null; duskShown=-1; } S.bolts=[]; S.rocks=[]; if(S.gship){ scene.remove(S.gship.g); S.gship=null; } if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; S.event=null; showEventTag(); }
 function showEventTag(){ const t=$('eventTag'); if(!t) return; t.hidden=!S.event; if(S.event) t.innerHTML='Event &middot; <b>'+EVENTS[S.event][0]+'</b>'; }
 // Daily op: one level a day, chosen from the levels this player has unlocked, with two modifiers and a set perk.
 let dailyRun=null;
@@ -2231,7 +2235,7 @@ function modelJammer(){
   return {g,head};
 }
 function modelBuddy(){
-  const g=new THREE.Group(); const metal=std(0xc9ccd0,{roughness:0.45,metalness:0.6}), dark=std(0x3a3f44,{roughness:0.7});
+  const DP={silver:0xc9ccd0,gold:0xe8c050,red:0xd8504a,blue:0x5a8ae0,pink:0xf08ac8,black:0x3a3e46}; const g=new THREE.Group(); const metal=std(DP[OPT.dogPaint]||DP.silver,{roughness:0.45,metalness:0.6}), dark=std(0x3a3f44,{roughness:0.7});
   const body=new THREE.Group(); body.position.y=0.62; g.add(body);
   part(G.box,metal,0.55,0.4,1.0,0,0,0,body); part(G.box,M.ally,0.57,0.06,0.5,0,0.21,0,body).castShadow=false;
   const head=new THREE.Group(); head.position.set(0,0.28,-0.55); body.add(head);
@@ -2910,7 +2914,7 @@ function waveCleared(){
     if(S.wave%10===0){ const bonus=200+S.wave*10; S.supply+=bonus; for(const k in S.cd) S.cd[k]=0; setTimeout(()=>{ if(S.mode==='inter') banner('Milestone: wave '+S.wave+'!','+'+bonus+' supply and every ability is ready. Keep going!','good'); launchFireworks(8); },2400); }
     if(foeCore&&foeCore.dead&&S.rebuildAt&&S.wave>=S.rebuildAt){ clearFoeBase(); S.rebuilds++; buildFoeBase(S.lvl,1+0.5*S.rebuilds); S.rebuildAt=0; banner('Enemy HQ rebuilt','It is back, '+Math.round(50*S.rebuilds)+'% tougher than before.','hostile'); return; }
   }
-  const bonus=Math.round((40+S.wave*10+(S.rush?320:0))*modSup()); S.supply+=bonus; gainXP(10); saveProg();
+  const bonus=Math.round((40+S.wave*10+(S.rush?320:0))*modSup()); const save=(!S.vs&&!S.sandbox)?Math.min(60,Math.floor(S.supply*0.05)):0; S.supply+=bonus+save; if(save>=5) setTimeout(()=>floatText(player.x,H(player.x,player.z)+6,player.z,'Savings +'+save,COL.signal),1200); gainXP(10); saveProg();
   let autoFixed=null; if(OPT.autoFix&&!S.vs&&!S.training) autoFixed=fixAllQuiet(Math.floor(S.supply*0.5));
   showWaveReport(autoFixed);
   if(boonDue()) setTimeout(()=>{ if(S.mode==='inter'&&!S.perkOpen) openBoonPick(); },1800);
@@ -3141,7 +3145,7 @@ function hurtEnemy(e,dmg,pierce,small){
 function hurtTarget(t,dmg){
   if(t===S.ctrlObj&&S.ctrl!=='rover'){ showDamageDir(); hurtFlash=Math.min(1,hurtFlash+dmg/120); }
   if(t===cmd){ if(!cmd.alive||S.ctrl!=='foot') return; cmd.hp-=dmg; cmd.lastHit=0; showDamageDir(); hurtFlash=Math.min(1,hurtFlash+dmg/25); sfx('hit',cmd.x,cmd.z); if(cmd.hp<=0) cmdDown(); return; }
-  if(t===player){ if(!player.alive) return; if(siegeOn()) dmg*=0.6; player.hp-=dmg; player.lastHit=0; hurtFlash=Math.min(1,hurtFlash+dmg/35); sfx('hit',player.x,player.z); if(player.hp<=0) killPlayer(); return; }
+  if(t===player){ if(!player.alive) return; if(siegeOn()) dmg*=0.6; if(player.hp>player.maxHp*0.25&&player.hp-dmg<=player.maxHp*0.25&&S.time>=(S.lowWarnT||0)){ S.lowWarnT=S.time+20; banner('Rover hull low','Pull back to the HQ or a Repair Bay, or press C for a repair pulse.','hostile'); try{ if(OPT.sound!=='off'){ tone(440,0.12,'square',0.05); tone(330,0.18,'square',0.05,0,0.16); } }catch(e){} } player.hp-=dmg; player.lastHit=0; hurtFlash=Math.min(1,hurtFlash+dmg/35); sfx('hit',player.x,player.z); if(player.hp<=0) killPlayer(); return; }
   if(!t.alive) return;
   if(t.isUnit&&t.lifted) return;
   if(t.isUnit&&t.inB&&t.inB.alive){ hurtTarget(t.inB,dmg*0.5); return; }
@@ -5218,7 +5222,9 @@ function renderPauseRun(){
   if(S.perk) bits.push('Perk: '+perkName(S.perk));
   if(S.mods&&S.mods.length) bits.push('Modifiers: '+S.mods.map(m=>MODS.find(x=>x[0]===m)[1]).join(', '));
   $('pauseRun').textContent=bits.filter(Boolean).join(' \u00b7 ');
+  const tip=PAUSE_TIPS[Math.floor(Math.random()*PAUSE_TIPS.length)]; let te=$('pauseTip'); if(!te){ te=document.createElement('p'); te.id='pauseTip'; te.className='pauseRun'; $('pauseRun').after(te); } te.textContent='Tip: '+tip;
 }
+const PAUSE_TIPS=['Unspent supply earns up to 60 extra between waves.','Frost Pylons slow everything in their ring, which makes every other gun better.','Flak Batteries and Stinger Teams are best against flyers.','Hoppers jump walls. Guns and Frost Pylons stop them.','Select your HQ and press Fortify for more health and a heavy gun.','Your robot dog fetches crates. Pet it for a happy wag.','Gold crates are worth triple. Green crates repair everything nearby.','Ctrl+Z undoes your last build for a full refund, for 6 seconds.','A gold star on the sector map means a Most Wanted raider with a bounty.','Squads on Follow stay with your rover and fight beside it.','Siege mode turns your rover into long-range artillery.','How to play has lessons for every squad, vehicle and enemy.'];
 function toggleSpeed(){ const max=S.vs==='online'?2:3; OPT.speed=OPT.speed>=max?1:OPT.speed+1; saveOpt(); renderSpeed(); }
 function toggleAuto(){ OPT.auto=!OPT.auto; saveOpt(); renderAuto(); }
 function renderAuto(){ const b=$('autoBtn'); if(!b) return; b.classList.toggle('fast',!!OPT.auto); b.title=OPT.auto?'Auto-launch is on: the next wave starts 8 s after you hold one':'Auto-launch is off'; }
@@ -6819,7 +6825,8 @@ function buildSiteList(){
     b.addEventListener('click',()=>{ if(rankOf(PROG.xp||0)<(set[k][2]||1)){ sfx('deny'); return; } OPT.paint[key]=k; saveOpt(); applyPaint(); box.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b)); sfx('order'); }); box.appendChild(b); } };
   mk('swHull',PAINT_HULL,'hull'); mk('swAcc',PAINT_ACC,'acc');
   const lockPaint=()=>{ const r=rankOf(PROG.xp||0); document.querySelectorAll('#garage .sw').forEach(b=>{ const lk=r<+b.dataset.req; b.classList.toggle('locked',lk); b.querySelector('em').textContent=lk?' · Rank '+b.dataset.req:''; }); };
-  const renderBuddy=()=>document.querySelectorAll('#buddySeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(OPT.buddy||'Sparky')));
+  const renderBuddy=()=>{ document.querySelectorAll('#buddySeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(OPT.buddy||'Sparky'))); document.querySelectorAll('#dogPaint button').forEach(b=>b.classList.toggle('on',b.dataset.v===(OPT.dogPaint||'silver'))); };
+  document.querySelectorAll('#dogPaint button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.dogPaint=b.dataset.v; saveOpt(); renderBuddy(); sfx('order'); }));
   document.querySelectorAll('#buddySeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.buddy=b.dataset.v; saveOpt(); renderBuddy(); sfx('order'); }));
   const renderWing=()=>{ const ok=rankOf(PROG.xp||0)>=WING_RANK; document.querySelectorAll('#wingSeg button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===(OPT.wingman==='on'&&ok?'on':'off')); b.disabled=!ok&&b.dataset.v==='on'; });
     $('wingNote').textContent=ok?(()=>{ const t=wingTier(), nx=WING_TIERS[t]; return 'Mk '+WING_TIERS[t-1].mk+': '+WING_TIERS.slice(0,t).map((x,i)=>i?x.perk.charAt(0).toLowerCase()+x.perk.slice(1):x.perk).join(', ')+'. '+(nx?'Mk '+nx.mk+' at rank '+nx.r+' ('+RANKS[nx.r-1]+'): '+nx.perk.toLowerCase()+'.':'Fully upgraded.')+' Select it and press Follow to keep it by your side.'; })():'Unlocks at commander rank '+WING_RANK+' ('+RANKS[WING_RANK-1]+').'; };
