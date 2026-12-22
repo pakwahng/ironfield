@@ -812,6 +812,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Four new medals</b>: Good dog, Fortress, Wingmates and Shutterbug. The Upgrades and orders lesson now teaches Fortify too.</li>
           <li><b>Fortify your sites</b>: select your HQ or an outpost and press Fortify. Level 2 adds 40% health and a ring of sandbags. Level 3 adds 40% more and swaps the light gun for a heavy gun with longer reach and double damage.</li>
           <li><b>Fetch!</b> Your robot dog now runs out to supply crates within 45 m of you and brings the supply back, as long as no hostiles are guarding them.</li>
           <li><b>Your callsign</b>: set it in Garage &amp; armoury. It shows with your rank on the title screen (like "Sergeant Ace"), in promotions, on victory screens and when your wingman checks in. It stays on this device.</li>
@@ -2499,6 +2500,10 @@ function setupLevel(i,endless){
 const MEDALS=[
   ['recruit','Recruit','Finish Boot Camp.'],
   ['scholar','Top of the class','Finish every training lesson in How to play.'],
+  ['goodboy','Good dog','Your robot dog fetches 10 supply crates.'],
+  ['fortress','Fortress','Fully fortify one of your sites.'],
+  ['wingmates','Wingmates','Win a level with a wingman at your side.'],
+  ['shutterbug','Shutterbug','Save a picture in photo mode.'],
   ['bossrush','Boss slayer','Clear the Boss Rush.'],
   ['chal5','Challenge seeker','Clear five challenges.'],
   ['chal10','Challenge veteran','Clear ten challenges.'],
@@ -3125,7 +3130,7 @@ function winLevel(how){
   if(S.mode==='won'||S.mode==='over') return;
   if(S.vs) return;
   $('nextBtn').textContent='Next level'; $('winLvls').textContent='Level select';
-  S.mode='won'; setBuild(null); select(null); sfx('clear'); launchFireworks();
+  S.mode='won'; setBuild(null); select(null); sfx('clear'); launchFireworks(); if(S.wing&&units.some(u=>u.alive&&u.type==='wingman')) award('wingmates');
   if(S.chal){ const c=S.chal.c; PROG.chal=PROG.chal||{}; const r=PROG.chal[c.id]||{}; const first=!r.won; r.won=true; r.best=c.waves; PROG.chal[c.id]=r;
     gainXP(400+(S.mods||[]).length*50); saveProg(); logRun(true);
     { const nd=CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length; if(nd>=5) award('chal5'); if(nd>=10) award('chal10'); if(nd>=CHALLENGES.length) award('challenger'); }
@@ -3912,7 +3917,7 @@ function inReach(s){ return (player.alive && cpoint(s,player.x,player.z).d<=BUIL
 function doUpgrade(){
   const s0=S.sel; if(siteFortOK(s0)&&s0.alive&&s0.level<3){ const c=upCost(s0); if(S.supply<c||!inReach(s0)){ sfx('deny'); return; }
     S.supply-=c; s0.baseHp=s0.baseHp||s0.maxHp; s0.level++; const nm=Math.round(s0.baseHp*(1+0.4*(s0.level-1))); s0.hp+=nm-s0.maxHp; s0.maxHp=nm; fortVisual(s0);
-    floatText(s0.x,H(s0.x,s0.z)+6,s0.z,s0.level>=3?'Fortified: heavy gun':'Fortified',COL.ally); boom(s0.x,H(s0.x,s0.z)+1,s0.z,4,COL.ally,0.4); sfx('build'); refreshSel(true); return; }
+    floatText(s0.x,H(s0.x,s0.z)+6,s0.z,s0.level>=3?'Fortified: heavy gun':'Fortified',COL.ally); if(s0.level>=3&&!S.training) award('fortress'); boom(s0.x,H(s0.x,s0.z)+1,s0.z,4,COL.ally,0.4); sfx('build'); refreshSel(true); return; }
   const s=S.sel; if(!s||s.isSite||s.isFoe||s.popup||s.level>=3) return;
   const c=upCost(s); if(S.supply<c||!inReach(s)){sfx('deny');return;}
   S.supply-=c; s.spent+=c; s.level++;
@@ -4579,7 +4584,7 @@ const LESSONS=[
      enter(){ clearBeacon(); const st=trData.sentry||hq; trSpawn('runner',6,st.x,st.z-70,6); },done:trClear},
     {say:'Get back in the rover',keys:()=>'Hop out, walk to the rover and get in.',enter(){ setBeacon(player.x,player.z,5); },done:()=>S.ctrl==='rover'},
   ]},
-  {id:'orders',name:'Upgrades and orders',blurb:'Sell, promote squads, plan patrols, rebuild ruins and speed up time.',towers:['sentry','wall','trooper'],
+  {id:'orders',name:'Upgrades and orders',blurb:'Sell, promote squads, fortify the HQ, plan patrols, rebuild ruins and speed up time.',towers:['sentry','wall','trooper'],
    setup(){ trData.wall=addStructure('wall',hq.x-10,hq.z-22,0); trData.sentry=addStructure('sentry',hq.x+10,hq.z-24,0); },
    note:'You can sell, promote squads, plan patrols, rebuild ruins and change the game speed.',steps:[
     {say:'Sell the barricade',keys:()=>dev('Click the barricade, then Sell','Tap the barricade, then tap Sell')+'. You get most of its cost back.',
@@ -4589,6 +4594,8 @@ const LESSONS=[
      enter(){ clearBeacon(); S.supply=Math.max(S.supply,200); setHL('.card[data-type="trooper"]'); },done:()=>units.some(u=>u.alive&&u.type==='trooper')},
     {say:'Promote your squad',keys:()=>dev('Select it, then Upgrade or '+K('U'),'Tap it, then tap Upgrade')+'. Each rank adds health, damage and range.',
      enter(){ S.supply=Math.max(S.supply,600); setHL(null); },tick(){ setHL(selUnits.length?'#uUpBtn':null); },done:()=>units.some(u=>u.alive&&u.type==='trooper'&&u.rank>=2)},
+    {say:'Fortify your HQ',keys:()=>dev('Click the Command HQ, then Fortify','Tap the Command HQ, then tap Fortify')+'. Each level adds health, and level 3 adds a heavy gun.',
+     enter(){ S.supply=Math.max(S.supply,600); player.x=hq.x+12; player.z=hq.z+14; setBeacon(hq.x,hq.z,(hq.radius||6)+2); },tick(){ setHL(S.sel===hq?'#upBtn':null); },done:()=>(hq.level||1)>=2,leave(){ clearBeacon(); }},
     {say:'Plan a patrol',touchOff:true,keys:()=>'Select the squad, hold '+K('Shift')+' and right-click two spots, then press Patrol. It walks the route forever.',
      enter(){}, tick(){ setHL(selUnits.length?'#patrolBtn':null); },done:()=>units.some(u=>u.alive&&u.patrol)},
     {say:'Rebuild from the ruins',touchOff:true,keys:()=>'Raiders wrecked your sentry. '+K('T')+' rebuilds every ruin within reach, for its build cost.',
@@ -5630,7 +5637,7 @@ function updateBuddy(dt){
     const c=crates.filter(cr=>dL(cr)<45&&dL(cr)>5&&safe(cr)).sort((a,c2)=>Math.hypot(a.x-b.x,a.z-b.z)-Math.hypot(c2.x-b.x,c2.z-b.z))[0];
     if(c){ b.fetch=c; b.fetchAt=S.time; floatText(b.x,H(b.x,b.z)+2.5,b.z,b.dogName+' fetches!',COL.ally); } }
   if(b.fetch){ const c=b.fetch; b.mode='guard'; b.chase=null; b.postX=c.x; b.postZ=c.z;
-    if(Math.hypot(c.x-b.x,c.z-b.z)<2.4){ S.supply+=c.value; S.crates=(S.crates||0)+1; S.dogFetch=(S.dogFetch||0)+1; floatText(c.x,H(c.x,c.z)+3,c.z,'Good dog! +'+c.value+' supply',COL.signal); sfx('pickup');
+    if(Math.hypot(c.x-b.x,c.z-b.z)<2.4){ S.supply+=c.value; S.crates=(S.crates||0)+1; S.dogFetch=(S.dogFetch||0)+1; if(!S.training&&!S.vs){ PROG.fetches=(PROG.fetches||0)+1; if(PROG.fetches>=10) award('goodboy'); } floatText(c.x,H(c.x,c.z)+3,c.z,'Good dog! +'+c.value+' supply',COL.signal); sfx('pickup');
       scene.remove(c.g); crates.splice(crates.indexOf(c),1); b.fetch=null; b.mode='follow'; b.slot=0; b.slotN=1; } }
   else if(b.mode!=='follow'){ b.mode='follow'; b.slot=0; b.slotN=1; }
   const ud=b.g.userData; if(ud.legs){ const w=Math.hypot(b.x-(b.lx||b.x),b.z-(b.lz||b.z))>0.01; b.lx=b.x; b.lz=b.z; const ph=S.time*14; ud.legs.forEach((l,i)=>l.rotation.x=w?Math.sin(ph+(i%2?Math.PI:0)+(i>1?Math.PI:0))*0.6:0); ud.tail.rotation.y=Math.sin(S.time*(b.tgt?18:8))*0.6; }
@@ -6627,7 +6634,7 @@ function savePhoto(){
     c.toBlob(async b=>{ if(!b) return; const dl=window.claude&&window.claude.use?await window.claude.use('downloads').catch(()=>null):null;
       if(dl){ try{ await dl.save({filename:name,data:b}); }catch(err){ if(err&&err.code!=='declined') banner('Could not save the picture','Saving is not available here.','hostile'); } return; }
       const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); },'image/png');
-    const f=$('photoFlash'); f.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on'))); sfx('order');
+    award('shutterbug'); const f=$('photoFlash'); f.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on'))); sfx('order');
   }catch(err){ banner('Could not save the picture','Your browser blocked it.','hostile'); }
 }
 function enterPhoto(){ if(!S.paused) return; document.body.classList.add('photo'); S.photo=true; $('photoBar').hidden=false; setPhotoFx(photoFx); const h=$('photoHint'); h.hidden=false; h.classList.remove('fade'); clearTimeout(photoT); photoT=setTimeout(()=>h.classList.add('fade'),2600); }
