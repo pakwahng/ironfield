@@ -807,6 +807,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Fairer lesson fights</b>: every lesson fight was timed. The slow ones are now quicker: one Shieldbearer with a ready Mortar Pit, a lighter training Juggernaut, a training Colossus at a quarter strength that calls fewer Stalkers, and a Long Tom placed where it can reach the Longbow.</li>
           <li><b>Lessons where you need them</b>: when a new hostile first shows up, its warning names the lesson that teaches how to beat it. If a level beats you, a <b>Practise</b> button offers the right lesson, and How to play marks the lesson that is up next.</li>
           <li><b>Four more lessons</b>: More troops, Heavy vehicles, Know your enemy 2 and Know your enemy 3. How to play now has 18 lessons, covering every squad, vehicle, tower and hostile.</li>
           <li><b>Four more lessons</b>: Specialist troops, Air power, Support buildings, and Traps and artillery.</li>
@@ -4444,7 +4445,7 @@ const TSTEPS=[
 const stunAll=list=>{ for(const e of list) e.stunT=999; };
 const unstunAll=()=>{ for(const e of enemies) if(e.stunT>100) e.stunT=0; };
 const onFootSay=()=>dev(K('Enter')+' or the Get in / Get out button','Tap Get in or Get out');
-function meetFoe(t,n,extra){ return {foes:[t],say:FOE_TIPS[t][0],keys:()=>FOE_TIPS[t][1],
+function meetFoe(t,n,extra,hint){ return {foes:[t],say:FOE_TIPS[t][0],keys:()=>FOE_TIPS[t][1]+(hint?' '+hint:''),
   enter(){ S.supply=Math.max(S.supply,500); clearCue(); trSpawn(t,n,hq.x+rand(-20,20),hq.z-105,6); if(extra) trSpawn(extra[0],extra[1],hq.x,hq.z-112,8); banner(FOE_TIPS[t][0],'They are coming from the north.','hostile'); },
   done:trClear}; }
 const LESSONS=[
@@ -4521,9 +4522,9 @@ const LESSONS=[
     {say:'Pack up siege mode',keys:()=>dev(K('Shift')+' '+K('O')+' again','Tap Siege again'),enter(){ setHL('#siegeBtn'); },done:()=>!S.siege},
   ]},
   {id:'foes',name:'Know your enemy',blurb:'Meet the tricky hostiles one at a time and learn how to beat each one.',towers:['sentry','mortar','frost','tesla','flak','radar'],
-   setup(){ addStructure('sentry',hq.x+8,hq.z-26,0); addStructure('sentry',hq.x-8,hq.z-26,0); addStructure('flak',hq.x,hq.z-18,0); },
+   setup(){ addStructure('sentry',hq.x+8,hq.z-26,0); addStructure('sentry',hq.x-8,hq.z-26,0); addStructure('flak',hq.x,hq.z-18,0); addStructure('mortar',hq.x,hq.z-8,0); },
    note:'You know how to handle Shieldbearers, Menders, Stalkers, Phantoms, Sappers and Bombers.',steps:[
-    meetFoe('shieldbearer',2),
+    meetFoe('shieldbearer',1,['grunt',3],'Your Mortar Pit splashes round the shield. The rover can also drive round the side.'),
     meetFoe('mender',2,['grunt',5]),
     meetFoe('stalker',3),
     {say:'Build a Radar Station',keys:()=>dev(K('Shift')+' '+K('2')+' then click the marker','Tap Radar Station, then tap the marker')+'. Radar shows cloaked hostiles so your guns can hit them.',
@@ -4570,21 +4571,21 @@ const LESSONS=[
      enter(){ setHL('#speedBtn'); },done:()=>OPT.speed>1,leave(){ OPT.speed=1; saveOpt(); renderSpeed(); }},
   ]},
   {id:'bosses',name:'Boss battle',blurb:'Face armoured giants, flying carriers and the Colossus with a full base.',towers:['sentry','mortar','frost','tesla','flak','rail','trooper','tank'],
-   setup(){ [[10,-26,'sentry'],[-10,-26,'sentry'],[0,-14,'mortar'],[18,-14,'flak'],[-18,-14,'tesla'],[0,-34,'frost']].forEach(([dx,dz,t])=>addStructure(t,hq.x+dx,hq.z+dz,0)); },
+   setup(){ [[10,-26,'sentry'],[-10,-26,'sentry'],[0,-14,'mortar'],[18,-14,'flak'],[-18,-14,'tesla'],[0,-34,'frost'],[0,-2,'rail']].forEach(([dx,dz,t])=>addStructure(t,hq.x+dx,hq.z+dz,0)); },
    note:'You have beaten the biggest threats on the field. The campaign bosses work the same way, only tougher.',steps:[
     meetFoe('juggernaut',1,['grunt',4]),
     meetFoe('brood',2),
     meetFoe('carrier',1),
-    {foes:['colossus'],say:FOE_TIPS.colossus[0],keys:()=>FOE_TIPS.colossus[1]+' This training Colossus has half the usual armour. Every ability is ready, and you have plenty of supply.',
-     enter(){ S.supply=Math.max(S.supply,1500); for(const k in S.cd) S.cd[k]=0; clearCue(); trSpawn('colossus',1,hq.x,hq.z-120,2); { const c=trSpawned[trSpawned.length-1]; if(c){ c.hp*=0.5; if(c.maxHp) c.maxHp*=0.5; } } banner(FOE_TIPS.colossus[0],'Build a Rail Cannon and call your airstrike.','hostile'); },
-     done:trClear},
+    {foes:['colossus'],say:FOE_TIPS.colossus[0],keys:()=>FOE_TIPS.colossus[1]+' This training Colossus is a quarter of its usual strength and calls fewer Stalkers. Drive the rover in and fire too. Every ability is ready, and you have plenty of supply.',
+     enter(){ S.supply=Math.max(S.supply,1500); for(const k in S.cd) S.cd[k]=0; clearCue(); trSpawn('colossus',1,hq.x,hq.z-160,2); { const c=trSpawned[trSpawned.length-1]; trData.boss=c; if(c){ c.hp*=0.25; if(c.maxHp) c.maxHp*=0.25; c.def=Object.assign({},c.def,{summon:30}); } } banner(FOE_TIPS.colossus[0],'Your Rail Cannon picks it out. Call your airstrike too.','hostile'); },
+     done:()=>{ const c=trData.boss; if(c&&c.dead){ for(const e of enemies) if(!e.dead&&e.type==='stalker'){ e.hp=0.01; hurtEnemy(e,1,true); } return true; } return !c; }},
   ]},
   {id:'troops',name:'Specialist troops',blurb:'Flamers for swarms, rockets for armour, shield walls, snipers and engineers.',towers:['trooper','engineer','sniper','pyro','rocket','bulwark'],
    note:'You know which squad to send for swarms, armour, tough shooters and repairs.',steps:[
     buildStep('pyro','Deploy a Pyro Squad','L','Flamers scorch everything in a cone. Great against swarms.',600,true),
     foeWave('Burn the swarm','Keep the Pyro Squad between the runners and your rover.',[['runner',10]]),
     buildStep('rocket','Deploy a Rocket Squad','[','Rockets hit ground and air, with extra damage to heavy targets.',400,true),
-    foeWave('Crack the Juggernaut','Small arms do half damage to it. Rockets do full damage.',[['juggernaut',1]]),
+    foeWave('Crack the Juggernaut','Small arms do half damage to it. Rockets do full damage. This training one is a little lighter.',[['juggernaut',1]],null,0.6),
     buildStep('bulwark','Deploy a Bulwark Squad','J','Hostiles within 14 m must attack the shield wall first.',400,true),
     foeWave('Let the Bulwark soak the fire','The Bulwark holds their attention while everyone else shoots.',[['grunt',7]]),
     buildStep('sniper','Deploy a Sniper Team','K','Snipers pick the toughest target and shoot straight through shields and armour.',400,true),
@@ -4668,16 +4669,16 @@ const LESSONS=[
     meetFoe('minelayer',2),
     meetFoe('burrower',3),
     meetFoe('infiltrator',3),
-    buildStep('longtom','Build a Long Tom','⇧6','Heavy artillery with an 82 m reach, further than Longbows.',800,false,[0,6]),
-    meetFoe('longbow',2),
+    buildStep('longtom','Build a Long Tom','⇧6','Heavy artillery with an 82 m reach, further than Longbows. Upgrade it to hit harder.',800,false,[0,-22]),
+    meetFoe('longbow',1),
   ]},
 ];
 function buildStep(t,say,key,tip,sup,unit,pos){ const nm=BUILD[t].name;
   return {say,keys:()=>dev(key.split(' ').map(k=>k.startsWith('⇧')?K('Shift')+' '+K(k.slice(1)):K(k)).join(' ')+(unit?' then click near the rover':' then click the marker'),'Tap '+nm+(unit?', then tap near the rover':', then tap the marker'))+'. '+tip,
     enter(){ S.supply=Math.max(S.supply,sup); clearBeacon(); if(pos){ const q=hqP(pos[0],pos[1]); setBeacon(q.x,q.z,3,true); } setHL('.card[data-type="'+t+'"]'); },
     done:()=>unit?units.some(u=>u.alive&&u.type===t):structures.some(st=>st.alive&&st.type===t)}; }
-function foeWave(say,tip,list,at){ return {foes:list.map(x=>x[0]),say,keys:()=>tip,
-  enter(){ clearCue(); const p=at?at():{x:hq.x,z:hq.z-110}; for(const [t,n] of list) trSpawn(t,n,p.x+(at?0:rand(-12,12)),p.z+(at?-30:0),7); banner(say,'','hostile'); },done:trClear}; }
+function foeWave(say,tip,list,at,hpMul){ return {foes:list.map(x=>x[0]),say,keys:()=>tip,
+  enter(){ clearCue(); const p=at?at():{x:hq.x,z:hq.z-110}; const n0=trSpawned.length; for(const [t,n] of list) trSpawn(t,n,p.x+(at?0:rand(-12,12)),p.z+(at?-30:0),7); if(hpMul) for(const e of trSpawned.slice(n0)){ e.hp*=hpMul; if(e.maxHp) e.maxHp*=hpMul; } banner(say,'','hostile'); },done:trClear}; }
 function lessonForFoe(t){ if(t==='grunt') return null; return LESSONS.find(l=>l.steps.some(st=>st.foes&&st.foes[0]===t))||LESSONS.find(l=>l.steps.some(st=>st.foes&&st.foes.includes(t)))||null; }
 function lessonDone(l){ const d=PROG.lessons||{}; return !!(d[l.id]||(l.id==='basic'&&PROG.trained)); }
 function lessonById(id){ return LESSONS.find(l=>l.id===id)||LESSONS[0]; }
