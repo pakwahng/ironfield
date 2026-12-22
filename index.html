@@ -498,6 +498,7 @@ button.go:disabled{opacity:.45;cursor:default}
 .funFacts{margin-top:10px;font-size:13px}
 .funFacts ul{margin:4px 0 0;padding-left:18px;display:grid;gap:2px}
 .funFacts b{color:var(--signal)}
+.lvl .bt{display:block;margin-top:4px;font-size:11.5px;color:var(--mute)}
 .lvl .emap{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px}
 .lvl .emap i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:6px;border:1px solid var(--line);cursor:pointer}
 .lvl .emap i:hover{border-color:var(--signal)}
@@ -842,6 +843,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Five small extras</b>: a 3, 2, 1 countdown with beeps before each wave; a big <b>Final wave!</b> call on the last wave; your best time on each level card (and a note when you beat it); squads answer your orders ("On it!", "Roger that!"); and Endless pays a milestone bonus every 10 waves, with supply, every ability ready and fireworks.</li>
           <li><b>Phones held sideways</b>: the stats panel now shrinks to the essentials (level, wave, rover hull, supply, Launch) so it no longer hides behind the joystick and build tray.</li>
           <li><b>Fixes</b>: the rover's headlights now shine forward, and the Air cover gunship now flies nose first around your HQ instead of sideways.</li>
           <li><b>Endless on any map</b>: use the arrows on the Endless card to pick Last Stand or any campaign map you have unlocked.</li>
@@ -2851,6 +2853,7 @@ function startWave(early){
   if(early&&S.inter>0){const bonus=Math.ceil(S.inter)*2; S.supply+=bonus; floatText(player.x,3,player.z,'+'+bonus+' early launch',COL.signal);}
   const L=LV();
   S.wave++; S.mode='wave'; S.spawns=S.nextSpawns; S.ws={kills:0,dmg:0,lost:0,t0:S.time,by:new Map()};
+  if(!L.endless&&L.waves!==Infinity&&L.waves>1&&S.wave===L.waves&&!S.vs&&!S.training) setTimeout(()=>{ if(S.mode==='wave') banner('Final wave!','Hold this one and the sector is yours.','hostile'); },1800);
   const n=effN(S.wave), bc=bossCount(S.wave);
   let list=S.rush?rushList(S.wave):waveList(n,bc,LV().colossus===S.wave,LV().tyrant===S.wave);
   if(S.chal&&S.chal.c.swap){ const sw=Object.entries(S.chal.c.swap), tot=sw.reduce((a,x)=>a+x[1],0); list=list.map(t=>{ if(FOES[t]&&FOES[t].big) return t; let r=Math.random()*tot; for(const [k,w] of sw){ r-=w; if(r<=0) return k; } return sw[0][0]; }); }
@@ -2896,6 +2899,7 @@ function waveCleared(){
   if(L.endless){
     if(S.wave>(PROG.endlessBest||0)){ PROG.endlessBest=S.wave; saveProg(); }
     if(S.wave>=10) award('holdout'); if(S.wave>=20) award('ironwill');
+    if(S.wave%10===0){ const bonus=200+S.wave*10; S.supply+=bonus; for(const k in S.cd) S.cd[k]=0; setTimeout(()=>{ if(S.mode==='inter') banner('Milestone: wave '+S.wave+'!','+'+bonus+' supply and every ability is ready. Keep going!','good'); launchFireworks(8); },2400); }
     if(foeCore&&foeCore.dead&&S.rebuildAt&&S.wave>=S.rebuildAt){ clearFoeBase(); S.rebuilds++; buildFoeBase(S.lvl,1+0.5*S.rebuilds); S.rebuildAt=0; banner('Enemy HQ rebuilt','It is back, '+Math.round(50*S.rebuilds)+'% tougher than before.','hostile'); return; }
   }
   const bonus=Math.round((40+S.wave*10+(S.rush?320:0))*modSup()); S.supply+=bonus; gainXP(10); saveProg();
@@ -3252,6 +3256,7 @@ function funFacts(){ if(S.vs) return ''; const f=[], km=(S.odo||0)/1000;
   if(S.pets) f.push('Your dog got <b>'+S.pets+'</b> pat'+(S.pets===1?'':'s'));
   if(S.caught&&S.caught.length) f.push('You caught Most Wanted <b>'+S.caught.join(', ').replace(/</g,'')+'</b>');
   if(S.built) f.push('You deployed <b>'+S.built+'</b> thing'+(S.built===1?'':'s'));
+  if(S.mode==='won'&&S.newBest) f.push('<b>New best time</b> for this level: '+fmtTime(S.time));
   return f.length?'<div class="funFacts"><span class="lbl">Fun facts</span><ul>'+f.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>':''; }
 function starsHtml(n){ let h=''; for(let i=1;i<=3;i++) h+=i<=n?'\u2605':'<i>\u2605</i>'; return h; }
 function winLevel(how){
@@ -3277,7 +3282,7 @@ function winLevel(how){
     $('nextBtn').hidden=true; banner('Boss Rush cleared',rec?'New best time!':'','good');
     setTimeout(()=>{ if(S.mode==='won'){ $('win').hidden=false; $('hud').hidden=true; } },1600); return; }
   const L=LV(), total=sites.length, held=sites.filter(s=>s.alive).length, stars=Math.max(1,3-S.lost-(hq.hp<hq.maxHp*0.5?1:0));
-  PROG.stars[S.lvl]=Math.max(PROG.stars[S.lvl]||0,stars); clearSave();
+  PROG.stars[S.lvl]=Math.max(PROG.stars[S.lvl]||0,stars); if(!S.daily&&!S.chal&&!S.rush&&!S.endless){ PROG.bestT=PROG.bestT||{}; const bt=PROG.bestT[S.lvl]; S.newBest=!bt||S.time<bt; if(S.newBest) PROG.bestT[S.lvl]=Math.round(S.time); } clearSave();
   gainXP(200+stars*60+(S.daily?150:0)+(S.mods||[]).length*40); saveProg(); logRun(true); recordDaily(true,stars); award('first_win'); if(stars>=3) award('flawless'); if(OPT.diff==='commander') award('ironcmd'); if(OPT.diff==='commander'&&S.lvl===LEVELS.length-1) award('legend'); if((S.mods||[]).length>=3) award('daredevil'); if(how==='base') award('breaker');
   if(LEVELS.every((L2,k)=>k===S.lvl||PROG.stars[k]>0)) award('campaign');
   if(S.lvl+2>PROG.unlocked) PROG.unlocked=Math.min(LEVELS.length,S.lvl+2);
@@ -3514,8 +3519,10 @@ const canGarrison=u=>u.alive&&!u.def.veh&&!u.def.fly&&u.type!=='escort';
 function bunkerLoad(b){ return units.filter(u=>u.alive&&(u.inB===b||u.enterB===b)).length; }
 function exitBunker(u){ const b=u.inB; u.inB=null; u.g.visible=true; if(b){ const a=Math.random()*TAU; u.x=b.x+Math.sin(a)*(b.def.radius+2); u.z=b.z+Math.cos(a)*(b.def.radius+2); u.postX=u.x; u.postZ=u.z; } }
 function unloadBunker(b){ let n=0; for(const u of units) if(u.alive&&u.inB===b){ exitBunker(u); n++; } if(n){ sfx('order'); refreshSel(true); } }
+const ORDER_REPLIES=['On it!','Moving!','Roger that!','Copy!','Heading out!','You got it!','Wilco!'];
 function orderMove(x,z,queue){
   if(!selUnits.length) return;
+  if(S.time>=(S.replyT||0)){ S.replyT=S.time+1.4; const u=selUnits.find(v=>v.alive&&v.type!=='buddy'); if(u) floatText(u.x,H(u.x,u.z)+u.def.barY+1.4,u.z,ORDER_REPLIES[Math.floor(Math.random()*ORDER_REPLIES.length)],COL.ally); }
   const bk=structures.find(st=>st.alive&&st.type==='bunker'&&Math.hypot(st.x-x,st.z-z)<st.def.radius+2.5);
   if(bk&&!queue){ const inf=selUnits.filter(canGarrison); let room=bk.def.garrison-units.filter(u=>u.alive&&(u.inB===bk||u.enterB===bk)&&!inf.includes(u)).length, sent=0;
     for(const u of inf){ if(u.inB===bk){ room--; sent++; continue; } if(room<=0) break; if(u.inB) exitBunker(u); u.enterB=bk; u.mode='guard'; u.chase=null; u.wp=[]; u.patrol=false; u.postX=bk.x; u.postZ=bk.z; room--; sent++; }
@@ -5275,7 +5282,7 @@ function renderLevels(){ { const cb=$('chalBtn'); if(cb){ const ok=(PROG.unlocke
     const st=PROG.stars[i]||0;
     const fresh=L.towers.filter(t=>TOWER_LEVEL[t]===i+1).map(t=>BUILD[t].name); if(TANK_UNLOCK[i]) fresh.push(TANK_UNLOCK[i]); if(ROVER_UNLOCK[i]) fresh.push(ROVER_UNLOCK[i]);
     b.innerHTML='<span class="no">Level '+(i+1)+' \u00b7 '+L.waves+' waves</span><span class="nm">'+L.name+'</span><span class="ds">'+(open?L.blurb:'Clear Level '+i+' to unlock.')+'</span>'+
-      (fresh.length?'<span class="nw">'+(i===0?'Starts with ':'New: ')+fresh.join(', ')+'</span>':'')+(open&&st?'<span class="st">'+starsHtml(st)+'</span>':'');
+      (fresh.length?'<span class="nw">'+(i===0?'Starts with ':'New: ')+fresh.join(', ')+'</span>':'')+(open&&st?'<span class="st">'+starsHtml(st)+'</span>':'')+(open&&PROG.bestT&&PROG.bestT[i]?'<span class="bt">Best '+fmtTime(PROG.bestT[i])+'</span>':'');
     b.addEventListener('click',()=>{ if(open) startLevel(i); });
     box.appendChild(b);
   });
@@ -6152,7 +6159,7 @@ function updateGame(dt){
   if(S.training) updateTraining(dt);
   else if(S.vs==='duel') updateDuel(dt);
   else if(S.vs) updateVs(dt);
-  else if(S.mode==='inter'){ if(S.sandbox&&!S.sbWaves){ S.inter=Math.max(S.inter,5); } else if(!S.perkOpen){ S.inter-=dt; S.interT=(S.interT||0)+dt; } if(S.sbInf) S.supply=Math.max(S.supply,99999); if(S.inter<=0) startWave(false); else if(OPT.auto&&S.wave>=1&&S.interT>=8&&!S.perkOpen) startWave(true); }
+  else if(S.mode==='inter'){ if(S.sandbox&&!S.sbWaves){ S.inter=Math.max(S.inter,5); } else if(!S.perkOpen){ S.inter-=dt; S.interT=(S.interT||0)+dt; } if(S.sbInf) S.supply=Math.max(S.supply,99999); { const c=Math.ceil(S.inter); if(c<=3&&c>=1&&c!==S.lastBeep&&!S.sandbox){ S.lastBeep=c; try{ if(OPT.sound!=='off') tone(c===1?880:660,0.09,'sine',0.05); }catch(e){} floatText(player.x,H(player.x,player.z)+5,player.z,String(c),0xf0c03a); } if(c>3) S.lastBeep=0; } if(S.inter<=0) startWave(false); else if(OPT.auto&&S.wave>=1&&S.interT>=8&&!S.perkOpen) startWave(true); }
   else if(S.mode==='wave'){
     if(S.queue.length){ S.spawnT-=dt; while(S.spawnT<=0&&S.queue.length){ const q=S.queue.shift(); spawnFoe(q.t,q.sp); if(q.wanted) makeWanted(enemies[enemies.length-1]); S.spawnT+=S.spawnInterval; } }
     else if(enemies.length===0&&!pods.length) waveCleared();
