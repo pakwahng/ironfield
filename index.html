@@ -821,6 +821,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Field manual: Team and rewards</b>: a new chapter covering rank perks, wingmen, the robot dog, Fortify, Most Wanted, time of day, lessons, callsign, photo mode and Calm effects.</li>
           <li><b>Endless day and night</b>: Endless now cycles through day, dusk, a starry night and dawn every 12 waves. Night is darker, but every hostile destroyed pays 25% more supply until dawn.</li>
           <li><b>Victory dance</b>: when you win, your squads and vehicles hop for joy and the robot dog spins in circles under the fireworks.</li>
           <li><b>Sunset</b>: on long levels the light slowly turns golden and the sky drifts to dusk over the second half, so the last waves feel like a final stand.</li>
@@ -5026,6 +5027,28 @@ const GUIDE=[
     <h3>Modifiers</h3>
     <p>Optional twists, switched on from the title screen. They apply to campaign and Endless. Win a level with three or more for the Daredevil medal.</p>
     <div class="gwrap"><table class="gtable"><thead><tr><th>Modifier</th><th>Effect</th></tr></thead><tbody>${MODS.map(m=>'<tr><td class="nm">'+m[1]+'</td><td>'+m[2]+'</td></tr>').join('')}</tbody></table></div>`},
+  {id:'team',name:'Team and rewards',html:()=>`
+    <h2>Your team and rewards</h2>
+    <h3>Commander rank</h3>
+    <p>Every battle earns commander XP, kept across all your games. Each new rank gives an armoury point, and some ranks unlock paint, perks or wingmen. Press <b>Rank rewards</b> on the title screen to see them all. These rank perks work everywhere except Versus, training and Sandbox:</p>
+    <div class="gwrap"><table class="gtable"><thead><tr><th>Rank</th><th>Perk</th></tr></thead><tbody>${Object.keys(RANK_PERKS).map(r=>'<tr><td class="nm">'+r+' · '+RANKS[r-1]+'</td><td>'+RANK_PERKS[r]+'</td></tr>').join('')}</tbody></table></div>
+    <h3>Wingmen</h3>
+    <p>From rank ${WING_RANK} (${RANKS[WING_RANK-1]}), switch on a wingman rover in Garage &amp; armoury. It hunts hostiles on its own and comes back 30 s after it is knocked out. Select it and press Follow to keep it beside you. A second wingman with a gold flag joins at rank ${WING2_RANK} (${RANKS[WING2_RANK-1]}).</p>
+    <div class="gwrap"><table class="gtable"><thead><tr><th>Mark</th><th>Rank</th><th>Adds</th></tr></thead><tbody>${WING_TIERS.map(t=>'<tr><td class="nm">Mk '+t.mk+'</td><td>'+t.r+'</td><td>'+t.perk+'</td></tr>').join('')}</tbody></table></div>
+    <h3>Robot dog</h3>
+    <p>Name your dog in Garage &amp; armoury. It follows you, snaps at nearby hostiles and fetches supply crates within 45 m of you, as long as no hostile is guarding them. If it is knocked out it is back in 20 s.</p>
+    <h3>Fortify your sites</h3>
+    <p>Select your Command HQ or an outpost and press <b>Fortify</b>. Level 2 adds 40% health and sandbags. Level 3 adds 40% more and swaps the light gun for a heavy gun with 6 m more reach and double damage. The HQ costs 220 then 440, an outpost 140 then 280.</p>
+    <h3>Most Wanted</h3>
+    <p>From wave 3, one raider in a level may get a gold name tag and a gold star on the sector map. It is three times as tough. Destroy it for a supply bounty of 150 plus 15 per wave, and a poster on the Wanted board in the Medal case.</p>
+    <h3>Time of day</h3>
+    <p>On long daytime levels the light turns to dusk over the second half. Endless cycles through day, dusk, night and dawn every 12 waves. At night you see less, but every hostile destroyed pays 25% more supply until dawn.</p>
+    <h3>Training lessons</h3>
+    <p>How to play holds ${LESSONS.length} hands-on lessons on a safe field. When a new hostile first appears, its warning names the lesson that teaches it, and if a level beats you a Practise button offers the right lesson.</p>
+    <h3>Make it yours</h3>
+    <ul><li><b>Callsign</b>: set it in Garage &amp; armoury. It shows with your rank on the title screen, in promotions and on victory screens. It stays on this device, and Versus shows it to your rival.</li>
+    <li><b>Photo mode</b>: pause and press Photo. Pick a filter (F) and save a picture (S).</li>
+    <li><b>Effects</b>: choose Calm on the title screen for no screen shake and softer flashes.</li></ul>`},
   {id:'tips',name:'Strategy',html:()=>`
     <h2>Field tips</h2>
     <h3>Before each wave</h3>
