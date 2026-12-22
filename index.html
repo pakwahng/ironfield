@@ -812,6 +812,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Calm effects</b>: a new Effects option on the title screen. Calm turns off screen shake and softens flashes, explosions and the hurt glow. It is on by default if your device asks for reduced motion.</li>
           <li><b>Four new medals</b>: Good dog, Fortress, Wingmates and Shutterbug. The Upgrades and orders lesson now teaches Fortify too.</li>
           <li><b>Fortify your sites</b>: select your HQ or an outpost and press Fortify. Level 2 adds 40% health and a ring of sandbags. Level 3 adds 40% more and swaps the light gun for a heavy gun with longer reach and double damage.</li>
           <li><b>Fetch!</b> Your robot dog now runs out to supply crates within 45 m of you and brings the supply back, as long as no hostiles are guarding them.</li>
@@ -892,7 +893,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div id="festCard" hidden></div>
       <div id="dailyCard"></div>
       <div class="levels" id="levels"></div>
-      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button><button type="button" data-d="commander">Commander</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl" title="After each wave, spend up to half your supply repairing damage">Auto-repair</span><span class="seg fixSeg"><button type="button" data-f="0">Off</button><button type="button" data-f="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl" title="Presents, lights and a Santa hat. Auto turns it on from 15 December to 6 January.">Festive</span><span class="seg" id="festSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span></div>
+      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button><button type="button" data-d="commander">Commander</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl" title="After each wave, spend up to half your supply repairing damage">Auto-repair</span><span class="seg fixSeg"><button type="button" data-f="0">Off</button><button type="button" data-f="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl" title="Presents, lights and a Santa hat. Auto turns it on from 15 December to 6 January.">Festive</span><span class="seg" id="festSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span><span class="lbl">Effects</span><span class="seg" id="calmSeg"><button type="button" data-v="full">Full</button><button type="button" data-v="calm" title="Less screen shake and softer flashes">Calm</button></span></div>
       <div class="mods"><span class="lbl">Modifiers</span><span class="chips" id="modChips"></span><span id="modNote"></span></div>
       <div class="brief">
         <div><b>Deploy close</b>You can only build inside the rover's ring, 22 m at first and wider as your rover improves. Drive to each site you need to hold.</div>
@@ -2318,7 +2319,7 @@ const fx=[];
 function boom(x,y,z,size,color,life){
   if(size>=5) addShake(size*0.05,x,z);
   if(size>=3.5&&y-H(x,z)<4) scorch(x,z,size);
-  const m=new THREE.Mesh(G.ico1,new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.9,depthWrite:false}));
+  const m=new THREE.Mesh(G.ico1,new THREE.MeshBasicMaterial({color,transparent:true,opacity:calmOn()?0.45:0.9,depthWrite:false}));
   m.position.set(x,y,z); m.scale.setScalar(size*0.3); scene.add(m);
   fx.push({m,size,t:0,life:life||0.45,kind:'boom'});
 }
@@ -3614,7 +3615,8 @@ function zap(x1,y1,z1,x2,y2,z2){
 // ---------------------------------------------------------------- rover abilities and screen feedback
 let shakeAmt=0, hurtFlash=0, hurtShown=-1;
 const REDUCED=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function addShake(a,x,z){ if(REDUCED) return; const k=clamp(1-Math.hypot(x-focus.x,z-focus.z)/90,0,1); shakeAmt=Math.min(1.5,shakeAmt+a*k); }
+const calmOn=()=>OPT.calm===undefined?REDUCED:!!OPT.calm;
+function addShake(a,x,z){ if(calmOn()) return; const k=clamp(1-Math.hypot(x-focus.x,z-focus.z)/90,0,1); shakeAmt=Math.min(1.5,shakeAmt+a*k); }
 const ABIL={
   strike:{name:'Airstrike',cd:45,radius:10},
   pulse:{name:'Repair pulse',cd:40,radius:26},
@@ -5063,6 +5065,9 @@ function applyGfx(){
 const SOUND_LABEL_P={all:'Sound: all',fx:'Effects only',off:'Muted'};
 function applyHud(){ const z={s:0.88,m:1,l:1.18}[OPT.hud||'m']||1; document.documentElement.style.setProperty('--hudZ',z); document.querySelectorAll('#hudSeg button').forEach(b=>b.classList.toggle('on',b.dataset.h===(OPT.hud||'m'))); }
 document.querySelectorAll('#hudSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.hud=b.dataset.h; saveOpt(); applyHud(); }));
+function renderCalm(){ const v=calmOn()?'calm':'full'; document.querySelectorAll('#calmSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
+document.querySelectorAll('#calmSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.calm=b.dataset.v==='calm'; saveOpt(); renderCalm(); }));
+renderCalm();
 function renderFest(){ const v=OPT.festive||'auto'; document.querySelectorAll('#festSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
 document.querySelectorAll('#festSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.festive=b.dataset.v; saveOpt(); renderFest(); renderFestCard(); }));
 renderFest();
@@ -6046,6 +6051,7 @@ function castAim(eye,dir,range){
 }
 function ctrlEye(){
   const d=aimDir(), o=S.ctrlObj;
+  if(!o&&S.ctrl!=='foot') return {x:player.x,y:H(player.x,player.z)+3,z:player.z};
   if(S.ctrl==='foot') return {x:cmd.x,y:H(cmd.x,cmd.z)+1.7+(cmd.jy||0)+(cmd.moving&&!S.zoom&&!REDUCED?Math.sin(cmd.bob||0)*0.06:0),z:cmd.z};
   if(S.ctrl==='tur'){ const h=Math.max(2.6,(o.def.barY||4)*0.85); return {x:o.x+d.x*1.6,y:H(o.x,o.z)+h,z:o.z+d.z*1.6}; }
   const back=7+o.radius*2.2, up=3.2+o.radius*1.1+(o.def.fly?FLY_H+1:0), fx=-Math.sin(aim.y), fz=-Math.cos(aim.y);
@@ -6202,6 +6208,7 @@ function showDamageDir(){
   el.style.transform='translate(-50%,-50%) rotate('+(-ang)+'rad)'; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 }
 function footFire(){
+  if(S.ctrl!=='foot'||!cmd.alive) return;
   const w=FW(cmd.weap); if((cmd.mcd||0)>0) return;
   if(w.ammo&&cmd.ammo[w.id]<=0){ cmd.mcd=0.4; sfx('deny'); if(!(S.ctrlHintT>S.time)){ S.ctrlHintT=S.time+1.5; floatText(cmd.x,H(cmd.x,cmd.z)+2.4,cmd.z,'Out of '+w.name.toLowerCase()+': it refills over time',COL.signal); } return; }
   cmd.mcd=w.rate; const eye=ctrlEye(), dir=aimDir(), mk=RT.mk, arm=pk('armour')?1.5:1;
@@ -6634,7 +6641,7 @@ function savePhoto(){
     c.toBlob(async b=>{ if(!b) return; const dl=window.claude&&window.claude.use?await window.claude.use('downloads').catch(()=>null):null;
       if(dl){ try{ await dl.save({filename:name,data:b}); }catch(err){ if(err&&err.code!=='declined') banner('Could not save the picture','Saving is not available here.','hostile'); } return; }
       const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); },'image/png');
-    award('shutterbug'); const f=$('photoFlash'); f.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on'))); sfx('order');
+    award('shutterbug'); const f=$('photoFlash'); if(!calmOn()) f.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on'))); sfx('order');
   }catch(err){ banner('Could not save the picture','Your browser blocked it.','hostile'); }
 }
 function enterPhoto(){ if(!S.paused) return; document.body.classList.add('photo'); S.photo=true; $('photoBar').hidden=false; setPhotoFx(photoFx); const h=$('photoHint'); h.hidden=false; h.classList.remove('fade'); clearTimeout(photoT); photoT=setTimeout(()=>h.classList.add('fade'),2600); }
@@ -6831,7 +6838,7 @@ const FW_COLS=[0xff5a5a,0xffd34a,0x5fd1c1,0x6ab8ff,0xff8ad8,0x9be35a,0xffffff,0x
 let fireworks=[], fwTex=null;
 function fwSprite(){ if(fwTex) return fwTex; const c=document.createElement('canvas'); c.width=c.height=32; const x=c.getContext('2d'); const g=x.createRadialGradient(16,16,0,16,16,16); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.35,'rgba(255,255,255,.8)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,32,32); fwTex=new THREE.CanvasTexture(c); return fwTex; }
 function launchFireworks(n){
-  n=n||(OPT.gfx==='low'?8:14); const spots=[]; if(player&&player.alive) spots.push({x:player.x,z:player.z}); if(hq) spots.push({x:hq.x,z:hq.z}); for(const st of sites) if(st.alive&&st!==hq) spots.push({x:st.x,z:st.z});
+  n=Math.min(n||(OPT.gfx==='low'?8:14),calmOn()?6:99); const spots=[]; if(player&&player.alive) spots.push({x:player.x,z:player.z}); if(hq) spots.push({x:hq.x,z:hq.z}); for(const st of sites) if(st.alive&&st!==hq) spots.push({x:st.x,z:st.z});
   if(!spots.length) return; const near=spots.slice(0,2);
   for(let i=0;i<n;i++){ const sp=near[i%near.length], x=sp.x+rand(-22,22), z=sp.z+rand(-22,22);
     fireworks.push({kind:'rocket',x,z,y:H(x,z)+1,vy:rand(20,25),t:-i*rand(0.14,0.26),fuse:rand(0.75,0.95),col:FW_COLS[Math.floor(Math.random()*FW_COLS.length)]}); }
@@ -6863,7 +6870,7 @@ function frame(now){
   if(document.pointerLockElement&&(S.paused||(S.mode!=='inter'&&S.mode!=='wave')||S.ctrl==='rover')) document.exitPointerLock();
   let dt=(now-last)/1000; last=now; dt=Math.min(dt,0.05);
   const playing=(S.mode==='inter'||S.mode==='wave')&&!S.paused;
-  if(hurtFlash>0||hurtShown!==0){ hurtFlash=Math.max(0,hurtFlash-dt*1.6); const v=Math.round(hurtFlash*100)/100; if(v!==hurtShown){ hurtShown=v; hurtEl.style.opacity=v; } }
+  if(hurtFlash>0||hurtShown!==0){ hurtFlash=Math.max(0,hurtFlash-dt*1.6); const v=Math.round(hurtFlash*100)/100; if(v!==hurtShown){ hurtShown=v; hurtEl.style.opacity=calmOn()?v*0.3:v; } }
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); }
