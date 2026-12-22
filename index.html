@@ -748,6 +748,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <p class="garNote">Pick the paint for your rover, tanks, squads and towers, and name your robot dog. The battlefield behind updates as you choose. Climb the commander ranks to unlock more.</p>
       <div class="sbRow"><span class="lbl">Hull</span><div class="swatches" id="swHull"></div></div>
       <div class="sbRow"><span class="lbl">Stripes and glow</span><div class="swatches" id="swAcc"></div></div>
+      <div class="sbRow"><span class="lbl">Callsign</span><input class="vsin" id="garNick" maxlength="16" autocomplete="off" placeholder="Your name or nickname" style="max-width:220px"><span class="garNote" style="margin:0">Shown with your rank on the title screen, in promotions and when you win. Kept on this device. Versus shows it to your rival.</span></div>
       <div class="sbRow"><span class="lbl">Wingman</span><div class="seg" id="wingSeg"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></div><span class="garNote" id="wingNote" style="margin:0"></span></div>
       <div class="sbRow"><span class="lbl">Second wingman</span><div class="seg" id="wing2Seg"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></div><span class="garNote" id="wing2Note" style="margin:0"></span></div>
       <div class="sbRow"><span class="lbl">Robot dog</span><div class="seg" id="buddySeg"><button type="button" data-v="Sparky">Sparky</button><button type="button" data-v="Bolt">Bolt</button><button type="button" data-v="Rex">Rex</button><button type="button" data-v="Pixel">Pixel</button><button type="button" data-v="off">Off</button></div></div>
@@ -811,6 +812,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Your callsign</b>: set it in Garage &amp; armoury. It shows with your rank on the title screen (like "Sergeant Lachie"), in promotions, on victory screens and when your wingman checks in. It stays on this device.</li>
           <li><b>Long levels made easier</b>: a progress bar under the wave counter, an "about N min to go" estimate between waves, and a "Halfway there" message on longer levels reminding you that progress is saved, so you can take a break and Continue later.</li>
           <li><b>Victory fireworks</b>: win a level, a challenge or a lesson and rockets burst in colour over your rover and HQ.</li>
           <li><b>Fairer lesson fights</b>: every lesson fight was timed. The slow ones are now quicker: one Shieldbearer with a ready Mortar Pit, a lighter training Juggernaut, a training Colossus at a quarter strength that calls fewer Stalkers, and a Long Tom placed where it can reach the Longbow.</li>
@@ -3072,10 +3074,12 @@ function gameOver(why){
 // Commander rank: XP from battles, kept across runs. Promotions unlock paint in the Garage.
 const RANKS=['Recruit','Private','Lance Corporal','Corporal','Sergeant','Staff Sergeant','Warrant Officer','Lieutenant','Captain','Major','Lieutenant Colonel','Colonel','Brigadier','Major General','General'];
 const xpFor=r=>200*(r-1)*r/2;
+function myNick(){ try{ return (localStorage.getItem('ifv-nick')||'').replace(/[^\w .-]/g,'').trim().slice(0,16); }catch(e){ return ''; } }
+function rankName(){ const n=myNick(); return RANKS[rankOf(PROG.xp||0)-1]+(n?' '+n:''); }
 function rankOf(xp){ let r=1; while(r<RANKS.length&&xp>=xpFor(r+1)) r++; return r; }
 function gainXP(n){
   if(S.sandbox||S.training||S.vs||!n) return; n*=(DIFFS[OPT.diff]&&DIFFS[OPT.diff].xp)||1; PROG.xp=PROG.xp||0; const r0=rankOf(PROG.xp); PROG.xp+=Math.round(n); S.xpRun=(S.xpRun||0)+Math.round(n);
-  const r1=rankOf(PROG.xp); if(r1>r0){ saveProg(); setTimeout(()=>banner('Promoted: '+RANKS[r1-1],'Commander rank '+r1+'. Unlocked: '+rewardsAt(r1).join(', ')+'.','good'),900); sfx('clear'); if(r1>=5) award('sergeant'); if(r1>=RANKS.length) award('general'); }
+  const r1=rankOf(PROG.xp); if(r1>r0){ saveProg(); setTimeout(()=>banner('Promoted: '+rankName(),'Commander rank '+r1+'. Unlocked: '+rewardsAt(r1).join(', ')+'.','good'),900); sfx('clear'); if(r1>=5) award('sergeant'); if(r1>=RANKS.length) award('general'); }
 }
 const WING_RANK=5, WING2_RANK=13, WING_NAMES=['Echo','Falcon','Viper','Nova','Talon','Raven'];
 const WING_TIERS=[{r:5,mk:'I',perk:'Twin cannon rover'},{r:7,mk:'II',perk:'+30% armour, +35% damage, +10% range'},{r:9,mk:'III',perk:'Heavier hull, repairs itself out of combat'},{r:11,mk:'IV',perk:'Rocket salvo every 10 s'}];
@@ -3088,9 +3092,10 @@ function rewardsAt(r){ const out=[]; if(RANK_PERKS[r]) out.push(RANK_PERKS[r]);
 function unlocksAt(r){ const out=[]; for(const k in PAINT_HULL) if(PAINT_HULL[k][2]===r) out.push(PAINT_HULL[k][0]); for(const k in PAINT_ACC) if(PAINT_ACC[k][2]===r) out.push(PAINT_ACC[k][0]); return out; }
 function renderRank(){
   const el=$('rankCard'); if(!el) return; const xp=PROG.xp||0, r=rankOf(xp), top=r>=RANKS.length, a=xpFor(r), b=xpFor(r+1);
-  el.innerHTML='<div><span class="eyebrow">Commander rank '+r+'</span><b>'+RANKS[r-1]+'</b></div><div class="rkBar"><i style="width:'+(top?100:Math.round((xp-a)/(b-a)*100))+'%"></i></div><span class="rkXp">'+(top?xp.toLocaleString('en-AU')+' XP, top rank':(xp-a).toLocaleString('en-AU')+' / '+(b-a).toLocaleString('en-AU')+' XP to '+RANKS[r])+'</span>'
+  el.innerHTML='<div><span class="eyebrow">Commander rank '+r+'</span><b></b></div><div class="rkBar"><i style="width:'+(top?100:Math.round((xp-a)/(b-a)*100))+'%"></i></div><span class="rkXp">'+(top?xp.toLocaleString('en-AU')+' XP, top rank':(xp-a).toLocaleString('en-AU')+' / '+(b-a).toLocaleString('en-AU')+' XP to '+RANKS[r])+'</span>'
     +'<button type="button" class="rkRoadBtn" id="rkRoadBtn">'+(renderRank.open?'Hide rank rewards':'Rank rewards')+'</button><div id="rankRoad"'+(renderRank.open?'':' hidden')+'>'
     +RANKS.map((n,i)=>{ const k=i+1, rw=rewardsAt(k); return '<div class="rr'+(k<=r?' done':k===r+1?' next':'')+'"><b>'+(k<=r?'✓':k)+'</b><div><b>'+n+'</b><small>'+xpFor(k).toLocaleString('en-AU')+' XP</small></div><span>'+(rw.length?rw.join(' · '):'Starting rank')+'</span></div>'; }).join('')+'</div>';
+  el.querySelector('div>b').textContent=rankName();
   $('rkRoadBtn').addEventListener('click',e=>{ e.currentTarget.blur(); renderRank.open=!renderRank.open; renderRank(); if(renderRank.open){ const nx=document.querySelector('#rankRoad .rr.next'); if(nx) nx.scrollIntoView({block:'nearest'}); } });
 }
 function reportHtml(){
@@ -3118,7 +3123,7 @@ function winLevel(how){
     { const nd=CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length; if(nd>=5) award('chal5'); if(nd>=10) award('chal10'); if(nd>=CHALLENGES.length) award('challenger'); }
     if(c.duel) award('siegebreaker');
     $('wLevel').textContent=(c.skirmish?'Skirmish won':c.festive?'Winter siege won':c.duel?'Showdown won':'Challenge cleared')+(OPT.diff!=='regular'?' \u00b7 '+OPT.diff[0].toUpperCase()+OPT.diff.slice(1):'');
-    $('bigStars').innerHTML=''; $('wNote').textContent=c.skirmish?c.name.replace('Skirmish · ','')+', '+c.waves+' waves held.':c.duel?'The enemy HQ is rubble. You won the showdown in '+fmtTime(S.time)+'.':c.name+(first?' cleared for the first time.':' cleared again.')+' '+CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length+' of '+CHALLENGES.length+' challenges done.';
+    $('bigStars').innerHTML=''; $('wNote').textContent=(myNick()?'Well done, '+rankName()+'! ':'')+(c.skirmish?c.name.replace('Skirmish · ','')+', '+c.waves+' waves held.':c.duel?'The enemy HQ is rubble. You won the showdown in '+fmtTime(S.time)+'.':c.name+(first?' cleared for the first time.':' cleared again.')+' '+CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length+' of '+CHALLENGES.length+' challenges done.');
     $('wReport').innerHTML=reportHtml(); $('wSites').textContent=sites.filter(x=>x.alive).length+' / '+sites.length; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
     $('nextBtn').hidden=true; banner('Challenge cleared',c.name,'good');
     setTimeout(()=>{ if(S.mode==='won'){ $('win').hidden=false; $('hud').hidden=true; } },1600); return; }
@@ -3139,8 +3144,8 @@ function winLevel(how){
   $('wLevel').textContent=DIFFS[OPT.diff]&&(OPT.diff!=='regular'?(OPT.diff[0].toUpperCase()+OPT.diff.slice(1)+' \u00b7 '):'')+(how==='base'?'Enemy HQ destroyed':'All '+L.waves+' waves held')+' \u00b7 Level '+(S.lvl+1)+', '+L.name+((S.mods||[]).length?' \u00b7 '+S.mods.map(m=>MODS.find(x=>x[0]===m)[1]).join(', '):'');
   $('bigStars').innerHTML=starsHtml(stars);
   const newT=next?next.towers.filter(t=>!L.towers.includes(t)).map(t=>BUILD[t].name):[];
-  $('wNote').textContent=last?'The campaign is won. Every site in Sector 7 is in friendly hands. Replay any level to chase three stars.':
-    'Next up: '+next.name+'. '+(newT.length?'Unlocked: '+newT.join(', ')+'.':'')+' Three stars means no sites lost and the HQ above half.';
+  $('wNote').textContent=(myNick()?'Well done, '+rankName()+'! ':'')+(last?'The campaign is won. Every site in Sector 7 is in friendly hands. Replay any level to chase three stars.':
+    'Next up: '+next.name+'. '+(newT.length?'Unlocked: '+newT.join(', ')+'.':'')+' Three stars means no sites lost and the HQ above half.');
   $('wReport').innerHTML=reportHtml();
   $('wSites').textContent=held+' / '+total; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
   $('nextBtn').hidden=last||!!S.daily;
@@ -4116,6 +4121,8 @@ document.querySelectorAll('#vsMapSeg button').forEach(b=>b.addEventListener('cli
 document.querySelectorAll('#vsModeSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.vsMode=b.dataset.m; saveOpt(); renderVsMode(); }));
 function vsNick(){ const v=($('vsNick').value||'').replace(/[^\w .-]/g,'').trim().slice(0,16); return v||'Commander'; }
 try{ $('vsNick').value=localStorage.getItem('ifv-nick')||''; }catch(e){}
+$('garNick').addEventListener('input',e=>{ const v=e.target.value.replace(/[^\w .-]/g,'').slice(0,16); if(v!==e.target.value) e.target.value=v; try{ localStorage.setItem('ifv-nick',v.trim()); }catch(err){} $('vsNick').value=v.trim(); renderRank(); });
+$('garNick').addEventListener('keydown',e=>e.stopPropagation());
 function seedFrom(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
 // Online play needs claude.ai's multiplayer service. Where it is missing, swap the form for a plain explanation instead of dead controls.
 function renderVsPick(){
@@ -4727,7 +4734,7 @@ function trFinish(){
   if(LESSONS.every(l=>PROG.lessons[l.id])) award('scholar'); saveProg(); S.mode='won'; setBuild(null); select(null); launchFireworks(8);
   const nx=curLesson.id==='basic'?null:LESSONS.slice(LESSONS.indexOf(curLesson)+1).find(l=>!PROG.lessons[l.id])||null; trNextLesson=nx;
   $('wLevel').textContent=curLesson.name+' complete'; $('bigStars').innerHTML=''; $('wReport').innerHTML=reportHtml();
-  $('wNote').textContent=curLesson.note+' '+(nx?'Next lesson: '+nx.name+'.':curLesson.id==='basic'?'Level 1 is next. More lessons wait in How to play.':'Level 1 is a good place to try it.')+' The Field manual has every number if you want the detail.';
+  $('wNote').textContent=(myNick()?'Nice work, '+myNick()+'. ':'')+curLesson.note+' '+(nx?'Next lesson: '+nx.name+'.':curLesson.id==='basic'?'Level 1 is next. More lessons wait in How to play.':'Level 1 is a good place to try it.')+' The Field manual has every number if you want the detail.';
   $('wSites').textContent=sites.length+' / '+sites.length; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
   $('nextBtn').hidden=false; $('nextBtn').textContent=nx?'Next lesson: '+nx.name:'Start Level 1'; $('winLvls').textContent='Back to menu';
   banner('Lesson complete',curLesson.name,'good');
@@ -5586,7 +5593,7 @@ function wingTier(){ const r=rankOf(PROG.xp||0); return WING_TIERS.filter(t=>r>=
 function updateWingman(dt){ if(S.wing) wingStep(S.wing,dt); if(S.wing2) wingStep(S.wing2,dt); }
 function wingStep(w,dt){
   let u=units.find(x=>x.type==='wingman'&&x.alive&&x.wingRef===w);
-  if(!u){ w.t-=dt; if(w.t>0||!hq||!hq.alive) return; const tier=w.tier||1; S.wingBuilding=w.slot===1; u=addUnit('wingman',hq.x+(w.slot?-8:8),hq.z+8); S.wingBuilding=false; u.wingRef=w; u.spent=0; u.mode='hunt'; u.wing=true; u.rank=tier; u.maxHp=u.hp=Math.round(u.def.hp*(1+0.3*(tier-1))); w.salvo=6; w.lives++; banner('Wingman '+w.name+' (Mk '+WING_TIERS[tier-1].mk+')'+(w.lives>1?' is back':' reporting'),w.lives>1?'Repaired and back in the fight.':'A friendly commander will hunt hostiles across the field for you.','good'); w.t=30; return; }
+  if(!u){ w.t-=dt; if(w.t>0||!hq||!hq.alive) return; const tier=w.tier||1; S.wingBuilding=w.slot===1; u=addUnit('wingman',hq.x+(w.slot?-8:8),hq.z+8); S.wingBuilding=false; u.wingRef=w; u.spent=0; u.mode='hunt'; u.wing=true; u.rank=tier; u.maxHp=u.hp=Math.round(u.def.hp*(1+0.3*(tier-1))); w.salvo=6; w.lives++; banner('Wingman '+w.name+' (Mk '+WING_TIERS[tier-1].mk+')'+(w.lives>1?' is back':' reporting'),w.lives>1?'Repaired and back in the fight.':(myNick()?'Ready when you are, '+myNick()+'. ':'')+'A friendly commander will hunt hostiles across the field for you.','good'); w.t=30; return; }
   const tier=w.tier||1;
   if(tier>=3&&u.hp<u.maxHp&&!nearestEnemy(u.x,u.z,35)){ u.hp=Math.min(u.maxHp,u.hp+u.maxHp*0.03*dt); }
   if(tier>=4){ w.salvo-=dt; if(w.salvo<=0){ const t=nearestEnemy(u.x,u.z,48,6,1); if(t){ w.salvo=10; const y=H(u.x,u.z);
@@ -6579,7 +6586,7 @@ function buildSiteList(){
     $('wing2Note').textContent=r<WING2_RANK?'Unlocks at commander rank '+WING2_RANK+' ('+RANKS[WING2_RANK-1]+'): a second wingman with a gold flag flies with the first.':OPT.wingman!=='on'?'Switch on your first wingman to bring a second.':'A second wingman with a gold flag joins the first, at the same mark.'; };
   document.querySelectorAll('#wing2Seg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman2=b.dataset.v; saveOpt(); renderWing2(); sfx('order'); }));
   document.querySelectorAll('#wingSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman=b.dataset.v; saveOpt(); renderWing(); renderWing2(); sfx('order'); }));
-  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderArmoury(); renderBuddy(); renderWing(); renderWing2(); $('menu').hidden=true; $('garage').hidden=false; });
+  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderArmoury(); renderBuddy(); renderWing(); renderWing2(); $('garNick').value=myNick(); $('menu').hidden=true; $('garage').hidden=false; });
   $('garageClose').addEventListener('click',()=>{ $('garage').hidden=true; $('menu').hidden=false; });
   $('armReset').addEventListener('click',()=>{ PROG.arm={}; saveProg(); renderArmoury(); sfx('order'); });
   $('armGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-u]'); if(!b) return; b.blur(); const id=b.dataset.u; PROG.arm=PROG.arm||{}; const t=PROG.arm[id]||0, P=armPoints(); if(t>=3||P.earned-P.spent<ARM_COST[t]){ sfx('deny'); return; } PROG.arm[id]=t+1; saveProg(); sfx('build'); renderArmoury(); });
