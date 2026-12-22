@@ -480,6 +480,9 @@ button.go:disabled{opacity:.45;cursor:default}
 .medal b{display:block;font-family:var(--display);font-size:14px;letter-spacing:.03em}
 .medal span{font-size:12.5px;color:var(--mute);line-height:1.35}
 .medal small{display:block;font-size:11px;color:var(--signal);margin-top:2px}
+.medal .mProg{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin-top:5px;font-size:11px;color:var(--mute)}
+.medal .mProg i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.medal .mProg i b{display:block;height:100%;background:var(--signal);font-size:0}
 /* how-to-play guide */
 #guide{place-items:start center;background:rgba(14,19,25,.95)}
 #guide .sheet{max-width:900px;gap:16px}
@@ -824,6 +827,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Medal progress</b>: medals that need a count, such as Best friends, Sheriff, Good dog, Top of the class and the challenge medals, now show a progress bar in the Medal case.</li>
           <li><b>Undo build</b>: placed something in the wrong spot? For 6 seconds after building, press the Undo button (or Ctrl+Z) to take it back for a full refund.</li>
           <li><b>Pet the dog</b>: click or tap your robot dog to give it a pat. Hearts, a happy bark and a very waggy tail. Pet it 20 times for the Best friends medal.</li>
           <li><b>Headlights</b>: on night maps and when night falls in Endless, your rover switches on its headlights and lights up the ground ahead.</li>
@@ -2626,6 +2630,10 @@ function renderWantedBoard(){ const el=$('wantedBox'); if(!el) return; const L=(
     c.querySelector('b').textContent=w.n; c.querySelector('span').textContent=(FOE_NAMES[w.t]||[w.t])[0]; c.querySelector('small').textContent=w.d+' · bounty '+w.b; g.appendChild(c); } }
 function renderHof(){ const el=$('hofBox'); if(!el) return; const L=PROG.hof||[];
   el.innerHTML='<h2>Hall of fame</h2>'+(L.length?'<table class="hof"><thead><tr><th>#</th><th>Battle</th><th>Difficulty</th><th>Waves</th><th>Kills</th><th>Score</th><th>Date</th></tr></thead><tbody>'+L.map((e,i)=>'<tr'+(e.won?' class="won"':'')+'><td>'+(i+1)+'</td><td>'+e.m.replace(/</g,'')+(e.won?' ✓':'')+'</td><td>'+e.d[0].toUpperCase()+e.d.slice(1)+'</td><td>'+e.w+'</td><td>'+e.k.toLocaleString('en-AU')+'</td><td><b>'+e.s.toLocaleString('en-AU')+'</b></td><td>'+e.at+'</td></tr>').join('')+'</tbody></table><p class="hofNote">Score: 5 per kill, 80 per wave held, 1,000 for a win, 300 per star, more for Boss Rush. Harder difficulty and each modifier multiply it.</p>':'<p class="hofNote">Finish a battle in the campaign, Endless, a daily op or Boss Rush to get on the board.</p>'); }
+function medalProgress(id){ const lessonsDone=()=>LESSONS.filter(l=>lessonDone(l)).length, chalDone=()=>CHALLENGES.filter(x=>PROG.chal&&PROG.chal[x.id]&&PROG.chal[x.id].won).length;
+  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
+    chal5:()=>[chalDone(),5],chal10:()=>[chalDone(),10],challenger:()=>[chalDone(),CHALLENGES.length],holdout:()=>[PROG.endlessBest||0,10],ironwill:()=>[PROG.endlessBest||0,20],general:()=>[rankOf(PROG.xp||0),RANKS.length]};
+  if(!M[id]) return null; const [c,m]=M[id](); return [Math.min(c,m),m]; }
 function renderMedals(){
   renderCareer(); renderHof(); renderWantedBoard();
   const got=PROG.medals||{}, n=MEDALS.filter(m=>got[m[0]]).length;
@@ -2635,6 +2643,7 @@ function renderMedals(){
     el.innerHTML='<div class="medalDisc'+(got[id]?'':' off')+'">&#9733;</div><div><b></b><span></span>'+(got[id]?'<small></small>':'')+'</div>';
     el.querySelector('b').textContent=name; el.querySelector('span').textContent=desc;
     if(got[id]){ const d=got[id].split('-'); el.querySelector('small').textContent='Earned '+d[2]+'/'+d[1]+'/'+d[0]; }
+    else { const pr=medalProgress(id); if(pr&&pr[0]>0){ const w=document.createElement('div'); w.className='mProg'; w.innerHTML='<i><b style="width:'+Math.round(pr[0]/pr[1]*100)+'%"></b></i><span>'+pr[0]+' / '+pr[1]+'</span>'; el.lastElementChild.appendChild(w); } }
     box.appendChild(el); }
 }
 // Autosave after every cleared wave (campaign and Endless). Continue rebuilds the sector from it.
