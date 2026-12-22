@@ -288,6 +288,8 @@ body.fps #tray,body.fps #abilBar,body.fps #unitPanel,body.fps #sel,body.fps #hel
 #ctrlHint[hidden]{display:none}
 #ctrlHint b{font-family:var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ally)}
 #ctrlHint span{color:var(--mute)}
+#undoBtn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(232px + env(safe-area-inset-bottom,0px));z-index:6;border:1px solid var(--signal);background:var(--panel);color:var(--signal);border-radius:8px;padding:8px 14px;font-family:var(--display);font-size:12.5px;font-weight:600;cursor:pointer;zoom:var(--hudZ,1)}
+#undoBtn[hidden]{display:none}
 #ctrlDock{position:absolute;right:calc(50% - 239px);bottom:calc(180px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;zoom:var(--hudZ,1)}
 #ctrlDock button{border:1px solid var(--ally);background:var(--panel);color:var(--ally);border-radius:6px;padding:8px 12px;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.06em}
 #ctrlDock button:disabled{opacity:.45;border-color:var(--line);color:var(--mute)}
@@ -664,6 +666,7 @@ button.go:disabled{opacity:.45;cursor:default}
     <div id="ctrlHint" class="panel" hidden></div>
     <div id="weapBar" hidden></div>
     <div id="scope" aria-hidden="true"></div>
+    <button id="undoBtn" type="button" hidden>Undo</button>
     <div id="ctrlDock"><button id="weapBtn" type="button">Weapon</button><button id="quadBtn" type="button">Bike</button><button id="siegeBtn" type="button" title="Siege mode (Shift+O)">Siege</button><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button></div>
     <div id="waveReport" class="panel" hidden></div>
     <div id="bossBar" hidden><div class="bbTop"><b id="bossName">Boss</b><span id="bossPhase"></span></div><div class="bbBar"><i id="bossFill"></i></div></div>
@@ -821,6 +824,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Undo build</b>: placed something in the wrong spot? For 6 seconds after building, press the Undo button (or Ctrl+Z) to take it back for a full refund.</li>
           <li><b>Pet the dog</b>: click or tap your robot dog to give it a pat. Hearts, a happy bark and a very waggy tail. Pet it 20 times for the Best friends medal.</li>
           <li><b>Headlights</b>: on night maps and when night falls in Endless, your rover switches on its headlights and lights up the ground ahead.</li>
           <li><b>Field manual: Team and rewards</b>: a new chapter covering rank perks, wingmen, the robot dog, Fortify, Most Wanted, time of day, lessons, callsign, photo mode and Calm effects.</li>
@@ -3868,7 +3872,7 @@ window.addEventListener('keydown',e=>{
   if(k==='KeyN'&&(e.shiftKey||S.sel)){ if(e.shiftKey) doFixAll(); else doFix(); return; }
   if(e.shiftKey&&k in SHIFT_IDX){const i=SHIFT_IDX[k]; if(ORDER[i]) setBuild(S.build===ORDER[i]?null:ORDER[i]);}
   else if(k in KEY_IDX){const i=KEY_IDX[k]; if(ORDER[i]) setBuild(S.build===ORDER[i]?null:ORDER[i]);}
-  else if(k==='KeyZ') useAbility(e.shiftKey?'drop':'strike');
+  else if(k==='KeyZ'){ if(e.ctrlKey||e.metaKey){ e.preventDefault(); undoBuild(); } else useAbility(e.shiftKey?'drop':'strike'); }
   else if(k==='KeyC') useAbility('pulse');
   else if(k==='KeyV') useAbility('emp');
   else if(k==='Escape'){ if(S.aiming) S.aiming=false; else if(S.build) setBuild(null); else if(selUnits.length) setUnitSel([]); else if(S.sel) select(null); else togglePause(); }
@@ -3961,6 +3965,7 @@ function clickAt(ndc,sc){
     const s=def.unit?addUnit(S.build,p.x,p.z):addStructure(S.build,p.x,p.z,isWall(S.build)?S.rot:0);
     if(S.built>=30&&!S.training) award('builder');
     boom(s.x,H(s.x,s.z)+0.5,s.z,3,COL.ally,0.35); sfx('build');
+    if(!S.vs){ S.undo={obj:s,cost:def.cost,unit:!!def.unit,t:S.time+6,name:def.name}; showUndo(); }
     if(S.supply<def.cost&&!isTouch){} // keep mode so player can see cost go red
     return;
   }
@@ -3990,12 +3995,20 @@ function doUpgrade(){
   s.g.scale.setScalar(1+0.09*(s.level-1));
   boom(s.x,H(s.x,s.z)+1,s.z,3.5,COL.ally,0.4); sfx('build'); refreshSel(true);
 }
+// undo the last build for a full refund, within 6 s
+function showUndo(){ const b=$('undoBtn'); if(!b) return; const u=S.undo, ok=u&&S.time<u.t&&u.obj.alive&&(S.mode==='inter'||S.mode==='wave');
+  if(!ok){ if(!b.hidden) b.hidden=true; return; } b.hidden=false; const txt='Undo '+u.name+' · +'+u.cost+' ('+Math.ceil(u.t-S.time)+')'; if(b.textContent!==txt) b.textContent=txt; }
+function undoBuild(){ const u=S.undo; if(!u||S.time>=u.t||!u.obj.alive) return; const o=u.obj; S.undo=null;
+  if(u.unit){ o.alive=false; scene.remove(o.g); units=units.filter(x=>x!==o); selUnits=selUnits.filter(x=>x!==o); reslotFollowers(); refreshUnitPanel(true); }
+  else { o.alive=false; scene.remove(o.g); if(o.ring) scene.remove(o.ring); if(o.dome){ scene.remove(o.dome); o.dome.geometry.dispose(); } structures=structures.filter(x=>x!==o); if(S.sel===o) select(null); }
+  S.supply+=u.cost; S.built=Math.max(0,S.built-1); floatText(o.x,H(o.x,o.z)+3,o.z,'Undone · +'+u.cost,COL.signal); sfx('pickup'); showUndo(); }
 function doSell(){
   const s=S.sel; if(!s||s.isSite||s.isFoe) return; if(!inReach(s)){sfx('deny');return;}
   const v=sellValue(s); S.supply+=v; floatText(s.x,H(s.x,s.z)+3,s.z,'+'+v,COL.signal);
   s.alive=false; scene.remove(s.g); if(s.ring) scene.remove(s.ring); if(s.dome){ scene.remove(s.dome); s.dome.geometry.dispose(); } structures=structures.filter(o=>o!==s); select(null); sfx('pickup');
 }
 $('upBtn').addEventListener('click',doUpgrade);
+$('undoBtn').addEventListener('click',e=>{ e.currentTarget.blur(); undoBuild(); });
 document.querySelectorAll('#specRow button').forEach(b=>{ b.title=SPECS[b.dataset.k].desc; b.addEventListener('click',e=>{ e.currentTarget.blur(); doSpec(b.dataset.k); }); });
 const FIX_RATE=0.3;
 const fixCost=s=>Math.ceil(Math.max(0,s.maxHp-s.hp)*FIX_RATE);
@@ -6844,6 +6857,7 @@ function updateBossBar(){
   bb.classList.toggle('shield',!!b.shieldOn); bb.classList.toggle('rage',!!b.enraged);
 }
 function updateHud(){
+  showUndo();
   { const wl=$('waveLbl'), want=S.vs==='duel'?'Time':'Wave'; if(wl&&wl.textContent!==want) wl.textContent=want; }
   if(S.sandbox&&S.sbInf) S.supply=Math.max(S.supply,99999);
   updateBossBar();
