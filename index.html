@@ -482,6 +482,14 @@ button.go:disabled{opacity:.45;cursor:default}
 #guide{place-items:start center;background:rgba(14,19,25,.95)}
 #guide .sheet{max-width:900px;gap:16px}
 #lessons .sheet{max-width:860px;gap:14px}
+.wantedGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+.wPoster{position:relative;display:grid;gap:2px;justify-items:center;text-align:center;padding:10px 8px 12px;border-radius:6px;background:#e8d9b0;color:#3a2a14;box-shadow:0 2px 0 rgba(0,0,0,.25);transform:rotate(-1deg)}
+.wPoster:nth-child(even){transform:rotate(1.2deg)}
+.wPoster i{font-style:normal;font-family:var(--display);font-weight:700;letter-spacing:.14em;font-size:12px}
+.wPoster b{font-family:var(--display);font-size:15px}
+.wPoster span{font-size:11.5px;text-transform:capitalize}
+.wPoster small{font-size:10.5px;opacity:.8}
+.wPoster em{position:absolute;right:6px;bottom:22px;transform:rotate(-12deg);font-style:normal;font-family:var(--display);font-weight:700;font-size:11px;color:#c0392b;border:2px solid #c0392b;border-radius:4px;padding:1px 6px;opacity:.85}
 .lsIntro{margin:0;color:var(--mute);font-size:13.5px;line-height:1.5}
 .lsIntro span{color:var(--signal);font-weight:600}
 #lessonList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -798,6 +806,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="gtop"><div><div class="eyebrow" id="medalCount">Medals</div><h1>Medal <span>case</span></h1></div><button class="go" id="medalsClose" type="button">Close</button></div>
       <div id="careerBox"></div>
       <div id="hofBox"></div>
+      <div id="wantedBox"></div>
       <div id="medalGrid"></div>
     </div>
   </div>
@@ -812,6 +821,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Wanted board</b>: Most Wanted raiders now show as a gold star on the sector map, and every one you take down gets a poster on the new Wanted board in the Medal case.</li>
           <li><b>Most Wanted</b>: once in a while a raider gets a gold name tag, like Rustjaw or Big Brenda. It is three times as tough, but destroying it pays a big supply bounty. Two new medals: Bounty hunter and Sheriff.</li>
           <li><b>Calm effects</b>: a new Effects option on the title screen. Calm turns off screen shake and softens flashes, explosions and the hurt glow. It is on by default if your device asks for reduced motion.</li>
           <li><b>Four new medals</b>: Good dog, Fortress, Wingmates and Shutterbug. The Upgrades and orders lesson now teaches Fortify too.</li>
@@ -2572,10 +2582,14 @@ function renderCareer(){
   const cell=(l,v)=>'<div><span class="lbl">'+l+'</span><b>'+v+'</b></div>';
   el.innerHTML='<h2>Service record</h2><div class="careerGrid">'+cell('Battles won',c.wins)+cell('Battles lost',c.losses)+cell('Waves held',c.waves)+cell('Hostiles destroyed',c.kills.toLocaleString('en-AU'))+cell('Deployed',c.built.toLocaleString('en-AU'))+cell('Time in the field',(hrs?hrs+' h ':'')+mins+' min')+cell('Favourite tower',fav(d=>!d.unit))+cell('Favourite squad',fav(d=>d.unit))+cell('Daily ops won',Object.values(PROG.daily||{}).filter(r=>r.won).length)+'</div>';
 }
+function renderWantedBoard(){ const el=$('wantedBox'); if(!el) return; const L=(PROG.wantedLog||[]).slice().reverse();
+  el.innerHTML='<h2>Wanted board</h2>'+(L.length?'<div class="wantedGrid"></div>':'<p class="lsIntro">No Most Wanted raiders taken down yet. From wave 3, watch for a gold star on the sector map.</p>');
+  const g=el.querySelector('.wantedGrid'); if(g) for(const w of L){ const c=document.createElement('div'); c.className='wPoster'; c.innerHTML='<i>WANTED</i><b></b><span></span><em>CAUGHT</em><small></small>';
+    c.querySelector('b').textContent=w.n; c.querySelector('span').textContent=(FOE_NAMES[w.t]||[w.t])[0]; c.querySelector('small').textContent=w.d+' · bounty '+w.b; g.appendChild(c); } }
 function renderHof(){ const el=$('hofBox'); if(!el) return; const L=PROG.hof||[];
   el.innerHTML='<h2>Hall of fame</h2>'+(L.length?'<table class="hof"><thead><tr><th>#</th><th>Battle</th><th>Difficulty</th><th>Waves</th><th>Kills</th><th>Score</th><th>Date</th></tr></thead><tbody>'+L.map((e,i)=>'<tr'+(e.won?' class="won"':'')+'><td>'+(i+1)+'</td><td>'+e.m.replace(/</g,'')+(e.won?' ✓':'')+'</td><td>'+e.d[0].toUpperCase()+e.d.slice(1)+'</td><td>'+e.w+'</td><td>'+e.k.toLocaleString('en-AU')+'</td><td><b>'+e.s.toLocaleString('en-AU')+'</b></td><td>'+e.at+'</td></tr>').join('')+'</tbody></table><p class="hofNote">Score: 5 per kill, 80 per wave held, 1,000 for a win, 300 per star, more for Boss Rush. Harder difficulty and each modifier multiply it.</p>':'<p class="hofNote">Finish a battle in the campaign, Endless, a daily op or Boss Rush to get on the board.</p>'); }
 function renderMedals(){
-  renderCareer(); renderHof();
+  renderCareer(); renderHof(); renderWantedBoard();
   const got=PROG.medals||{}, n=MEDALS.filter(m=>got[m[0]]).length;
   $('medalCount').textContent=n+' of '+MEDALS.length+' earned';
   const box=$('medalGrid'); box.innerHTML='';
@@ -2749,7 +2763,7 @@ const WANTED_NAMES=['Rustjaw','Big Brenda','Captain Crunch','Mad Marlo','Iron Iv
 function makeWanted(e){ if(!e||e.dead) return; e.wanted=true; e.wantedName=WANTED_NAMES[Math.floor(Math.random()*WANTED_NAMES.length)]; e.hp*=3; e.maxHp=(e.maxHp||e.hp/3)*3; if(e.g) e.g.scale.multiplyScalar(1.25);
   e.bounty=150+S.wave*15; banner('Most wanted: '+e.wantedName,'A tough '+((FOE_NAMES[e.type]||[e.type])[0])+' with a gold tag. Destroy it for a '+e.bounty+' supply bounty.','hostile'); sfx('alarm'); }
 function wantedDown(e){ S.supply+=e.bounty; floatText(e.x,H(e.x,e.z)+5,e.z,'Bounty! +'+e.bounty+' supply',COL.signal); banner(e.wantedName+' is scrap','Bounty paid: +'+e.bounty+' supply.','good'); sfx('pickup');
-  if(!S.training){ PROG.wanted=(PROG.wanted||0)+1; saveProg(); award('bountyhunter'); if(PROG.wanted>=5) award('sheriff'); } }
+  if(!S.training){ PROG.wanted=(PROG.wanted||0)+1; const d=new Date(), p2=n=>String(n).padStart(2,'0'); PROG.wantedLog=(PROG.wantedLog||[]).concat([{n:e.wantedName,t:e.type,d:p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear(),b:e.bounty}]).slice(-24); saveProg(); award('bountyhunter'); if(PROG.wanted>=5) award('sheriff'); } }
 function startWave(early){
   if(early&&S.inter>0){const bonus=Math.ceil(S.inter)*2; S.supply+=bonus; floatText(player.x,3,player.z,'+'+bonus+' early launch',COL.signal);}
   const L=LV();
@@ -6548,6 +6562,8 @@ function drawMinimap(){
   for(const d of derricks){ c.fillStyle=d.owner==='us'?'#5fd1c1':d.owner==='foe'?'#e3623f':'#9aa4ab'; c.save(); c.translate(X(d.x),Z(d.z)); c.rotate(Math.PI/4); c.fillRect(-3.5,-3.5,7,7); c.restore(); }
   c.fillStyle='#ffb040'; for(const m of foeMines){ if(!m.g.visible) continue; c.fillRect(X(m.x)-1.5,Z(m.z)-1.5,3,3); }
   for(const e of enemies){ if(e.cloaked) continue; const r=e.type==='tyrant'?10:e.type==='aegis'?4:(e.type==='colossus'||e.type==='coalking')?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; if(e.lrT>0){ c.strokeStyle='#ff4a2a'; c.lineWidth=1.5; c.beginPath(); c.arc(X(e.x),Z(e.z),7+Math.sin(S.time*8)*1.5,0,TAU); c.stroke(); } c.fillStyle=e.type==='convoy'?'#f0b23a':e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='herald'?'#ff4a2a':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
+  for(const e of enemies){ if(!e.wanted||e.dead||e.cloaked) continue; const x=X(e.x), z=Z(e.z), R=13; c.strokeStyle='rgba(240,192,58,.8)'; c.lineWidth=2; c.beginPath(); c.arc(x,z,18+((S.time*10)%8),0,TAU); c.stroke(); c.fillStyle='#f0c03a'; c.strokeStyle='rgba(10,14,18,.9)'; c.lineWidth=1.5; c.beginPath();
+    for(let k=0;k<10;k++){ const a=-Math.PI/2+k*Math.PI/5, rr=k%2?R*0.45:R; c.lineTo(x+Math.cos(a)*rr,z+Math.sin(a)*rr); } c.closePath(); c.fill(); c.stroke(); }
   for(const u of units){ const hit=u.lastHit<1.5&&Math.sin(S.time*14)>0; c.fillStyle=hit?'#e3623f':selUnits.includes(u)?'#ffffff':'#5fd1c1'; c.beginPath(); c.arc(X(u.x),Z(u.z),u.type==='tank'?4.5:3.5,0,TAU); c.fill(); if(u.lastHit<1.5){ c.strokeStyle='rgba(227,98,63,.7)'; c.lineWidth=1.2; c.beginPath(); c.arc(X(u.x),Z(u.z),6+((S.time*8)%4),0,TAU); c.stroke(); } }
   if(player.alive){
     const px=X(player.x), pz=Z(player.z);
