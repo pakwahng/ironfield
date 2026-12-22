@@ -586,6 +586,15 @@ button.go:disabled{opacity:.45;cursor:default}
 @media (min-width:721px) and (max-width:1440px){ #tray .card{flex-basis:58px;width:58px;padding:7px 3px 6px} #tray .card .nm{font-size:10.5px} }
 @media (max-height:860px){ #help{font-size:11px;line-height:1.42;padding:8px 10px} }
 @media (max-height:700px){ #help{display:none} }
+/* phones held sideways: keep the stats panel short so it clears the joystick and tray */
+@media (max-height:500px) and (orientation:landscape){
+  #stats{width:190px;padding:7px 10px;gap:4px;max-height:calc(100vh - 260px - env(safe-area-inset-bottom,0px));min-height:0;overflow:hidden}
+  #stats .meter:has(#sites),#stats .meter:has(#foeBar),#stats #sites,#stats #perkTag,#stats #eventTag,#stats #opTag,#stats #statusTxt,#stats #waveChips,#stats #waveAdvice{display:none!important}
+  #stats .wave b{font-size:18px}
+  #stats #supply{font-size:18px}
+  #stats #launchBtn{padding:5px 8px;font-size:11px}
+  #undoBtn{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px))}
+}
 @media (max-width:720px){
   .site{font-size:11px;grid-template-columns:1fr 40px}
   #tray{overflow-x:auto;justify-content:flex-start}
@@ -833,6 +842,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Phones held sideways</b>: the stats panel now shrinks to the essentials (level, wave, rover hull, supply, Launch) so it no longer hides behind the joystick and build tray.</li>
           <li><b>Fixes</b>: the rover's headlights now shine forward, and the Air cover gunship now flies nose first around your HQ instead of sideways.</li>
           <li><b>Endless on any map</b>: use the arrows on the Endless card to pick Last Stand or any campaign map you have unlocked.</li>
           <li><b>Clever dog</b>: your robot dog now barks a warning when hostiles come within 40 m, and between waves it sometimes digs up a small supply crate nearby.</li>
