@@ -499,6 +499,8 @@ button.go:disabled{opacity:.45;cursor:default}
 .funFacts{margin-top:10px;font-size:13px}
 .funFacts ul{margin:4px 0 0;padding-left:18px;display:grid;gap:2px}
 .funFacts b{color:var(--signal)}
+.wc.fresh{border-color:#f0c03a}
+.wc em{font-style:normal;font-size:9px;font-weight:700;color:#111;background:#f0c03a;border-radius:3px;padding:0 3px;margin-left:3px}
 .lvl .bt{display:block;margin-top:4px;font-size:11.5px;color:var(--mute)}
 .lvl .emap{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px}
 .lvl .emap i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:6px;border:1px solid var(--line);cursor:pointer}
@@ -844,6 +846,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch three</b>: hostiles you have never met get a gold NEW tag in the wave preview; Hoppers now show in the wave preview; legendary towers wear their nickname; the Endless card shows your best on the chosen map; and wingmen call out their kills.</li>
           <li><b>Five more extras</b>: a slow-motion moment when a boss goes down; fireworks when you are promoted; towers that reach 25 kills earn a nickname like "Old Faithful"; a tip the first time a tower is wrecked; and the Continue button names your Endless map. New medals: Speedster and Living legend.</li>
           <li><b>Five small extras</b>: a 3, 2, 1 countdown with beeps before each wave; a big <b>Final wave!</b> call on the last wave; your best time on each level card (and a note when you beat it); squads answer your orders ("On it!", "Roger that!"); and Endless pays a milestone bonus every 10 waves, with supply, every ability ready and fireworks.</li>
           <li><b>Phones held sideways</b>: the stats panel now shrinks to the essentials (level, wave, rover hull, supply, Launch) so it no longer hides behind the joystick and build tray.</li>
@@ -2902,6 +2905,7 @@ function waveCleared(){
   if(S.wave>=L.waves){ winLevel(); return; }
   if(L.endless){
     if(S.wave>(PROG.endlessBest||0)){ PROG.endlessBest=S.wave; saveProg(); }
+    { const mk='m'+endlessMapIdx(); PROG.endMapBest=PROG.endMapBest||{}; if(S.wave>(PROG.endMapBest[mk]||0)){ PROG.endMapBest[mk]=S.wave; saveProg(); } }
     if(S.wave>=10) award('holdout'); if(S.wave>=20) award('ironwill');
     if(S.wave%10===0){ const bonus=200+S.wave*10; S.supply+=bonus; for(const k in S.cd) S.cd[k]=0; setTimeout(()=>{ if(S.mode==='inter') banner('Milestone: wave '+S.wave+'!','+'+bonus+' supply and every ability is ready. Keep going!','good'); launchFireworks(8); },2400); }
     if(foeCore&&foeCore.dead&&S.rebuildAt&&S.wave>=S.rebuildAt){ clearFoeBase(); S.rebuilds++; buildFoeBase(S.lvl,1+0.5*S.rebuilds); S.rebuildAt=0; banner('Enemy HQ rebuilt','It is back, '+Math.round(50*S.rebuilds)+'% tougher than before.','hostile'); return; }
@@ -3120,6 +3124,7 @@ function hurtEnemy(e,dmg,pierce,small){
     if(e.type==='convoy'&&S.op&&S.op.kind==='convoy') opEnd(true);
     if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
     if(S.ws){ S.ws.kills++; if(curSrc) S.ws.by.set(curSrc,(S.ws.by.get(curSrc)||0)+1); }
+    if(curSrc&&curSrc.type==='wingman'&&curSrc.wingRef&&S.time>=(S.banterT||0)&&Math.random()<0.5){ S.banterT=S.time+9; const L2=['Splash one!','Got one!','Scratch one raider!','Target down!','That one is done!','Easy!','Covering you!']; floatText(curSrc.x,H(curSrc.x,curSrc.z)+4,curSrc.z,curSrc.wingRef.name+': '+L2[Math.floor(Math.random()*L2.length)],0x6ab8ff); }
     if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; if(!curSrc.isUnit&&curSrc.def&&!curSrc.isSite&&curSrc!==player&&curSrc.kills===25&&!curSrc.nick) giveNick(curSrc); if(curSrc.isUnit&&curSrc.alive&&!curSrc.hero&&curSrc.type!=='escort'&&curSrc.kills>=HERO_AT&&units.filter(o=>o.alive&&o.hero).length<HERO_MAX) makeHero(curSrc); if(curSrc.def&&!curSrc.isUnit&&!curSrc.isSite&&curSrc!==player&&!curSrc.ability&&curSrc.g) vetPromote(curSrc); const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
       if(!S.training){ if(curSrc.type==='commando'&&curSrc.kills>=10) award('ghost'); if(curSrc.type==='stinger'&&e.type==='carrier') award('skyguard'); } }
     shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:(e.type==='colossus'||e.type==='coalking')?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
@@ -5294,7 +5299,7 @@ function renderLevels(){ { const cb=$('chalBtn'); if(cb){ const ok=(PROG.unlocke
   });
   const open=PROG.unlocked>=4, e=document.createElement('button'); e.type='button'; e.className='lvl endless'; e.disabled=!open;
   const mi=endlessMapIdx(), mName=mi<0?'Last Stand':LEVELS[mi].name;
-  e.innerHTML='<span class="no">Endless \u00b7 no wave limit</span><span class="nm">'+ENDLESS_BASE.name+'</span><span class="ds">'+(open?ENDLESS_BASE.blurb:'Clear Level 3 to unlock.')+'</span>'+(open?'<span class="nw">Best: '+(PROG.endlessBest||0)+' waves</span><span class="emap"><i data-d="-1" role="button" aria-label="Previous map">\u25C0</i><span>Map: <b>'+mName+'</b></span><i data-d="1" role="button" aria-label="Next map">\u25B6</i></span>':'');
+  e.innerHTML='<span class="no">Endless \u00b7 no wave limit</span><span class="nm">'+ENDLESS_BASE.name+'</span><span class="ds">'+(open?ENDLESS_BASE.blurb:'Clear Level 3 to unlock.')+'</span>'+(open?'<span class="nw">Best: '+(PROG.endlessBest||0)+' waves'+((PROG.endMapBest&&PROG.endMapBest['m'+mi])?' · on this map: '+PROG.endMapBest['m'+mi]:'')+'</span><span class="emap"><i data-d="-1" role="button" aria-label="Previous map">\u25C0</i><span>Map: <b>'+mName+'</b></span><i data-d="1" role="button" aria-label="Next map">\u25B6</i></span>':'');
   e.querySelectorAll('.emap i').forEach(x=>x.addEventListener('click',ev=>{ ev.stopPropagation(); const n=Math.min(PROG.unlocked,LEVELS.length)+1; OPT.endMap=((endlessMapIdx()+1+(+x.dataset.d))%n+n)%n-1; saveOpt(); renderLevels(); }));
   e.addEventListener('click',()=>{ if(open){ applyEndlessMap(); startLevel(4,true); } });
   box.appendChild(e);
@@ -6631,6 +6636,7 @@ function drawOverlay(){
   drawRoutes();
   for(const u of units){ if(u.hp<u.maxHp||selUnits.includes(u)) hpBar(u.x,H(u.x,u.z)+u.def.barY+(u.def.fly?FLY_H+1:0),u.z,u.hp/u.maxHp,26,'#5fd1c1'); }
   if(boxSel){ octx.strokeStyle='rgba(95,209,193,.9)'; octx.fillStyle='rgba(95,209,193,.12)'; octx.lineWidth=1.5; const x=Math.min(boxSel.x0,boxSel.x1), y=Math.min(boxSel.y0,boxSel.y1), w=Math.abs(boxSel.x1-boxSel.x0), h=Math.abs(boxSel.y1-boxSel.y0); octx.fillRect(x,y,w,h); octx.strokeRect(x,y,w,h); }
+  octx.font='700 11px "Chakra Petch", system-ui, sans-serif'; octx.textAlign='center'; for(const t of structures){ if(!t.nick||!t.alive) continue; const p=proj(t.x,H(t.x,t.z)+(t.def.barY||3)+1.6,t.z); if(p&&p.x>0&&p.x<W&&p.y>0&&p.y<Hh){ const s2='★ '+t.nick; octx.lineWidth=3; octx.strokeStyle='rgba(10,14,18,.85)'; octx.strokeText(s2,p.x,p.y); octx.fillStyle='#f0c03a'; octx.fillText(s2,p.x,p.y); } }
   octx.font='700 12px "Chakra Petch", system-ui, sans-serif'; octx.textAlign='center'; for(const e of enemies){ if(!e.wanted||e.dead||e.cloaked) continue; const p=proj(e.x,H(e.x,e.z)+e.def.barY+2.2,e.z); if(p&&p.x>0&&p.x<W&&p.y>0&&p.y<Hh){ const t='★ '+e.wantedName+' ★'; octx.lineWidth=3; octx.strokeStyle='rgba(10,14,18,.85)'; octx.strokeText(t,p.x,p.y); octx.fillStyle='#f0c03a'; octx.fillText(t,p.x,p.y); } }
   for(const e of enemies){ if(e.cloaked) continue; if(e.hp<e.maxHp||e.def.big||e.elite||e.wanted||e.type==='juggernaut') hpBar(e.x,H(e.x,e.z)+e.def.barY+(e.def.fly?FLY_H:0),e.z,e.hp/e.maxHp,e.type==='tyrant'?140:e.type==='colossus'?110:e.def.big?70:Math.max(22,e.def.r*24),'#e3623f'); }
   for(const s of structures){
@@ -6781,6 +6787,7 @@ function renderWaveChips(clear){
   const box=$('waveChips'); if(!box) return;
   if(clear||S.training||S.vs){ if(chipKey){ chipKey=''; box.innerHTML=''; $('waveAdvice').hidden=true; } return; }
   const w=S.wave+1, c=waveCounts(effN(w),S.lvl), boss=bossCount(w), col=LV().colossus===w, tyr=LV().tyrant===w;
+  { const n=effN(w); if(!S.vs&&!S.training&&!S.rush&&(S.lvl>=2||LV().endless)&&n>=2&&!(S.chal&&S.chal.c.air)) c.hopper=(c.hopper||0)+Math.min(8,1+Math.floor(n/3)); }
   if(hasMod('swarm')) for(const k in c) c[k]=Math.round(c[k]*1.5);
   const items=Object.keys(c).filter(k=>c[k]>0).sort((a,b)=>c[b]-c[a]).map(k=>[k,c[k]]);
   if(boss) items.unshift(['boss',boss]); if(col) items.unshift(['colossus',1]); if(tyr) items.unshift(['tyrant',1]);
@@ -6789,7 +6796,8 @@ function renderWaveChips(clear){
   const cc={}; items.forEach(([k,n])=>cc[k]=n); extra.forEach(([k,n])=>cc[k]=n); const adv=advice(cc), ab=$('waveAdvice'); ab.hidden=!adv; ab.innerHTML=adv?'<b>Advisor</b> '+adv:'';
   box.innerHTML=items.map(([k,n])=>{ const d=FOES[k]||{}, cls=k==='boss'||k==='colossus'||k==='tyrant'?'big':d.fly?'air':k==='warden'?'sup':k==='mender'?'heal':'';
     const nm=(FOE_NAMES[k]||[k,k])[n>1?1:0]; const tip=FOE_GUIDE[k]?FOE_GUIDE[k][1]:'';
-    return '<span class="wc '+cls+'" title="'+tip.replace(/"/g,'&quot;')+'"><i></i>'+n+' '+nm+'</span>'; }).join('')+(more?'<span class="wc more" title="'+extra.map(x=>x[1]+' '+(FOE_NAMES[x[0]]||[x[0],x[0]])[x[1]>1?1:0]).join(', ')+'">+'+more+' more</span>':'');
+    const fresh=FOE_TIPS[k]&&!(PROG.seen&&PROG.seen[k]);
+    return '<span class="wc '+cls+(fresh?' fresh':'')+'" title="'+tip.replace(/"/g,'&quot;')+'"><i></i>'+n+' '+nm+(fresh?' <em>NEW</em>':'')+'</span>'; }).join('')+(more?'<span class="wc more" title="'+extra.map(x=>x[1]+' '+(FOE_NAMES[x[0]]||[x[0],x[0]])[x[1]>1?1:0]).join(', ')+'">+'+more+' more</span>':'');
 }
 function setText(id,v){ if(hudCache[id]!==v){ hudCache[id]=v; $(id).textContent=v; } }
 let siteRows=[];
