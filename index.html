@@ -498,6 +498,9 @@ button.go:disabled{opacity:.45;cursor:default}
 .funFacts{margin-top:10px;font-size:13px}
 .funFacts ul{margin:4px 0 0;padding-left:18px;display:grid;gap:2px}
 .funFacts b{color:var(--signal)}
+.lvl .emap{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12.5px}
+.lvl .emap i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:6px;border:1px solid var(--line);cursor:pointer}
+.lvl .emap i:hover{border-color:var(--signal)}
 .lsIntro{margin:0;color:var(--mute);font-size:13.5px;line-height:1.5}
 .lsIntro span{color:var(--signal);font-weight:600}
 #lessonList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -830,6 +833,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Endless on any map</b>: use the arrows on the Endless card to pick Last Stand or any campaign map you have unlocked.</li>
           <li><b>Clever dog</b>: your robot dog now barks a warning when hostiles come within 40 m, and between waves it sometimes digs up a small supply crate nearby.</li>
           <li><b>Fun facts</b>: the victory screen now shows how far your rover drove, crates grabbed, gold crates, your dog's fetches and pats, and any Most Wanted you caught.</li>
           <li><b>Special crates</b>: now and then a gold crate (triple supply) or a green repair crate turns up. The repair crate patches up your rover and everything within 25 m. New medal: Gold rush.</li>
@@ -1144,8 +1148,13 @@ const VSDEF={name:'Crossfire',vs:true,blurb:'',towers:['sentry','wall','mortar',
   spawns:[{a:20,to:1},{a:70,to:1},{a:340,to:2},{a:290,to:2},{a:150,to:0},{a:210,to:0}],k0:1,kStep:3};
 const RUSHDEF=Object.assign({},LEVELS[9],{name:'Boss Rush',rush:true,waves:6,bosses:[],colossus:0,tyrant:0,allow:2,supply:Math.round(LEVELS[9].supply*1.6)});
 const DUELDEF=Object.assign({},VSDEF,{name:'Showdown',duel:true,supply:700,allow:0,towers:['sentry','mortar','frost','flak','pump','tesla','rail','shield','repair','radar','silo','hangar','barracks','trooper','engineer','tank','rocket','gunship','sniper','pyro','drone','bulwark','mortarcrew','stinger','spear','strider','thunder'],sites:[{name:'Command HQ',x:0,z:-DUEL_Z}],foe:{x:0,z:DUEL_Z},spawns:[]});
-const ENDLESS=Object.assign({},LEVELS[4],{name:'Last Stand',endless:true,towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],mix:{juggernaut:1,phantom:1,burrower:1,carrier:1},blurb:'Day turns to night and back on the four outposts. Hold as long as you can.',waves:Infinity,off:4,supply:520,allow:1,bosses:[],
+const ENDLESS=Object.assign({},LEVELS[4],{name:'Last Stand',endless:true,towers:['sentry','wall','mortar','frost','flak','pump','tesla','rail','shield','trooper','engineer','tank','rocket','gunship'],mix:{juggernaut:1,phantom:1,burrower:1,carrier:1},blurb:'Hold as long as you can while day turns to night and back again.',waves:Infinity,off:4,supply:520,allow:1,bosses:[],
   ter:{ox:2600,oz:-700,amp:1.15,cA:0x4a5236,cB:0x5f5a44,sky:0x8fb0c8}});
+const ENDLESS_BASE=Object.assign({},ENDLESS);
+function endlessMapIdx(){ const v=OPT.endMap; return (typeof v==='number'&&v>=0&&v<Math.min(PROG.unlocked||1,LEVELS.length))?v:-1; }
+function applyEndlessMap(){ const i=endlessMapIdx(); const keep={endless:true,towers:ENDLESS_BASE.towers,mix:ENDLESS_BASE.mix,blurb:ENDLESS_BASE.blurb,waves:Infinity,off:ENDLESS_BASE.off,supply:ENDLESS_BASE.supply,allow:ENDLESS_BASE.allow,bosses:[]};
+  for(const k of Object.keys(ENDLESS)) delete ENDLESS[k];
+  if(i<0) Object.assign(ENDLESS,ENDLESS_BASE); else Object.assign(ENDLESS,LEVELS[i],keep,{name:'Endless · '+LEVELS[i].name}); }
 [['thunder',6],['post',4],['fence',2],['barracks',1],['hangar',5],['bunker',4],['longtom',6],['decoy',3],['mine',2],['repair',3],['radar',5],['silo',7],['bulwark',2],['sniper',3],['pyro',4],['drone',5],['mortarcrew',2],['shock',4],['demo',6],['strider',8],['stinger',3],['jammer',4],['commando',5],['spear',7]].forEach(([t,from])=>{ LEVELS.forEach((L,i)=>{ if(i>=from&&!L.towers.includes(t)) L.towers.push(t); }); ENDLESS.towers.push(t); VSDEF.towers.push(t); });
 LEVELS[5].ter.weather='ash'; LEVELS[8].ter.weather='snow'; LEVELS[9].ter.weather='embers';
 // Showdown battlefields: online uses only the ground and sky; vs AI uses the whole campaign map.
@@ -2670,7 +2679,7 @@ function saveGame(){
   if(S.daily) return;
   if(S.rush||S.chal) return;
   if(S.vs||S.training) return;
-  const sv={v:1,lvl:S.lvl,endless:!!S.endless,diff:OPT.diff,perk:S.perk||null,boons:S.boons||{},dk:derricks.map(d=>({x:+d.x.toFixed(1),z:+d.z.toFixed(1),n:d.name,o:d.owner,v:+d.v.toFixed(2)})),mods:(S.mods||[]).slice(),wave:S.wave,supply:Math.floor(S.supply),lost:S.lost,kills:S.kills,built:S.built,time:Math.floor(S.time),
+  const sv={v:1,lvl:S.lvl,endless:!!S.endless,emap:S.endless?endlessMapIdx():-1,diff:OPT.diff,perk:S.perk||null,boons:S.boons||{},dk:derricks.map(d=>({x:+d.x.toFixed(1),z:+d.z.toFixed(1),n:d.name,o:d.owner,v:+d.v.toFixed(2)})),mods:(S.mods||[]).slice(),wave:S.wave,supply:Math.floor(S.supply),lost:S.lost,kills:S.kills,built:S.built,time:Math.floor(S.time),
     rebuildAt:S.rebuildAt||0,rebuilds:S.rebuilds||0,
     sites:sites.map(st=>({alive:st.alive,hp:Math.round(st.hp),lv:st.level||1})),
     structs:structures.filter(st=>!st.isSite&&!st.popup).map(st=>({tm:st.tmode||null,t:st.type,x:+st.x.toFixed(1),z:+st.z.toFixed(1),r:+(st.rot||0).toFixed(3),l:st.level,hp:Math.round(st.hp),sp:st.spent,sc:st.spec||null})),
@@ -2686,6 +2695,7 @@ function continueGame(){
   const sv=loadSave(); if(!sv) return;
   restorePerk=PERKS.some(q=>q[0]===sv.perk)?sv.perk:null; restoreBoons=sv.boons&&typeof sv.boons==='object'?sv.boons:null; restoreDerricks=Array.isArray(sv.dk)?sv.dk:null;
   if(DIFFS[sv.diff]){ OPT.diff=sv.diff; }
+  if(sv.endless){ OPT.endMap=typeof sv.emap==='number'?sv.emap:-1; applyEndlessMap(); }
   OPT.mods=Array.isArray(sv.mods)?sv.mods.filter(m=>MODS.some(x=>x[0]===m)):[]; saveOpt(); renderOpts();
   restoring=true; startLevel(sv.lvl,sv.endless); restoring=false;
   Object.assign(S,{wave:sv.wave,supply:sv.supply,lost:sv.lost,kills:sv.kills,built:sv.built,time:sv.time,mode:'inter',inter:25,rebuildAt:sv.rebuildAt,rebuilds:sv.rebuilds});
@@ -5259,8 +5269,10 @@ function renderLevels(){ { const cb=$('chalBtn'); if(cb){ const ok=(PROG.unlocke
     box.appendChild(b);
   });
   const open=PROG.unlocked>=4, e=document.createElement('button'); e.type='button'; e.className='lvl endless'; e.disabled=!open;
-  e.innerHTML='<span class="no">Endless \u00b7 no wave limit</span><span class="nm">'+ENDLESS.name+'</span><span class="ds">'+(open?ENDLESS.blurb:'Clear Level 3 to unlock.')+'</span>'+(open?'<span class="nw">Best: '+(PROG.endlessBest||0)+' waves</span>':'');
-  e.addEventListener('click',()=>{ if(open) startLevel(4,true); });
+  const mi=endlessMapIdx(), mName=mi<0?'Last Stand':LEVELS[mi].name;
+  e.innerHTML='<span class="no">Endless \u00b7 no wave limit</span><span class="nm">'+ENDLESS_BASE.name+'</span><span class="ds">'+(open?ENDLESS_BASE.blurb:'Clear Level 3 to unlock.')+'</span>'+(open?'<span class="nw">Best: '+(PROG.endlessBest||0)+' waves</span><span class="emap"><i data-d="-1" role="button" aria-label="Previous map">\u25C0</i><span>Map: <b>'+mName+'</b></span><i data-d="1" role="button" aria-label="Next map">\u25B6</i></span>':'');
+  e.querySelectorAll('.emap i').forEach(x=>x.addEventListener('click',ev=>{ ev.stopPropagation(); const n=Math.min(PROG.unlocked,LEVELS.length)+1; OPT.endMap=((endlessMapIdx()+1+(+x.dataset.d))%n+n)%n-1; saveOpt(); renderLevels(); }));
+  e.addEventListener('click',()=>{ if(open){ applyEndlessMap(); startLevel(4,true); } });
   box.appendChild(e);
 }
 $('launchBtn').addEventListener('click',e=>{ e.currentTarget.blur(); if(S.mode==='inter') startWave(true); });
