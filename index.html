@@ -821,6 +821,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Headlights</b>: on night maps and when night falls in Endless, your rover switches on its headlights and lights up the ground ahead.</li>
           <li><b>Field manual: Team and rewards</b>: a new chapter covering rank perks, wingmen, the robot dog, Fortify, Most Wanted, time of day, lessons, callsign, photo mode and Calm effects.</li>
           <li><b>Endless day and night</b>: Endless now cycles through day, dusk, a starry night and dawn every 12 waves. Night is darker, but every hostile destroyed pays 25% more supply until dawn.</li>
           <li><b>Victory dance</b>: when you win, your squads and vehicles hop for joy and the robot dog spins in circles under the fireworks.</li>
@@ -2449,6 +2450,13 @@ function sfx(name,x,z){
 let structures=[], enemies=[], projectiles=[], crates=[], hq=null, sites=[];
 const player={type:'rover',x:0,z:14,vx:0,vz:0,yaw:0,hp:220,maxHp:220,radius:1.6,alive:true,respawn:0,cd:0,tgt:null,scan:0,lastHit:99,isPlayer:true};
 let rover=null;
+// headlights: one spot light that stays in the scene and only brightens when it gets dark
+const headLight=new THREE.SpotLight(0xfff2d0,0,70,0.55,0.45,1.2); headLight.castShadow=false; const headTarget=new THREE.Object3D();
+const lampMat=new THREE.MeshBasicMaterial({color:0x4a4a42});
+function addHeadlights(){ if(!rover) return; headLight.intensity=0; headLight.position.set(0,2.2,1.6); headTarget.position.set(0,0,16); rover.g.add(headLight); rover.g.add(headTarget); headLight.target=headTarget;
+  for(const x of [-0.75,0.75]) part(G.box,lampMat,0.42,0.26,0.12,x,1.25,2.05,rover.g); }
+function darkness(){ if(curNight) return 1; if(duskShown>0) return clamp((duskShown-0.5)*2,0,1); return 0; }
+function updateHeadlights(){ const d=darkness(), on=player&&player.alive&&d>0.05; const want=on?2.2*d:0; headLight.intensity+=(want-headLight.intensity)*0.1; lampMat.color.setHex(on?0xfff2c0:0x4a4a42); }
 const S={mode:'menu',lvl:0,supply:0,wave:0,inter:0,queue:[],spawnT:0,spawns:[],nextSpawns:[],kills:0,built:0,time:0,crateT:5,build:null,rot:0,sel:null,paused:false,lost:0};
 let PROG={unlocked:1,stars:{}};
 try{ const raw=localStorage.getItem('ifv-campaign'); if(raw){ const p=JSON.parse(raw); if(p&&p.unlocked) PROG=Object.assign(PROG,p); } }catch(e){}
@@ -2690,7 +2698,7 @@ function startLevel(i,endless,vs,training){
   if(rankPerk(2)) S.supply+=50;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
-  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decorateFestive();
+  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decorateFestive(); addHeadlights();
   if(festiveOn()&&!S.festGreet&&!vs&&!training){ S.festGreet=true; setTimeout(()=>{ if(S.mode==='inter') floatText(hq.x,H(hq.x,hq.z)+16,hq.z,'Happy holidays, commander!',0xffe066); },2500); }
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
   focus.set(player.x,0,player.z);
@@ -6952,7 +6960,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); if(S.mode==='won'&&!S.vs) updateCelebrate(dt); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
