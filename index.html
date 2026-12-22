@@ -827,6 +827,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>New enemy: Hopper</b>. From Level 3 and in Endless, springy raiders leap 13 m at a time, straight over barricades and fences. Walls alone will not hold them.</li>
           <li><b>Medal progress</b>: medals that need a count, such as Best friends, Sheriff, Good dog, Top of the class and the challenge medals, now show a progress bar in the Medal case.</li>
           <li><b>Undo build</b>: placed something in the wrong spot? For 6 seconds after building, press the Undo button (or Ctrl+Z) to take it back for a full refund.</li>
           <li><b>Pet the dog</b>: click or tap your robot dog to give it a pat. Hearts, a happy bark and a very waggy tail. Pet it 20 times for the Best friends medal.</li>
@@ -1464,7 +1465,7 @@ function barracksBonus(){ let b=0; for(const s of structures) if(s.alive&&s.type
 function unitCap(){ if(S.sandbox) return 60+barracksBonus(); return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length)+Math.min(BARRACKS_MAX,barracksBonus()); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
 const OUTDEF={name:'Outpost',hp:2200,radius:4.4,barY:9};
-const FOE_NAMES={coalking:['King Coal','King Coals'],aicmd:['enemy commander','enemy commanders'],rival:['rival commander','rival commanders'],herald:['herald','heralds'],disruptor:['disruptor','disruptors'],minelayer:['minelayer','minelayers'],grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],dropship:['dropship','dropships'],infiltrator:['infiltrator','infiltrators'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
+const FOE_NAMES={hopper:['hopper','hoppers'],coalking:['King Coal','King Coals'],aicmd:['enemy commander','enemy commanders'],rival:['rival commander','rival commanders'],herald:['herald','heralds'],disruptor:['disruptor','disruptors'],minelayer:['minelayer','minelayers'],grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],dropship:['dropship','dropships'],infiltrator:['infiltrator','infiltrators'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
 const FOE_TIPS={
   sapper:['Sappers sighted','They sprint at your structures and blow up. Kill them before they arrive.'],
   warden:['Wardens sighted','Their purple field halves damage to every hostile inside it. Kill the Warden first, or use Tesla Coils.'],
@@ -1482,6 +1483,7 @@ const FOE_TIPS={
   mender:['Menders sighted','Their green field repairs every hostile inside it. Snipers, Commandos and Rail Cannons can pick them off from range.'],
   disruptor:['Disruptors sighted','Flying jammers that hover over your gun line. Every 6 s they knock out every tower within 13 m for 4 s. Bring them down with Flak, Stinger Teams, Missile Silos, gunships or the commander.'],
   minelayer:['Minelayers sighted','Armoured tractors that bury hidden mines around your outposts. Mines show when a squad, the rover or the commander gets within 10 m, or near a Radar Mast or Scout Drone. On foot, walk onto a mine to defuse it. EMP clears them.'],
+  hopper:['Hoppers sighted','Springy raiders that leap 13 m at a time, straight over barricades and fences. Walls will not stop them, so cover the gaps with guns, Frost Pylons and squads.'],
   stalker:['Stalkers sighted','Fast hunters that go for your squads and ignore your towers. Keep troops near guns, or use Bulwarks to draw them.'],
   wasp:['Wasp drones sighted','They fly over barricades. Mortars and tanks cannot hit them. Use sentries, rifles or Flak.'],
   brood:['Broods sighted','When a Brood dies it bursts into a swarm of mites. Keep guns on the spot.'],
@@ -1690,6 +1692,7 @@ function ORDER_INIT(){ for(const t of ['thunder','post','fence','barracks','hang
 const FOES={
   grunt:{hp:50,speed:5.2,dmg:6,rate:1.0,range:13,atk:'shot',reward:5,r:0.75,aggro:18,barY:2.6},
   runner:{hp:30,speed:9.5,dmg:7,rate:0.6,range:1.2,atk:'melee',reward:4,r:0.6,aggro:16,barY:1.8},
+  hopper:{hp:95,speed:6.5,dmg:11,rate:0.7,range:1.3,atk:'melee',reward:9,r:0.7,aggro:18,barY:2.4,hop:true},
   brute:{hp:300,speed:3.2,dmg:42,rate:1.5,range:1.8,atk:'melee',cleave:3,reward:18,r:1.4,aggro:16,barY:4.1},
   siege:{hp:120,speed:3.6,dmg:32,rate:3.0,range:25,atk:'shell',splash:3.5,reward:14,r:1.3,aggro:34,barY:3.3},
   tyrant:{hp:5500,speed:1.6,dmg:170,rate:2.2,range:5,atk:'melee',cleave:7.5,barrage:4,reward:1500,r:5,aggro:30,barY:15,armour:0.6,big:true},
@@ -1839,6 +1842,10 @@ function modelFoe(type){
     part(G.box,M.foe,1.1,1.3,0.9,0,1.05,0,body); part(G.box,M.foeDark,0.8,0.5,0.75,0,1.95,0,body);
     part(G.box,M.foeGlow,0.6,0.14,0.06,0,1.98,-0.38,body);
     part(G.box,M.foeDark,0.32,0.6,0.32,-0.3,0.3,0,body); part(G.box,M.foeDark,0.32,0.6,0.32,0.3,0.3,0,body);
+  } else if(type==='hopper'){
+    part(G.box,M.foe,0.9,0.8,1.1,0,1.55,0,body); part(G.box,M.foeGlow,0.55,0.14,0.06,0,1.65,-0.56,body);
+    for(const sx of [-0.45,0.45]){ const l=part(G.box,M.foeDark,0.18,1.3,0.18,sx,0.75,0.25,body); l.rotation.x=0.5; part(G.box,M.foeDark,0.42,0.12,0.6,sx,0.08,0.45,body); }
+    for(let i=0;i<3;i++) part(G.box,M.foeGlow,0.5,0.06,0.5,0,1.0+i*0.12,0,body);
   } else if(type==='runner'){
     const c=part(G.cone4,M.foe,0.65,1.9,0.65,0,0.85,0,body); c.rotation.x=-Math.PI/2;
     part(G.box,M.foeGlow,0.5,0.12,0.06,0,0.95,-0.9,body);
@@ -2783,6 +2790,7 @@ function waveSummary(){
 function waveList(n,boss,colossus,tyrant){
   const c=waveCounts(n,S.lvl), L=[];
   for(const k in c) for(let i=0;i<c[k];i++) L.push(k);
+  if(!S.vs&&!S.training&&!S.rush&&(S.lvl>=2||LV().endless)&&n>=2&&!(S.chal&&S.chal.c.air)){ const h=Math.min(8,1+Math.floor(n/3)); for(let i=0;i<h;i++) L.push('hopper'); }
   { const cf=(DIFFS[OPT.diff]&&DIFFS[OPT.diff].count)||1, n0=L.length; if(!S.vs&&!S.training){ if(cf>1){ const ex=Math.round(n0*(cf-1)); for(let i=0;i<ex;i++) L.push(L[Math.floor(Math.random()*n0)]); } else if(cf<1){ L.length=Math.max(1,Math.round(n0*cf)); } } }
   if(hasMod('swarm')){ const n0=L.length, extra=Math.round(n0*0.5); for(let i=0;i<extra;i++) L.push(L[Math.floor(Math.random()*n0)]); }
   for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]];}
@@ -4642,10 +4650,11 @@ const LESSONS=[
   ]},
   {id:'foes',name:'Know your enemy',blurb:'Meet the tricky hostiles one at a time and learn how to beat each one.',towers:['sentry','mortar','frost','tesla','flak','radar'],
    setup(){ addStructure('sentry',hq.x+8,hq.z-26,0); addStructure('sentry',hq.x-8,hq.z-26,0); addStructure('flak',hq.x,hq.z-18,0); addStructure('mortar',hq.x,hq.z-8,0); },
-   note:'You know how to handle Shieldbearers, Menders, Stalkers, Phantoms, Sappers and Bombers.',steps:[
+   note:'You know how to handle Shieldbearers, Menders, Stalkers, Hoppers, Phantoms, Sappers and Bombers.',steps:[
     meetFoe('shieldbearer',1,['grunt',3],'Your Mortar Pit splashes round the shield. The rover can also drive round the side.'),
     meetFoe('mender',2,['grunt',5]),
     meetFoe('stalker',3),
+    meetFoe('hopper',4),
     {say:'Build a Radar Station',keys:()=>dev(K('Shift')+' '+K('2')+' then click the marker','Tap Radar Station, then tap the marker')+'. Radar shows cloaked hostiles so your guns can hit them.',
      enter(){ S.supply=Math.max(S.supply,400); trData.p=hqP(0,-10); setBeacon(trData.p.x,trData.p.z,3,true); setHL('.card[data-type="radar"]'); },done:()=>!!firstOf('radar')},
     meetFoe('phantom',3),
@@ -4892,6 +4901,7 @@ const FOE_GUIDE={
   mender:['shot','Its green field repairs every hostile inside it, a few percent of their hull each second.','Kill it first from range: Snipers, Commandos, Rail Cannon, Stingers.'],
   disruptor:['air','Flying jammer. Ignores your squads, hovers over a cluster of towers and sends out a pulse every 6 s that knocks every tower within 13 m offline for 4 s.','Flak Batteries, Stinger Teams, Missile Silos, gunships and the commander. Spread your towers so one pulse cannot shut down the whole line.'],
   minelayer:['shell','Slow tractor that never fires. It circles your outposts burying up to six hidden mines that blow up under squads, vehicles and the rover.','Kill it early with towers. Mines show within 10 m of your forces or near Radar and Scout Drones. The commander defuses them on foot, Field Engineers defuse any within 6 m, and EMP clears them.'],
+  hopper:['melee','Leaps about 13 m every few seconds, clearing barricades and fences.','Guns with good reach, Frost Pylons to slow them, Shock Troopers to stun them mid-hop.'],
   stalker:['melee','Fast hunter. Charges your squads and ignores towers while any squad is within 45 m.','Keep squads inside tower cover. Bulwarks draw it in, Shock Troopers stun it.'],
   wasp:['air','Flying drone. Crosses barricades. Mortars and tanks cannot hit it.','Sentries, Rifle Squads, Rocket Squads, Flak Batteries, Titan machine guns.'],
   brood:['melee','Heavy beast with a cleaving swing. Bursts into five mites when it dies.','Keep guns on the spot. Frost and Tesla mop up the mites.'],
@@ -4904,7 +4914,7 @@ const FOE_GUIDE={
   colossus:['melee','A towering war machine on the last wave of Iron Heart. Huge hull, armour that blunts small arms, a fast shell barrage, and it calls in Stalkers every 12 s.','Everything you have: Rail Cannons, tanks, Spear beams, airstrikes and EMP. Keep squads spread out and kill the Stalkers it summons.'],
   boss:['melee','Every 5th wave or so. Cleaving melee plus a three-shell barrage every 6 s.','Rail Cannon, tanks, airstrike, EMP to buy time. Keep troops spread out.'],
 };
-const FOE_FIRST={rival:'Level 6',herald:'Level 4',disruptor:'Level 8',minelayer:'Level 6',dropship:'Level 8',infiltrator:'Level 7',sharpshooter:'Level 5',howitzer:'Level 6',longbow:'Level 9',shieldbearer:'Level 9',rocketeer:'Level 8',tyrant:'Level 12',aegis:'Level 12',bomber:'Level 7',colossus:'Level 12',mender:'Level 4',stalker:'Level 5',burrower:'Level 7',carrier:'Level 8',grunt:'Level 1',runner:'Level 1',brute:'Level 1',siege:'Level 1',sapper:'Level 1',warden:'Level 1',wasp:'Level 2',brood:'Level 2',juggernaut:'Level 6',phantom:'Level 6',boss:'Level 3'};
+const FOE_FIRST={hopper:'Level 3',rival:'Level 6',herald:'Level 4',disruptor:'Level 8',minelayer:'Level 6',dropship:'Level 8',infiltrator:'Level 7',sharpshooter:'Level 5',howitzer:'Level 6',longbow:'Level 9',shieldbearer:'Level 9',rocketeer:'Level 8',tyrant:'Level 12',aegis:'Level 12',bomber:'Level 7',colossus:'Level 12',mender:'Level 4',stalker:'Level 5',burrower:'Level 7',carrier:'Level 8',grunt:'Level 1',runner:'Level 1',brute:'Level 1',siege:'Level 1',sapper:'Level 1',warden:'Level 1',wasp:'Level 2',brood:'Level 2',juggernaut:'Level 6',phantom:'Level 6',boss:'Level 3'};
 const GUIDE=[
   {id:'goal',name:'Goal',html:()=>`
     <h2>Hold the line</h2>
@@ -5527,7 +5537,7 @@ function chooseTarget(e){
   if(d.sapper||d.burrow&&e.burrowed){
     // sappers ignore the rover and troops and go for the nearest structure, outposts included
     let best=null,bd=d.aggro; if(d.prefer){ for(const s of structures){ if(!s.alive||!d.prefer.includes(s.type)) continue; const c=cpoint(s,e.x,e.z).d; if(c<bd){bd=c;best=s;} } if(best) return best; bd=d.aggro; }
-    for(const s of structures){ if(s.type==='mine') continue; const c=cpoint(s,e.x,e.z).d; if(c<bd){bd=c;best=s;} }
+    for(const s of structures){ if(s.type==='mine'||(d.hop&&isWall(s.type))) continue; const c=cpoint(s,e.x,e.z).d; if(c<bd){bd=c;best=s;} }
     if(best) return best;
   } else {
     // nearest thing of ours inside aggro range: rover, troops, towers or walls
@@ -5538,7 +5548,7 @@ function chooseTarget(e){
     if(player.alive){ const pd=Math.hypot(player.x-e.x,player.z-e.z)-player.radius; if(pd<bd){bd=pd;best=player;} }
     if(cmd.alive&&S.ctrl==='foot'){ const cd=Math.hypot(cmd.x-e.x,cmd.z-e.z)-cmd.radius; if(cd<bd){bd=cd;best=cmd;} }
     for(const u of units){ if(u.def.fly&&d.atk==='melee') continue; const dd=Math.hypot(u.x-e.x,u.z-e.z)-u.radius; if(u.def.stealth&&!(u.seenT>0)&&dd>3) continue; if(dd<bd){bd=dd;best=u;} }
-    for(const s of structures){ if(s.isSite||s.type==='mine') continue; const c=cpoint(s,e.x,e.z).d-(1-s.hp/s.maxHp)*7; if(c<bd){bd=c;best=s;} }
+    for(const s of structures){ if(s.isSite||s.type==='mine'||(d.hop&&isWall(s.type))) continue; const c=cpoint(s,e.x,e.z).d-(1-s.hp/s.maxHp)*7; if(c<bd){bd=c;best=s;} }
     if(best) return best;
   }
   if(e.home&&e.home.alive) return e.home;
@@ -5937,6 +5947,10 @@ function updateEnemies(dt){
     if(e.dead) continue;
     if(e.proxy) continue;
     const d=e.def;
+    if(d.hop){ if(e.leap){ const Lp=e.leap; Lp.t+=dt; const k=Math.min(1,Lp.t/Lp.dur); e.x=Lp.x0+(Lp.x1-Lp.x0)*k; e.z=Lp.z0+(Lp.z1-Lp.z0)*k; e.g.position.set(e.x,H(e.x,e.z)+Math.sin(k*Math.PI)*5,e.z); e.g.rotation.y=yawTo(Lp.x1-Lp.x0,Lp.z1-Lp.z0);
+        if(k>=1){ e.leap=null; boom(e.x,H(e.x,e.z)+0.3,e.z,1.6,0xd8c8a0,0.2); } continue; }
+      e.hopT=(e.hopT===undefined?rand(1,3):e.hopT)-dt;
+      if(e.hopT<=0){ e.hopT=1; const t0=e.tgt, wallT=t0&&t0.type&&isWall(t0.type), t=wallT?(e.home&&e.home.alive?e.home:hq):t0; if(t&&!(e.stunT>0)){ const dx=t.x-e.x, dz=t.z-e.z, dd=Math.hypot(dx,dz); if(dd>9||(wallT&&dd>4)){ if(wallT) e.tgt=null; const j=Math.min(13,dd-4); e.leap={t:0,dur:0.75,x0:e.x,z0:e.z,x1:e.x+dx/dd*j,z1:e.z+dz/dd*j}; e.hopT=rand(3.5,5); sfx('thump',e.x,e.z); } } } }
     if(e.msgT>0) e.msgT-=dt;
     if(e.lrT>0) e.lrT-=dt;
     if(e.type==='convoy'){ const dx=e.dest.x-e.x, dz=e.dest.z-e.z, L=Math.hypot(dx,dz)||1; const sp=d.speed*(e.slowT>0?e.slowMul:1)*(e.stunT>0?0:1); if(e.slowT>0) e.slowT-=dt; if(e.stunT>0) e.stunT-=dt;
