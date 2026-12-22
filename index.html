@@ -827,6 +827,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Special crates</b>: now and then a gold crate (triple supply) or a green repair crate turns up. The repair crate patches up your rover and everything within 25 m. New medal: Gold rush.</li>
           <li><b>New enemy: Hopper</b>. From Level 3 and in Endless, springy raiders leap 13 m at a time, straight over barricades and fences. Walls alone will not hold them.</li>
           <li><b>Medal progress</b>: medals that need a count, such as Best friends, Sheriff, Good dog, Top of the class and the challenge medals, now show a progress bar in the Medal case.</li>
           <li><b>Undo build</b>: placed something in the wrong spot? For 6 seconds after building, press the Undo button (or Ctrl+Z) to take it back for a full refund.</li>
@@ -2566,6 +2567,7 @@ const MEDALS=[
   ['shutterbug','Shutterbug','Save a picture in photo mode.'],
   ['bountyhunter','Bounty hunter','Destroy a Most Wanted raider.'],
   ['bestfriend','Best friends','Pet your robot dog 20 times.'],
+  ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['sheriff','Sheriff','Destroy 5 Most Wanted raiders.'],
   ['bossrush','Boss slayer','Clear the Boss Rush.'],
   ['chal5','Challenge seeker','Clear five challenges.'],
@@ -2987,6 +2989,14 @@ function addHats(root,foe){
 function decorateRover(){ if(!festiveOn()||!rover) return; const h=new THREE.Group(); h.position.set(0,2.45,0.2); rover.g.add(h);
   part(G.cyl,std(0xffffff,{roughness:1}),0.75,0.2,0.75,0,0,0,h); const c=part(G.cone6,std(0xd02a2a,{roughness:0.8}),0.62,1.1,0.62,0,0.65,0,h); c.rotation.z=0.25; const pom=new THREE.Mesh(G.ico,std(0xffffff,{roughness:1})); pom.scale.setScalar(0.22); pom.position.set(0.3,1.2,0); h.add(pom); }
 function twinkle(){ if(!festLights.length) return; const t=S.time||0; for(const L of festLights){ const on=L.star?0.6+0.4*Math.sin(t*3):(Math.sin(t*2.2+L.ph*1.3)>-0.2); if(L.star) L.m.scale.setScalar(0.5+0.12*on); else L.m.material.color.setHex(on?L.c:0x222222); } }
+function crateBonus(cr){
+  if(cr.kind==='gold'){ floatText(cr.x,H(cr.x,cr.z)+4.5,cr.z,'Gold crate!',0xffd040); if(!S.training) award('goldrush'); }
+  else if(cr.kind==='repair'){ const R=25; let n=0;
+    if(player.alive){ player.hp=Math.min(player.maxHp,player.hp+player.maxHp*0.3); n++; }
+    for(const u of units) if(u.alive&&Math.hypot(u.x-cr.x,u.z-cr.z)<R){ u.hp=Math.min(u.maxHp,u.hp+u.maxHp*0.4); n++; }
+    for(const st of structures) if(st.alive&&cpoint(st,cr.x,cr.z).d<R){ st.hp=Math.min(st.maxHp,st.hp+st.maxHp*0.3); n++; }
+    pulse(cr.x,cr.z,R,0x6dff9a); floatText(cr.x,H(cr.x,cr.z)+4.5,cr.z,'Repairs! '+n+' patched up',0x6dff9a); }
+}
 function spawnCrate(minR,maxR,fx,fz,val){
   if(crates.length>=(S.bigDrop?24:S.sleigh?14:7)) return;
   const a=Math.random()*TAU, r=rand(minR||45,maxR||MAP-15);
@@ -2995,11 +3005,16 @@ function spawnCrate(minR,maxR,fx,fz,val){
   let box;
   if(festiveOn()){ const wrap=[0xd02a2a,0x2a8a4a,0x2a5ad0,0x9a3ad0][Math.floor(Math.random()*4)]; box=part(G.box,std(wrap,{roughness:0.6}),1.6,1.2,1.6,0,1,0,g); const rib=std(0xffd040,{roughness:0.4,metalness:0.3});
     part(G.box,rib,1.66,1.26,0.25,0,1,0,g); part(G.box,rib,0.25,1.26,1.66,0,1,0,g); for(const sx of [-1,1]){ const bw=part(G.ico,rib,0.32,0.22,0.42,sx*0.28,1.7,0,g); bw.rotation.z=sx*0.5; } }
+  let kind='supply';
+  if(!festiveOn()&&fx===undefined&&!S.training&&!S.vs){ const r2=Math.random(); kind=r2<0.08?'gold':r2<0.18?'repair':'supply'; }
+  if(festiveOn()){}
+  else if(kind==='gold'){ box=part(G.box,std(0xffcf3a,{metalness:0.6,roughness:0.35,emissive:0x6a4a00,emissiveIntensity:0.5}),1.6,1.2,1.6,0,1,0,g); part(G.box,std(0xfff2b0,{emissive:0xffd040,emissiveIntensity:0.6}),0.5,0.5,0.06,0,1.1,0.82,g); }
+  else if(kind==='repair'){ box=part(G.box,std(0x3fbf6a,{roughness:0.6}),1.6,1.2,1.6,0,1,0,g); const w=std(0xffffff,{emissive:0xffffff,emissiveIntensity:0.4}); for(const zz of [0.82,-0.82]){ part(G.box,w,0.9,0.28,0.06,0,1,zz,g); part(G.box,w,0.28,0.9,0.06,0,1,zz,g); } }
   else box=part(G.box,M.amber,1.6,1.2,1.6,0,1,0,g);
-  const beam=new THREE.Mesh(G.cyl,new THREE.MeshBasicMaterial({color:COL.signal,transparent:true,opacity:0.18,depthWrite:false}));
+  const beam=new THREE.Mesh(G.cyl,new THREE.MeshBasicMaterial({color:kind==='gold'?0xffd040:kind==='repair'?0x6dff9a:COL.signal,transparent:true,opacity:kind==='supply'?0.18:0.32,depthWrite:false}));
   beam.scale.set(0.35,40,0.35); beam.position.y=20; g.add(beam);
   scene.add(g);
-  crates.push({g,box,x,z,value:val||Math.round(30+r*0.28)});
+  const v0=val||Math.round(30+r*0.28); crates.push({g,box,x,z,kind,value:kind==='gold'?v0*3:kind==='repair'?Math.round(v0*0.5):v0});
 }
 
 // ---------------------------------------------------------------- geometry helpers
@@ -5312,7 +5327,7 @@ function updatePlayer(dt){
   for(let i=crates.length-1;i>=0;i--){
     const cr=crates[i];
     if(Math.hypot(cr.x-player.x,cr.z-player.z)<3.6){
-      S.supply+=cr.value; S.crates=(S.crates||0)+1; floatText(cr.x,H(cr.x,cr.z)+3,cr.z,'+'+cr.value+' supply',COL.signal); sfx('pickup');
+      S.supply+=cr.value; S.crates=(S.crates||0)+1; floatText(cr.x,H(cr.x,cr.z)+3,cr.z,'+'+cr.value+' supply',COL.signal); sfx('pickup'); crateBonus(cr);
       scene.remove(cr.g); crates.splice(i,1);
     }
   }
@@ -5759,7 +5774,7 @@ function updateBuddy(dt){
     const c=crates.filter(cr=>dL(cr)<45&&dL(cr)>5&&safe(cr)).sort((a,c2)=>Math.hypot(a.x-b.x,a.z-b.z)-Math.hypot(c2.x-b.x,c2.z-b.z))[0];
     if(c){ b.fetch=c; b.fetchAt=S.time; floatText(b.x,H(b.x,b.z)+2.5,b.z,b.dogName+' fetches!',COL.ally); } }
   if(b.fetch){ const c=b.fetch; b.mode='guard'; b.chase=null; b.postX=c.x; b.postZ=c.z;
-    if(Math.hypot(c.x-b.x,c.z-b.z)<2.4){ S.supply+=c.value; S.crates=(S.crates||0)+1; S.dogFetch=(S.dogFetch||0)+1; if(!S.training&&!S.vs){ PROG.fetches=(PROG.fetches||0)+1; if(PROG.fetches>=10) award('goodboy'); } floatText(c.x,H(c.x,c.z)+3,c.z,'Good dog! +'+c.value+' supply',COL.signal); sfx('pickup');
+    if(Math.hypot(c.x-b.x,c.z-b.z)<2.4){ crateBonus(c); S.supply+=c.value; S.crates=(S.crates||0)+1; S.dogFetch=(S.dogFetch||0)+1; if(!S.training&&!S.vs){ PROG.fetches=(PROG.fetches||0)+1; if(PROG.fetches>=10) award('goodboy'); } floatText(c.x,H(c.x,c.z)+3,c.z,'Good dog! +'+c.value+' supply',COL.signal); sfx('pickup');
       scene.remove(c.g); crates.splice(crates.indexOf(c),1); b.fetch=null; b.mode='follow'; b.slot=0; b.slotN=1; } }
   else if(b.mode!=='follow'){ b.mode='follow'; b.slot=0; b.slotN=1; }
   const ud=b.g.userData; if(ud.legs){ const w=Math.hypot(b.x-(b.lx||b.x),b.z-(b.lz||b.z))>0.01; b.lx=b.x; b.lz=b.z; const ph=S.time*14; ud.legs.forEach((l,i)=>l.rotation.x=w?Math.sin(ph+(i%2?Math.PI:0)+(i>1?Math.PI:0))*0.6:0); ud.tail.rotation.y=Math.sin(S.time*(b.petT>S.time?26:b.tgt?18:8))*(b.petT>S.time?0.9:0.6); }
@@ -6437,7 +6452,7 @@ function updateCtrl(dt){
     for(const w of FOOT_WEAPONS){ if(!w.ammo||cmd.ammo[w.id]>=w.ammo) continue; cmd.refillT[w.id]+=dt; if(cmd.refillT[w.id]>=w.refill){ cmd.refillT[w.id]=0; cmd.ammo[w.id]++; } }
     renderWeapBar();
     // pick up crates on foot too
-    for(let i=crates.length-1;i>=0;i--){ const cr=crates[i]; if(Math.hypot(cr.x-cmd.x,cr.z-cmd.z)<3){ S.supply+=cr.value; S.crates=(S.crates||0)+1; floatText(cr.x,H(cr.x,cr.z)+3,cr.z,'+'+cr.value+' supply',COL.signal); for(const w of FOOT_WEAPONS) if(w.ammo) cmd.ammo[w.id]=w.ammo; cmd.hp=Math.min(cmd.maxHp,cmd.hp+50); floatText(cr.x,H(cr.x,cr.z)+4.2,cr.z,'Ammo refilled, +50 health',COL.ally); sfx('pickup'); scene.remove(cr.g); crates.splice(i,1); } }
+    for(let i=crates.length-1;i>=0;i--){ const cr=crates[i]; if(Math.hypot(cr.x-cmd.x,cr.z-cmd.z)<3){ crateBonus(cr); S.supply+=cr.value; S.crates=(S.crates||0)+1; floatText(cr.x,H(cr.x,cr.z)+3,cr.z,'+'+cr.value+' supply',COL.signal); for(const w of FOOT_WEAPONS) if(w.ammo) cmd.ammo[w.id]=w.ammo; cmd.hp=Math.min(cmd.maxHp,cmd.hp+50); floatText(cr.x,H(cr.x,cr.z)+4.2,cr.z,'Ammo refilled, +50 health',COL.ally); sfx('pickup'); scene.remove(cr.g); crates.splice(i,1); } }
   } else if(S.ctrl==='veh'){
     const sp=o.def.speed*1.15*((keys.ShiftLeft||keys.ShiftRight||boostHold)?1.35:1);
     o.x=clamp(o.x+(rx*ix+fx*iy)*sp*dt,-MAP,MAP); o.z=clamp(o.z+(rz*ix+fz*iy)*sp*dt,-MAP,MAP);
