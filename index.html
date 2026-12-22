@@ -805,7 +805,8 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
-          <li><b>Four more lessons</b>: Specialist troops, Air power, Support buildings, and Traps and artillery. How to play now has 14 lessons.</li>
+          <li><b>Four more lessons</b>: More troops, Heavy vehicles, Know your enemy 2 and Know your enemy 3. How to play now has 18 lessons, covering every squad, vehicle, tower and hostile.</li>
+          <li><b>Four more lessons</b>: Specialist troops, Air power, Support buildings, and Traps and artillery.</li>
           <li><b>Three more lessons</b>: Vehicles and turrets, Upgrades and orders, and Boss battle.</li>
           <li><b>How to play is now 7 lessons</b>: Boot Camp, On foot, Squad orders, Smarter defences, Abilities, Supply and siege, and Know your enemy. Each is hands on, ticks off when done, and there is a medal for finishing them all.</li>
           <li><b>Two new events</b>: <b>Meteor shower</b> drops burning rocks on hostiles (an orange ring warns where), and each rock leaves a supply crystal to drive over. <b>Air cover</b> sends an allied gunship to circle your HQ for the wave, firing on anything that comes near.</li>
@@ -4620,6 +4621,49 @@ const LESSONS=[
     foeWave('Raiders fall for the decoy','Place decoys where your guns can hit whatever stops to shoot them.',[['grunt',6],['brute',1]]),
     buildStep('longtom','Build a Long Tom','⇧6','Heavy artillery with an 82 m reach. It can not fire up close.',700,false,[0,0]),
     foeWave('Out-range the Howitzers','Howitzers shell you from far away. The Long Tom reaches further.',[['howitzer',2]]),
+  ]},
+  {id:'troops2',name:'More troops',blurb:'Shock troopers, Stinger teams, mortar crews, commandos and demolition teams.',towers:['trooper','shock','stinger','mortarcrew','commando','demo'],
+   note:'You know every kind of squad and what each one is best at.',steps:[
+    buildStep('shock','Deploy Shock Troopers','I','Each shot arcs to a second hostile and stuns both for a moment.',400,true),
+    foeWave('Stun the pack','Stunned hostiles freeze, so everything else gets free shots.',[['grunt',8]]),
+    buildStep('stinger','Deploy a Stinger Team',',','Shoulder missiles that do triple damage to anything that flies.',400,true),
+    foeWave('Swat the flyers','Wasps and Bombers fall fast to Stingers.',[['wasp',5],['bomber',1]]),
+    buildStep('mortarcrew','Deploy a Mortar Crew','Y','Artillery that walks with you. Splash shells out to 38 m, but nothing up close.',400,true),
+    foeWave('Shell them from behind your lines','Keep other squads in front of the crew.',[['grunt',6],['brute',1]]),
+    buildStep('commando','Deploy a Commando','.','Raiders can not see commandos until they fire, and lose them again soon after.',400,true),
+    buildStep('demo','Deploy a Demolition Team','O','Charges that do triple damage to enemy buildings. Bring them along when you attack the enemy HQ.',400,true),
+  ]},
+  {id:'heavy',name:'Heavy vehicles',blurb:'Walkers, hover tanks, long-range guns, jammers and scout drones.',towers:['strider','spear','thunder','jammer','drone'],
+   note:'You know every vehicle in the motor pool and when to bring each one.',steps:[
+    buildStep('strider','Build a Strider Mech','B','A heavy walker with twin guns that hit ground and air, and lots of armour.',600,true),
+    foeWave('Stomp the raiders','Striders can take a beating while they shoot.',[['grunt',6],['wasp',3]]),
+    buildStep('spear','Build a Spear Hovertank','/','Fast, and its beam punches through every ground hostile in a line.',600,true),
+    foeWave('Line them up for the beam','Hostiles walking in a column all get hit at once.',[['runner',8]]),
+    buildStep('thunder','Build a Thunder SPG','⇧=','Huge splash shells out to 60 m, but nothing closer than 14 m. Keep it behind your lines.',600,true),
+    foeWave('Shell them from 60 m','Big groups are perfect targets for the Thunder.',[['grunt',8],['brute',1]]),
+    buildStep('jammer','Build a Jammer Truck',';','No gun, but it slows every hostile within 14 m and reveals Phantoms and Burrowers.',400,true),
+    buildStep('drone','Build a Scout Drone','N','A fast flyer that spots Phantoms and Burrowers so your guns can hit them.',400,true),
+    foeWave('Find the Burrowers','They tunnel underground. Your drone and jammer bring them into view.',[['burrower',3]]),
+  ]},
+  {id:'foes2',name:'Know your enemy 2',blurb:'Wardens, Heralds, Rocket troopers, Sharpshooters and Dropships.',towers:['sentry','mortar','frost','tesla','flak','radar','rail','trooper'],
+   setup(){ [[10,-26,'sentry'],[-10,-26,'sentry'],[0,-14,'mortar'],[18,-14,'flak'],[-18,-14,'tesla'],[0,-34,'frost'],[-26,0,'radar']].forEach(([dx,dz,t])=>addStructure(t,hq.x+dx,hq.z+dz,0)); },
+   note:'You can deal with Wardens, Heralds, Rocket troopers, Sharpshooters and Dropships.',steps:[
+    meetFoe('warden',2,['grunt',6]),
+    meetFoe('herald',1,['grunt',6]),
+    meetFoe('rocketeer',3),
+    buildStep('rail','Build a Rail Cannon','8','A long-range slug that always picks the toughest hostile in reach.',600,false,[0,-4]),
+    meetFoe('sharpshooter',3),
+    meetFoe('dropship',1),
+  ]},
+  {id:'foes3',name:'Know your enemy 3',blurb:'Disruptors, Minelayers, Burrowers, Infiltrators and Longbows.',towers:['sentry','mortar','frost','tesla','flak','radar','rail','silo','longtom','trooper'],
+   setup(){ [[10,-26,'sentry'],[-10,-26,'sentry'],[0,-14,'mortar'],[18,-14,'flak'],[-18,-14,'tesla'],[0,-34,'frost'],[-26,0,'radar']].forEach(([dx,dz,t])=>addStructure(t,hq.x+dx,hq.z+dz,0)); },
+   note:'You have met every kind of raider. Nothing on the field should surprise you now.',steps:[
+    meetFoe('disruptor',2),
+    meetFoe('minelayer',2),
+    meetFoe('burrower',3),
+    meetFoe('infiltrator',3),
+    buildStep('longtom','Build a Long Tom','⇧6','Heavy artillery with an 82 m reach, further than Longbows.',800,false,[0,6]),
+    meetFoe('longbow',2),
   ]},
 ];
 function buildStep(t,say,key,tip,sup,unit,pos){ const nm=BUILD[t].name;
