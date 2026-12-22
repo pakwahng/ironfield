@@ -812,6 +812,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Fortify your sites</b>: select your HQ or an outpost and press Fortify. Level 2 adds 40% health and a ring of sandbags. Level 3 adds 40% more and swaps the light gun for a heavy gun with longer reach and double damage.</li>
           <li><b>Fetch!</b> Your robot dog now runs out to supply crates within 45 m of you and brings the supply back, as long as no hostiles are guarding them.</li>
           <li><b>Your callsign</b>: set it in Garage &amp; armoury. It shows with your rank on the title screen (like "Sergeant Ace"), in promotions, on victory screens and when your wingman checks in. It stays on this device.</li>
           <li><b>Long levels made easier</b>: a progress bar under the wave counter, an "about N min to go" estimate between waves, and a "Halfway there" message on longer levels reminding you that progress is saved, so you can take a break and Continue later.</li>
@@ -2587,7 +2588,7 @@ function saveGame(){
   if(S.vs||S.training) return;
   const sv={v:1,lvl:S.lvl,endless:!!S.endless,diff:OPT.diff,perk:S.perk||null,boons:S.boons||{},dk:derricks.map(d=>({x:+d.x.toFixed(1),z:+d.z.toFixed(1),n:d.name,o:d.owner,v:+d.v.toFixed(2)})),mods:(S.mods||[]).slice(),wave:S.wave,supply:Math.floor(S.supply),lost:S.lost,kills:S.kills,built:S.built,time:Math.floor(S.time),
     rebuildAt:S.rebuildAt||0,rebuilds:S.rebuilds||0,
-    sites:sites.map(st=>({alive:st.alive,hp:Math.round(st.hp)})),
+    sites:sites.map(st=>({alive:st.alive,hp:Math.round(st.hp),lv:st.level||1})),
     structs:structures.filter(st=>!st.isSite&&!st.popup).map(st=>({tm:st.tmode||null,t:st.type,x:+st.x.toFixed(1),z:+st.z.toFixed(1),r:+(st.rot||0).toFixed(3),l:st.level,hp:Math.round(st.hp),sp:st.spent,sc:st.spec||null})),
     units:units.filter(u=>u.type!=='escort'&&u.type!=='wingman'&&u.type!=='buddy').map(u=>({t:u.type,x:+u.x.toFixed(1),z:+u.z.toFixed(1),k:u.rank,hp:Math.round(u.hp),sp:u.spent,m:u.mode,h:u.hold?1:0,w:(u.wp||[]).map(p=>[+p.x.toFixed(1),+p.z.toFixed(1)]),pt:u.patrol?1:0,px:+u.postX.toFixed(1),pz:+u.postZ.toFixed(1),hr:u.hero||null,kl:u.kills||0})),
     foe:foeCore?{coreDead:!!foeCore.dead,parts:foeStructs.filter(f=>!f.dead).map(f=>({i:f.idx,hp:Math.round(f.hp)}))}:null};
@@ -2604,7 +2605,7 @@ function continueGame(){
   OPT.mods=Array.isArray(sv.mods)?sv.mods.filter(m=>MODS.some(x=>x[0]===m)):[]; saveOpt(); renderOpts();
   restoring=true; startLevel(sv.lvl,sv.endless); restoring=false;
   Object.assign(S,{wave:sv.wave,supply:sv.supply,lost:sv.lost,kills:sv.kills,built:sv.built,time:sv.time,mode:'inter',inter:25,rebuildAt:sv.rebuildAt,rebuilds:sv.rebuilds});
-  sv.sites.forEach((d,i)=>{ const st=sites[i]; if(!st) return; if(!d.alive){ st.alive=false; scene.remove(st.g); structures=structures.filter(o=>o!==st); } else st.hp=Math.min(st.maxHp,d.hp); });
+  sv.sites.forEach((d,i)=>{ const st=sites[i]; if(!st) return; if(!d.alive){ st.alive=false; scene.remove(st.g); structures=structures.filter(o=>o!==st); } else { if(d.lv>1){ st.baseHp=st.maxHp; st.level=d.lv; st.maxHp=Math.round(st.baseHp*(1+0.4*(d.lv-1))); fortVisual(st); } st.hp=Math.min(st.maxHp,d.hp); } });
   sv.structs.forEach(d=>{ if(!BUILD[d.t]||BUILD[d.t].unit) return; const st=addStructure(d.t,d.x,d.z,d.r); st.level=d.l||1; st.spent=d.sp||st.spent; if(d.tm) st.tmode=d.tm;
     if(d.sc&&SPECS[d.sc]){ st.spec=d.sc; specMark(st); }
     if(st.level>1||st.spec){ st.maxHp=specMaxHp(st); st.g.scale.setScalar(1+0.09*(st.level-1)); } st.hp=Math.min(st.maxHp,d.hp); });
@@ -2938,7 +2939,13 @@ function vetPromote(s){ const r=vetRank(s); if(r<=(s.vetShown||0)) return; s.vet
   if(!s.vetG){ s.vetG=new THREE.Group(); s.g.add(s.vetG); }
   while(s.vetG.children.length<r){ const i=s.vetG.children.length; const m=new THREE.Mesh(new THREE.TorusGeometry((s.def.radius||1.6)*1.05,0.07,6,28),new THREE.MeshBasicMaterial({color:0xffcc44})); m.rotation.x=Math.PI/2; m.position.y=0.12+i*0.18; s.vetG.add(m); }
   if(r>=3&&!S.training&&!S.sandbox) award('veteranTower'); }
-const upCost=s=>Math.round(s.def.cost*0.8*s.level);
+const siteFortOK=s=>s&&s.isSite&&!s.isFoe&&!S.vs;
+const upCost=s=>s.isSite?(s.isHQ?220:140)*s.level:Math.round(s.def.cost*0.8*s.level);
+function fortVisual(s){ if(s.fortG){ s.g.remove(s.fortG); } if(s.level<2) return; const g=new THREE.Group(), bag=std(0xb8a77a), r=(s.radius||4)+1.6, n=Math.round(r*2.2);
+  for(let i=0;i<n;i++){ if(i%Math.max(4,Math.round(n/4))===0) continue; const a=i/n*TAU, m=part(G.box,bag,1.5,0.7,0.8,Math.sin(a)*r,0.35,Math.cos(a)*r,g); m.rotation.y=a;
+    if(s.level>=3){ const m2=part(G.box,bag,1.5,0.7,0.8,Math.sin(a)*r,1.05,Math.cos(a)*r,g); m2.rotation.y=a; } }
+  if(s.level>=3) part(G.box,std(0x5fd1c1,{emissive:0x2a8f84,emissiveIntensity:0.6}),0.3,2.2,0.08,0,s.isHQ?13:7,0,g);
+  s.fortG=g; s.g.add(g); }
 // Specialisations: a level 3 tower can take one of three for good.
 const SPEC_TYPES=['sentry','mortar','frost','tesla','flak','rail','silo','longtom','hangar'];
 const SPECS={rapid:{name:'Rapid fire',desc:'Fires 40% faster',col:0xf0b23a},long:{name:'Long barrel',desc:'Reaches 20% further',col:0x6fb8ff},hard:{name:'Hardened',desc:'60% more hull, takes 25% less damage',col:0x9aa4ab}};
@@ -3903,6 +3910,9 @@ function select(s){
 }
 function inReach(s){ return (player.alive && cpoint(s,player.x,player.z).d<=BUILD_R) || (s.type!=='post'&&nearPost(s.x,s.z,s.radius||0)); }
 function doUpgrade(){
+  const s0=S.sel; if(siteFortOK(s0)&&s0.alive&&s0.level<3){ const c=upCost(s0); if(S.supply<c||!inReach(s0)){ sfx('deny'); return; }
+    S.supply-=c; s0.baseHp=s0.baseHp||s0.maxHp; s0.level++; const nm=Math.round(s0.baseHp*(1+0.4*(s0.level-1))); s0.hp+=nm-s0.maxHp; s0.maxHp=nm; fortVisual(s0);
+    floatText(s0.x,H(s0.x,s0.z)+6,s0.z,s0.level>=3?'Fortified: heavy gun':'Fortified',COL.ally); boom(s0.x,H(s0.x,s0.z)+1,s0.z,4,COL.ally,0.4); sfx('build'); refreshSel(true); return; }
   const s=S.sel; if(!s||s.isSite||s.isFoe||s.popup||s.level>=3) return;
   const c=upCost(s); if(S.supply<c||!inReach(s)){sfx('deny');return;}
   S.supply-=c; s.spent+=c; s.level++;
@@ -3973,19 +3983,19 @@ function refreshSel(force){
   if(s.type==='bunker'){ const inn=units.filter(u=>u.alive&&u.inB===s); lines.push('Garrison <b>'+inn.length+' / '+s.def.garrison+'</b>'+(inn.length?': '+inn.map(u=>u.def.name).join(', '):'. Select infantry and right-click here.')); }
   if(s.isHQ) lines.push('If this falls, the level is lost');
   if(s.isSite&&!s.isHQ) lines.push('Outpost. Earns <b>0.4</b> supply/s while it stands');
-  if(s.isSite) lines.push('Light gun: <b>'+(s.isHQ?20:17)+' m</b> range. It will not hold the site alone.');
+  if(s.isSite) lines.push((s.level>=3?'Heavy gun: <b>'+((s.isHQ?20:17)+6)+' m</b> range, double damage.':'Light gun: <b>'+(s.isHQ?20:17)+' m</b> range. It will not hold the site alone.')+(siteFortOK(s)&&s.level<3?' Fortify for '+(s.level<2?'+40% health and sandbags':'+40% more health and a heavy gun')+'.':''));
   if(s.spec) lines.push('Specialisation: <b>'+SPECS[s.spec].name+'</b> ('+SPECS[s.spec].desc.toLowerCase()+')');
   else if(SPEC_TYPES.includes(s.type)&&s.level<3) lines.push('Reach level 3 to unlock a specialisation');
   if(s.popup) lines.push('Pop-up turret: packs up in <b>'+Math.ceil(s.temp)+' s</b>');
-  const reach=inReach(s), canUp=!s.isSite&&!s.popup&&s.level<3;
+  const reach=inReach(s), canUp=(siteFortOK(s)||!s.isSite)&&!s.popup&&s.level<3;
   const note=s.isSite?'Park the rover nearby to repair it slowly for free, or pay to repair it now.':(!reach?'Drive within '+BUILD_R+' m to modify.':'');
   const key=[s.type,s.level,Math.ceil(s.hp),s.type==='barracks'?Math.ceil(s.trainT||0)+'|'+unitCap():'',s.maxHp,reach,S.supply>=upCost(s),s.tmode,s.kills||0,fixAllCost(),S.supply>=1,S.ctrl,s.type==='bunker'?units.filter(u=>u.alive&&u.inB===s).length:0,s.spec||'',S.supply>=specCost(s)].join('|');
   if(!force&&key===selCache) return; selCache=key;
   $('selName').textContent=s.name;
-  $('selPips').innerHTML=s.isSite?'':[1,2,3].map(i=>'<i class="'+(i<=s.level?'on':'')+'"></i>').join('');
+  $('selPips').innerHTML=s.isSite&&!siteFortOK(s)?'':[1,2,3].map(i=>'<i class="'+(i<=s.level?'on':'')+'"></i>').join('');
   $('selStats').innerHTML=lines.join('<br>');
   $('selNote').textContent=note; $('selNote').hidden=!note;
-  $('selBtns').hidden=false; $('upBtn').hidden=s.isSite; $('sellBtn').hidden=s.isSite;
+  $('selBtns').hidden=false; $('upBtn').hidden=s.isSite&&!siteFortOK(s); $('sellBtn').hidden=s.isSite;
   const spOn=!s.isSite&&!s.isFoe&&s.level>=3&&!s.spec&&SPEC_TYPES.includes(s.type); $('specWrap').hidden=!spOn;
   if(spOn){ $('specCost').textContent='· '+specCost(s); document.querySelectorAll('#specRow button').forEach(b=>b.disabled=!reach||S.supply<specCost(s)); }
   const tmOn=TM_TYPES.includes(s.type); $('tmWrap').hidden=!tmOn;
@@ -3994,7 +4004,7 @@ function refreshSel(force){
   const fx=$('fixBtn'), fc=fixCost(s); fx.textContent=fc>0?'Repair · '+fc:'Full hull'; fx.disabled=fc<1||!reach||S.supply<1;
   const fa=$('fixAllBtn'), fac=fixAllCost(), nd=damagedList().length; fa.hidden=nd<2; fa.textContent='Repair all damaged ('+nd+') · '+fac; fa.disabled=S.supply<1||(S.ctrl&&S.ctrl!=='rover');
   const up=$('upBtn'), sell=$('sellBtn');
-  up.textContent=canUp?'Upgrade · '+upCost(s):'Max level';
+  up.textContent=canUp?(s.isSite?'Fortify':'Upgrade')+' · '+upCost(s):(s.isSite?'Fully fortified':'Max level');
   up.disabled=!canUp||!reach||S.supply<upCost(s);
   sell.textContent='Sell · +'+sellValue(s); sell.disabled=!reach;
 }
@@ -5221,9 +5231,9 @@ function updateStructures(dt){
     if(s.isSite){
       s.lastHit+=dt; s.warnT-=dt; if(s.isHQ) s.head.rotation.y+=dt*0.8; else { s.head.rotation.y=Math.sin(S.time*1.7+s.phase)*0.35; pumpIncome+=0.4; S.supply+=0.4*dt; }
       // light self-defence gun: enough to break a stalemate, not enough to hold a site alone
-      const dq=s.isHQ&&S.vs==='duel', R=dq?28:s.isHQ?20:17; s.scan-=dt; if(s.scan<=0){ s.scan=0.3; s.tgt=nearestEnemy(s.x,s.z,R+s.radius,0,0); }
+      const dq=s.isHQ&&S.vs==='duel', hv=(s.level||1)>=3, R=(dq?28:s.isHQ?20:17)+(hv?6:0); s.scan-=dt; if(s.scan<=0){ s.scan=0.3; s.tgt=nearestEnemy(s.x,s.z,R+s.radius,0,0); }
       const t=s.tgt; s.cd-=dt;
-      if(t&&!t.dead&&s.cd<=0){ s.cd=dq?0.4:s.isHQ?0.5:0.6; tracer(s.x,y+(s.isHQ?10:5),s.z,t.x,tY(t),t.z,0xffe2a0); hurtEnemy(t,dq?20:s.isHQ?9:6,false,true); sfx('shot',s.x,s.z); }
+      if(t&&!t.dead&&s.cd<=0){ s.cd=dq?0.4:s.isHQ?0.5:0.6; tracer(s.x,y+(s.isHQ?10:5),s.z,t.x,tY(t),t.z,0xffe2a0); hurtEnemy(t,(dq?20:s.isHQ?9:6)*(hv?2:1),false,true); sfx('shot',s.x,s.z); }
       continue;
     }
     if(s===S.ctrlObj) continue;
