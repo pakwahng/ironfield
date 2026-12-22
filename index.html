@@ -833,6 +833,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Fixes</b>: the rover's headlights now shine forward, and the Air cover gunship now flies nose first around your HQ instead of sideways.</li>
           <li><b>Endless on any map</b>: use the arrows on the Endless card to pick Last Stand or any campaign map you have unlocked.</li>
           <li><b>Clever dog</b>: your robot dog now barks a warning when hostiles come within 40 m, and between waves it sometimes digs up a small supply crate nearby.</li>
           <li><b>Fun facts</b>: the victory screen now shows how far your rover drove, crates grabbed, gold crates, your dog's fetches and pats, and any Most Wanted you caught.</li>
@@ -5734,7 +5735,7 @@ function spawnGunship(){
 function updateGunship(dt){
   const gs=S.gship; if(!gs) return; if(!hq||!hq.alive){ scene.remove(gs.g); S.gship=null; return; }
   gs.a+=dt*0.32; const R=30; gs.x=hq.x+Math.sin(gs.a)*R; gs.z=hq.z-Math.cos(gs.a)*R; const y=H(hq.x,hq.z)+24;
-  gs.g.position.set(gs.x,y,gs.z); gs.g.rotation.y=-gs.a+Math.PI; gs.g.rotation.z=0.18; gs.rotor.rotation.y+=dt*22;
+  gs.g.position.set(gs.x,y,gs.z); gs.g.rotation.y=Math.atan2(Math.cos(gs.a),Math.sin(gs.a)); gs.g.rotation.z=0.18; gs.rotor.rotation.y+=dt*22;
   if(S.mode!=='wave') return; gs.cd-=dt; if(gs.cd>0) return;
   const e=nearestEnemy(gs.x,gs.z,42); if(!e){ gs.cd=0.3; return; } gs.cd=0.28;
   const ey=(e.g?e.g.position.y:H(e.x,e.z))+(e.def.barY||1)*0.5; tracer(gs.x,y-0.6,gs.z,e.x,ey,e.z,0x9fd8ff); hurtEnemy(e,16*(1+0.04*S.wave)); if(Math.random()<0.3) sfx('shot',gs.x,gs.z);
