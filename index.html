@@ -812,6 +812,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Most Wanted</b>: once in a while a raider gets a gold name tag, like Rustjaw or Big Brenda. It is three times as tough, but destroying it pays a big supply bounty. Two new medals: Bounty hunter and Sheriff.</li>
           <li><b>Calm effects</b>: a new Effects option on the title screen. Calm turns off screen shake and softens flashes, explosions and the hurt glow. It is on by default if your device asks for reduced motion.</li>
           <li><b>Four new medals</b>: Good dog, Fortress, Wingmates and Shutterbug. The Upgrades and orders lesson now teaches Fortify too.</li>
           <li><b>Fortify your sites</b>: select your HQ or an outpost and press Fortify. Level 2 adds 40% health and a ring of sandbags. Level 3 adds 40% more and swaps the light gun for a heavy gun with longer reach and double damage.</li>
@@ -2505,6 +2506,8 @@ const MEDALS=[
   ['fortress','Fortress','Fully fortify one of your sites.'],
   ['wingmates','Wingmates','Win a level with a wingman at your side.'],
   ['shutterbug','Shutterbug','Save a picture in photo mode.'],
+  ['bountyhunter','Bounty hunter','Destroy a Most Wanted raider.'],
+  ['sheriff','Sheriff','Destroy 5 Most Wanted raiders.'],
   ['bossrush','Boss slayer','Clear the Boss Rush.'],
   ['chal5','Challenge seeker','Clear five challenges.'],
   ['chal10','Challenge veteran','Clear ten challenges.'],
@@ -2630,7 +2633,7 @@ function continueGame(){
   banner('Welcome back',(S.endless?'Endless':'Level '+(S.lvl+1))+', wave '+(S.wave+1)+' is up next. Your sector is as you left it.','good');
 }
 function startLevel(i,endless,vs,training){
-  clearFireworks();
+  clearFireworks(); S.wantedDone=false;
   initAudio();
   S.vs=vs||null; S.training=!!training; trainStop(); S.rush=!!(rushPending&&!vs&&!training); rushPending=false; S.chal=(chalPending&&!vs&&!training)?{c:chalPending,def:chalDef(chalPending)}:null; chalPending=null;
   S.sandbox=!!(sandboxCfg&&!vs&&!training); S.sbCfg=S.sandbox?sandboxCfg:null; sandboxCfg=null;
@@ -2742,6 +2745,11 @@ function showTip(){ const el=$('tip'); if(tipIdx<0||tipIdx>=TIPS.length){ el.hid
 function updateTutorial(){ if(tipIdx<0) return; if(S.mode!=='inter'&&S.mode!=='wave'){ $('tip').hidden=true; return; }
   if(TIPS[tipIdx].done()){ tipIdx++; sfx('order'); if(tipIdx>=TIPS.length){ tipIdx=-1; PROG.tutDone=1; saveProg(); } showTip(); } }
 $('tipSkip').addEventListener('click',e=>{ e.currentTarget.blur(); tipIdx=-1; PROG.tutDone=1; saveProg(); showTip(); });
+const WANTED_NAMES=['Rustjaw','Big Brenda','Captain Crunch','Mad Marlo','Iron Ivan','Dusty Dan','The Baron','Grumble','Scrapper Sue','Old Smokey'];
+function makeWanted(e){ if(!e||e.dead) return; e.wanted=true; e.wantedName=WANTED_NAMES[Math.floor(Math.random()*WANTED_NAMES.length)]; e.hp*=3; e.maxHp=(e.maxHp||e.hp/3)*3; if(e.g) e.g.scale.multiplyScalar(1.25);
+  e.bounty=150+S.wave*15; banner('Most wanted: '+e.wantedName,'A tough '+((FOE_NAMES[e.type]||[e.type])[0])+' with a gold tag. Destroy it for a '+e.bounty+' supply bounty.','hostile'); sfx('alarm'); }
+function wantedDown(e){ S.supply+=e.bounty; floatText(e.x,H(e.x,e.z)+5,e.z,'Bounty! +'+e.bounty+' supply',COL.signal); banner(e.wantedName+' is scrap','Bounty paid: +'+e.bounty+' supply.','good'); sfx('pickup');
+  if(!S.training){ PROG.wanted=(PROG.wanted||0)+1; saveProg(); award('bountyhunter'); if(PROG.wanted>=5) award('sheriff'); } }
 function startWave(early){
   if(early&&S.inter>0){const bonus=Math.ceil(S.inter)*2; S.supply+=bonus; floatText(player.x,3,player.z,'+'+bonus+' early launch',COL.signal);}
   const L=LV();
@@ -2754,6 +2762,7 @@ function startWave(early){
   if(S.chal&&S.chal.c.air){ list=list.map(t=>{ if(FOES[t]&&(FOES[t].fly||FOES[t].big)) return t; const r=Math.random(); return r<0.68?'wasp':r<0.8?'bomber':r<0.88?'dropship':r<0.95?'disruptor':'carrier'; }); }
   if(S.chal&&S.chal.c.mul<1){ const keep=Math.max(4,Math.round(list.length*S.chal.c.mul)); list=list.filter(t=>FOES[t]&&FOES[t].big).concat(list.filter(t=>!(FOES[t]&&FOES[t].big)).sort(()=>Math.random()-0.5).slice(0,keep)); }
   S.queue=list.map((t,i)=>({t,sp:S.spawns[i%S.spawns.length]})); S.waveFoes=[...new Set(list)];
+  if(!S.vs&&!S.training&&!S.sandbox&&!S.wantedDone&&S.wave>=3&&Math.random()<0.5){ const pool=S.queue.filter(q=>FOES[q.t]&&!FOES[q.t].fly&&!FOES[q.t].big&&!FOES[q.t].boss&&q.t!=='colossus'&&q.t!=='tyrant'); const q=pool[Math.floor(Math.random()*pool.length)]; if(q){ q.wanted=true; S.wantedDone=true; } }
   if(S.chal&&S.chal.c.duel) S.queue.forEach(q=>{ q.sp={fromBase:true,to:0}; });
   if(foeCore&&!foeCore.dead&&!(S.chal&&(S.chal.c.air||S.chal.c.swap))){
     const tgt=baseTarget(), cnt=2+Math.floor(S.wave/2);
@@ -2997,7 +3006,7 @@ function hurtEnemy(e,dmg,pierce,small){
     shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:(e.type==='colossus'||e.type==='coalking')?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
     if(e.def.brood) for(let k=0;k<e.def.brood;k++) pendingSpawns.push({t:'mite',x:e.x+rand(-1.6,1.6),z:e.z+rand(-1.6,1.6),home:e.home});
     const y=H(e.x,e.z);
-    boom(e.x,y+e.def.r,e.z,e.def.r*2.2,0xff8a4a,0.4); sfx(e.def.big?'boom':'die',e.x,e.z); if(e.type==='colossus'&&!S.training) award('giantslayer'); if(e.type==='coalking'){ award('kingcoal'); banner('King Coal is beaten!','He dropped his sack: presents everywhere.','good'); S.bigDrop=true; for(let k=0;k<10;k++){ const a=k/10*TAU; spawnCrate(0,0,clamp(e.x+Math.cos(a)*rand(6,16),-MAP+8,MAP-8),clamp(e.z+Math.sin(a)*rand(6,16),-MAP+8,MAP-8),80+S.wave*5); } S.bigDrop=false; } if(e.type==='rival'){ banner((S.rivalName||'The rival')+' defeated','Their rover is scrap. +'+e.def.reward+' supply.','good'); if(!S.training&&!S.sandbox) award('rival'); S.rivalsBeaten=(S.rivalsBeaten||0)+1; }
+    boom(e.x,y+e.def.r,e.z,e.def.r*2.2,0xff8a4a,0.4); sfx(e.def.big?'boom':'die',e.x,e.z); if(e.type==='colossus'&&!S.training) award('giantslayer'); if(e.wanted&&!e.wantedPaid){ e.wantedPaid=true; wantedDown(e); } if(e.type==='coalking'){ award('kingcoal'); banner('King Coal is beaten!','He dropped his sack: presents everywhere.','good'); S.bigDrop=true; for(let k=0;k<10;k++){ const a=k/10*TAU; spawnCrate(0,0,clamp(e.x+Math.cos(a)*rand(6,16),-MAP+8,MAP-8),clamp(e.z+Math.sin(a)*rand(6,16),-MAP+8,MAP-8),80+S.wave*5); } S.bigDrop=false; } if(e.type==='rival'){ banner((S.rivalName||'The rival')+' defeated','Their rover is scrap. +'+e.def.reward+' supply.','good'); if(!S.training&&!S.sandbox) award('rival'); S.rivalsBeaten=(S.rivalsBeaten||0)+1; }
     if(e.type==='tyrant'){ if(!S.training) award('tyrant'); for(const a of enemies) if(a.master===e&&!a.dead){ a.hp=0.01; hurtEnemy(a,1,true); }
       for(let k=0;k<8;k++) setTimeout(()=>{ boom(e.x+rand(-7,7),y+rand(2,12),e.z+rand(-7,7),rand(4,8),0xffa050,0.5); sfx('boom',e.x,e.z); },k*180);
       addShake(0.8,e.x,e.z); banner('The Iron Tyrant has fallen','Its forge-heart army is breaking. Hold on to the end of the wave.','good'); }
@@ -5971,7 +5980,7 @@ function updateGame(dt){
   else if(S.vs) updateVs(dt);
   else if(S.mode==='inter'){ if(S.sandbox&&!S.sbWaves){ S.inter=Math.max(S.inter,5); } else if(!S.perkOpen){ S.inter-=dt; S.interT=(S.interT||0)+dt; } if(S.sbInf) S.supply=Math.max(S.supply,99999); if(S.inter<=0) startWave(false); else if(OPT.auto&&S.wave>=1&&S.interT>=8&&!S.perkOpen) startWave(true); }
   else if(S.mode==='wave'){
-    if(S.queue.length){ S.spawnT-=dt; while(S.spawnT<=0&&S.queue.length){ const q=S.queue.shift(); spawnFoe(q.t,q.sp); S.spawnT+=S.spawnInterval; } }
+    if(S.queue.length){ S.spawnT-=dt; while(S.spawnT<=0&&S.queue.length){ const q=S.queue.shift(); spawnFoe(q.t,q.sp); if(q.wanted) makeWanted(enemies[enemies.length-1]); S.spawnT+=S.spawnInterval; } }
     else if(enemies.length===0&&!pods.length) waveCleared();
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
@@ -6435,7 +6444,8 @@ function drawOverlay(){
   drawRoutes();
   for(const u of units){ if(u.hp<u.maxHp||selUnits.includes(u)) hpBar(u.x,H(u.x,u.z)+u.def.barY+(u.def.fly?FLY_H+1:0),u.z,u.hp/u.maxHp,26,'#5fd1c1'); }
   if(boxSel){ octx.strokeStyle='rgba(95,209,193,.9)'; octx.fillStyle='rgba(95,209,193,.12)'; octx.lineWidth=1.5; const x=Math.min(boxSel.x0,boxSel.x1), y=Math.min(boxSel.y0,boxSel.y1), w=Math.abs(boxSel.x1-boxSel.x0), h=Math.abs(boxSel.y1-boxSel.y0); octx.fillRect(x,y,w,h); octx.strokeRect(x,y,w,h); }
-  for(const e of enemies){ if(e.cloaked) continue; if(e.hp<e.maxHp||e.def.big||e.elite||e.type==='juggernaut') hpBar(e.x,H(e.x,e.z)+e.def.barY+(e.def.fly?FLY_H:0),e.z,e.hp/e.maxHp,e.type==='tyrant'?140:e.type==='colossus'?110:e.def.big?70:Math.max(22,e.def.r*24),'#e3623f'); }
+  octx.font='700 12px "Chakra Petch", system-ui, sans-serif'; octx.textAlign='center'; for(const e of enemies){ if(!e.wanted||e.dead||e.cloaked) continue; const p=proj(e.x,H(e.x,e.z)+e.def.barY+2.2,e.z); if(p&&p.x>0&&p.x<W&&p.y>0&&p.y<Hh){ const t='★ '+e.wantedName+' ★'; octx.lineWidth=3; octx.strokeStyle='rgba(10,14,18,.85)'; octx.strokeText(t,p.x,p.y); octx.fillStyle='#f0c03a'; octx.fillText(t,p.x,p.y); } }
+  for(const e of enemies){ if(e.cloaked) continue; if(e.hp<e.maxHp||e.def.big||e.elite||e.wanted||e.type==='juggernaut') hpBar(e.x,H(e.x,e.z)+e.def.barY+(e.def.fly?FLY_H:0),e.z,e.hp/e.maxHp,e.type==='tyrant'?140:e.type==='colossus'?110:e.def.big?70:Math.max(22,e.def.r*24),'#e3623f'); }
   for(const s of structures){
     if(s.hp<s.maxHp) hpBar(s.x,H(s.x,s.z)+s.def.barY*(1+0.09*(s.level-1)),s.z,s.hp/s.maxHp,s.isHQ?80:36,s.repairing>0?'#93d36c':'#5fd1c1');
   }
