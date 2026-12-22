@@ -495,6 +495,9 @@ button.go:disabled{opacity:.45;cursor:default}
 .wPoster span{font-size:11.5px;text-transform:capitalize}
 .wPoster small{font-size:10.5px;opacity:.8}
 .wPoster em{position:absolute;right:6px;bottom:22px;transform:rotate(-12deg);font-style:normal;font-family:var(--display);font-weight:700;font-size:11px;color:#c0392b;border:2px solid #c0392b;border-radius:4px;padding:1px 6px;opacity:.85}
+.funFacts{margin-top:10px;font-size:13px}
+.funFacts ul{margin:4px 0 0;padding-left:18px;display:grid;gap:2px}
+.funFacts b{color:var(--signal)}
 .lsIntro{margin:0;color:var(--mute);font-size:13.5px;line-height:1.5}
 .lsIntro span{color:var(--signal);font-weight:600}
 #lessonList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
@@ -827,6 +830,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Fun facts</b>: the victory screen now shows how far your rover drove, crates grabbed, gold crates, your dog's fetches and pats, and any Most Wanted you caught.</li>
           <li><b>Special crates</b>: now and then a gold crate (triple supply) or a green repair crate turns up. The repair crate patches up your rover and everything within 25 m. New medal: Gold rush.</li>
           <li><b>New enemy: Hopper</b>. From Level 3 and in Endless, springy raiders leap 13 m at a time, straight over barricades and fences. Walls alone will not hold them.</li>
           <li><b>Medal progress</b>: medals that need a count, such as Best friends, Sheriff, Good dog, Top of the class and the challenge medals, now show a progress bar in the Medal case.</li>
@@ -2710,7 +2714,7 @@ function startLevel(i,endless,vs,training){
   if(S.sandbox){ const B=LEVELS[i]; SANDBOX=Object.assign({},B,{name:'Sandbox: '+B.name,sandbox:true,towers:ORDER.filter(t=>BUILD[t]),waves:Infinity,bosses:[],colossus:0,tyrant:0,allow:99,supply:B.supply}); S.sbWaves=!!S.sbCfg.waves; S.sbSafe=true; S.sbInf=S.sbCfg.supply==='inf'; }
   if(!restoring&&!vs&&!training&&!dailyRun&&!S.sandbox&&!S.rush&&!S.chal) clearSave();
   setupLevel(i,endless); const L=LV();
-  Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0,drop:0,lift:0},lifts:[],aiming:false,aimK:'strike',drops:[],strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
+  Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0,drop:0,lift:0},lifts:[],aiming:false,aimK:'strike',drops:[],strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,odo:0,goldCrates:0,dogFetch:0,pets:0,caught:[],mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
   S.quadCd=0; S.streak=0; clearPods();
   S.op=null; if(opMark){ scene.remove(opMark); opMark=null; } opKey='';
@@ -2819,7 +2823,7 @@ $('tipSkip').addEventListener('click',e=>{ e.currentTarget.blur(); tipIdx=-1; PR
 const WANTED_NAMES=['Rustjaw','Big Brenda','Captain Crunch','Mad Marlo','Iron Ivan','Dusty Dan','The Baron','Grumble','Scrapper Sue','Old Smokey'];
 function makeWanted(e){ if(!e||e.dead) return; e.wanted=true; e.wantedName=WANTED_NAMES[Math.floor(Math.random()*WANTED_NAMES.length)]; e.hp*=3; e.maxHp=(e.maxHp||e.hp/3)*3; if(e.g) e.g.scale.multiplyScalar(1.25);
   e.bounty=150+S.wave*15; banner('Most wanted: '+e.wantedName,'A tough '+((FOE_NAMES[e.type]||[e.type])[0])+' with a gold tag. Destroy it for a '+e.bounty+' supply bounty.','hostile'); sfx('alarm'); }
-function wantedDown(e){ S.supply+=e.bounty; floatText(e.x,H(e.x,e.z)+5,e.z,'Bounty! +'+e.bounty+' supply',COL.signal); banner(e.wantedName+' is scrap','Bounty paid: +'+e.bounty+' supply.','good'); sfx('pickup');
+function wantedDown(e){ S.caught=(S.caught||[]).concat([e.wantedName]); S.supply+=e.bounty; floatText(e.x,H(e.x,e.z)+5,e.z,'Bounty! +'+e.bounty+' supply',COL.signal); banner(e.wantedName+' is scrap','Bounty paid: +'+e.bounty+' supply.','good'); sfx('pickup');
   if(!S.training){ PROG.wanted=(PROG.wanted||0)+1; const d=new Date(), p2=n=>String(n).padStart(2,'0'); PROG.wantedLog=(PROG.wantedLog||[]).concat([{n:e.wantedName,t:e.type,d:p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear(),b:e.bounty}]).slice(-24); saveProg(); award('bountyhunter'); if(PROG.wanted>=5) award('sheriff'); } }
 function startWave(early){
   if(early&&S.inter>0){const bonus=Math.ceil(S.inter)*2; S.supply+=bonus; floatText(player.x,3,player.z,'+'+bonus+' early launch',COL.signal);}
@@ -2990,6 +2994,7 @@ function decorateRover(){ if(!festiveOn()||!rover) return; const h=new THREE.Gro
   part(G.cyl,std(0xffffff,{roughness:1}),0.75,0.2,0.75,0,0,0,h); const c=part(G.cone6,std(0xd02a2a,{roughness:0.8}),0.62,1.1,0.62,0,0.65,0,h); c.rotation.z=0.25; const pom=new THREE.Mesh(G.ico,std(0xffffff,{roughness:1})); pom.scale.setScalar(0.22); pom.position.set(0.3,1.2,0); h.add(pom); }
 function twinkle(){ if(!festLights.length) return; const t=S.time||0; for(const L of festLights){ const on=L.star?0.6+0.4*Math.sin(t*3):(Math.sin(t*2.2+L.ph*1.3)>-0.2); if(L.star) L.m.scale.setScalar(0.5+0.12*on); else L.m.material.color.setHex(on?L.c:0x222222); } }
 function crateBonus(cr){
+  if(cr.kind==='gold') S.goldCrates=(S.goldCrates||0)+1;
   if(cr.kind==='gold'){ floatText(cr.x,H(cr.x,cr.z)+4.5,cr.z,'Gold crate!',0xffd040); if(!S.training) award('goldrush'); }
   else if(cr.kind==='repair'){ const R=25; let n=0;
     if(player.alive){ player.hp=Math.min(player.maxHp,player.hp+player.maxHp*0.3); n++; }
@@ -3216,8 +3221,16 @@ function reportHtml(){
   const scLine=S.lastScore&&!S.training&&!S.vs&&!S.sandbox?'<div class="mvp">Score <b>'+S.lastScore.score.toLocaleString('en-AU')+'</b>'+(S.lastScore.place>=0?' &middot; #'+(S.lastScore.place+1)+' in your Hall of fame':'')+(S.lastScore.pb?' &middot; <b style="color:#f0b23a">New best for this mode</b>':'')+'</div>':'';
   const xpLine=S.xpRun?'<div class="mvp">Commander XP <b>+'+S.xpRun.toLocaleString('en-AU')+'</b> &middot; '+RANKS[rankOf(PROG.xp||0)-1]+'</div>':'';
   return scLine+xpLine+(mvp?'<div class="mvp">Most valuable: <b>'+name.replace(/</g,'')+'</b> with '+mvp.kills+' kill'+(mvp.kills===1?'':'s')+'</div>':'<div class="mvp">No kills recorded.</div>')+
-    '<div class="split">'+cell('Defences',k.defences)+cell('Units',k.units)+cell('Rover',k.rover)+cell('Abilities',k.abilities)+'</div>';
+    '<div class="split">'+cell('Defences',k.defences)+cell('Units',k.units)+cell('Rover',k.rover)+cell('Abilities',k.abilities)+'</div>'+funFacts();
 }
+function funFacts(){ if(S.vs) return ''; const f=[], km=(S.odo||0)/1000;
+  if(S.odo>50) f.push('Your rover drove <b>'+(km>=1?km.toFixed(1)+' km':Math.round(S.odo)+' m')+'</b>');
+  if(S.crates) f.push('You grabbed <b>'+S.crates+'</b> supply crate'+(S.crates===1?'':'s')+(S.goldCrates?', <b>'+S.goldCrates+'</b> of them gold':''));
+  if(S.dogFetch) f.push((OPT.buddy&&OPT.buddy!=='off'?OPT.buddy:'Your dog')+' fetched <b>'+S.dogFetch+'</b> crate'+(S.dogFetch===1?'':'s'));
+  if(S.pets) f.push('Your dog got <b>'+S.pets+'</b> pat'+(S.pets===1?'':'s'));
+  if(S.caught&&S.caught.length) f.push('You caught Most Wanted <b>'+S.caught.join(', ').replace(/</g,'')+'</b>');
+  if(S.built) f.push('You deployed <b>'+S.built+'</b> thing'+(S.built===1?'':'s'));
+  return f.length?'<div class="funFacts"><span class="lbl">Fun facts</span><ul>'+f.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>':''; }
 function starsHtml(n){ let h=''; for(let i=1;i<=3;i++) h+=i<=n?'\u2605':'<i>\u2605</i>'; return h; }
 function winLevel(how){
   if(S.training) return;
@@ -3457,7 +3470,7 @@ function killUnit(u){
   units=units.filter(o=>o!==u); selUnits=selUnits.filter(o=>o!==u); reslotFollowers(); refreshUnitPanel(true);
 }
 function clearUnits(){ units.forEach(u=>scene.remove(u.g)); units=[]; selUnits=[]; boxSel=null; const pn=document.getElementById('unitPanel'); if(pn) pn.hidden=true; }
-function petDog(d){ d.petT=S.time+2.2; const y=H(d.x,d.z);
+function petDog(d){ d.petT=S.time+2.2; S.pets=(S.pets||0)+1; const y=H(d.x,d.z);
   for(let i=0;i<5;i++) setTimeout(()=>{ if(d.alive) floatText(d.x+rand(-0.8,0.8),H(d.x,d.z)+1.6+i*0.25,d.z+rand(-0.8,0.8),'♥',0xff7ab6); },i*140);
   floatText(d.x,y+2.8,d.z,'Good dog, '+(d.dogName||'Sparky')+'!',COL.ally);
   try{ if(OPT.sound!=='off'){ tone(620,0.07,'square',0.05,430); tone(700,0.07,'square',0.05,480,0.12); } }catch(e){}
@@ -5297,6 +5310,7 @@ function updatePlayer(dt){
   for(const s of foeStructs){ if(s.dead) continue; const c=cpoint(s,player.x,player.z); if(c.d<player.radius){ const p=player.radius-c.d; player.x+=c.nx*p; player.z+=c.nz*p; } }
   const sp=Math.hypot(player.vx,player.vz);
   if(sp>1.5) player.yaw=angLerp(player.yaw,yawTo(player.vx,player.vz),dt*8);
+  S.odo=(S.odo||0)+sp*dt;
   const y=H(player.x,player.z);
   rover.g.position.set(player.x,y+0.55+(S.siege?-0.25*S.siegeT:Math.sin(S.time*3)*0.12),player.z);
   rover.g.rotation.y=player.yaw;
