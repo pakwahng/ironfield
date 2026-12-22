@@ -821,6 +821,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Sunset</b>: on long levels the light slowly turns golden and the sky drifts to dusk over the second half, so the last waves feel like a final stand.</li>
           <li><b>Wanted board</b>: Most Wanted raiders now show as a gold star on the sector map, and every one you take down gets a poster on the new Wanted board in the Medal case.</li>
           <li><b>Most Wanted</b>: once in a while a raider gets a gold name tag, like Rustjaw or Big Brenda. It is three times as tough, but destroying it pays a big supply bounty. Two new medals: Bounty hunter and Sheriff.</li>
           <li><b>Calm effects</b>: a new Effects option on the title screen. Calm turns off screen shake and softens flashes, explosions and the hurt glow. It is on by default if your device asks for reduced motion.</li>
@@ -1184,6 +1185,15 @@ window.addEventListener('resize',resize); resize();
 // ---------------------------------------------------------------- terrain
 // Weather drifts in a box that follows the camera; stars sit on the sky dome for night maps.
 let weather=null, curWeather=null, curNight=false;
+// late in a long level the light slowly turns to dusk
+let duskT=0, duskShown=-1, duskBase=null; const DUSK={sky:0x6e4a62,hemi:0.55,sun:0.74,sunC:0xff9a60};
+function duskOn(){ const L=LV(); return duskBase&&!curNight&&!curWeather&&!S.vs&&!S.training&&!S.sandbox&&!L.endless&&L.waves!==Infinity&&L.waves>=8&&S.event!=='dust'&&S.event!=='storm'; }
+function updateDusk(dt){
+  if(!duskOn()) return; const L=LV(), f=clamp((S.wave/L.waves-0.5)/0.5,0,1); duskT+=(f-duskT)*Math.min(1,dt*0.3);
+  const q=Math.round(duskT*40)/40; if(q===duskShown) return; duskShown=q;
+  const c=new THREE.Color(duskBase.sky).lerp(new THREE.Color(DUSK.sky),q*0.75); scene.background=c; scene.fog.color.copy(c); paintSky(c.getHex());
+  hemi.intensity=0.7+(DUSK.hemi-0.7)*q; sun.intensity=0.95+(DUSK.sun-0.95)*q; sun.color.copy(new THREE.Color(0xffd9ab).lerp(new THREE.Color(DUSK.sunC),q));
+}
 const softDot=(()=>{ const c=document.createElement('canvas'); c.width=c.height=32; const g=c.getContext('2d'), r=g.createRadialGradient(16,16,0,16,16,16);
   r.addColorStop(0,'rgba(255,255,255,1)'); r.addColorStop(0.45,'rgba(255,255,255,0.75)'); r.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=r; g.fillRect(0,0,32,32);
   return new THREE.CanvasTexture(c); })();
@@ -1233,6 +1243,7 @@ function buildTerrain(L){
   curWeather=L.ter.weather||null; curNight=!!L.ter.night; setWeather(curWeather); starField.visible=curNight&&OPT.gfx!=='low';
   scene.background=new THREE.Color(L.ter.sky); scene.fog.color.setHex(L.ter.sky); paintSky(L.ter.sky);
   const night=!!L.ter.night; hemi.intensity=night?0.42:0.7; sun.intensity=night?0.5:0.95; sun.color.setHex(night?0xa8bcff:0xffd9ab); scene.fog.near=night?70:150; scene.fog.far=night?270:430;
+  duskT=0; duskShown=-1; duskBase={sky:L.ter.sky};
   const geo=new THREE.PlaneGeometry(760,760,152,152); geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position, cols=new Float32Array(pos.count*3);
   const cA=new THREE.Color(L.ter.cA), cB=new THREE.Color(L.ter.cB), cLow=new THREE.Color(L.ter.cA).multiplyScalar(0.62), pad=new THREE.Color(0x6d6c63), c=new THREE.Color();
@@ -1589,7 +1600,7 @@ function rollEvent(){
     for(let i=0;i<8;i++) S.queue.unshift({t:i%4===3?'brute':'runner',sp:{a,to:idx}}); }
   showEventTag(); return EVENTS[k][0]+': '+EVENTS[k][1]+' ';
 }
-function endEvent(){ if(S.event==='dust'||S.event==='storm') setWeather(curWeather); S.bolts=[]; S.rocks=[]; if(S.gship){ scene.remove(S.gship.g); S.gship=null; } if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; S.event=null; showEventTag(); }
+function endEvent(){ if(S.event==='dust'||S.event==='storm'){ setWeather(curWeather); duskShown=-1; } S.bolts=[]; S.rocks=[]; if(S.gship){ scene.remove(S.gship.g); S.gship=null; } if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; S.event=null; showEventTag(); }
 function showEventTag(){ const t=$('eventTag'); if(!t) return; t.hidden=!S.event; if(S.event) t.innerHTML='Event &middot; <b>'+EVENTS[S.event][0]+'</b>'; }
 // Daily op: one level a day, chosen from the levels this player has unlocked, with two modifiers and a set perk.
 let dailyRun=null;
@@ -6900,7 +6911,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
