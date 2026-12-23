@@ -522,6 +522,16 @@ button.go:disabled{opacity:.45;cursor:default}
 #supply.flashRed{animation:supRed .5s ease-out}
 @keyframes supRed{0%,40%{color:#ff6a5a;transform:scale(1.12)}100%{transform:none}}
 .dCal{display:flex;gap:4px;margin-top:8px}.dCal span{width:26px;text-align:center;border-radius:6px;background:rgba(255,255,255,.06);padding:2px 0;font-size:11px;line-height:1.2}.dCal i{display:block;font-style:normal;opacity:.6}.dCal b{display:block;height:14px}.dCal .won{background:rgba(70,200,140,.28)}.dCal .tried{background:rgba(240,180,60,.22)}
+#dlg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(720px,94vw);z-index:70;display:flex;gap:16px;align-items:flex-start;background:rgba(12,17,22,.96);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.5);cursor:pointer}
+#dlg.villain{border-color:#e3623f;background:rgba(30,10,8,.96)}
+.dlgFace{flex:0 0 72px;height:72px;border-radius:50%;border:3px solid var(--ally);display:grid;place-items:center;font-size:38px;background:rgba(255,255,255,.06)}
+.dlgBody{flex:1;min-width:0}.dlgBody b{font-family:var(--display);font-size:17px;letter-spacing:.03em}.dlgBody small{margin-left:8px;color:var(--mute);font-size:12px}
+#dlgText{margin:6px 0 10px;font-size:17px;line-height:1.45;min-height:50px}
+.dlgBtns{display:flex;justify-content:flex-end;gap:8px}.dlgBtns button{font-size:13px;padding:6px 12px}#dlgSkip{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:6px}
+#radioBox{position:fixed;top:250px;right:12px;z-index:30;display:flex;gap:10px;align-items:center;background:rgba(12,17,22,.92);border:1px solid var(--line);border-radius:10px;padding:8px 14px;max-width:min(300px,60vw);pointer-events:none}
+#radioBox .rbFace{flex:0 0 38px;height:38px;border-radius:50%;border:2px solid var(--ally);display:grid;place-items:center;font-size:20px}
+#radioBox b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase}#radioBox span{font-size:14px;line-height:1.35}
+#radioBox.rbIn{animation:rbIn .35s ease-out}@keyframes rbIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 .chev{margin-left:8px;color:var(--signal);font-size:13px;letter-spacing:-1px;vertical-align:2px}
 .wc.tot{font-weight:700;background:rgba(255,255,255,.08)}
 .wc.tot i{display:none}
@@ -839,6 +849,18 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow" style="margin-top:14px"><button class="go" id="skStart" type="button">Start skirmish</button><button class="go alt" id="skRandom" type="button">🎲 Random</button><button class="go alt" id="skBack" type="button">Back</button></div>
     </div>
   </div>
+  <div id="storyScreen" class="screen" hidden>
+    <div class="sheet">
+      <div class="eyebrow">Story mode</div>
+      <h1>The Iron <span>Baron</span></h1>
+      <p>Eight chapters. Meet Sergeant Mae, Ozzie the engineer and Pip the scout pilot, and stop the Iron Baron from taking the valley. Each chapter opens and closes with a scene, and your team talks to you on the radio during the fight. Tap or press Enter to move the talking along.</p>
+      <p class="garNote" id="storyProg"></p>
+      <div class="levels" id="storyList"></div>
+      <div class="btnRow"><button class="go alt" id="storyBack" type="button">Back</button></div>
+    </div>
+  </div>
+  <div id="dlg" hidden><div class="dlgFace" id="dlgFace"></div><div class="dlgBody"><div><b id="dlgName"></b><small id="dlgRole"></small></div><p id="dlgText"></p><div class="dlgBtns"><button type="button" id="dlgSkip">Skip scene</button><button type="button" class="go" id="dlgNext">Next ▸</button></div></div></div>
+  <div id="radioBox" hidden><div class="rbFace"></div><div><b></b><span></span></div></div>
   <div id="chalScreen" class="screen" hidden>
     <div class="sheet">
       <div class="eyebrow">Away from the campaign</div>
@@ -877,9 +899,10 @@ button.go:disabled{opacity:.45;cursor:default}
       <h1>Ironfield <span>Vanguard</span></h1>
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
       <p class="credit">Made by <b>Lachie</b> and <b>Pak</b></p>
-      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
+      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Story mode</b>: a brand new Story button on the title screen. Eight chapters, The Iron Baron, with Sergeant Mae, Ozzie the engineer and Pip the scout pilot. Every chapter has an opening and closing scene, your team chats on the radio during battles, and finishing the story rolls the credits and earns the Hero of the valley medal.</li>
           <li><b>Tank depot and rover Armoury</b>: the Garage now lists every tank mark beside the rovers. Two new permanent Armoury upgrades: Rover gunnery (more rover gun and rocket damage) and Mechanic (cheaper Rover tab upgrades). And a Road warrior medal for 1,000 rover kills.</li>
           <li><b>Mammoth Tank</b>: a new Mk IV tank from Level 10, and in Endless from wave 20. The Rover tab now shows a dot when you can afford an upgrade.</li>
           <li><b>Rover hangar</b>: the Garage now shows all five rovers with their stats, and which ones you have unlocked. Buying a Rocket pod in the Rover tab now bolts a pod onto the Mk I and Mk II. The pause screen lists your rover and its upgrades, and there is a Top of the line medal for winning in the Mk V.</li>
@@ -2675,9 +2698,77 @@ let SKIRMISH={id:'skirmish',req:1,name:'Skirmish',map:0,waves:10,towers:ORDER.fi
 function skirmishSet(){ const o=OPT.sk||{}; const st=SK_STYLES[o.style||'balanced'];
   SKIRMISH=Object.assign({id:'skirmish',req:1,map:o.map|0,waves:o.waves||10,towers:ORDER.filter(t=>!BUILD[t].hidden),mul:1,skirmish:true,supplyMul:o.supply==='rich'?2:1,aiCmd:o.cmdr==='on',wingman:o.wing==='on',bossLast:o.boss==='on'?'colossus':null},st,{name:'Skirmish · '+LEVELS[o.map|0].name+' · '+st.name,blurb:''}); }
 let chalPending=null;
-function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:[],colossus:0,tyrant:0,chal:c.id,blurb:c.blurb}); }
-function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
+// ---------------------------------------------------------------- Story mode: eight chapters with characters, scenes and radio chatter
+const CAST={
+  mae:{name:'Sergeant Mae',role:'Your mentor',face:'🪖',col:'#5fd1c1'},
+  ozzie:{name:'Ozzie',role:'Engineer',face:'🔧',col:'#f0b23a'},
+  pip:{name:'Pip',role:'Scout pilot',face:'🛩️',col:'#9fd8ff'},
+  baron:{name:'The Iron Baron',role:'Raider warlord',face:'🤖',col:'#e3623f'},
+  you:{name:'You',role:'Commander',face:'⭐',col:'#ffffff'}};
+const STORY=[
+  {id:'st1',ch:1,name:'The new commander',map:0,waves:5,blurb:'Your first day in Sector 7. Hold Dry Creek with Sergeant Mae watching.',
+   intro:[['mae','Welcome to Sector 7, Commander. I am Sergeant Mae. I will be on the radio the whole way.'],['mae','Raiders have been stealing supplies from the valley. Dry Creek is the first place they will hit.'],['you','Then we hold Dry Creek.'],['mae','That is the spirit. Build Sentry Guns near the sites and drive the rover to wherever the fight is.']],
+   radio:{1:['mae','Here they come. Nice and steady.'],3:['mae','Do not forget your Rifle Squads. They follow you around.'],5:['mae','Last wave. Show them who runs this valley.']},
+   outro:[['mae','Not bad for a first day! The raiders ran all the way home.'],['mae','But I found this on one of their wrecks. A badge with a big iron fist on it.'],['you','Whose badge is that?'],['mae','I do not know yet. But I have a bad feeling about it.']]},
+  {id:'st2',ch:2,name:'The wells run dry',map:1,waves:6,blurb:'The raiders want the valley\'s water. Meet Ozzie and save the wells.',
+   intro:[['ozzie','G\'day! Ozzie, engineer. I fix things, mostly by hitting them with a spanner.'],['ozzie','The raiders are trying to steal the water from Twin Wells. No water, no valley.'],['mae','The wells are far apart, Commander. You will have to drive between them.'],['you','Ozzie, can you keep my towers running?'],['ozzie','Build a Field Engineer and I will teach them everything I know.']],
+   radio:{1:['ozzie','Raiders on the east side! Or is it west? Both! It is both!'],4:['mae','Mortar Pits are great for groups. Put one behind your Sentry Guns.'],6:['ozzie','Last lot! Then I am making everyone a cuppa.']},
+   outro:[['ozzie','The wells are safe! Water for everyone!'],['mae','The raiders left a message scratched on a rock.'],['mae','It says: THE IRON BARON IS COMING.'],['ozzie','The Iron Baron? I thought he was just a story to scare kids.'],['you','Looks like the story is real.']]},
+  {id:'st3',ch:3,name:'Eyes in the sky',map:2,waves:7,bosses:[7],blurb:'Pip the scout pilot spots something huge marching through Ridge Pass.',
+   intro:[['pip','Pip here, scout pilot! I fly the little plane with the stripes.'],['pip','I saw something BIG walking through Ridge Pass. Like, really big. With a cannon.'],['mae','That will be one of the Baron\'s war machines. Get ready, Commander.'],['you','How big is big, Pip?'],['pip','Bigger than your rover. Bigger than ten of your rovers.']],
+   radio:{2:['pip','I can see them from up here. More coming over the hill!'],5:['mae','Frost Pylons slow them down. Use them!'],7:['pip','THERE it is! The big one! Hit it with everything!']},
+   outro:[['pip','Woohoo! It went down like a sack of potatoes!'],['mae','Good shooting, Commander. That was a real war machine.'],['ozzie','I salvaged its engine. Give me some time and I will make something good out of it.']]},
+  {id:'st4',ch:4,name:'The Baron speaks',map:3,waves:8,bosses:[8],mul:0.9,blurb:'The Iron Baron breaks into your radio. He is not happy with you.',
+   intro:[['baron','So. You are the little commander who keeps breaking my toys.'],['baron','I am the Iron Baron. This whole valley will be mine. Every well, every road, every rock.'],['you','Not while I am here.'],['baron','Ha! Brave words. Let us see how brave you are when my army crosses the Salt Flats.'],['mae','Ignore him, Commander. Big talk is all he has. Build your defences.']],
+   radio:{1:['baron','Run away now and I will let you keep your rover.'],4:['mae','He is trying to scare you. You are doing great.'],6:['baron','Why will you not GIVE UP?'],8:['pip','Another big machine! Same as last time, just hit it lots!']},
+   outro:[['baron','Grrr! Fine. You won this time.'],['baron','But my fortress at the Iron Heart has a hundred more machines. A THOUSAND more!'],['ozzie','He is definitely making that up.'],['mae','Maybe. But we need to be ready for anything.']]},
+  {id:'st5',ch:5,name:'Ashes and embers',map:5,waves:8,bosses:[8],mul:0.85,blurb:'The Baron sets the land on fire to slow you down. Fight through the ash.',
+   intro:[['pip','The Baron set fire to the hills! Smoke everywhere. I can barely see.'],['mae','He wants to stop our convoys reaching the outposts at Ashfall.'],['ozzie','My new rover parts are on one of those convoys!'],['you','Then we keep Ashfall safe and the parts get through.'],['mae','Watch the sky too. He has started sending drones.']],
+   radio:{2:['pip','Drones! Little buzzy ones! Flak Batteries knock them right out.'],5:['ozzie','Halfway! My parts are nearly here!'],8:['mae','One more push, Commander.']},
+   outro:[['ozzie','The parts made it! Commander, your rover is about to get a LOT better.'],['pip','The fires are going out too. I can see the stars again.'],['mae','We are winning, but the Baron will be getting desperate.']]},
+  {id:'st6',ch:6,name:'Ozzie\'s big idea',map:6,waves:9,bosses:[9],mul:0.85,freeRup:{guns:1,armour:1,rocket:1},blurb:'Ozzie bolts new parts onto your rover. Test them on the Iron Coast.',
+   intro:[['ozzie','Ta-da! Heavy guns, armour plates and a rocket pod. All bolted on and ready.'],['you','Ozzie, you are a genius.'],['ozzie','I know. Mostly I hit things with a spanner until they work.'],['mae','The Baron is attacking the Iron Coast. Perfect place to test your new rover.'],['pip','Check the Rover tab, Commander. Ozzie left room for more upgrades.']],
+   radio:{1:['ozzie','Try the rockets! Go on, try them!'],5:['pip','The Baron is sending everything he has at the coast.'],9:['mae','Big machine incoming. Show it what Ozzie built.']},
+   outro:[['ozzie','The rover works! Nothing exploded! Well, nothing of ours.'],['pip','I followed the raiders home. Their base is behind the Black Spire.'],['mae','Then that is where we go next.']]},
+  {id:'st7',ch:7,name:'The Black Spire',map:9,waves:10,bosses:[5,10],mul:0.8,blurb:'A night attack on the dark tower that guards the Baron\'s fortress.',
+   intro:[['mae','The Black Spire. The last wall between us and the Iron Heart.'],['pip','It is so dark out here. I will light up the targets for you.'],['baron','You came all this way just to lose in the dark? How sad.'],['you','I am not scared of the dark, Baron.'],['ozzie','I am a little bit scared of the dark. But I will be brave.']],
+   radio:{1:['baron','My night raiders can see in the dark. Can you?'],5:['pip','Big one at the gates!'],8:['mae','Keep your HQ safe. Do not chase too far.'],10:['baron','NO! Not the Spire! Stop them!']},
+   outro:[['pip','The Spire is ours! I can see the Iron Heart from here. It is huge.'],['baron','You think you have won? I will meet you myself. In my GREATEST machine.'],['mae','This is it, Commander. One last battle. Rest up.'],['ozzie','I will polish your rover. It deserves to look nice for the final battle.']]},
+  {id:'st8',ch:8,name:'The Iron Heart',map:11,waves:12,bosses:[6],tyrant:12,mul:0.75,final:true,blurb:'The final battle. Face the Iron Baron and his greatest machine.',
+   intro:[['baron','Welcome to the Iron Heart, Commander. My home. Your last stop.'],['baron','Meet my greatest creation. The Tyrant. It is my best toy EVER.'],['mae','Everyone is here, Commander. Ozzie, Pip, me. We are with you.'],['pip','Every plane in the valley is ready to help.'],['ozzie','And every spanner!'],['you','Let us finish this.']],
+   radio:{1:['mae','This is it. Steady, Commander.'],6:['pip','Huge machine on the move!'],9:['baron','You are still here? Why are you STILL HERE?'],12:['baron','Tyrant, CRUSH THEM!']},
+   outro:[['baron','No! My Tyrant! My beautiful Tyrant!'],['baron','Fine. FINE. I give up. The valley is yours.'],['mae','The Iron Baron has surrendered. The valley is free, Commander!'],['pip','Woohoo! Best day EVER!'],['ozzie','I am going to need a much bigger spanner to fix all this.'],['mae','You did it. You are a real hero of the valley. Thank you, Commander.']]},
+];
+const storyDone=id=>!!((PROG.story||{})[id]);
+function storyOpen(i){ return i===0||storyDone(STORY[i-1].id); }
+function renderStory(){ const box=$('storyList'); if(!box) return; const nDone=STORY.filter(c=>storyDone(c.id)).length;
+  $('storyProg').textContent=nDone+' of '+STORY.length+' chapters complete'+(nDone===STORY.length?'. The valley is free!':'.');
+  box.innerHTML=STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return '<button class="lvl chalCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="no">Chapter '+c.ch+(done?' · Done ✓':open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span></button>'; }).join('');
+  box.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>playChapter(b.dataset.s))); }
+let dlgQ=null, dlgDone=null, dlgTyping=null;
+function playDialogue(lines,done){ dlgQ=lines.slice(); dlgDone=done; $('dlg').hidden=false; nextDlg(); }
+function nextDlg(){ if(dlgTyping){ clearInterval(dlgTyping.t); $('dlgText').textContent=dlgTyping.full; dlgTyping=null; return; }
+  if(!dlgQ||!dlgQ.length){ endDlg(); return; } const [who,txt]=dlgQ.shift(), c=CAST[who]||CAST.mae, nm=who==='you'?(myNick()?'Commander '+myNick():'You'):c.name;
+  $('dlgFace').textContent=c.face; $('dlgFace').style.borderColor=c.col; $('dlgName').textContent=nm; $('dlgName').style.color=c.col; $('dlgRole').textContent=c.role; $('dlg').classList.toggle('villain',who==='baron');
+  const el=$('dlgText'); el.textContent=''; let i=0; dlgTyping={full:txt,t:setInterval(()=>{ i+=2; el.textContent=txt.slice(0,i); if(i>=txt.length){ clearInterval(dlgTyping.t); dlgTyping=null; } },18)};
+  try{ if(OPT.sound!=='off'&&!muted&&AC) tone(who==='baron'?180:520,0.05,'square',0.02); }catch(e){} }
+function endDlg(){ if(dlgTyping){ clearInterval(dlgTyping.t); dlgTyping=null; } $('dlg').hidden=true; dlgQ=null; const d=dlgDone; dlgDone=null; if(d) d(); }
+function playChapter(id){ const i=STORY.findIndex(c=>c.id===id); if(i<0||!storyOpen(i)) return; const c=STORY[i]; initAudio();
+  $('storyScreen').hidden=true; $('win').hidden=true; $('over').hidden=true; $('menu').hidden=true;
+  playDialogue(c.intro,()=>{ startChal.force=true; startChal(c.id); startChal.force=false; }); }
+function storyRadio(w){ if(!S.chal||!S.chal.c.story) return; const r=S.chal.c.radio&&S.chal.c.radio[w]; if(!r) return; const c=CAST[r[0]]||CAST.mae, box=$('radioBox');
+  box.querySelector('.rbFace').textContent=c.face; box.querySelector('.rbFace').style.borderColor=c.col; box.querySelector('b').textContent=c.name; box.querySelector('b').style.color=c.col; box.querySelector('span').textContent=r[1];
+  box.hidden=false; box.classList.remove('rbIn'); void box.offsetWidth; box.classList.add('rbIn'); clearTimeout(storyRadio.t); storyRadio.t=setTimeout(()=>{ box.hidden=true; },7000);
+  try{ if(OPT.sound!=='off'&&!muted&&AC){ tone(880,0.06,'sine',0.03); tone(1100,0.06,'sine',0.03,null,0.08); } }catch(e){} }
+function storyWin(c){ PROG.story=PROG.story||{}; PROG.story[c.id]=true; saveProg(); const i=STORY.indexOf(c), nx=STORY[i+1];
+  $('wLevel').textContent='Story · Chapter '+c.ch+' complete'; $('wNote').textContent=c.final?'The Iron Baron has surrendered. The valley is free. Thank you, '+rankName()+'!':'Chapter '+c.ch+', '+c.name+', complete. '+(nx?'Next up, chapter '+nx.ch+': '+nx.name+'.':'');
+  $('nextBtn').hidden=!nx; $('nextBtn').textContent='Next chapter'; banner('Chapter '+c.ch+' complete',c.name,'good');
+  if(c.final) award('storyhero');
+  let tries=0; const show=()=>{ if(!S.chal||S.chal.c!==c) return; if(!$('win').hidden) playDialogue(c.outro,()=>{ if(c.final) showCredits(); }); else if(++tries<40) setTimeout(show,300); }; setTimeout(show,1200); }
+function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:(c.bosses||[]).slice(),colossus:c.colossus||0,tyrant:c.tyrant||0,chal:c.id,blurb:c.blurb}); }
+function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).concat(STORY.map(x=>Object.assign(x,{story:true,req:0}))).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
   if(c.wingman){ S.wing=newWing(Math.max(1,wingTier()),0); S.wing2=null; }
+  if(c.freeRup){ S.rup=Object.assign({},c.freeRup); applyRupStats(true); player.hp=player.maxHp; refreshRup(); ensurePodVis(); }
   if(c.duel||c.aiCmd){ S.rivalName=['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
 function renderChal(){ const box=$('chalList'); if(!box) return; PROG.chal=PROG.chal||{};
   const un=PROG.unlocked||1;
@@ -2729,6 +2820,7 @@ const MEDALS=[
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
   ['roadwarrior','Road warrior','Destroy 1,000 hostiles with the rover.'],
+  ['storyhero','Hero of the valley','Finish all eight chapters of story mode.'],
   ['paladin','Top of the line','Win a battle driving the Mk V Paladin Rover.'],
   ['pimped','Fully loaded','Max out all eleven rover upgrades in one battle.'],
   ['weatherproof','Weatherproof','Win a battle in rain, snow, ash or embers.'],
@@ -2910,7 +3002,7 @@ function startLevel(i,endless,vs,training){
   for(let k=0;k<3;k++) spawnCrate(40,140);
   placeDerricks();
   S.nextSpawns=pickSpawns();
-  ['menu','over','pause','win','sandbox','chalScreen','skScreen'].forEach(id=>$(id).hidden=true); $('hud').hidden=false;
+  ['menu','over','pause','win','sandbox','chalScreen','skScreen','storyScreen'].forEach(id=>$(id).hidden=true); if($('radioBox')) $('radioBox').hidden=true; $('nextBtn').textContent='Next level'; $('hud').hidden=false;
   buildSiteList(); setBuild(null); select(null); refreshTray();
   applyTankTier();
   const fresh=S.endless?[]:L.towers.filter(t=>TOWER_LEVEL[t]===i+1&&i>0).map(t=>BUILD[t].name);
@@ -2923,6 +3015,7 @@ function startLevel(i,endless,vs,training){
   if(xmasOn()&&!S.training&&!S.vs&&!restoring) setTimeout(()=>{ if(S.mode!=='inter') return; const h=structures.find(x=>x.isHQ&&!x.dead)||player; S.bigDrop=true; spawnCrate(0,0,clamp(h.x+22,-MAP+8,MAP-8),clamp(h.z-22,-MAP+8,MAP-8),200); S.bigDrop=false; banner('Merry Christmas, '+(myNick()||'Commander')+'!','A gift crate worth 200 supply is waiting near your HQ. Go and grab it!','good'); award('festive'); },4200);
   if(newYearOn()&&!S.training&&!S.vs) setTimeout(()=>banner('Happy New Year, '+(myNick()||'Commander')+'!','Every wave you hold lights up the sky tonight.','good'),4200);
   if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools (top right) to spawn hostiles, change the sky and more.','good');
+  else if(S.chal&&S.chal.c.story) banner('Chapter '+S.chal.c.ch+': '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.chal) banner('Challenge: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.rush) banner('Boss Rush','Six waves of bosses back to back, ending with the Iron Tyrant. Extra supply between waves. First contact in 40 s.','hostile');
   else if(!S.training) banner((S.daily?'Daily op: ':S.endless?'Endless: ':'Level '+(i+1)+': ')+L.name,(fresh.length?'New: '+fresh.join(', ')+'. ':'')+'First contact in 40 s. Enemy HQ lies '+compass(Math.atan2(L.foe.x-hq.x,-(L.foe.z-hq.z)))+'. '+(L.allow?'You can lose '+L.allow+' outpost'+(L.allow>1?'s':'')+'.':'Hold every site.'),'');
@@ -3009,7 +3102,7 @@ function startWave(early){
   if(early&&S.inter>0){const bonus=Math.ceil(S.inter)*2; S.supply+=bonus; floatText(player.x,3,player.z,'+'+bonus+' early launch',COL.signal);}
   const L=LV();
   S.tauntDone=false; S.waveT0=S.time;
-  S.wave++; S.mode='wave'; S.spawns=S.nextSpawns; S.ws={kills:0,dmg:0,lost:0,t0:S.time,by:new Map()};
+  S.wave++; S.mode='wave'; S.spawns=S.nextSpawns; setTimeout(()=>storyRadio(S.wave),1500); S.ws={kills:0,dmg:0,lost:0,t0:S.time,by:new Map()};
   if(!L.endless&&L.waves!==Infinity&&L.waves>1&&S.wave===L.waves&&!S.vs&&!S.training) setTimeout(()=>{ if(S.mode==='wave') banner('Final wave!','Hold this one and the sector is yours.','hostile'); },1800);
   const n=effN(S.wave), bc=bossCount(S.wave);
   let list=S.rush?rushList(S.wave):waveList(n,bc,LV().colossus===S.wave,LV().tyrant===S.wave);
@@ -3452,7 +3545,7 @@ function winLevel(how){
     $('wLevel').textContent=(c.skirmish?'Skirmish won':c.festive?'Winter siege won':c.duel?'Showdown won':'Challenge cleared')+(OPT.diff!=='regular'?' \u00b7 '+OPT.diff[0].toUpperCase()+OPT.diff.slice(1):'');
     $('bigStars').innerHTML=''; $('wNote').textContent=(myNick()?'Well done, '+rankName()+'! ':'')+(c.skirmish?c.name.replace('Skirmish · ','')+', '+c.waves+' waves held.':c.duel?'The enemy HQ is rubble. You won the showdown in '+fmtTime(S.time)+'.':c.name+(first?' cleared for the first time.':' cleared again.')+' '+CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length+' of '+CHALLENGES.length+' challenges done.');
     $('wReport').innerHTML=reportHtml(); $('wSites').textContent=sites.filter(x=>x.alive).length+' / '+sites.length; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
-    $('nextBtn').hidden=true; banner('Challenge cleared',c.name,'good');
+    $('nextBtn').textContent='Next level'; $('nextBtn').hidden=true; banner('Challenge cleared',c.name,'good'); if(c.story) storyWin(c);
     setTimeout(()=>{ if(S.mode==='won'){ $('win').hidden=false; $('hud').hidden=true; } },1600); return; }
   if(S.rush){ const t=Math.round(S.time), best=PROG.rushBest; const rec=!best||t<best; if(rec) PROG.rushBest=t; PROG.rushWins=(PROG.rushWins||0)+1;
     gainXP(600+(S.mods||[]).length*60); saveProg(); logRun(true); award('bossrush');
@@ -5473,7 +5566,7 @@ $('restartBtn').addEventListener('click',e=>{ const b=e.currentTarget; b.blur();
 $('winPhoto').addEventListener('click',e=>{ e.currentTarget.blur(); const w=$('win'), h=$('hud'); w.style.visibility='hidden'; const hv=h.hidden; h.hidden=true; requestAnimationFrame(()=>{ savePhoto(); w.style.visibility=''; h.hidden=hv; }); });
 document.querySelectorAll('#medalFilter button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); renderMedals.f=b.dataset.v; renderMedals(); }));
 $('againBtn').addEventListener('click',()=>{ if(S.chal) startChal(S.chal.c.id); else if(S.rush) startRush(); else if(S.vs) vsRematch(); else if(S.sandbox&&lastSandbox) startSandbox(lastSandbox); else if(S.daily) startDaily(); else startLevel(S.lvl,S.endless); });
-$('nextBtn').addEventListener('click',()=>{ if(S.training){ if(trNextLesson) startTraining(trNextLesson.id); else startLevel(0); return; } if(S.vs) vsRematch(); else startLevel(Math.min(S.lvl+1,LEVELS.length-1)); });
+$('nextBtn').addEventListener('click',()=>{ if(S.chal&&S.chal.c.story){ const i=STORY.indexOf(S.chal.c); if(STORY[i+1]) playChapter(STORY[i+1].id); return; } if(S.training){ if(trNextLesson) startTraining(trNextLesson.id); else startLevel(0); return; } if(S.vs) vsRematch(); else startLevel(Math.min(S.lvl+1,LEVELS.length-1)); });
 ['overLvls','winLvls','quitBtn'].forEach(id=>$(id).addEventListener('click',()=>{ const wasVs=S.vs; showMenu(); if(wasVs==='online') vsLeave(); }));
 function showMenu(){
   if(typeof endLook==='function'){ S.look=null; const lc=document.getElementById('lookChip'); if(lc) lc.hidden=true; }
@@ -7109,6 +7202,7 @@ $('photoSave').addEventListener('click',e=>{ e.stopPropagation(); e.currentTarge
 $('photoExit').addEventListener('click',e=>{ e.stopPropagation(); exitPhoto(); });
 $('photoBtn').addEventListener('click',e=>{ e.currentTarget.blur(); enterPhoto(); });
 $('photoHint').addEventListener('click',exitPhoto);
+window.addEventListener('keydown',e=>{ if(!$('dlg').hidden){ if(['Enter','NumpadEnter','Space','ArrowRight'].includes(e.code)){ e.preventDefault(); e.stopImmediatePropagation(); nextDlg(); } else if(e.code==='Escape'){ e.preventDefault(); e.stopImmediatePropagation(); endDlg(); } return; } },true);
 window.addEventListener('keydown',e=>{ if(!S.photo&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Escape')&&!(e.target&&/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName))){ if($('creditsRoll')){ e.preventDefault(); e.stopImmediatePropagation(); $('creditsRoll').remove(); return; } const win=!$('win').hidden, over=!$('over').hidden; if(win||over){ e.preventDefault(); e.stopImmediatePropagation(); if(e.code==='Escape') (win?$('winLvls'):$('overLvls')).click(); else (win?(!$('nextBtn').hidden?$('nextBtn'):$('winLvls')):$('againBtn')).click(); return; } } },true);
 window.addEventListener('keydown',e=>{ if(S.photo){ e.stopImmediatePropagation(); e.preventDefault(); if(e.repeat) return; if(e.code==='KeyF') setPhotoFx(photoFx+1); else if(e.code==='KeyS') savePhoto(); else exitPhoto(); } },true);
 glCanvas.addEventListener('pointerdown',e=>{ if(!S.photo) return; e.stopImmediatePropagation(); photoDrag={x:e.clientX,y:e.clientY,t:performance.now(),moved:false}; },true);
@@ -7124,6 +7218,9 @@ function startSandbox(cfg){ lastSandbox=cfg; sandboxCfg=cfg; $('sandbox').hidden
   seg('sbSupply','supply'); seg('sbHq','hq',1); seg('sbWaves','waves',1);
   $('chalBtn').addEventListener('click',()=>{ if((PROG.unlocked||1)<2){ sfx('deny'); return; } $('menu').hidden=true; renderChal(); $('chalScreen').hidden=false; });
   $('chalBack').addEventListener('click',()=>{ $('chalScreen').hidden=true; $('menu').hidden=false; });
+  $('storyBtn').addEventListener('click',()=>{ initAudio(); $('menu').hidden=true; renderStory(); $('storyScreen').hidden=false; });
+  $('storyBack').addEventListener('click',()=>{ $('storyScreen').hidden=true; $('menu').hidden=false; });
+  $('dlgNext').addEventListener('click',e=>{ e.stopPropagation(); nextDlg(); }); $('dlgSkip').addEventListener('click',e=>{ e.stopPropagation(); endDlg(); }); $('dlg').addEventListener('click',()=>nextDlg());
   $('rushBtn').addEventListener('click',()=>{ if((PROG.unlocked||1)<8){ sfx('deny'); return; } $('menu').hidden=true; startRush(); });
   $('sandboxBtn').addEventListener('click',()=>{ initAudio(); $('menu').hidden=true; $('sandbox').hidden=false; });
   { const sk=()=>{ OPT.sk=Object.assign({map:0,waves:10,supply:'normal',style:'balanced',cmdr:'off',boss:'off',wing:'off'},OPT.sk||{}); return OPT.sk; };
@@ -7225,7 +7322,7 @@ function updateHud(){
   updateBossBar();
   if((helpChkT=(helpChkT+1)%45)===0) fitHelp();
   const L=LV();
-  setText('lvlName',L.name+(OPT.clock&&!S.vs?' · '+fmtTime(S.time||0):'')); setText('lvlNo',(S.sandbox?'Sandbox':S.chal?'Challenge':S.rush?'Boss Rush':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
+  setText('lvlName',L.name+(OPT.clock&&!S.vs?' · '+fmtTime(S.time||0):'')); setText('lvlNo',(S.sandbox?'Sandbox':S.chal?(S.chal.c.story?'Story · Chapter '+S.chal.c.ch:'Challenge'):S.rush?'Boss Rush':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
   { const wp=$('waveProg'), fin=!S.sandbox&&!S.vs&&!S.training&&!L.endless&&L.waves!==Infinity; if(wp.hidden===fin) wp.hidden=!fin;
     if(fin){ const done=Math.max(0,S.mode==='wave'?S.wave-1:S.wave), w=Math.round(done/L.waves*100)+'%'; if(wp.firstChild.style.width!==w) wp.firstChild.style.width=w; } }
   setText('waveNum',S.sandbox?String(S.wave):L.endless?S.wave+(PROG.endlessBest?' \u00b7 best '+PROG.endlessBest:''):L.waves===Infinity?String(S.wave):S.wave+' / '+L.waves);
