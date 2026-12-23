@@ -906,6 +906,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Real flowers</b>: wildflowers now have green stems, a ring of coloured petals and a yellow centre, and grow in little clumps.</li>
           <li><b>Better looks</b>: the ground has texture, grass, pebbles and wildflowers that match each map; leafy trees grow beside the pines; richer, filmic colours and a soft vignette. Low graphics skips the extra plants.</li>
           <li><b>Story part two: The Rust Queen</b>: eight more chapters, 9 to 16. A new villain steals the Baron's old machines, and the Baron switches sides to help you. Snowy and night battles, an all-air raid, a duel against the Queen's own war rover, and a final showdown at the Iron Heart. Finish it for the Legend of Sector 7 medal.</li>
           <li><b>Story mode</b>: a brand new Story button on the title screen. Eight chapters, The Iron Baron, with Sergeant Mae, Ozzie the engineer and Pip the scout pilot. Every chapter has an opening and closing scene, your team chats on the radio during battles, and finishing the story rolls the credits and earns the Hero of the valley medal.</li>
@@ -1407,9 +1408,19 @@ function scatterGround(L,cA,cB){ if(OPT.gfx==='low') return; const hi=OPT.gfx===
   const peb=new THREE.InstancedMesh(pg,new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:0.95}),pN);
   place(peb,pN,14,[0.5,1.6],c=>c.setHex(0x8a8478).multiplyScalar(0.7+r()*0.5),0.15);
   // wildflowers in patches
-  if(!dry&&!snowy&&!L.ter.night){ const fN=hi?700:300, fg=new THREE.IcosahedronGeometry(0.17,0); fg.translate(0,1.0,0);
-    const fl=new THREE.InstancedMesh(fg,new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:0.8,emissive:0x111111}),fN); const FC=[0xffd84a,0xffffff,0xff8ab8,0xb48cff,0xff9a4a];
-    place(fl,fN,18,[0.8,1.3],c=>c.setHex(FC[Math.floor(r()*FC.length)]),0); }
+  if(!dry&&!snowy&&!L.ter.night){
+    const merge=list=>{ const arrs=list.map(g=>g.toNonIndexed().attributes.position.array); const all=new Float32Array(arrs.reduce((a,q)=>a+q.length,0)); let o=0; for(const q of arrs){ all.set(q,o); o+=q.length; } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(all,3)); g.computeVertexNormals(); return g; };
+    const stemG=(()=>{ const st=new THREE.CylinderGeometry(0.035,0.045,0.9,4); st.translate(0,0.45,0); const lf=new THREE.ConeGeometry(0.09,0.34,3); lf.rotateZ(1.1); lf.translate(0.13,0.35,0); return merge([st,lf]); })();
+    const petG=(()=>{ const ps=[]; for(let k=0;k<5;k++){ const pt=new THREE.SphereGeometry(0.15,6,4); pt.scale(1,0.32,0.62); const a=k/5*TAU; pt.rotateY(-a); pt.translate(Math.cos(a)*0.17,0.92,Math.sin(a)*0.17); ps.push(pt); } return merge(ps); })();
+    const cenG=new THREE.SphereGeometry(0.085,6,4); cenG.scale(1,0.6,1); cenG.translate(0,0.95,0);
+    const fN=hi?900:380, mk=(g,m)=>{ const im=new THREE.InstancedMesh(g,m,fN); im.frustumCulled=false; im.userData.own=true; return im; };
+    const stems=mk(stemG,new THREE.MeshStandardMaterial({color:0x4f8a3a,flatShading:true,roughness:1})), pets=mk(petG,new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:0.7,emissive:0x1a1a1a})), cens=mk(cenG,new THREE.MeshStandardMaterial({color:0xffc928,roughness:0.6,emissive:0x2a1a00}));
+    const FC=[0xffe14a,0xffffff,0xff7eb6,0xa98bff,0xff8a3d,0xff5a5a,0x7ec8ff]; let k=0, guard=0;
+    while(k<fN&&guard++<fN*3){ const cx=(r()*2-1)*(MAP-8), cz=(r()*2-1)*(MAP-8); if(!okAt(cx,cz,20)) continue; const pc=FC[Math.floor(r()*FC.length)], n=5+Math.floor(r()*9);
+      for(let q=0;q<n&&k<fN;q++){ const x=cx+(r()-0.5)*7, z=cz+(r()-0.5)*7; if(!okAt(x,z,18)) continue; const sc=1.1+r()*0.8;
+        E.set((r()-0.5)*0.25,r()*TAU,(r()-0.5)*0.25); Q.setFromEuler(E); V.set(x,H(x,z)-0.05,z); SC.set(sc,sc*(0.85+r()*0.4),sc); M4.compose(V,Q,SC);
+        stems.setMatrixAt(k,M4); pets.setMatrixAt(k,M4); cens.setMatrixAt(k,M4); pets.setColorAt(k,col.setHex(r()<0.85?pc:FC[Math.floor(r()*FC.length)])); k++; } }
+    for(const im of [stems,pets,cens]){ im.count=k; im.instanceMatrix.needsUpdate=true; if(im.instanceColor) im.instanceColor.needsUpdate=true; terrainGroup.add(im); } }
 }
 function buildTerrain(L){
   if(terrainGroup){ terrainGroup.traverse(o=>{ if(o.isMesh&&o.userData.own){ o.geometry.dispose(); o.material.dispose(); } }); scene.remove(terrainGroup); }
