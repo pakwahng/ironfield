@@ -858,6 +858,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch thirteen</b>: an alarm when your HQ is under attack; stragglers get a Last hostile marker; each wave shows how fast you cleared it; towers list their kills; and a Globetrotter medal for reaching wave 5 in Endless on five maps.</li>
           <li><b>Batch twelve</b>: the victory screen warns which new hostiles wait in the next level; the daily op card counts down to the next op; a search box in the Field manual; Earned medals list the newest first; and a Scavenger medal for 100 crates.</li>
           <li><b>Cadet difficulty</b>: a gentler setting below Recruit, with softer and smaller waves and lots of supply. Great for younger commanders. Also new: a Devotee medal for a seven-day daily op streak, a happy bark when your dog brings back a crate, and a puff of dust when you sell something.</li>
           <li><b>Batch ten</b>: Sandbox tools can trigger meteors, air cover, fog, a storm or a Most Wanted raider; a Save picture button on the victory screen; the wave preview shows the total number of hostiles; flames behind your rover when you boost; and gold crates sparkle.</li>
@@ -2627,6 +2628,7 @@ const MEDALS=[
   ['bestfriend','Best friends','Pet your robot dog 20 times.'],
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
+  ['globetrotter','Globetrotter','Reach wave 5 in Endless on five different maps.'],
   ['nightowl','Night owl','Win a battle on a night map.'],
   ['untouchable','Untouchable','Hold 10 waves without any site taking damage.'],
   ['roverace','Rover ace','Destroy 100 hostiles with your rover\'s own guns.'],
@@ -2705,7 +2707,7 @@ function renderWantedBoard(){ const el=$('wantedBox'); if(!el) return; const L=(
 function renderHof(){ const el=$('hofBox'); if(!el) return; const L=PROG.hof||[];
   el.innerHTML='<h2>Hall of fame</h2>'+(L.length?'<table class="hof"><thead><tr><th>#</th><th>Battle</th><th>Difficulty</th><th>Waves</th><th>Kills</th><th>Score</th><th>Date</th></tr></thead><tbody>'+L.map((e,i)=>'<tr'+(e.won?' class="won"':'')+'><td>'+(i+1)+'</td><td>'+e.m.replace(/</g,'')+(e.won?' ✓':'')+'</td><td>'+e.d[0].toUpperCase()+e.d.slice(1)+'</td><td>'+e.w+'</td><td>'+e.k.toLocaleString('en-AU')+'</td><td><b>'+e.s.toLocaleString('en-AU')+'</b></td><td>'+e.at+'</td></tr>').join('')+'</tbody></table><p class="hofNote">Score: 5 per kill, 80 per wave held, 1,000 for a win, 300 per star, more for Boss Rush. Harder difficulty and each modifier multiply it.</p>':'<p class="hofNote">Finish a battle in the campaign, Endless, a daily op or Boss Rush to get on the board.</p>'); }
 function medalProgress(id){ const lessonsDone=()=>LESSONS.filter(l=>lessonDone(l)).length, chalDone=()=>CHALLENGES.filter(x=>PROG.chal&&PROG.chal[x.id]&&PROG.chal[x.id].won).length;
-  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
+  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],globetrotter:()=>[Object.values(PROG.endMapBest||{}).filter(v=>v>=5).length,5],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
     chal5:()=>[chalDone(),5],chal10:()=>[chalDone(),10],challenger:()=>[chalDone(),CHALLENGES.length],holdout:()=>[PROG.endlessBest||0,10],ironwill:()=>[PROG.endlessBest||0,20],general:()=>[rankOf(PROG.xp||0),RANKS.length]};
   if(!M[id]) return null; const [c,m]=M[id](); return [Math.min(c,m),m]; }
 function renderMedals(){
@@ -2894,7 +2896,7 @@ function wantedDown(e){ S.caught=(S.caught||[]).concat([e.wantedName]); S.supply
 function startWave(early){
   if(early&&S.inter>0){const bonus=Math.ceil(S.inter)*2; S.supply+=bonus; floatText(player.x,3,player.z,'+'+bonus+' early launch',COL.signal);}
   const L=LV();
-  S.tauntDone=false;
+  S.tauntDone=false; S.waveT0=S.time;
   S.wave++; S.mode='wave'; S.spawns=S.nextSpawns; S.ws={kills:0,dmg:0,lost:0,t0:S.time,by:new Map()};
   if(!L.endless&&L.waves!==Infinity&&L.waves>1&&S.wave===L.waves&&!S.vs&&!S.training) setTimeout(()=>{ if(S.mode==='wave') banner('Final wave!','Hold this one and the sector is yours.','hostile'); },1800);
   const n=effN(S.wave), bc=bossCount(S.wave);
@@ -2937,12 +2939,13 @@ function showWaveReport(fx){ const w=S.ws; if(!w) return; let mvp=null,mk=0; for
 function fixAllQuiet(budget){ if(typeof damagedList!=='function') return null; const L=damagedList().sort((a,b)=>(b.isHQ-a.isHQ)||(b.isSite-a.isSite)||(a.hp/a.maxHp-b.hp/b.maxHp)); let spent=0,n=0; for(const s of L){ if(budget-spent<1) break; const c=fixOne(s,budget-spent); if(c>0){spent+=c;n++;} } S.supply-=spent; return {n,spent}; }
 function timeLeftTxt(){ const L=LV(); if(S.sandbox||S.vs||S.training||L.endless||L.waves===Infinity||S.wave<2) return ''; const left=(L.waves-S.wave)*S.time/S.wave; return left>45?' About '+Math.max(1,Math.round(left/60))+' min to go.':' Nearly there!'; }
 function waveCleared(){
+  if(S.waveT0!=null&&!S.vs){ const t=S.time-S.waveT0; floatText(player.x,H(player.x,player.z)+5,player.z,'Wave cleared in '+fmtTime(t),COL.signal); S.waveT0=null; }
   const L=LV(); endEvent(); if(L.endless) setTimeout(nightCheck,10);
   if(S.wave>=L.waves){ winLevel(); return; }
   if(L.endless){
     if(PROG.endlessBest&&S.wave===PROG.endlessBest+1) setTimeout(()=>{ if(S.mode==='inter'){ banner('New record!','Wave '+S.wave+' beats your best Endless run. Every wave from here is a new high.','good'); launchFireworks(6); } },3000);
     if(S.wave>(PROG.endlessBest||0)){ PROG.endlessBest=S.wave; saveProg(); }
-    { const mk='m'+endlessMapIdx(); PROG.endMapBest=PROG.endMapBest||{}; if(S.wave>(PROG.endMapBest[mk]||0)){ PROG.endMapBest[mk]=S.wave; saveProg(); } }
+    { const mk='m'+endlessMapIdx(); PROG.endMapBest=PROG.endMapBest||{}; if(S.wave>(PROG.endMapBest[mk]||0)){ PROG.endMapBest[mk]=S.wave; saveProg(); } if(Object.values(PROG.endMapBest).filter(v=>v>=5).length>=5) award('globetrotter'); }
     if(S.wave>=10) award('holdout'); if(S.wave>=20) award('ironwill');
     if(S.wave%10===0){ const bonus=200+S.wave*10; S.supply+=bonus; for(const k in S.cd) S.cd[k]=0; setTimeout(()=>{ if(S.mode==='inter') banner('Milestone: wave '+S.wave+'!','+'+bonus+' supply and every ability is ready. Keep going!','good'); launchFireworks(8); },2400); }
     if(foeCore&&foeCore.dead&&S.rebuildAt&&S.wave>=S.rebuildAt){ clearFoeBase(); S.rebuilds++; buildFoeBase(S.lvl,1+0.5*S.rebuilds); S.rebuildAt=0; banner('Enemy HQ rebuilt','It is back, '+Math.round(50*S.rebuilds)+'% tougher than before.','hostile'); return; }
@@ -4185,6 +4188,7 @@ function refreshSel(force){
   if(s.type==='frost') lines.push('Slows hostiles by <b>50%</b>');
   if(s.type==='repair') lines.push('Repairs <b>'+Math.round(d.heal*lvlMul(s,0.4))+'</b> hull a second to everything within '+Math.round(sRange(s))+' m');
   if(s.type==='radar') lines.push('Reveals hidden hostiles within '+Math.round(sRange(s))+' m &middot; boosts towers within '+Math.round(d.boost*lvlMul(s,0.15))+' m');
+  if(!s.isSite&&s.kills) lines.push('<b>Kills</b>: '+s.kills);
   if(s.boostT>0&&s.type!=='radar') lines.push('<b>Radar boost</b>: 10% more range');
   if(s.type==='barracks') lines.push('Squad limit <b>+'+(s.def.cap+s.level-1)+'</b>'+(s.level<3?' (upgrade for +1 more)':'')+' &middot; limit now <b>'+unitCap()+'</b>');
   if(s.type==='barracks') lines.push(s.level>=2?'Trains a free Rifle Squad every <b>'+(s.level>=3?60:90)+' s</b> during waves'+(s.trainT!==undefined&&S.mode==='wave'?' (next in '+Math.max(0,Math.ceil(s.trainT))+' s)':''):'Upgrade to level 2 to train a free Rifle Squad every 90 s during waves');
@@ -5470,6 +5474,12 @@ function towerTarget(s,range,minRange,ground){
 }
 let curSrc=null;
 const STRIKE_SRC={ability:true,name:'Airstrike'};   // who is dealing damage right now, for kill credit
+function updateAlerts(dt){
+  const h=structures.find(x=>x.isHQ&&!x.dead);
+  if(h&&S.mode==='wave'&&!S.training){ if(S.hqLastHp!=null&&h.hp<S.hqLastHp-0.5&&S.time-(S.hqAlertT||-99)>30){ S.hqAlertT=S.time; banner('HQ under attack!','Get back and defend your Command HQ.','bad'); sfx('alarm'); } S.hqLastHp=h.hp; } else if(h) S.hqLastHp=h.hp;
+  if(S.mode==='wave'&&!S.vs&&!S.queue.length&&enemies.length&&enemies.length<=2){ S.lastT=(S.lastT||0)+dt; if(S.lastT>12){ S.lastMarkT=(S.lastMarkT||0)-dt; if(S.lastMarkT<=0){ S.lastMarkT=2.5; for(const e of enemies){ if(!e.dead&&!e.cloaked) floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Last hostile',0xffd24a); } } } }
+  else S.lastT=0;
+}
 function updateStructures(dt){
   pumpIncome=0;
   for(const s of structures){
@@ -7200,7 +7210,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); if(S.mode==='won'&&!S.vs) updateCelebrate(dt); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing) updateAlerts(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
