@@ -514,6 +514,8 @@ button.go:disabled{opacity:.45;cursor:default}
 #creditsRoll .crSkip{position:absolute;right:16px;top:16px}
 @keyframes crRoll{from{top:100%;transform:translate(-50%,0)}to{top:0;transform:translate(-50%,-100%)}}
 @media (prefers-reduced-motion:reduce){#creditsRoll .crIn{animation:none;top:50%;transform:translate(-50%,-50%)}}
+#supply.flashRed{animation:supRed .5s ease-out}
+@keyframes supRed{0%,40%{color:#ff6a5a;transform:scale(1.12)}100%{transform:none}}
 .chev{margin-left:8px;color:var(--signal);font-size:13px;letter-spacing:-1px;vertical-align:2px}
 .wc.tot{font-weight:700;background:rgba(255,255,255,.08)}
 .wc.tot i{display:none}
@@ -868,6 +870,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch twenty</b>: a Christmas greeting and a 200 supply gift crate on Christmas Eve, Christmas Day and Boxing Day, with a Festive spirit medal; friendly jets fly over between waves; your squads cheer when a boss falls; and the supply counter flashes red when you cannot afford something.</li>
           <li><b>Batch nineteen</b>: the build tray shows how many of each tower you have; the Service record remembers your best tower ever; searchlights sweep the sky above your HQ at night; and your towers lock on to the Most Wanted raider whenever it is in range.</li>
           <li><b>Batch eighteen</b>: an Upgrade all button raises every tower of the selected type in one tap; the Service record keeps a Hunter's log of the hostiles you destroy most; a Big game hunter medal for 25 bosses or giants; and your rover pulls a victory donut when you win.</li>
           <li><b>Batch seventeen</b>: supply crates slide towards your rover when you drive close; the Medals button shows how many you have; and finishing the campaign rolls the end credits with your service record.</li>
@@ -2528,7 +2531,7 @@ function noise(dur,vol,freq){
   s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t+dur+0.03);
 }
 const GAP={rail:0.15,zap:0.08,order:0.1,shot:0.05,pshot:0.07,boom:0.07,hit:0.09,thump:0.12,die:0.05,frost:0.3};
-function sfx(name,x,z){
+function sfx(name,x,z){ if(name==='deny'){ const sp=document.getElementById('supply'); if(sp){ sp.classList.remove('flashRed'); void sp.offsetWidth; sp.classList.add('flashRed'); } }
   if(!AC||OPT.sound==='off'||AC.state!=='running') return;
   const now=AC.currentTime; if(GAP[name]&&now-(lastS[name]||0)<GAP[name]) return; lastS[name]=now;
   let v=1; if(x!==undefined){const d=Math.hypot(x-focus.x,z-focus.z); v=clamp(1.15-d/110,0,1); if(v<=0.02) return;}
@@ -2658,6 +2661,7 @@ const MEDALS=[
   ['bestfriend','Best friends','Pet your robot dog 20 times.'],
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
+  ['festive','Festive spirit','Play a battle on Christmas Eve, Christmas Day or Boxing Day.'],
   ['biggame','Big game hunter','Destroy 25 bosses or giants.'],
   ['handsoff','Hands off','Win a battle without firing a single shot yourself.'],
   ['clutch','Clutch','Win a battle with your HQ below 15% health.'],
@@ -2844,6 +2848,7 @@ function startLevel(i,endless,vs,training){
   if(!vs&&!training&&!restoring&&!S.daily&&!S.sandbox&&!S.chal&&(i>0||S.endless)) openPerkPick();
   if(S.sandbox){ S.supply=S.sbCfg.supply==='rich'?5000:S.sbCfg.supply==='inf'?99999:S.supply; $('sbBtn').hidden=false; renderSbPanel(); applyPendingLayout(); } else { $('sbBtn').hidden=true; $('sbPanel').hidden=true; }
   if(!S.training&&!S.vs&&!S.sandbox&&!restoring&&Math.random()<0.1){ S.supply+=100; setTimeout(()=>{ if(S.mode==='inter') banner('Lucky day!','A supply convoy got through: +100 supply to start.','good'); },6500); }
+  if(xmasOn()&&!S.training&&!S.vs&&!restoring) setTimeout(()=>{ if(S.mode!=='inter') return; const h=structures.find(x=>x.isHQ&&!x.dead)||player; S.bigDrop=true; spawnCrate(0,0,clamp(h.x+22,-MAP+8,MAP-8),clamp(h.z-22,-MAP+8,MAP-8),200); S.bigDrop=false; banner('Merry Christmas, '+(myNick()||'Commander')+'!','A gift crate worth 200 supply is waiting near your HQ. Go and grab it!','good'); award('festive'); },4200);
   if(newYearOn()&&!S.training&&!S.vs) setTimeout(()=>banner('Happy New Year, '+(myNick()||'Commander')+'!','Every wave you hold lights up the sky tonight.','good'),4200);
   if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools (top right) to spawn hostiles, change the sky and more.','good');
   else if(S.chal) banner('Challenge: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
@@ -3031,6 +3036,7 @@ function makeFoe(type,x,z,home){
 
 // ---------------------------------------------------------------- crates
 // ---------------------------------------------------------------- festive season
+function xmasOn(){ const d=new Date(); return d.getMonth()===11&&d.getDate()>=24&&d.getDate()<=26; }
 function newYearOn(){ const d=new Date(), m=d.getMonth(), day=d.getDate(); return (m===11&&day===31)||(m===0&&day===1); }
 function festiveOn(){ const v=OPT.festive||'auto'; if(v==='on') return true; if(v==='off') return false; const d=new Date(), m=d.getMonth(), day=d.getDate(); return (m===11&&day>=15)||(m===0&&day<=6); }
 let festLights=[];
@@ -3214,6 +3220,7 @@ function hurtEnemy(e,dmg,pierce,small){
     if(e.def.brood) for(let k=0;k<e.def.brood;k++) pendingSpawns.push({t:'mite',x:e.x+rand(-1.6,1.6),z:e.z+rand(-1.6,1.6),home:e.home});
     const y=H(e.x,e.z);
     boom(e.x,y+e.def.r,e.z,e.def.r*2.2,0xff8a4a,0.4); sfx(e.def.big?'boom':'die',e.x,e.z); if((e.def.big||e.type==='boss')&&!S.vs&&!S.training&&!e.proxy){ let nr=0; for(const o of enemies){ if(o!==e&&!o.dead&&!o.def.big&&o.type!=='boss'&&Math.hypot(o.x-e.x,o.z-e.z)<30){ o.stunT=Math.max(o.stunT||0,1.6); if(nr++<4) floatText(o.x,H(o.x,o.z)+o.def.barY+1.2,o.z,'!',0xffd24a); } } if(nr>=3) floatText(e.x,H(e.x,e.z)+e.def.barY+4,e.z,'They panic!',COL.signal);
+      { const sq=units.filter(u=>u.alive&&u.type!=='buddy'&&!u.def.fly).slice(0,2); const C=['Got it!','Big one down!','Nice shooting!','Woohoo!']; sq.forEach((u,i)=>setTimeout(()=>{ if(u.alive) floatText(u.x,H(u.x,u.z)+u.def.barY+1.4,u.z,(u.callsign?u.callsign+': ':'')+C[Math.floor(Math.random()*C.length)],COL.ally); },300+i*500)); }
       S.bigDrop=true; const n=e.def.big?3:2; for(let k=0;k<n;k++){ const a=k/n*TAU+Math.random(); spawnCrate(0,0,clamp(e.x+Math.sin(a)*6,-MAP+8,MAP-8),clamp(e.z+Math.cos(a)*6,-MAP+8,MAP-8),40+S.wave*6); } S.bigDrop=false; }
     if(e.def.big||e.type==='boss'||e.type==='juggernaut'||e.type==='brute') (S.wrecks=S.wrecks||[]).push({x:e.x,z:e.z,t:e.def.big?9:5,k:0}); if((e.def.big||e.type==='boss')&&!S.vs&&!calmOn()){ slowmoT=1.3; boom(e.x,y+e.def.r,e.z,e.def.r*4,0xffd070,0.7); } if(e.type==='colossus'&&!S.training) award('giantslayer'); if(e.wanted&&!e.wantedPaid){ e.wantedPaid=true; wantedDown(e); } if(e.type==='coalking'){ award('kingcoal'); banner('King Coal is beaten!','He dropped his sack: presents everywhere.','good'); S.bigDrop=true; for(let k=0;k<10;k++){ const a=k/10*TAU; spawnCrate(0,0,clamp(e.x+Math.cos(a)*rand(6,16),-MAP+8,MAP-8),clamp(e.z+Math.sin(a)*rand(6,16),-MAP+8,MAP-8),80+S.wave*5); } S.bigDrop=false; } if(e.type==='rival'){ banner((S.rivalName||'The rival')+' defeated','Their rover is scrap. +'+e.def.reward+' supply.','good'); if(!S.training&&!S.sandbox) award('rival'); S.rivalsBeaten=(S.rivalsBeaten||0)+1; }
     if(e.type==='tyrant'){ if(!S.training) award('tyrant'); for(const a of enemies) if(a.master===e&&!a.dead){ a.hp=0.01; hurtEnemy(a,1,true); }
@@ -5525,6 +5532,15 @@ let curSrc=null;
 const STRIKE_SRC={ability:true,name:'Airstrike'};   // who is dealing damage right now, for kill credit
 const SCAN_T={sentry:1,mortar:1,rail:1,flak:1,longtom:1};
 function updateScan(dt){ for(const s of structures){ if(s.dead||!s.head||!SCAN_T[s.type]||s.stunT>0) continue; if(S.time-(s.aimT||-99)>3) s.head.rotation.y+=dt*0.35*(s.phase>Math.PI?1:-1); } }
+let jets=null, jetT=30;
+function makeJet(){ const g=new THREE.Group(), body=std(0x8a96a2,{metalness:0.5,roughness:0.45}), dark=std(0x3a444e);
+  part(G.box,body,0.9,0.7,5,0,0,0,g); part(G.box,body,5.2,0.18,1.6,0,0,0.4,g); part(G.box,body,1.9,0.15,0.8,0,0.1,2.2,g); part(G.box,dark,0.18,1.1,0.9,0,0.6,2.2,g); part(G.box,dark,0.6,0.4,1,0,0.35,-1.2,g); return g; }
+function updateJets(dt){ if(OPT.gfx==='low'||calmOn()){ if(jets){ scene.remove(jets.g); jets=null; } return; }
+  if(!jets){ if(S.mode!=='inter') return; jetT-=dt; if(jetT>0) return; jetT=rand(50,90);
+    const a=Math.random()*TAU, dx=Math.sin(a), dz=Math.cos(a), sx=player.x-dx*260, sz=player.z-dz*260, side=-dz, sideZ=dx;
+    const g=new THREE.Group(); const j1=makeJet(), j2=makeJet(); j2.position.set(side*6,-1,sideZ*6+0); j2.position.add(new THREE.Vector3(-dx*5,0,-dz*5)); g.add(j1); g.add(j2);
+    g.rotation.y=Math.atan2(-dx,-dz); g.position.set(sx,70,sz); scene.add(g); jets={g,dx,dz,t:0}; try{ if(OPT.sound!=='off'&&!muted) noise(2.2,0.05,900); }catch(e){} }
+  jets.t+=dt; jets.g.position.x+=jets.dx*95*dt; jets.g.position.z+=jets.dz*95*dt; if(jets.t>6){ scene.remove(jets.g); jets=null; } }
 let lights=null;
 function makeSearchlights(h){ if(lights){ scene.remove(lights.g); lights=null; } if(!h) return; const g=new THREE.Group(); g.position.set(h.x,H(h.x,h.z)+9,h.z);
   const geo=new THREE.ConeGeometry(7,70,20,1,true); geo.translate(0,-35,0); geo.rotateX(Math.PI);
@@ -7282,7 +7298,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); if(S.mode==='won'&&!S.vs) updateCelebrate(dt); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing){ updateAlerts(dt); updateScan(dt); updateTopGun(dt); } updateAmbience(dt); updateSearchlights(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing){ updateAlerts(dt); updateScan(dt); updateTopGun(dt); } updateAmbience(dt); updateSearchlights(dt); if(playing) updateJets(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
