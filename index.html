@@ -505,6 +505,8 @@ button.go:disabled{opacity:.45;cursor:default}
 #rainbowArc{position:fixed;left:50%;top:7vh;width:150vmin;height:150vmin;transform:translateX(-50%);border-radius:50%;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(circle at 50% 50%,transparent 54%,rgba(150,90,255,.9) 55%,rgba(80,90,255,.9) 57%,rgba(70,170,255,.9) 59%,rgba(110,216,106,.9) 61%,rgba(255,224,74,.9) 63%,rgba(255,154,58,.9) 65%,rgba(255,74,74,.9) 67%,transparent 69%);transition:none}
 .shootStar{position:fixed;width:110px;height:2px;border-radius:2px;pointer-events:none;z-index:1;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95));transform:rotate(-18deg);animation:shoot 1.2s ease-out forwards}
 @keyframes shoot{0%{opacity:0;translate:0 0}15%{opacity:1}100%{opacity:0;translate:260px 85px}}
+.medal.pinned{outline:2px solid var(--signal);outline-offset:-2px}
+.pinM{display:block;font-size:12px;color:var(--signal);margin-top:2px;font-weight:600}
 .chev{margin-left:8px;color:var(--signal);font-size:13px;letter-spacing:-1px;vertical-align:2px}
 .wc.tot{font-weight:700;background:rgba(255,255,255,.08)}
 .wc.tot i{display:none}
@@ -858,6 +860,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch fifteen</b>: gentle rain sounds in wet weather and crickets on quiet nights; tap an earned medal to pin it under your rank on the title screen; a Clutch medal for winning with your HQ below 15%; and a Top gun star over your best tower between waves.</li>
           <li><b>Batch fourteen</b>: idle towers slowly scan the horizon; towers call out Triple! and Mega kill! for quick multi-kills; Endless drops three supply crates near your HQ every five waves; and the Service record now shows distance driven, crates collected and crates fetched by your dog.</li>
           <li><b>Batch thirteen</b>: an alarm when your HQ is under attack; stragglers get a Last hostile marker; each wave shows how fast you cleared it; towers list their kills; and a Globetrotter medal for reaching wave 5 in Endless on five maps.</li>
           <li><b>Batch twelve</b>: the victory screen warns which new hostiles wait in the next level; the daily op card counts down to the next op; a search box in the Field manual; Earned medals list the newest first; and a Scavenger medal for 100 crates.</li>
@@ -2629,6 +2632,7 @@ const MEDALS=[
   ['bestfriend','Best friends','Pet your robot dog 20 times.'],
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
+  ['clutch','Clutch','Win a battle with your HQ below 15% health.'],
   ['globetrotter','Globetrotter','Reach wave 5 in Endless on five different maps.'],
   ['nightowl','Night owl','Win a battle on a night map.'],
   ['untouchable','Untouchable','Hold 10 waves without any site taking damage.'],
@@ -2721,7 +2725,8 @@ function renderMedals(){
   for(const [id,name,desc] of MLIST){ if((mf==='got'&&!got[id])||(mf==='todo'&&got[id])) continue; const el=document.createElement('div'); el.className='medal'+(got[id]?' got':'');
     el.innerHTML='<div class="medalDisc'+(got[id]?'':' off')+'">&#9733;</div><div><b></b><span></span>'+(got[id]?'<small></small>':'')+'</div>';
     el.querySelector('b').textContent=name; el.querySelector('span').textContent=desc;
-    if(got[id]){ const d=got[id].split('-'); el.querySelector('small').textContent='Earned '+d[2]+'/'+d[1]+'/'+d[0]; }
+    if(got[id]){ const d=got[id].split('-'); el.querySelector('small').textContent='Earned '+d[2]+'/'+d[1]+'/'+d[0]+(PROG.pinMedal===id?' · Pinned':' · Tap to pin'); el.style.cursor='pointer'; el.tabIndex=0; el.setAttribute('role','button'); if(PROG.pinMedal===id) el.classList.add('pinned');
+      const pin=()=>{ PROG.pinMedal=PROG.pinMedal===id?null:id; saveProg(); renderMedals(); renderRank(); }; el.addEventListener('click',pin); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pin(); } }); }
     else { const pr=medalProgress(id); if(pr&&pr[0]>0){ const w=document.createElement('div'); w.className='mProg'; w.innerHTML='<i><b style="width:'+Math.round(pr[0]/pr[1]*100)+'%"></b></i><span>'+pr[0]+' / '+pr[1]+'</span>'; el.lastElementChild.appendChild(w); } }
     box.appendChild(el); }
 }
@@ -3293,7 +3298,7 @@ function renderRank(){
   el.innerHTML='<div><span class="eyebrow">Commander rank '+r+'</span><b></b></div><div class="rkBar"><i style="width:'+(top?100:Math.round((xp-a)/(b-a)*100))+'%"></i></div><span class="rkXp">'+(top?xp.toLocaleString('en-AU')+' XP, top rank':(xp-a).toLocaleString('en-AU')+' / '+(b-a).toLocaleString('en-AU')+' XP to '+RANKS[r])+'</span>'
     +'<button type="button" class="rkRoadBtn" id="rkRoadBtn">'+(renderRank.open?'Hide rank rewards':'Rank rewards')+'</button><div id="rankRoad"'+(renderRank.open?'':' hidden')+'>'
     +RANKS.map((n,i)=>{ const k=i+1, rw=rewardsAt(k); return '<div class="rr'+(k<=r?' done':k===r+1?' next':'')+'"><b>'+(k<=r?'✓':k)+'</b><div><b>'+n+'</b><small>'+xpFor(k).toLocaleString('en-AU')+' XP</small></div><span>'+(rw.length?rw.join(' · '):'Starting rank')+'</span></div>'; }).join('')+'</div>';
-  el.querySelector('div>b').textContent=rankName(); { const r=rankOf(PROG.xp||0), cv=document.createElement('span'); cv.className='chev'; cv.setAttribute('aria-hidden','true'); cv.textContent=r>=13?'★'.repeat(r-12):'^'.repeat(Math.min(4,Math.max(1,Math.ceil(r/3)))); el.querySelector('div>b').appendChild(cv); }
+  el.querySelector('div>b').textContent=rankName(); if(PROG.pinMedal){ const m=MEDALS.find(x=>x[0]===PROG.pinMedal); if(m&&(PROG.medals||{})[m[0]]){ const pm=document.createElement('span'); pm.className='pinM'; pm.textContent='★ '+m[1]; el.querySelector('div').appendChild(pm); } } { const r=rankOf(PROG.xp||0), cv=document.createElement('span'); cv.className='chev'; cv.setAttribute('aria-hidden','true'); cv.textContent=r>=13?'★'.repeat(r-12):'^'.repeat(Math.min(4,Math.max(1,Math.ceil(r/3)))); el.querySelector('div>b').appendChild(cv); }
   $('rkRoadBtn').addEventListener('click',e=>{ e.currentTarget.blur(); renderRank.open=!renderRank.open; renderRank(); if(renderRank.open){ const nx=document.querySelector('#rankRoad .rr.next'); if(nx) nx.scrollIntoView({block:'nearest'}); } });
 }
 function reportHtml(){
@@ -3325,6 +3330,7 @@ function winLevel(how){
   if(S.mode==='won'||S.mode==='over') return;
   if(S.vs) return;
   $('nextBtn').textContent='Next level'; $('winLvls').textContent='Level select';
+  { const h=structures.find(x=>x.isHQ&&!x.dead); if(h&&!S.vs&&!S.training&&h.hp/h.maxHp<0.15) award('clutch'); }
   S.mode='won'; setBuild(null); select(null); sfx('clear'); launchFireworks(); celebT=0; cheerT=0; if(curNight&&!S.vs) award('nightowl'); if(S.wing&&units.some(u=>u.alive&&u.type==='wingman')) award('wingmates');
   if(S.chal){ const c=S.chal.c; PROG.chal=PROG.chal||{}; const r=PROG.chal[c.id]||{}; const first=!r.won; r.won=true; r.best=c.waves; PROG.chal[c.id]=r;
     gainXP(400+(S.mods||[]).length*50); saveProg(); logRun(true);
@@ -5479,6 +5485,18 @@ let curSrc=null;
 const STRIKE_SRC={ability:true,name:'Airstrike'};   // who is dealing damage right now, for kill credit
 const SCAN_T={sentry:1,mortar:1,rail:1,flak:1,longtom:1};
 function updateScan(dt){ for(const s of structures){ if(s.dead||!s.head||!SCAN_T[s.type]||s.stunT>0) continue; if(S.time-(s.aimT||-99)>3) s.head.rotation.y+=dt*0.35*(s.phase>Math.PI?1:-1); } }
+let rainAmb=null, crickT=1;
+function updateAmbience(dt){
+  if(typeof AC==='undefined'||!AC||AC.state!=='running'||typeof master==='undefined') return;
+  const on=OPT.sound!=='off'&&!muted&&!S.paused&&(S.mode==='inter'||S.mode==='wave');
+  const wantRain=on&&weather&&weather.w===WX.rain?0.05:0;
+  if(wantRain&&!rainAmb){ const src=AC.createBufferSource(); src.buffer=noiseBuf; src.loop=true; const f=AC.createBiquadFilter(); f.type='lowpass'; f.frequency.value=1400; const g=AC.createGain(); g.gain.value=0; src.connect(f); f.connect(g); g.connect(master); src.start(); rainAmb={src,g}; }
+  if(rainAmb) rainAmb.g.gain.setTargetAtTime(wantRain,AC.currentTime,0.8);
+  if(on&&curNight&&!(weather&&weather.w===WX.rain)&&S.mode==='inter'){ crickT-=dt; if(crickT<=0){ crickT=rand(0.8,2.2); const f=rand(4000,4600); tone(f,0.04,'sine',0.012); tone(f,0.04,'sine',0.012,null,0.09); } }
+}
+function updateTopGun(dt){ if(S.mode!=='inter'||S.vs){ S.tgT=2; return; } S.tgT=(S.tgT||2)-dt; if(S.tgT>0) return; S.tgT=6;
+  let best=null; for(const s of structures){ if(!s.dead&&!s.isSite&&(s.kills||0)>=5&&(!best||s.kills>best.kills)) best=s; }
+  if(best) floatText(best.x,H(best.x,best.z)+8,best.z,'★ Top gun · '+best.kills+' kills',0xffd24a); }
 function updateAlerts(dt){
   const h=structures.find(x=>x.isHQ&&!x.dead);
   if(h&&S.mode==='wave'&&!S.training){ if(S.hqLastHp!=null&&h.hp<S.hqLastHp-0.5&&S.time-(S.hqAlertT||-99)>30){ S.hqAlertT=S.time; banner('HQ under attack!','Get back and defend your Command HQ.','bad'); sfx('alarm'); } S.hqLastHp=h.hp; } else if(h) S.hqLastHp=h.hp;
@@ -7215,7 +7233,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); if(S.mode==='won'&&!S.vs) updateCelebrate(dt); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing){ updateAlerts(dt); updateScan(dt); } if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing){ updateAlerts(dt); updateScan(dt); updateTopGun(dt); } updateAmbience(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
