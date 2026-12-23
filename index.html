@@ -873,7 +873,8 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="gtop"><div><div class="eyebrow">Map maker</div><h1>Build your <span>own battlefield</span></h1></div><button class="go alt" id="mkBack" type="button">Back</button></div>
       <div class="mkWrap">
         <div class="mkLeft">
-          <div class="seg mkTools" id="mkTools"><button type="button" data-t="hq" class="on">Command HQ</button><button type="button" data-t="out">Outpost</button><button type="button" data-t="foe">Enemy HQ</button><button type="button" data-t="erase">Erase</button></div>
+          <div class="seg mkTools" id="mkTools"><button type="button" data-t="hq" class="on">Command HQ</button><button type="button" data-t="out">Outpost</button><button type="button" data-t="foe">Enemy HQ</button><button type="button" data-t="tower">Tower</button><button type="button" data-t="squad">Squad</button><button type="button" data-t="forest">Forest</button><button type="button" data-t="rocks">Rocks</button><button type="button" data-t="crate">Supply cache</button><button type="button" data-t="erase">Erase</button></div>
+          <div class="seg mkTools" id="mkTowerPick" hidden></div>
           <canvas id="mkCanvas" width="400" height="400" aria-label="Map editor. Click to place the selected item."></canvas>
           <p class="garNote" id="mkMsg">Pick a tool, then click the map. North is at the top.</p>
         </div>
@@ -935,6 +936,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>More map tools</b>: the Map maker can now place starting towers (Sentry, Mortar, Frost, Barricade, Tesla, Flak and Rail), Rifle Squads, forests, rock piles and hidden supply caches, up to 40 items per map. They save and share in map codes too.</li>
           <li><b>Map maker</b>: build your own battlefields! Place your Command HQ, up to five outposts and the enemy HQ, then choose from nine landscapes, how hilly it is, the number of waves, how tough the enemies are, starting supply, bosses and towers. Play it straight away, save up to 12 maps, and share a map code with friends so they can play your map too.</li>
           <li><b>Sky and lights</b>: cloud shadows drift slowly across the battlefield on sunny days; at night your rover's headlights throw visible beams; and supply crates now float down on colourful parachutes before you can grab them.</li>
           <li><b>Breezy and starry</b>: grass, flowers and trees sway gently in the breeze (Calm effects keeps them still); and every story chapter now earns up to three stars, just like the campaign, with a Story star medal for 30.</li>
@@ -1511,6 +1513,11 @@ function buildTerrain(L){
       g.position.set(x,H(x,z)-0.1,z); g.userData.ph=r()*6; treeList.push(g); terrainGroup.add(g);
     }
   }
+  if(L.forest||L.rocks){ const rr=mulberry(99+Math.round((L.ter.ox||0)+(L.ter.oz||0)));
+    for(const f of L.forest||[]) for(let k=0;k<7;k++){ const x=f.x+(rr()-0.5)*16, z=f.z+(rr()-0.5)*16, s2=1.6+rr()*2.4, g=new THREE.Group(); const tr=new THREE.Mesh(G0.trunk,G0.trunkMat); tr.scale.set(1,s2*0.5,1); tr.position.y=s2*0.25; g.add(tr);
+      if(rr()<0.45&&L.ter.weather!=='snow'){ const lf=new THREE.Mesh(G0.leaf,G0.leafMat); lf.scale.set(s2*0.55,s2*0.48,s2*0.55); lf.position.y=s2*0.5+s2*0.35; lf.castShadow=true; g.add(lf); } else { const cn=new THREE.Mesh(G0.pine,G0.pineMat); cn.scale.set(s2*0.45,s2*1.2,s2*0.45); cn.position.y=s2*0.5+s2*0.6; cn.castShadow=true; g.add(cn); }
+      g.position.set(x,H(x,z)-0.1,z); g.userData.ph=rr()*6; treeList.push(g); terrainGroup.add(g); }
+    for(const f of L.rocks||[]) for(let k=0;k<4;k++){ const x=f.x+(rr()-0.5)*10, z=f.z+(rr()-0.5)*10, s2=1.2+rr()*2.6, m=new THREE.Mesh(G0.rock,G0.rockMat); m.scale.set(s2,s2*(0.5+rr()*0.5),s2*(0.7+rr()*0.6)); m.rotation.set(rr()*3,rr()*3,rr()*3); m.position.set(x,H(x,z)+s2*0.2,z); m.castShadow=true; m.receiveShadow=true; terrainGroup.add(m); } }
   scatterGround(L,cA,cB);
 }
 const G0={
@@ -2893,20 +2900,24 @@ function storyWin(c){ PROG.story=PROG.story||{}; PROG.story[c.id]=true; const st
 // ---------------------------------------------------------------- Map maker: design, play, save and share your own battlefields
 const MK_THEMES=[['Grassland',0],['Green hills',2],['Salt flats',3],['Red canyon',4],['Coast',6],['Snowfield',8],['Stormy',10],['Ash night',5],['Volcano night',11]];
 const MK_OUT=['North Outpost','East Outpost','South Outpost','West Outpost','Far Outpost'];
-let MK=null, mkTool='hq', customChal=null;
-function mkDefault(){ return {v:1,name:'',theme:0,hills:1,waves:8,str:1,sup:1,boss:1,tow:0,hq:{x:0,z:40},outs:[{x:-120,z:-80},{x:130,z:-60}],foe:{x:20,z:-220},seed:{ox:Math.round(rand(-8000,8000)),oz:Math.round(rand(-8000,8000))}}; }
+let MK=null, mkTool='hq', customChal=null, mkTowerT='sentry';
+const MK_TOWERS=[['sentry','Sentry','S'],['mortar','Mortar','M'],['frost','Frost','F'],['wall','Barricade','B'],['tesla','Tesla','T'],['flak','Flak','A'],['rail','Rail','R']];
+const MK_KINDS=['tower','squad','forest','rocks','crate'];
+function mkDefault(){ return {v:1,name:'',theme:0,hills:1,waves:8,str:1,sup:1,boss:1,tow:0,hq:{x:0,z:40},outs:[{x:-120,z:-80},{x:130,z:-60}],foe:{x:20,z:-220},items:[],seed:{ox:Math.round(rand(-8000,8000)),oz:Math.round(rand(-8000,8000))}}; }
 function mkClean(m){ const c=mkDefault(), cl=(v,a,b)=>clamp(Math.round(+v||0),a,b), pt=p=>({x:cl(p&&p.x,-MAP+30,MAP-30),z:cl(p&&p.z,-MAP+30,MAP-30)});
   return {v:1,name:String(m.name||'').replace(/[<>]/g,'').slice(0,24),theme:cl(m.theme,0,MK_THEMES.length-1),hills:cl(m.hills,0,2),waves:[5,8,10,12,15,20].includes(+m.waves)?+m.waves:8,str:cl(m.str,0,3),sup:cl(m.sup,0,2),boss:m.boss?1:0,tow:m.tow?1:0,
-    hq:pt(m.hq||c.hq),outs:(Array.isArray(m.outs)?m.outs:[]).slice(0,5).map(pt),foe:pt(m.foe||c.foe),seed:{ox:cl(m.seed&&m.seed.ox,-9000,9000),oz:cl(m.seed&&m.seed.oz,-9000,9000)}}; }
+    hq:pt(m.hq||c.hq),outs:(Array.isArray(m.outs)?m.outs:[]).slice(0,5).map(pt),foe:pt(m.foe||c.foe),items:(Array.isArray(m.items)?m.items:[]).filter(it=>it&&MK_KINDS.includes(it.k)).slice(0,40).map(it=>Object.assign({k:it.k},it.k==='tower'?{t:MK_TOWERS.some(q=>q[0]===it.t)?it.t:'sentry'}:{},pt(it))),seed:{ox:cl(m.seed&&m.seed.ox,-9000,9000),oz:cl(m.seed&&m.seed.oz,-9000,9000)}}; }
 function mkSavedList(){ try{ return JSON.parse(localStorage.getItem('ifv-maps')||'[]').map(mkClean); }catch(e){ return []; } }
 function mkStore(list){ try{ localStorage.setItem('ifv-maps',JSON.stringify(list.slice(0,12))); }catch(e){} }
 function mkLevel(m){ const base=[1,4,7,10][m.str], th=LEVELS[MK_THEMES[m.theme][1]], sites=[{name:'Command HQ',x:m.hq.x,z:m.hq.z}].concat(m.outs.map((o,i)=>({name:MK_OUT[i],x:o.x,z:o.z}))), n=sites.length;
   const a0=Math.atan2(m.foe.x,-m.foe.z)*180/Math.PI, spawns=[{a:a0,to:0},{a:a0-38,to:Math.min(1,n-1)},{a:a0+38,to:n>2?2:0},{a:a0+115,to:n-1},{a:a0-115,to:Math.max(0,n-2)}];
   return {name:m.name||'My battlefield',blurb:'Your own map. '+n+' site'+(n>1?'s':'')+' to hold.',waves:m.waves,supply:Math.round(LEVELS[base].supply*[0.7,1,1.45][m.sup]),allow:Math.floor((n-1)/2),
     bosses:m.boss?[Math.ceil(m.waves/2),m.waves]:[],colossus:0,tyrant:0,towers:(m.tow?LEVELS[11]:LEVELS[Math.max(2,base)]).towers.slice(),
-    ter:Object.assign({},th.ter,{ox:m.seed.ox,oz:m.seed.oz,amp:[0.45,1.0,1.6][m.hills]}),sites,foe:{x:m.foe.x,z:m.foe.z},spawns,base}; }
+    ter:Object.assign({},th.ter,{ox:m.seed.ox,oz:m.seed.oz,amp:[0.45,1.0,1.6][m.hills]}),sites,foe:{x:m.foe.x,z:m.foe.z},spawns,base,items:m.items.filter(it=>['tower','squad','crate'].includes(it.k)),forest:m.items.filter(it=>it.k==='forest'),rocks:m.items.filter(it=>it.k==='rocks')}; }
 function mkCheck(m){ const pts=[m.hq].concat(m.outs); for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++) if(Math.hypot(pts[i].x-pts[j].x,pts[i].z-pts[j].z)<45) return 'Two of your sites are too close together. Keep them at least 45 m apart.';
-  for(const p of pts) if(Math.hypot(p.x-m.foe.x,p.z-m.foe.z)<140) return 'The enemy HQ is too close to one of your sites. Keep it at least 140 m away.'; return ''; }
+  for(const p of pts) if(Math.hypot(p.x-m.foe.x,p.z-m.foe.z)<140) return 'The enemy HQ is too close to one of your sites. Keep it at least 140 m away.';
+  for(const it of m.items||[]){ if((it.k==='tower'||it.k==='squad')&&Math.hypot(it.x-m.foe.x,it.z-m.foe.z)<120) return 'Towers and squads must start at least 120 m from the enemy HQ.'; if((it.k==='forest'||it.k==='rocks')&&pts.concat([m.foe]).some(p=>Math.hypot(p.x-it.x,p.z-it.z)<28)) return 'Keep forests and rocks away from the bases so there is room to build.'; if(it.k==='tower'&&pts.some(p=>Math.hypot(p.x-it.x,p.z-it.z)<9)) return 'That tower is right on top of a site. Move it a little.'; }
+  return ''; }
 function mkDraw(){ const c=$('mkCanvas'); if(!c||!MK) return; const x=c.getContext('2d'), W=c.width, sc=W/2/(MAP), X=v=>W/2+v*sc, Z=v=>W/2+v*sc, th=LEVELS[MK_THEMES[MK.theme][1]].ter;
   const g=x.createLinearGradient(0,0,W,W); g.addColorStop(0,'#'+new THREE.Color(th.cA).getHexString()); g.addColorStop(1,'#'+new THREE.Color(th.cB).getHexString()); x.fillStyle=g; x.fillRect(0,0,W,W);
   if(th.night){ x.fillStyle='rgba(10,8,20,0.35)'; x.fillRect(0,0,W,W); }
@@ -2917,19 +2928,28 @@ function mkDraw(){ const c=$('mkCanvas'); if(!c||!MK) return; const x=c.getConte
   x.font='bold 11px system-ui,sans-serif'; x.textAlign='center'; x.textBaseline='middle';
   ring(MK.hq,'#ffffff',12); x.fillStyle='#10161c'; x.fillText('HQ',X(MK.hq.x),Z(MK.hq.z));
   MK.outs.forEach((o,i)=>{ ring(o,'#5fd1c1',10); x.fillStyle='#06201c'; x.fillText(String(i+1),X(o.x),Z(o.z)); });
+  for(const it of MK.items||[]){ const px=X(it.x), pz=Z(it.z);
+    if(it.k==='forest'){ for(const [ox,oz] of [[-5,-3],[4,-5],[0,4],[6,3],[-6,5]]){ x.beginPath(); x.arc(px+ox,pz+oz,5,0,TAU); x.fillStyle='#2f5a2a'; x.fill(); } }
+    else if(it.k==='rocks'){ for(const [ox,oz] of [[-4,0],[4,-2],[1,5]]){ x.beginPath(); x.arc(px+ox,pz+oz,4,0,TAU); x.fillStyle='#8a8478'; x.fill(); x.strokeStyle='rgba(0,0,0,.4)'; x.lineWidth=1; x.stroke(); } }
+    else if(it.k==='crate'){ x.fillStyle='#f0b23a'; x.fillRect(px-6,pz-6,12,12); x.strokeStyle='#5a3a00'; x.lineWidth=1.5; x.strokeRect(px-6,pz-6,12,12); }
+    else if(it.k==='squad'){ x.beginPath(); x.moveTo(px,pz-8); x.lineTo(px+7,pz+6); x.lineTo(px-7,pz+6); x.closePath(); x.fillStyle='#9fd8ff'; x.fill(); x.strokeStyle='rgba(0,0,0,.5)'; x.lineWidth=1.5; x.stroke(); }
+    else { x.fillStyle='#ffe07a'; x.fillRect(px-7,pz-7,14,14); x.strokeStyle='rgba(0,0,0,.55)'; x.lineWidth=1.5; x.strokeRect(px-7,pz-7,14,14); x.fillStyle='#10161c'; x.font='bold 10px system-ui,sans-serif'; x.fillText((MK_TOWERS.find(q=>q[0]===it.t)||['','','S'])[2],px,pz+0.5); x.font='bold 11px system-ui,sans-serif'; } }
   x.fillStyle='#e3623f'; x.fillRect(X(MK.foe.x)-12,Z(MK.foe.z)-12,24,24); x.fillStyle='#fff'; x.fillText('E',X(MK.foe.x),Z(MK.foe.z));
   x.fillStyle='rgba(255,255,255,0.75)'; x.font='bold 12px system-ui,sans-serif'; x.fillText('N',W/2,12); }
 function mkSync(){ if(!MK) return; $('mkName').value=MK.name; $('mkTheme').innerHTML=MK_THEMES.map((t,i)=>'<button type="button" data-v="'+i+'"'+(i===MK.theme?' class="on"':'')+'>'+t[0]+'</button>').join('');
   $('mkTheme').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); MK.theme=+b.dataset.v; mkSync(); }));
   document.querySelectorAll('.mkSeg[data-k]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+MK[sg.dataset.k])));
-  document.querySelectorAll('#mkTools button').forEach(b=>b.classList.toggle('on',b.dataset.t===mkTool)); mkDraw(); mkRenderSaved(); }
+  document.querySelectorAll('#mkTools button').forEach(b=>b.classList.toggle('on',b.dataset.t===mkTool));
+  const tp=$('mkTowerPick'); tp.hidden=mkTool!=='tower'; tp.innerHTML=MK_TOWERS.map(q=>'<button type="button" data-tt="'+q[0]+'"'+(q[0]===mkTowerT?' class="on"':'')+'>'+q[1]+'</button>').join(''); tp.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); mkTowerT=b.dataset.tt; mkSync(); }));
+  mkDraw(); mkRenderSaved(); }
 function mkMsg(t,bad){ const m=$('mkMsg'); m.textContent=t; m.style.color=bad?'#ff8a6a':''; }
 function mkClick(e){ const c=$('mkCanvas'), r=c.getBoundingClientRect(), wx=((e.clientX-r.left)/r.width*2-1)*MAP, wz=((e.clientY-r.top)/r.height*2-1)*MAP, p={x:clamp(Math.round(wx),-MAP+30,MAP-30),z:clamp(Math.round(wz),-MAP+30,MAP-30)};
   const test=Object.assign({},MK,{outs:MK.outs.slice()});
   if(mkTool==='hq') test.hq=p; else if(mkTool==='foe') test.foe=p;
   else if(mkTool==='out'){ if(test.outs.length>=5){ mkMsg('You can have up to five outposts. Erase one first.',true); return; } test.outs.push(p); }
-  else { let bi=-1, bd=40; test.outs.forEach((o,i)=>{ const d=Math.hypot(o.x-p.x,o.z-p.z); if(d<bd){ bd=d; bi=i; } }); if(bi<0){ mkMsg('Click on an outpost to erase it. The HQs can be moved but not erased.',true); return; } test.outs.splice(bi,1); }
-  const err=mkCheck(test); if(err){ mkMsg(err,true); sfx('deny'); return; } MK=test; mkMsg(mkTool==='erase'?'Outpost removed.':'Placed. '+(1+MK.outs.length)+' site'+(MK.outs.length?'s':'')+' to defend.'); try{ sfx('build'); }catch(_){ } mkDraw(); }
+  else if(MK_KINDS.includes(mkTool)){ test.items=(MK.items||[]).slice(); if(test.items.length>=40){ mkMsg('That is the limit of 40 items. Erase some first.',true); return; } test.items.push(Object.assign({k:mkTool},mkTool==='tower'?{t:mkTowerT}:{},p)); }
+  else { test.items=(MK.items||[]).slice(); let bi=-1, bd=30, bk=''; test.outs.forEach((o,i)=>{ const d=Math.hypot(o.x-p.x,o.z-p.z); if(d<bd){ bd=d; bi=i; bk='out'; } }); test.items.forEach((o,i)=>{ const d=Math.hypot(o.x-p.x,o.z-p.z); if(d<bd){ bd=d; bi=i; bk='item'; } }); if(bi<0){ mkMsg('Click on an outpost, tower, squad, forest, rock or cache to erase it. The HQs can be moved but not erased.',true); return; } if(bk==='out') test.outs.splice(bi,1); else test.items.splice(bi,1); }
+  const err=mkCheck(test); if(err){ mkMsg(err,true); sfx('deny'); return; } MK=test; mkMsg(mkTool==='erase'?'Removed.':MK_KINDS.includes(mkTool)?'Placed. '+MK.items.length+' of 40 items used.':'Placed. '+(1+MK.outs.length)+' site'+(MK.outs.length?'s':'')+' to defend.'); try{ sfx('build'); }catch(_){ } mkDraw(); }
 function mkRenderSaved(){ const box=$('mkSaved'); const list=mkSavedList(); if(!list.length){ box.innerHTML='<p class="garNote">No saved maps yet. Press Save to keep this one.</p>'; return; }
   box.innerHTML=''; list.forEach((m,i)=>{ const b=document.createElement('div'); b.className='lvl chalCard mkCard'; const best=(PROG.custom||{})[m.name+'|'+m.seed.ox];
     const nm=document.createElement('span'); nm.className='nm'; nm.textContent=m.name||'My battlefield'; const no=document.createElement('span'); no.className='no'; no.textContent=MK_THEMES[m.theme][0]+' · '+m.waves+' waves · '+['Easy','Medium','Hard','Extreme'][m.str]+(best?' · Won ✓':'');
@@ -2946,6 +2966,7 @@ function openMaker(){ if(!MK) MK=mkDefault(); $('menu').hidden=true; $('makerScr
 function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},(c.ter?{ter:Object.assign({},LEVELS[c.map].ter,c.ter)}:{}),{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:(c.bosses||[]).slice(),colossus:c.colossus||0,tyrant:c.tyrant||0,chal:c.id,blurb:c.blurb},c.lv||{}); }
 function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).concat(STORY.map(x=>Object.assign(x,{story:true,req:0}))).concat(customChal?[customChal]:[]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
   if(c.wingman){ S.wing=newWing(Math.max(1,wingTier()),0); S.wing2=null; }
+  if(c.custom&&c.lv&&c.lv.items){ for(const it of c.lv.items){ if(it.k==='tower'){ const h=c.lv.sites[0], rot=it.t==='wall'?Math.atan2(c.lv.foe.x-it.x,c.lv.foe.z-it.z):0; const st=addStructure(it.t,it.x,it.z,rot); if(st) st.spent=Math.round((BUILD[it.t]||{cost:0}).cost*0.5); } else if(it.k==='squad') addUnit('trooper',it.x,it.z); else if(it.k==='crate'){ S.bigDrop=true; spawnCrate(0,0,it.x,it.z,80); S.bigDrop=false; } } }
   if(c.freeRup){ S.rup=Object.assign({},c.freeRup); applyRupStats(true); player.hp=player.maxHp; refreshRup(); ensurePodVis(); }
   if(c.duel||c.aiCmd){ S.rivalName=c.rival||['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
 function renderChal(){ const box=$('chalList'); if(!box) return; PROG.chal=PROG.chal||{};
@@ -7408,7 +7429,7 @@ function startSandbox(cfg){ lastSandbox=cfg; sandboxCfg=cfg; $('sandbox').hidden
   $('makerBtn').addEventListener('click',()=>{ initAudio(); openMaker(); });
   $('mkBack').addEventListener('click',()=>{ $('makerScreen').hidden=true; $('menu').hidden=false; });
   $('mkCanvas').addEventListener('click',mkClick);
-  document.querySelectorAll('#mkTools button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); mkTool=b.dataset.t; mkSync(); mkMsg({hq:'Click the map to move your Command HQ.',out:'Click the map to add an outpost (up to five).',foe:'Click the map to move the enemy HQ. Raiders come from that side.',erase:'Click an outpost to remove it.'}[mkTool]); }));
+  document.querySelectorAll('#mkTools button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); mkTool=b.dataset.t; mkSync(); mkMsg({hq:'Click the map to move your Command HQ.',out:'Click the map to add an outpost (up to five).',foe:'Click the map to move the enemy HQ. Raiders come from that side.',tower:'Pick a tower type, then click to place it. It will already be built when the battle starts.',squad:'Click to place a Rifle Squad that starts there.',forest:'Click to plant a clump of trees.',rocks:'Click to drop a pile of boulders.',crate:'Click to hide a supply cache. Drive over it to collect it.',erase:'Click anything you placed to remove it.'}[mkTool]); }));
   document.querySelectorAll('.mkSeg[data-k] button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); MK[b.parentNode.dataset.k]=+b.dataset.v; mkSync(); }));
   $('mkName').addEventListener('input',e=>{ MK.name=e.target.value.replace(/[<>]/g,'').slice(0,24); }); $('mkName').addEventListener('keydown',e=>e.stopPropagation()); $('mkCode').addEventListener('keydown',e=>e.stopPropagation());
   $('mkReroll').addEventListener('click',()=>{ MK.seed={ox:Math.round(rand(-8000,8000)),oz:Math.round(rand(-8000,8000))}; mkMsg('New hills rolled. Play to see them.'); });
