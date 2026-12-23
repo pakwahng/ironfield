@@ -231,6 +231,9 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .trayTabs button.on{border-color:var(--ally);color:var(--ally);background:rgba(95,209,193,.12)}
 .trayTabs button[data-tab="support"].on{border-color:#9fd8ff;color:#9fd8ff;background:rgba(159,216,255,.12)}
 .trayTabs button:not([data-tab="build"]):not([data-tab="support"]).on{border-color:var(--signal);color:var(--signal);background:rgba(240,178,58,.12)}
+#tray[data-tab="rover"] .card:not(.rcard),#tray[data-tab="rover"] .traySep,#tray:not([data-tab="rover"]) .rcard{display:none}
+.trayTabs{grid-template-columns:1fr 1fr 1fr}
+.rcard .cnt{color:var(--signal)}.rcard.maxed .cost{color:var(--ally)}
 #tray[data-tab="build"] .card.unit,#tray[data-tab="build"] .card.sup,#tray[data-tab="support"] .card:not(.sup),#tray[data-tab="infantry"] .card:not(.inf),#tray[data-tab="vehicles"] .card:not(.veh){display:none}
 .card.unit svg{stroke:var(--signal)}
 .card .cnt{position:absolute;right:4px;bottom:5px;font-family:var(--display);font-size:10px;font-weight:600;color:var(--ally)}
@@ -871,6 +874,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Rover workshop</b>: a new Rover tab in the build tray with eleven upgrades you buy with supply during a battle, three levels each. Heavy guns, Rapid fire, Long barrels, Armour plates, Field repair, Turbo engine, Builder crane, Rocket pod (gives even the Mk I a rocket pod), Crate magnet, Ram plough (boost into raiders to flatten them) and Rescue crew. Max them all for the Fully loaded medal.</li>
           <li><b>Batch twenty-three</b>: two new options, Damage numbers (shows how hard each hit lands) and Battle clock (shows the time next to the map name); and a Weatherproof medal for winning in rain, snow, ash or embers.</li>
           <li><b>Batch twenty-two</b>: the daily op card shows your last seven days; fireworks for career milestones like 1,000 hostiles; the sector map flashes your HQ when it is under attack; and on Cadet and Recruit, engineers patch your HQ once per battle if it drops below 10%.</li>
           <li><b>Batch twenty-one</b>: tap the new Horn button to honk the rover horn (it startles birds, makes your dog bark and makes nearby raiders flinch); the last raiders give up if they hide for 40 seconds; snow falls on Christmas maps; and a Beep beep medal for 50 honks.</li>
@@ -1523,6 +1527,31 @@ const ROVER_TIERS=[
   {mk:3,name:'Vanguard Rover',hp:500,speed:28,boost:44,range:26,dmg:9,rate:0.18,twin:true,regen:8,reach:28,respawn:5,rocket:{dmg:45,rate:2.4,splash:3.5},lv:'Level 7',blurb:'Twin guns plus a rocket pod that shells ground targets. Heavy armour and the widest build ring.'},
 ];
 const ROVER_UNLOCK={3:'Ranger Rover (Mk II)',6:'Vanguard Rover (Mk III)'};
+// Rover workshop: upgrades bought with supply during a battle, three levels each. They last until the battle ends.
+const RUPS=[
+  {id:'guns',name:'Heavy guns',cost:[80,140,220],per:'+20% machine gun damage per level',ic:'<path d="M3 10h13v4H3zM16 11h5v2h-5zM6 14v4"/>'},
+  {id:'rof',name:'Rapid fire',cost:[90,150,230],per:'Guns fire 12% faster per level',ic:'<path d="M4 8h10M4 12h14M4 16h10"/><path d="M17 6l3 2-3 2"/>'},
+  {id:'barrel',name:'Long barrels',cost:[70,120,190],per:'+12% gun range per level',ic:'<path d="M2 12h20M18 9l3 3-3 3"/>'},
+  {id:'armour',name:'Armour plates',cost:[90,150,230],per:'+20% rover hull per level',ic:'<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>'},
+  {id:'repair',name:'Field repair',cost:[60,110,170],per:'Self-repair 60% faster per level',ic:'<path d="M14 4a4 4 0 0 0-4 5L4 15l3 3 6-6a4 4 0 0 0 5-4l-2 2-3-1-1-3z"/>'},
+  {id:'engine',name:'Turbo engine',cost:[60,100,160],per:'+8% speed and boost per level',ic:'<path d="M5 17a8 8 0 1 1 14 0"/><path d="M12 13l4-5"/>'},
+  {id:'crane',name:'Builder crane',cost:[80,130,200],per:'+4 m build ring per level',ic:'<path d="M6 21V5h12M6 5l12 0-4 6M14 11v4"/>'},
+  {id:'rocket',name:'Rocket pod',cost:[150,200,280],per:'Level 1 adds a rocket pod (Mk III already has one). Each level after adds 35% rocket damage',ic:'<path d="M5 19l3-3M12 4c4 0 8 4 8 8l-7 7-8-8z"/><circle cx="14" cy="10" r="1.5"/>'},
+  {id:'magnet',name:'Crate magnet',cost:[50,90,140],per:'Pulls crates in from 8 m further per level',ic:'<path d="M6 4v8a6 6 0 0 0 12 0V4h-4v8a2 2 0 0 1-4 0V4z"/>'},
+  {id:'ram',name:'Ram plough',cost:[100,160,240],per:'Boosting into raiders damages them. More per level',ic:'<path d="M3 16h14l4-6H7z"/><path d="M3 16l2 3"/>'},
+  {id:'respawn',name:'Rescue crew',cost:[60,100,150],per:'Rover is rebuilt 1.5 s faster per level',ic:'<path d="M12 5v14M5 12h14"/>'}];
+const rupLv=id=>(S.rup&&S.rup[id])||0;
+function applyRupStats(heal){ const base=roverTier(), oldMax=player.maxHp||0; RT=Object.assign({},base); if(base.rocket) RT.rocket=Object.assign({},base.rocket);
+  RT.dmg*=1+0.2*rupLv('guns'); RT.rate*=Math.pow(0.88,rupLv('rof')); RT.range*=1+0.12*rupLv('barrel'); RT.hp*=1+0.2*rupLv('armour'); RT.regen*=1+0.6*rupLv('repair');
+  RT.speed*=1+0.08*rupLv('engine'); RT.boost*=1+0.08*rupLv('engine'); RT.reach+=4*rupLv('crane'); RT.respawn=Math.max(1.5,RT.respawn-1.5*rupLv('respawn'));
+  const rk=rupLv('rocket'); if(rk){ if(!RT.rocket) RT.rocket={dmg:32,rate:2.8,splash:3,added:true}; RT.rocket.dmg*=1+0.35*(base.rocket?rk:rk-1); }
+  applyRoverPerk(); if(heal&&oldMax&&player.maxHp>oldMax) player.hp=Math.min(player.maxHp,player.hp+(player.maxHp-oldMax)); if(typeof applySiegeReach==='function') applySiegeReach(); }
+function buyRup(id){ const u=RUPS.find(r=>r.id===id); if(!u) return; const lv=rupLv(id); if(lv>=3){ sfx('deny'); return; } const c=u.cost[lv];
+  if(S.supply<c||!player.alive||!(S.mode==='inter'||S.mode==='wave')){ sfx('deny'); return; }
+  S.supply-=c; S.rup=S.rup||{}; S.rup[id]=lv+1; applyRupStats(true); sfx('build'); boom(player.x,H(player.x,player.z)+1.5,player.z,3,COL.ally,0.35); floatText(player.x,H(player.x,player.z)+4,player.z,u.name+' '+['I','II','III'][lv],COL.ally);
+  if(!S.training&&!S.vs&&RUPS.every(r=>rupLv(r.id)>=3)) award('pimped'); refreshRup(); }
+function refreshRup(){ document.querySelectorAll('.rcard').forEach(c=>{ const u=RUPS.find(r=>r.id===c.dataset.rup), lv=rupLv(u.id), mx=lv>=3, cost=c.querySelector('.cost'), cn=c.querySelector('.cnt');
+  const w=mx?'Max':String(u.cost[lv]); if(cost.textContent!==w) cost.textContent=w; const l='Lv '+lv+'/3'; if(cn.textContent!==l) cn.textContent=l; c.classList.toggle('poor',!mx&&S.supply<u.cost[lv]); c.classList.toggle('maxed',mx); }); }
 let RT=ROVER_TIERS[0];
 function roverTier(){ if(S.training) return ROVER_TIERS[0]; if(S.sandbox) return ROVER_TIERS[2]; if(S.vs) return ROVER_TIERS[1]; return S.endless||S.lvl>=6?ROVER_TIERS[2]:S.lvl>=3?ROVER_TIERS[1]:ROVER_TIERS[0]; }
 const TANK_UNLOCK={4:'Bulwark Tank (Mk II)',6:'Titan Tank (Mk III)'};
@@ -2666,6 +2695,7 @@ const MEDALS=[
   ['bestfriend','Best friends','Pet your robot dog 20 times.'],
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
+  ['pimped','Fully loaded','Max out all eleven rover upgrades in one battle.'],
   ['weatherproof','Weatherproof','Win a battle in rain, snow, ash or embers.'],
   ['beepbeep','Beep beep','Honk the rover horn 50 times.'],
   ['festive','Festive spirit','Play a battle on Christmas Eve, Christmas Day or Boxing Day.'],
@@ -2781,7 +2811,7 @@ function saveGame(){
   if(S.rush||S.chal) return;
   if(S.vs||S.training) return;
   const sv={v:1,lvl:S.lvl,endless:!!S.endless,emap:S.endless?endlessMapIdx():-1,diff:OPT.diff,perk:S.perk||null,boons:S.boons||{},dk:derricks.map(d=>({x:+d.x.toFixed(1),z:+d.z.toFixed(1),n:d.name,o:d.owner,v:+d.v.toFixed(2)})),mods:(S.mods||[]).slice(),wave:S.wave,supply:Math.floor(S.supply),lost:S.lost,kills:S.kills,built:S.built,time:Math.floor(S.time),
-    rebuildAt:S.rebuildAt||0,rebuilds:S.rebuilds||0,
+    rebuildAt:S.rebuildAt||0,rebuilds:S.rebuilds||0,rup:Object.assign({},S.rup||{}),
     sites:sites.map(st=>({alive:st.alive,hp:Math.round(st.hp),lv:st.level||1})),
     structs:structures.filter(st=>!st.isSite&&!st.popup).map(st=>({tm:st.tmode||null,t:st.type,x:+st.x.toFixed(1),z:+st.z.toFixed(1),r:+(st.rot||0).toFixed(3),l:st.level,hp:Math.round(st.hp),sp:st.spent,sc:st.spec||null})),
     units:units.filter(u=>u.type!=='escort'&&u.type!=='wingman'&&u.type!=='buddy').map(u=>({t:u.type,x:+u.x.toFixed(1),z:+u.z.toFixed(1),k:u.rank,hp:Math.round(u.hp),sp:u.spent,m:u.mode,h:u.hold?1:0,w:(u.wp||[]).map(p=>[+p.x.toFixed(1),+p.z.toFixed(1)]),pt:u.patrol?1:0,px:+u.postX.toFixed(1),pz:+u.postZ.toFixed(1),hr:u.hero||null,kl:u.kills||0})),
@@ -2799,7 +2829,7 @@ function continueGame(){
   if(sv.endless){ OPT.endMap=typeof sv.emap==='number'?sv.emap:-1; applyEndlessMap(); }
   OPT.mods=Array.isArray(sv.mods)?sv.mods.filter(m=>MODS.some(x=>x[0]===m)):[]; saveOpt(); renderOpts();
   restoring=true; startLevel(sv.lvl,sv.endless); restoring=false;
-  Object.assign(S,{wave:sv.wave,supply:sv.supply,lost:sv.lost,kills:sv.kills,built:sv.built,time:sv.time,mode:'inter',inter:25,rebuildAt:sv.rebuildAt,rebuilds:sv.rebuilds});
+  Object.assign(S,{wave:sv.wave,supply:sv.supply,lost:sv.lost,kills:sv.kills,built:sv.built,time:sv.time,mode:'inter',inter:25,rebuildAt:sv.rebuildAt,rebuilds:sv.rebuilds}); S.rup=Object.assign({},sv.rup||{}); applyRupStats(false); player.hp=player.maxHp;
   sv.sites.forEach((d,i)=>{ const st=sites[i]; if(!st) return; if(!d.alive){ st.alive=false; scene.remove(st.g); structures=structures.filter(o=>o!==st); } else { if(d.lv>1){ st.baseHp=st.maxHp; st.level=d.lv; st.maxHp=Math.round(st.baseHp*(1+0.4*(d.lv-1))); fortVisual(st); } st.hp=Math.min(st.maxHp,d.hp); } });
   sv.structs.forEach(d=>{ if(!BUILD[d.t]||BUILD[d.t].unit) return; const st=addStructure(d.t,d.x,d.z,d.r); st.level=d.l||1; st.spent=d.sp||st.spent; if(d.tm) st.tmode=d.tm;
     if(d.sc&&SPECS[d.sc]){ st.spec=d.sc; specMark(st); }
@@ -2837,7 +2867,7 @@ function startLevel(i,endless,vs,training){
   if(S.chal&&S.chal.c.duel) S.supply+=400;
   if(rankPerk(2)) S.supply+=50;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
-  RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
+  RT=roverTier(); S.rup={}; applyRupStats(false); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
   rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decorateFestive(); addHeadlights(); makeBirds(); S.wrecks=[]; setTimeout(makeFlies,0);
   if(festiveOn()&&!S.festGreet&&!vs&&!training){ S.festGreet=true; setTimeout(()=>{ if(S.mode==='inter') floatText(hq.x,H(hq.x,hq.z)+16,hq.z,'Happy holidays, commander!',0xffe066); },2500); }
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
@@ -4122,7 +4152,7 @@ function setBuild(type){
   if(type&&!unlocked(type)){ sfx('deny'); banner(BUILD[type].name+' is locked','It unlocks in Level '+TOWER_LEVEL[type]+'.',''); type=null; }
   S.build=type; for(const k in ghosts) ghosts[k].visible=false;
   if(type){ select(null); if(selUnits.length) setUnitSel([]); }
-  document.querySelectorAll('.card').forEach(c=>c.classList.toggle('active',c.dataset.type===type));
+  document.querySelectorAll('.card:not(.rcard)').forEach(c=>c.classList.toggle('active',c.dataset.type===type));
   if(type&&BUILD[type]) setTrayTab(tabOf(type));
 }
 function placeCheck(type,x,z,rot){
@@ -4315,7 +4345,7 @@ function setTrayTab(tab){ const tray=$('tray'); tray.dataset.tab=tab; tray.query
 (function buildTray(){
   const tray=$('tray');
   const tabs=document.createElement('div'); tabs.className='trayTabs';
-  tabs.innerHTML='<button type="button" data-tab="build">Defence</button><button type="button" data-tab="support">Support</button><button type="button" data-tab="infantry">Infantry</button><button type="button" data-tab="vehicles">Vehicles</button>';
+  tabs.innerHTML='<button type="button" data-tab="build">Defence</button><button type="button" data-tab="support">Support</button><button type="button" data-tab="infantry">Infantry</button><button type="button" data-tab="vehicles">Vehicles</button><button type="button" data-tab="rover">Rover</button>';
   tabs.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); setTrayTab(b.dataset.tab); }));
   tray.appendChild(tabs);
   ORDER.forEach(t=>{
@@ -4330,11 +4360,15 @@ function setTrayTab(tab){ const tray=$('tray'); tray.dataset.tab=tab; tray.query
     b.dataset.base=d.cost;
     tray.appendChild(b);
   });
+  RUPS.forEach(u=>{ const b=document.createElement('button'); b.type='button'; b.className='card rcard'; b.dataset.rup=u.id; b.title=u.name+': '+u.per+'.';
+    b.innerHTML='<svg viewBox="0 0 24 24">'+u.ic+'</svg><span class="nm">'+u.name+'</span><span class="cost">'+u.cost[0]+'</span><span class="cnt">Lv 0/3</span>';
+    b.addEventListener('click',()=>{ initAudio(); b.blur(); buyRup(u.id); }); tray.appendChild(b); });
   setTrayTab('build');
 })();
 function refreshTray(){
   const cap=unitCap(), cnt={}; for(const u of units) if(u.alive) cnt[u.type]=(cnt[u.type]||0)+1; for(const o of structures) if(o.alive&&!o.dead&&!o.isSite&&!o.popup) cnt[o.type]=(cnt[o.type]||0)+1;
-  document.querySelectorAll('.card').forEach(c=>{
+  refreshRup();
+  document.querySelectorAll('.card:not(.rcard)').forEach(c=>{
     { const n=cnt[c.dataset.type]||0, el=c.querySelector('.cnt'), w=n?'×'+n:''; if(el&&el.textContent!==w) el.textContent=w; }
     const t=c.dataset.type, lock=!unlocked(t);
     c.classList.toggle('locked',lock); c.classList.toggle('poor',!lock&&(S.supply<BUILD[t].cost||(BUILD[t].unit&&armyCount()>=cap)));
@@ -5176,6 +5210,7 @@ const GUIDE=[
     <p>A squad or vehicle that makes <b>20 kills</b> becomes a <b>hero</b>. It gets a nickname such as the Iron Wolves, a spinning gold star and ring, <b>40% more damage and hull</b>, and slowly heals itself. You can have up to five heroes at once, and they are kept when you save. Select a squad to see how many kills it still needs.</p>
     <div class="gwrap"><table class="gtable"><thead><tr><th>Unit</th><th>Cost</th><th>Range</th><th>Unlocks</th><th>Role</th></tr></thead><tbody>${rows}${tanks}</tbody></table></div>
     <h3>Your rover</h3>
+    <p><b>Rover workshop.</b> Open the Rover tab in the build tray to spend supply on eleven rover upgrades, three levels each: Heavy guns, Rapid fire, Long barrels, Armour plates, Field repair, Turbo engine, Builder crane, Rocket pod, Crate magnet, Ram plough and Rescue crew. They last until the battle ends, and they are saved if you continue later.</p>
     <p>The rover gets better as the campaign goes on. Each mark has more hull, longer guns, faster self-repair and a wider build ring. Versus matches use the Mk II.</p>
     <div class="gwrap"><table class="gtable"><thead><tr><th>Rover</th><th>Hull</th><th>Guns</th><th>Build ring</th><th>From</th><th>Notes</th></tr></thead><tbody>${rovers}</tbody></table></div>
     <p>The tank card upgrades itself on higher levels: Lancer, then Bulwark, then Titan.</p>`; }},
@@ -5473,7 +5508,8 @@ function updatePlayer(dt){
   else if(S.ctrl==='rover'&&S.siege){ if((keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||Math.abs(joy.x)+Math.abs(joy.y)>0.3)&&S.time-(S.siegeTip||-9)>4){ S.siegeTip=S.time; floatText(player.x,H(player.x,player.z)+4,player.z,'Siege mode: press Shift+O to pack up',COL.signal); } player.vx*=0.8; player.vz*=0.8; }
   if(S.look&&(ix||iy)) endLook();
   const L=Math.hypot(ix,iy); if(L>1){ix/=L;iy/=L;}
-  const boosting=(keys.ShiftLeft||keys.ShiftRight||boostHold); if(boosting&&(Math.abs(ix)+Math.abs(iy))>0.1&&OPT.gfx!=='low'){ S.flameT=(S.flameT||0)-dt; if(S.flameT<=0){ S.flameT=0.06; const bx=player.x+Math.sin(player.yaw)*2.4, bz=player.z+Math.cos(player.yaw)*2.4; boom(bx,H(bx,bz)+1,bz,0.7,Math.random()<0.5?0xffa040:0xff6a2a,0.18); } }
+  const boosting=(keys.ShiftLeft||keys.ShiftRight||boostHold);
+  if(boosting&&rupLv('ram')&&player.alive&&(Math.abs(ix)+Math.abs(iy))>0.1){ for(const e of enemies){ if(e.dead||e.def.fly||e.proxy) continue; if(Math.hypot(e.x-player.x,e.z-player.z)<3.6+(e.def.r||1)){ curSrc=player; hurtEnemy(e,45*rupLv('ram')*dt); curSrc=null; if(S.time-(e.ramT||-9)>0.6){ e.ramT=S.time; boom(e.x,H(e.x,e.z)+1,e.z,1.2,0xffb36a,0.2); } } } } if(boosting&&(Math.abs(ix)+Math.abs(iy))>0.1&&OPT.gfx!=='low'){ S.flameT=(S.flameT||0)-dt; if(S.flameT<=0){ S.flameT=0.06; const bx=player.x+Math.sin(player.yaw)*2.4, bz=player.z+Math.cos(player.yaw)*2.4; boom(bx,H(bx,bz)+1,bz,0.7,Math.random()<0.5?0xffa040:0xff6a2a,0.18); } }
   const SPEED=boosting?RT.boost:RT.speed, mx=(rx*ix+fx_*iy)*SPEED, mz=(rz*ix+fz*iy)*SPEED;
   const k=1-Math.exp(-dt*5); player.vx+=(mx-player.vx)*k; player.vz+=(mz-player.vz)*k;
   player.x=clamp(player.x+player.vx*dt,-MAP,MAP); player.z=clamp(player.z+player.vz*dt,-MAP,MAP);
@@ -5511,7 +5547,7 @@ function updatePlayer(dt){
   // crates
   for(let i=crates.length-1;i>=0;i--){
     const cr=crates[i];
-    { const dx=player.x-cr.x, dz=player.z-cr.z, d=Math.hypot(dx,dz); if(d<12&&d>0.5&&S.ctrl==='rover'){ const st=Math.min(d,10*dt)/d; cr.x+=dx*st; cr.z+=dz*st; cr.g.position.set(cr.x,H(cr.x,cr.z),cr.z); } }
+    { const dx=player.x-cr.x, dz=player.z-cr.z, d=Math.hypot(dx,dz); if(d<12+8*rupLv('magnet')&&d>0.5&&S.ctrl==='rover'){ const st=Math.min(d,10*dt)/d; cr.x+=dx*st; cr.z+=dz*st; cr.g.position.set(cr.x,H(cr.x,cr.z),cr.z); } }
     if(Math.hypot(cr.x-player.x,cr.z-player.z)<3.6){
       S.supply+=cr.value; S.crates=(S.crates||0)+1; floatText(cr.x,H(cr.x,cr.z)+3,cr.z,'+'+cr.value+' supply',COL.signal); sfx('pickup'); crateBonus(cr);
       scene.remove(cr.g); crates.splice(i,1);
