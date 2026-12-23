@@ -506,6 +506,8 @@ button.go:disabled{opacity:.45;cursor:default}
 .shootStar{position:fixed;width:110px;height:2px;border-radius:2px;pointer-events:none;z-index:1;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.95));transform:rotate(-18deg);animation:shoot 1.2s ease-out forwards}
 @keyframes shoot{0%{opacity:0;translate:0 0}15%{opacity:1}100%{opacity:0;translate:260px 85px}}
 .chev{margin-left:8px;color:var(--signal);font-size:13px;letter-spacing:-1px;vertical-align:2px}
+.wc.tot{font-weight:700;background:rgba(255,255,255,.08)}
+.wc.tot i{display:none}
 .wc.fresh{border-color:#f0c03a}
 .wc em{font-style:normal;font-size:9px;font-weight:700;color:#111;background:#f0c03a;border-radius:3px;padding:0 3px;margin-left:3px}
 .lvl .bt{display:block;margin-top:4px;font-size:11.5px;color:var(--mute)}
@@ -676,6 +678,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="sbL">Strength<span class="seg sm" id="sbStr"><button type="button" data-v="1" class="on">Wave 1</button><button type="button" data-v="8">Wave 8</button><button type="button" data-v="16">Wave 16</button></span></div>
       <div class="sbBtns three"><button type="button" id="sbSpawnNear">Spawn ahead</button><button type="button" id="sbSpawnEdge">At the edge</button><button type="button" id="sbPlace">Click to place</button></div>
       <div class="sbBtns three"><button type="button" id="sbWave">Launch a wave</button><button type="button" id="sbPods">Drop pods</button><button type="button" id="sbClear">Clear hostiles</button></div>
+      <div class="sbBtns three" id="sbEvents"><button type="button" data-ev="meteor">Meteors</button><button type="button" data-ev="aircover">Air cover</button><button type="button" data-ev="fog">Fog</button><button type="button" data-ev="storm">Storm</button><button type="button" data-ev="wanted">Most Wanted</button><button type="button" data-ev="end">End event</button></div>
       <div class="sbBtns"><button type="button" id="sbCash">+1000 supply</button><button type="button" id="sbHeal">Repair everything</button></div>
       <label class="sbChk"><input type="checkbox" id="sbSafeChk" checked> Sites can't fall</label>
       <label class="sbChk"><input type="checkbox" id="sbWaveChk"> Waves every break</label>
@@ -855,6 +858,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch ten</b>: Sandbox tools can trigger meteors, air cover, fog, a storm or a Most Wanted raider; a Save picture button on the victory screen; the wave preview shows the total number of hostiles; flames behind your rover when you boost; and gold crates sparkle.</li>
           <li><b>Batch nine</b>: fireflies glow around your sites at night; a raider shouts a taunt as each wave arrives; the Medal case can show All, Earned or Not yet; Enter and Esc work on the win and loss screens; and about one battle in ten starts with a Lucky day bonus of 100 supply.</li>
           <li><b>Batch eight</b>: shooting stars streak across night skies; bosses and giants drop supply crates when they fall; your squads cheer when you win; chevrons next to your rank on the title screen; and a new Night owl medal for winning a night battle.</li>
           <li><b>Batch seven</b>: squads and vehicles get callsigns like Alpha and Bravo; your robot dog naps between waves; a rainbow after every thunderstorm; flawless waves in a row pay double then triple; and Endless cheers when you beat your best run.</li>
@@ -1082,7 +1086,7 @@ button.go:disabled{opacity:.45;cursor:default}
         <div><span class="lbl">Built</span><b id="wBuilt">0</b></div>
         <div><span class="lbl">Time</span><b id="wTime">0:00</b></div>
       </div>
-      <div class="btnRow"><button class="go" id="nextBtn" type="button">Next level</button><button class="go alt" id="winLvls" type="button">Level select</button></div>
+      <div class="btnRow"><button class="go" id="nextBtn" type="button">Next level</button><button class="go alt" id="winLvls" type="button">Level select</button><button class="go alt" id="winPhoto" type="button">Save picture</button></div>
     </div>
   </div>
 </div>
@@ -5309,6 +5313,7 @@ $('restartBtn').addEventListener('click',e=>{ const b=e.currentTarget; b.blur();
   if(S.vs||S.training){ sfx('deny'); return; }
   if(performance.now()-restartArm>3000){ restartArm=performance.now(); b.textContent='Restart? Click again'; setTimeout(()=>{ if(performance.now()-restartArm>=2900) b.textContent='Restart'; },3000); return; }
   restartArm=0; b.textContent='Restart'; S.paused=false; $('pause').hidden=true; $('againBtn').click(); });
+$('winPhoto').addEventListener('click',e=>{ e.currentTarget.blur(); const w=$('win'), h=$('hud'); w.style.visibility='hidden'; const hv=h.hidden; h.hidden=true; requestAnimationFrame(()=>{ savePhoto(); w.style.visibility=''; h.hidden=hv; }); });
 document.querySelectorAll('#medalFilter button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); renderMedals.f=b.dataset.v; renderMedals(); }));
 $('againBtn').addEventListener('click',()=>{ if(S.chal) startChal(S.chal.c.id); else if(S.rush) startRush(); else if(S.vs) vsRematch(); else if(S.sandbox&&lastSandbox) startSandbox(lastSandbox); else if(S.daily) startDaily(); else startLevel(S.lvl,S.endless); });
 $('nextBtn').addEventListener('click',()=>{ if(S.training){ if(trNextLesson) startTraining(trNextLesson.id); else startLevel(0); return; } if(S.vs) vsRematch(); else startLevel(Math.min(S.lvl+1,LEVELS.length-1)); });
@@ -5383,7 +5388,8 @@ function updatePlayer(dt){
   else if(S.ctrl==='rover'&&S.siege){ if((keys.KeyW||keys.KeyS||keys.KeyA||keys.KeyD||Math.abs(joy.x)+Math.abs(joy.y)>0.3)&&S.time-(S.siegeTip||-9)>4){ S.siegeTip=S.time; floatText(player.x,H(player.x,player.z)+4,player.z,'Siege mode: press Shift+O to pack up',COL.signal); } player.vx*=0.8; player.vz*=0.8; }
   if(S.look&&(ix||iy)) endLook();
   const L=Math.hypot(ix,iy); if(L>1){ix/=L;iy/=L;}
-  const SPEED=(keys.ShiftLeft||keys.ShiftRight||boostHold)?RT.boost:RT.speed, mx=(rx*ix+fx_*iy)*SPEED, mz=(rz*ix+fz*iy)*SPEED;
+  const boosting=(keys.ShiftLeft||keys.ShiftRight||boostHold); if(boosting&&(Math.abs(ix)+Math.abs(iy))>0.1&&OPT.gfx!=='low'){ S.flameT=(S.flameT||0)-dt; if(S.flameT<=0){ S.flameT=0.06; const bx=player.x+Math.sin(player.yaw)*2.4, bz=player.z+Math.cos(player.yaw)*2.4; boom(bx,H(bx,bz)+1,bz,0.7,Math.random()<0.5?0xffa040:0xff6a2a,0.18); } }
+  const SPEED=boosting?RT.boost:RT.speed, mx=(rx*ix+fx_*iy)*SPEED, mz=(rz*ix+fz*iy)*SPEED;
   const k=1-Math.exp(-dt*5); player.vx+=(mx-player.vx)*k; player.vz+=(mz-player.vz)*k;
   player.x=clamp(player.x+player.vx*dt,-MAP,MAP); player.z=clamp(player.z+player.vz*dt,-MAP,MAP);
   for(const s of structures){ const c=cpoint(s,player.x,player.z); if(c.d<player.radius){ const p=player.radius-c.d; player.x+=c.nx*p; player.z+=c.nz*p; } }
@@ -6837,7 +6843,8 @@ function renderWaveChips(clear){
   const MAXC=isTouch?4:6, extra=items.length>MAXC?items.splice(MAXC):[], more=extra.reduce((a,x)=>a+x[1],0);
   const own=structures.length*100+units.length, key=items.map(x=>x.join(':')).join('|')+'#'+own; if(key===chipKey) return; chipKey=key;
   const cc={}; items.forEach(([k,n])=>cc[k]=n); extra.forEach(([k,n])=>cc[k]=n); const adv=advice(cc), ab=$('waveAdvice'); ab.hidden=!adv; ab.innerHTML=adv?'<b>Advisor</b> '+adv:'';
-  box.innerHTML=items.map(([k,n])=>{ const d=FOES[k]||{}, cls=k==='boss'||k==='colossus'||k==='tyrant'?'big':d.fly?'air':k==='warden'?'sup':k==='mender'?'heal':'';
+  const tot=items.concat(extra).reduce((a,x)=>a+x[1],0);
+  box.innerHTML='<span class="wc tot">'+tot+' hostiles</span>'+items.map(([k,n])=>{ const d=FOES[k]||{}, cls=k==='boss'||k==='colossus'||k==='tyrant'?'big':d.fly?'air':k==='warden'?'sup':k==='mender'?'heal':'';
     const nm=(FOE_NAMES[k]||[k,k])[n>1?1:0]; const tip=FOE_GUIDE[k]?FOE_GUIDE[k][1]:'';
     const fresh=FOE_TIPS[k]&&!(PROG.seen&&PROG.seen[k]);
     return '<span class="wc '+cls+(fresh?' fresh':'')+'" title="'+tip.replace(/"/g,'&quot;')+'"><i></i>'+n+' '+nm+(fresh?' <em>NEW</em>':'')+'</span>'; }).join('')+(more?'<span class="wc more" title="'+extra.map(x=>x[1]+' '+(FOE_NAMES[x[0]]||[x[0],x[0]])[x[1]>1?1:0]).join(', ')+'">+'+more+' more</span>':'');
@@ -6983,6 +6990,10 @@ function sbSpawn(where,px,pz){
   $('sbPlace').addEventListener('click',e=>{ e.currentTarget.blur(); S.sbPlace=!S.sbPlace; $('sbPlace').classList.toggle('on',S.sbPlace); if(S.sbPlace){ setBuild(null); $('sbPanel').hidden=true; banner('Place hostiles',(S.ctrl&&S.ctrl!=='rover')?'Aim at the ground and click to drop them there.':'Click the ground to drop them there. Right-click to stop.',''); } });
   $('sbWave').addEventListener('click',e=>{ e.currentTarget.blur(); if(S.mode==='inter') startWave(true); else { S.queue=S.queue.concat(waveList(effN(S.wave+1),0,false,false).map((t,i)=>({t,sp:LV().spawns[i%LV().spawns.length]}))); banner('Extra wave','More hostiles are on the way.','hostile'); } });
   $('sbClear').addEventListener('click',e=>{ e.currentTarget.blur(); clearPods(); for(const en of enemies.slice()) if(!en.dead){ en.dead=true; scene.remove(en.g); } enemies.length=0; S.queue=[]; sfx('order'); });
+  document.querySelectorAll('#sbEvents button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); const ev=b.dataset.ev; if(S.mode==='inter'){ S.mode='wave'; S.queue=[]; S.spawns=[]; }
+    if(ev==='end'){ endEvent(); return; } if(ev==='wanted'){ const P=player, a=Math.random()*TAU; makeFoe(['brute','grunt','stalker','hopper'][Math.floor(Math.random()*4)],P.x+Math.sin(a)*70,P.z+Math.cos(a)*70,hq); makeWanted(enemies[enemies.length-1]); return; }
+    endEvent(); S.event=ev; if(ev==='meteor'){ S.rocks=[]; S.meteorT=1; } if(ev==='aircover') spawnGunship(); if(ev==='storm'){ setWeather('rain'); S.bolts=[]; S.boltT=2; }
+    if(ev==='fog'){ S.fogSave=[scene.fog.near,scene.fog.far,scene.fog.color.getHex()]; scene.fog.near=25; scene.fog.far=110; scene.fog.color.setHex(0xb9c2c8); } showEventTag(); banner(EVENTS[ev][0],EVENTS[ev][1],''); }));
   $('sbPods').addEventListener('click',e=>{ e.currentTarget.blur(); if(S.mode==='inter'){ S.mode='wave'; S.queue=[]; S.spawns=[]; } launchPods(); });
   $('sbCash').addEventListener('click',e=>{ e.currentTarget.blur(); S.supply+=1000; sfx('pickup'); });
   $('sbHeal').addEventListener('click',e=>{ e.currentTarget.blur(); for(const st of structures) if(st.alive) st.hp=st.maxHp; for(const u of units) if(u.alive) u.hp=u.maxHp; if(player.alive) player.hp=player.maxHp; cmd.hp=cmd.maxHp; sfx('order'); });
@@ -7152,6 +7163,7 @@ function makeFlies(){ if(flies){ scene.remove(flies.pts); flies.pts.geometry.dis
   for(let i=0;i<N;i++){ const st=sites[i%sites.length], a=Math.random()*TAU, r=rand(6,22); seeds.push({cx:st.x+Math.sin(a)*r,cz:st.z+Math.cos(a)*r,ph:Math.random()*6,sp:rand(0.4,0.9)}); }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); const m=new THREE.PointsMaterial({color:0xd8ff7a,size:0.55,map:fwSprite(),transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending});
   const pts=new THREE.Points(g,m); pts.frustumCulled=false; scene.add(pts); flies={pts,seeds}; }
+function updateSparkles(dt){ if(OPT.gfx==='low') return; S.sparkT=(S.sparkT||0)-dt; if(S.sparkT>0) return; S.sparkT=0.35; for(const c of crates){ if(c.kind==='gold') boom(c.x+rand(-1,1),H(c.x,c.z)+rand(1,2.4),c.z+rand(-1,1),0.35,0xfff0a0,0.25); } }
 function updateFlies(dt){ if(!flies) return; const on=darkness()>0.5; flies.pts.visible=on; if(!on) return; const a=flies.pts.geometry.attributes.position;
   flies.seeds.forEach((f,i)=>{ const t=S.time*f.sp+f.ph; a.array[i*3]=f.cx+Math.sin(t)*2.2; a.array[i*3+1]=H(f.cx,f.cz)+1.2+Math.sin(t*1.7)*0.6; a.array[i*3+2]=f.cz+Math.cos(t*0.8)*2.2; }); a.needsUpdate=true;
   flies.pts.material.opacity=0.55+Math.sin(S.time*3)*0.35; }
@@ -7174,7 +7186,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); if(S.mode==='won'&&!S.vs) updateCelebrate(dt); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
