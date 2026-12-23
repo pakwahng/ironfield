@@ -763,6 +763,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div id="specWrap" hidden><div class="lbl" style="margin-bottom:4px">Specialise <span id="specCost"></span></div><div id="specRow"><button type="button" data-k="rapid">Rapid fire</button><button type="button" data-k="long">Long barrel</button><button type="button" data-k="hard">Hardened</button></div></div>
       <div id="selBtns"><button id="upBtn" type="button">Upgrade</button><button id="fixBtn" type="button">Repair</button><button id="sellBtn" type="button">Sell</button></div>
       <button id="fixAllBtn" type="button" class="fixAll">Repair all damaged</button>
+      <button id="upAllBtn" type="button" class="fixAll" hidden>Upgrade all</button>
       <button id="unloadBtn" type="button" class="fixAll" hidden>Unload squads</button>
     </div>
 
@@ -867,6 +868,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch eighteen</b>: an Upgrade all button raises every tower of the selected type in one tap; the Service record keeps a Hunter's log of the hostiles you destroy most; a Big game hunter medal for 25 bosses or giants; and your rover pulls a victory donut when you win.</li>
           <li><b>Batch seventeen</b>: supply crates slide towards your rover when you drive close; the Medals button shows how many you have; and finishing the campaign rolls the end credits with your service record.</li>
           <li><b>Batch sixteen</b>: a Hands off medal for winning without firing yourself; nearby raiders panic when a boss or giant falls; a Tip of the day on the title screen; the break shows how much supply you will earn before the next wave; and Endless shows your best wave on that map.</li>
           <li><b>Batch fifteen</b>: gentle rain sounds in wet weather and crickets on quiet nights; tap an earned medal to pin it under your rank on the title screen; a Clutch medal for winning with your HQ below 15%; and a Top gun star over your best tower between waves.</li>
@@ -2655,6 +2657,7 @@ const MEDALS=[
   ['bestfriend','Best friends','Pet your robot dog 20 times.'],
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
+  ['biggame','Big game hunter','Destroy 25 bosses or giants.'],
   ['handsoff','Hands off','Win a battle without firing a single shot yourself.'],
   ['clutch','Clutch','Win a battle with your HQ below 15% health.'],
   ['globetrotter','Globetrotter','Reach wave 5 in Endless on five different maps.'],
@@ -2727,7 +2730,7 @@ function renderCareer(){
   const fav=(pred)=>{ let b=null,bn=0; for(const t in c.dep){ if(BUILD[t]&&pred(BUILD[t])&&c.dep[t]>bn){bn=c.dep[t];b=t;} } return b?BUILD[b].name+' ('+bn+')':'None yet'; };
   const hrs=Math.floor(c.time/3600), mins=Math.floor(c.time%3600/60);
   const cell=(l,v)=>'<div><span class="lbl">'+l+'</span><b>'+v+'</b></div>';
-  el.innerHTML='<h2>Service record</h2><div class="careerGrid">'+cell('Battles won',c.wins)+cell('Battles lost',c.losses)+cell('Waves held',c.waves)+cell('Hostiles destroyed',c.kills.toLocaleString('en-AU'))+cell('Deployed',c.built.toLocaleString('en-AU'))+cell('Time in the field',(hrs?hrs+' h ':'')+mins+' min')+cell('Favourite tower',fav(d=>!d.unit))+cell('Favourite squad',fav(d=>d.unit))+cell('Daily ops won',Object.values(PROG.daily||{}).filter(r=>r.won).length)+cell('Distance driven',((c.odo||0)/1000).toLocaleString('en-AU',{maximumFractionDigits:1})+' km')+cell('Crates collected',(PROG.crateTotal||0).toLocaleString('en-AU'))+cell('Crates fetched by dog',(PROG.fetches||0).toLocaleString('en-AU'))+'</div>';
+  el.innerHTML='<h2>Service record</h2><div class="careerGrid">'+cell('Battles won',c.wins)+cell('Battles lost',c.losses)+cell('Waves held',c.waves)+cell('Hostiles destroyed',c.kills.toLocaleString('en-AU'))+cell('Deployed',c.built.toLocaleString('en-AU'))+cell('Time in the field',(hrs?hrs+' h ':'')+mins+' min')+cell('Favourite tower',fav(d=>!d.unit))+cell('Favourite squad',fav(d=>d.unit))+cell('Daily ops won',Object.values(PROG.daily||{}).filter(r=>r.won).length)+cell('Distance driven',((c.odo||0)/1000).toLocaleString('en-AU',{maximumFractionDigits:1})+' km')+cell('Crates collected',(PROG.crateTotal||0).toLocaleString('en-AU'))+cell('Crates fetched by dog',(PROG.fetches||0).toLocaleString('en-AU'))+'</div>'+(()=>{ const kt=PROG.kt||{}, top=Object.keys(kt).sort((a,b)=>kt[b]-kt[a]).slice(0,5); if(!top.length) return ''; const nm=k=>{ const n=(FOE_NAMES[k]||[k,k+'s'])[1]; return n.charAt(0).toUpperCase()+n.slice(1); }; return '<h3 style="margin:14px 0 6px">Hunter\'s log</h3><div class="careerGrid">'+top.map(k=>cell(nm(k),kt[k].toLocaleString('en-AU'))).join('')+'</div>'; })();
 }
 function renderWantedBoard(){ const el=$('wantedBox'); if(!el) return; const L=(PROG.wantedLog||[]).slice().reverse();
   el.innerHTML='<h2>Wanted board</h2>'+(L.length?'<div class="wantedGrid"></div>':'<p class="lsIntro">No Most Wanted raiders taken down yet. From wave 3, watch for a gold star on the sector map.</p>');
@@ -2736,7 +2739,7 @@ function renderWantedBoard(){ const el=$('wantedBox'); if(!el) return; const L=(
 function renderHof(){ const el=$('hofBox'); if(!el) return; const L=PROG.hof||[];
   el.innerHTML='<h2>Hall of fame</h2>'+(L.length?'<table class="hof"><thead><tr><th>#</th><th>Battle</th><th>Difficulty</th><th>Waves</th><th>Kills</th><th>Score</th><th>Date</th></tr></thead><tbody>'+L.map((e,i)=>'<tr'+(e.won?' class="won"':'')+'><td>'+(i+1)+'</td><td>'+e.m.replace(/</g,'')+(e.won?' ✓':'')+'</td><td>'+e.d[0].toUpperCase()+e.d.slice(1)+'</td><td>'+e.w+'</td><td>'+e.k.toLocaleString('en-AU')+'</td><td><b>'+e.s.toLocaleString('en-AU')+'</b></td><td>'+e.at+'</td></tr>').join('')+'</tbody></table><p class="hofNote">Score: 5 per kill, 80 per wave held, 1,000 for a win, 300 per star, more for Boss Rush. Harder difficulty and each modifier multiply it.</p>':'<p class="hofNote">Finish a battle in the campaign, Endless, a daily op or Boss Rush to get on the board.</p>'); }
 function medalProgress(id){ const lessonsDone=()=>LESSONS.filter(l=>lessonDone(l)).length, chalDone=()=>CHALLENGES.filter(x=>PROG.chal&&PROG.chal[x.id]&&PROG.chal[x.id].won).length;
-  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],globetrotter:()=>[Object.values(PROG.endMapBest||{}).filter(v=>v>=5).length,5],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
+  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],biggame:()=>[PROG.bigKills||0,25],globetrotter:()=>[Object.values(PROG.endMapBest||{}).filter(v=>v>=5).length,5],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
     chal5:()=>[chalDone(),5],chal10:()=>[chalDone(),10],challenger:()=>[chalDone(),CHALLENGES.length],holdout:()=>[PROG.endlessBest||0,10],ironwill:()=>[PROG.endlessBest||0,20],general:()=>[rankOf(PROG.xp||0),RANKS.length]};
   if(!M[id]) return null; const [c,m]=M[id](); return [Math.min(c,m),m]; }
 function renderMedals(){
@@ -3194,6 +3197,7 @@ function hurtEnemy(e,dmg,pierce,small){
   if(e.def.shieldFront&&curSrc){ const sp=curSrc===player&&S.ctrl==='foot'?cmd:curSrc; if(sp&&sp.x!==undefined){ let a=yawTo(sp.x-e.x,sp.z-e.z)-(e.yaw||0); a=((a+Math.PI)%TAU+TAU)%TAU-Math.PI; if(Math.abs(a)<1.15){ dmg*=0.2; if(!(e.blkT>S.time)){ e.blkT=S.time+0.6; floatText(e.x,H(e.x,e.z)+3.6,e.z,'Blocked',0x6fc4ff); } } } }
   if(e.shieldOn){ e.flash=0.05; if(!(e.msgT>0)){ e.msgT=1.2; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Shielded: destroy the Aegis drones',COL.hostile); } return; } if(e.burrowed) surface(e); if(small&&e.def.armour) dmg*=e.def.armour; if(e.def.cloak) e.revealT=2.5; if(!pierce&&e.warded>0) dmg*=0.5; e.hp-=dmg; e.flash=0.08; if(e.type==='tyrant'&&e.hp>0) tyrantPhase(e);
   if(e.hp<=0){
+    if(!S.training&&!S.vs&&!S.sandbox&&!e.proxy){ PROG.kt=PROG.kt||{}; PROG.kt[e.type]=(PROG.kt[e.type]||0)+1; if(e.def.big||e.type==='boss'){ PROG.bigKills=(PROG.bigKills||0)+1; if(PROG.bigKills>=25) award('biggame'); } }
     e.dead=true; S.kills++; S.supply+=e.def.reward*(S.event==='bounty'?1.5:1)*(S.nightShift?1.25:1); gainXP(e.def.big?60:e.elite?4:1);
     if(S.ctrl&&S.ctrl!=='rover'&&(curSrc===player||(curSrc&&curSrc===S.ctrlObj))) noteStreak();
     if(e.type==='convoy'&&S.op&&S.op.kind==='convoy') opEnd(true);
@@ -4164,6 +4168,10 @@ function doUpgrade(){
   s.g.scale.setScalar(1+0.09*(s.level-1));
   boom(s.x,H(s.x,s.z)+1,s.z,3.5,COL.ally,0.4); sfx('build'); refreshSel(true);
 }
+function upAllList(s){ return s&&!s.isSite&&!s.isFoe&&!s.popup?structures.filter(o=>o.alive&&!o.dead&&o.type===s.type&&!o.isSite&&!o.popup&&o.level<3).sort((a,b)=>a.level-b.level):[]; }
+function upgradeAllType(){ const s=S.sel; let n=0; for(const o of upAllList(s)){ const c=upCost(o); if(S.supply<c) break; S.supply-=c; o.spent+=c; o.level++;
+    const newMax=Math.round(o.def.hp*lvlMul(o,0.35)*(pk('fort')?1.25:1)*(1+0.06*au('plate'))); o.hp+=newMax-o.maxHp; o.maxHp=newMax; o.g.scale.setScalar(1+0.09*(o.level-1)); boom(o.x,H(o.x,o.z)+1,o.z,3.5,COL.ally,0.4); n++; }
+  if(n){ sfx('build'); floatText(s.x,H(s.x,s.z)+6,s.z,n+' upgraded',COL.ally); } else sfx('deny'); refreshSel(true); }
 // undo the last build for a full refund, within 6 s
 function showUndo(){ const b=$('undoBtn'); if(!b) return; const u=S.undo, ok=u&&S.time<u.t&&u.obj.alive&&(S.mode==='inter'||S.mode==='wave')&&!S.paused&&!S.photo;
   if(!ok){ if(!b.hidden) b.hidden=true; return; } b.hidden=false; const txt='Undo '+u.name+' · +'+u.cost+' ('+Math.ceil(u.t-S.time)+')'; if(b.textContent!==txt) b.textContent=txt; }
@@ -4192,6 +4200,7 @@ function doFixAll(){ if(S.ctrl!=='rover'&&S.ctrl!==undefined&&S.ctrl!==null){ sf
 $('fixBtn').addEventListener('click',doFix);
 $('unloadBtn').addEventListener('click',()=>{ if(S.sel&&S.sel.type==='bunker') unloadBunker(S.sel); });
 $('fixAllBtn').addEventListener('click',doFixAll);
+$('upAllBtn').addEventListener('click',e=>{ e.currentTarget.blur(); upgradeAllType(); });
 document.querySelectorAll('#tmRow button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); const s=S.sel; if(!s||!TM_TYPES.includes(s.type)) return; s.tmode=b.dataset.m; s.scan=0; sfx('order'); refreshSel(true); }));
 $('sellBtn').addEventListener('click',doSell);
 
@@ -4255,6 +4264,7 @@ function refreshSel(force){
   if(tmOn){ const mode=s.tmode||(s.type==='rail'?'strong':'near'); document.querySelectorAll('#tmRow button').forEach(b=>{ b.classList.toggle('on',b.dataset.m===mode); b.hidden=(b.dataset.m==='air'&&s.type==='mortar'); }); }
   const ub=$('unloadBtn'), ninB=s.type==='bunker'?units.filter(u=>u.alive&&u.inB===s).length:0; ub.hidden=!ninB; ub.textContent='Unload squads ('+ninB+')';
   const fx=$('fixBtn'), fc=fixCost(s); fx.textContent=fc>0?'Repair · '+fc:'Full hull'; fx.disabled=fc<1||!reach||S.supply<1;
+  { const ua=$('upAllBtn'), L2=upAllList(s); ua.hidden=L2.length<2; if(L2.length>=2){ const c=L2.reduce((a,o)=>a+upCost(o),0); ua.textContent='Upgrade all '+L2.length+' '+(n=>/y$/.test(n)?n.slice(0,-1)+'ies':/s$/.test(n)?n:n+'s')(s.def.name||'tower')+' · '+c; ua.disabled=S.supply<upCost(L2[0])||(S.ctrl&&S.ctrl!=='rover'); } }
   const fa=$('fixAllBtn'), fac=fixAllCost(), nd=damagedList().length; fa.hidden=nd<2; fa.textContent='Repair all damaged ('+nd+') · '+fac; fa.disabled=S.supply<1||(S.ctrl&&S.ctrl!=='rover');
   const up=$('upBtn'), sell=$('sellBtn');
   up.textContent=canUp?(s.isSite?'Fortify':'Upgrade')+' · '+upCost(s):(s.isSite?'Fully fortified':'Max level');
@@ -7206,6 +7216,7 @@ function updateFireworks(dt){
 let celebT=0;
 let cheerT=0;
 function updateCelebrate(dt){ celebT+=dt; if(celebT>9) return;
+  if(celebT>0.8&&celebT<4.5&&(!S.ctrl||S.ctrl==='rover')&&rover&&rover.g&&player.alive){ rover.g.rotation.y+=dt*3.2; S.donutT=(S.donutT||0)-dt; if(S.donutT<=0){ S.donutT=0.08; const a=rover.g.rotation.y; dropTrack(player.x+Math.sin(a)*1.6,player.z+Math.cos(a)*1.6,a+Math.PI/2); smoke(player.x+Math.sin(a)*2,H(player.x,player.z)+0.4,player.z+Math.cos(a)*2,false); } }
   cheerT-=dt; if(cheerT<=0&&celebT<6){ cheerT=0.7; const live=units.filter(u=>u.alive&&u.type!=='buddy'&&!u.def.fly); const u=live[Math.floor(Math.random()*live.length)];
     if(u){ const C=['Hooray!','We did it!','Woohoo!','Victory!','Yeah!','Sector secured!']; floatText(u.x,H(u.x,u.z)+u.def.barY+1.4,u.z,(u.callsign?u.callsign+': ':'')+C[Math.floor(Math.random()*C.length)],COL.ally); } } const fade=celebT>7?Math.max(0,(9-celebT)/2):1;
   for(const u of units){ if(!u.alive||!u.g||u.def.fly||u.inB) continue; const base=H(u.x,u.z); u.celebPh=u.celebPh??Math.random()*TAU;
