@@ -533,6 +533,8 @@ button.go:disabled{opacity:.45;cursor:default}
 #radioBox b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase}#radioBox span{font-size:14px;line-height:1.35}
 #radioBox.rbIn{animation:rbIn .35s ease-out}@keyframes rbIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 .stPart{grid-column:1/-1;margin:14px 0 2px;font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal)}
+#gl{filter:saturate(1.14) contrast(1.06)}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.32) 100%)}
 .chev{margin-left:8px;color:var(--signal);font-size:13px;letter-spacing:-1px;vertical-align:2px}
 .wc.tot{font-weight:700;background:rgba(255,255,255,.08)}
 .wc.tot i{display:none}
@@ -694,6 +696,7 @@ button.go:disabled{opacity:.45;cursor:default}
 <body>
 <div id="app">
   <canvas id="gl"></canvas>
+  <div id="vignette"></div>
   <canvas id="overlay"></canvas>
 
   <div id="hud" hidden>
@@ -903,6 +906,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Better looks</b>: the ground has texture, grass, pebbles and wildflowers that match each map; leafy trees grow beside the pines; richer, filmic colours and a soft vignette. Low graphics skips the extra plants.</li>
           <li><b>Story part two: The Rust Queen</b>: eight more chapters, 9 to 16. A new villain steals the Baron's old machines, and the Baron switches sides to help you. Snowy and night battles, an all-air raid, a duel against the Queen's own war rover, and a final showdown at the Iron Heart. Finish it for the Legend of Sector 7 medal.</li>
           <li><b>Story mode</b>: a brand new Story button on the title screen. Eight chapters, The Iron Baron, with Sergeant Mae, Ozzie the engineer and Pip the scout pilot. Every chapter has an opening and closing scene, your team chats on the radio during battles, and finishing the story rolls the credits and earns the Hero of the valley medal.</li>
           <li><b>Tank depot and rover Armoury</b>: the Garage now lists every tank mark beside the rovers. Two new permanent Armoury upgrades: Rover gunnery (more rover gun and rocket damage) and Mechanic (cheaper Rover tab upgrades). And a Road warrior medal for 1,000 rover kills.</li>
@@ -1378,7 +1382,35 @@ function updateSpawnMarks(){
     const a=spawnRad(sp), x=Math.sin(a)*(MAP-8), z=-Math.cos(a)*(MAP-8); m.position.set(x,H(x,z)+35,z); m.visible=true;
     m.material.opacity=(S.mode==='inter'?0.16:0.26)+0.08*Math.sin(S.time*3+i); });
 }
-let terrainGroup=null;
+let terrainGroup=null, groundTex=null;
+function makeGroundTex(){ if(groundTex) return groundTex; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); x.fillStyle='#ffffff'; x.fillRect(0,0,N,N);
+  const dot=(px,py,r,col)=>{ for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ x.beginPath(); x.arc(px+ox,py+oy,r,0,TAU); x.fillStyle=col; x.fill(); } };
+  const blob=(px,py,r,rgb,a)=>{ for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,r); g.addColorStop(0,'rgba('+rgb+','+a+')'); g.addColorStop(1,'rgba('+rgb+',0)'); x.fillStyle=g; x.fillRect(px+ox-r,py+oy-r,r*2,r*2); } };
+  for(let i=0;i<60;i++) blob(Math.random()*N,Math.random()*N,rand(20,60),'0,0,0',rand(0.03,0.07).toFixed(3));
+  for(let i=0;i<40;i++) blob(Math.random()*N,Math.random()*N,rand(16,44),'255,255,255',rand(0.03,0.06).toFixed(3));
+  for(let i=0;i<700;i++) dot(Math.random()*N,Math.random()*N,rand(0.5,1.4),'rgba(0,0,0,'+rand(0.06,0.16).toFixed(3)+')');
+  for(let i=0;i<300;i++) dot(Math.random()*N,Math.random()*N,rand(0.4,1),'rgba(255,255,255,'+rand(0.06,0.14).toFixed(3)+')');
+  groundTex=new THREE.CanvasTexture(c); groundTex.wrapS=groundTex.wrapT=THREE.RepeatWrapping; groundTex.repeat.set(26,26); try{ groundTex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy()); }catch(e){} return groundTex; }
+function scatterGround(L,cA,cB){ if(OPT.gfx==='low') return; const hi=OPT.gfx==='high', r=mulberry(31+Math.round(L.ter.ox*0.7+L.ter.oz)), w=L.ter.weather, dry=w==='ash'||w==='embers', snowy=w==='snow';
+  const okAt=(x,z,pad)=>!TER.flat.some(s=>Math.hypot(x-s.x,z-s.z)<(s.r0?s.r0+4:pad));
+  const M4=new THREE.Matrix4(), Q=new THREE.Quaternion(), E=new THREE.Euler(), V=new THREE.Vector3(), SC=new THREE.Vector3(), col=new THREE.Color();
+  const place=(mesh,n,pad,scl,colFn,yOff)=>{ let k=0, guard=0; while(k<n&&guard++<n*4){ const x=(r()*2-1)*(MAP-4), z=(r()*2-1)*(MAP-4); if(!okAt(x,z,pad)) continue; const s=scl[0]+r()*(scl[1]-scl[0]);
+      E.set((r()-0.5)*0.35,r()*TAU,(r()-0.5)*0.35); Q.setFromEuler(E); V.set(x,H(x,z)+s*yOff,z); SC.set(s,s*(0.8+r()*0.6),s); M4.compose(V,Q,SC); mesh.setMatrixAt(k,M4); mesh.setColorAt(k,colFn(col)); k++; }
+    mesh.count=k; mesh.instanceMatrix.needsUpdate=true; if(mesh.instanceColor) mesh.instanceColor.needsUpdate=true; mesh.frustumCulled=false; mesh.receiveShadow=true; mesh.userData.own=true; terrainGroup.add(mesh); };
+  // grass tufts
+  const tN=hi?5200:2200, tg=(()=>{ const parts=[]; for(let i=0;i<5;i++){ const b=new THREE.ConeGeometry(0.11,0.9+(i%3)*0.25,3,1).toNonIndexed(); b.translate(0,0.45,0); b.rotateZ((i%2?1:-1)*(0.15+i*0.07)); b.rotateY(i*1.25); b.translate(Math.cos(i*1.25)*0.12,0,Math.sin(i*1.25)*0.12); parts.push(b.attributes.position.array); }
+    const all=new Float32Array(parts.reduce((a,q)=>a+q.length,0)); let o=0; for(const q of parts){ all.set(q,o); o+=q.length; } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(all,3)); g.computeVertexNormals(); return g; })();
+  const tufts=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:1}),tN);
+  place(tufts,tN,16,[0.7,1.6],c=>c.copy(cA).lerp(cB,r()).multiplyScalar(snowy?1.3:dry?1.35:(1.05+r()*0.4)),0);
+  // pebbles
+  const pN=hi?1100:500, pg=new THREE.DodecahedronGeometry(0.28,0);
+  const peb=new THREE.InstancedMesh(pg,new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:0.95}),pN);
+  place(peb,pN,14,[0.5,1.6],c=>c.setHex(0x8a8478).multiplyScalar(0.7+r()*0.5),0.15);
+  // wildflowers in patches
+  if(!dry&&!snowy&&!L.ter.night){ const fN=hi?700:300, fg=new THREE.IcosahedronGeometry(0.17,0); fg.translate(0,1.0,0);
+    const fl=new THREE.InstancedMesh(fg,new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:0.8,emissive:0x111111}),fN); const FC=[0xffd84a,0xffffff,0xff8ab8,0xb48cff,0xff9a4a];
+    place(fl,fN,18,[0.8,1.3],c=>c.setHex(FC[Math.floor(r()*FC.length)]),0); }
+}
 function buildTerrain(L){
   if(terrainGroup){ terrainGroup.traverse(o=>{ if(o.isMesh&&o.userData.own){ o.geometry.dispose(); o.material.dispose(); } }); scene.remove(terrainGroup); }
   terrainGroup=new THREE.Group(); scene.add(terrainGroup);
@@ -1403,7 +1435,7 @@ function buildTerrain(L){
   }
   geo.setAttribute('color',new THREE.BufferAttribute(cols,3));
   geo.computeVertexNormals();
-  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,metalness:0}));
+  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,metalness:0,map:makeGroundTex()}));
   mesh.receiveShadow=true; mesh.userData.own=true; terrainGroup.add(mesh);
 
   const postGeo=G0.post, postMat=G0.postMat;
@@ -1422,14 +1454,17 @@ function buildTerrain(L){
     } else if(r()<dense){
       const s=1.5+r()*2.5, g=new THREE.Group();
       const tr=new THREE.Mesh(G0.trunk,G0.trunkMat); tr.scale.set(1,s*0.5,1); tr.position.y=s*0.25; g.add(tr);
-      const cn=new THREE.Mesh(G0.pine,G0.pineMat); cn.scale.set(s*0.45,s*1.2,s*0.45); cn.position.y=s*0.5+s*0.6; cn.castShadow=true; g.add(cn);
+      if(r()<0.4&&L.ter.weather!=='snow'){ const lf=new THREE.Mesh(G0.leaf,G0.leafMat); lf.scale.set(s*0.55,s*0.48,s*0.55); lf.position.y=s*0.5+s*0.35; lf.rotation.y=r()*3; lf.castShadow=true; g.add(lf); const l2=new THREE.Mesh(G0.leaf,G0.leafMat); l2.scale.set(s*0.38,s*0.34,s*0.38); l2.position.set(s*0.22,s*0.5+s*0.68,-s*0.1); l2.castShadow=true; g.add(l2); }
+      else { const cn=new THREE.Mesh(G0.pine,G0.pineMat); cn.scale.set(s*0.45,s*1.2,s*0.45); cn.position.y=s*0.5+s*0.6; cn.castShadow=true; g.add(cn); const c2=new THREE.Mesh(G0.pine,G0.pineMat); c2.scale.set(s*0.32,s*0.8,s*0.32); c2.position.y=s*0.5+s*1.25; g.add(c2); }
       g.position.set(x,H(x,z)-0.1,z); terrainGroup.add(g);
     }
   }
+  scatterGround(L,cA,cB);
 }
 const G0={
   post:new THREE.CylinderGeometry(0.25,0.25,3,5), postMat:new THREE.MeshStandardMaterial({color:0x8a3a2a,flatShading:true}),
   rock:new THREE.DodecahedronGeometry(1,0), rockMat:new THREE.MeshStandardMaterial({color:0x7d7a70,flatShading:true,roughness:1}),
+  leaf:new THREE.IcosahedronGeometry(1,0), leafMat:new THREE.MeshStandardMaterial({color:0x5a6e34,flatShading:true,roughness:1}),
   pine:new THREE.ConeGeometry(1,1,6), pineMat:new THREE.MeshStandardMaterial({color:0x3c4a2c,flatShading:true,roughness:1}),
   trunk:new THREE.CylinderGeometry(0.15,0.2,1,5), trunkMat:new THREE.MeshStandardMaterial({color:0x4a3a28}),
 };
@@ -5758,9 +5793,9 @@ function updateJets(dt){ if(OPT.gfx==='low'||calmOn()){ if(jets){ scene.remove(j
     g.rotation.y=Math.atan2(-dx,-dz); g.position.set(sx,70,sz); scene.add(g); jets={g,dx,dz,t:0}; try{ if(OPT.sound!=='off'&&!muted) noise(2.2,0.05,900); }catch(e){} }
   jets.t+=dt; jets.g.position.x+=jets.dx*95*dt; jets.g.position.z+=jets.dz*95*dt; if(jets.t>6){ scene.remove(jets.g); jets=null; } }
 let lights=null;
-function makeSearchlights(h){ if(lights){ scene.remove(lights.g); lights=null; } if(!h) return; const g=new THREE.Group(); g.position.set(h.x,H(h.x,h.z)+9,h.z);
+function makeSearchlights(h){ if(lights){ scene.remove(lights.g); lights=null; } if(!h) return; const g=new THREE.Group(); g.position.set(h.x,H(h.x,h.z)+15,h.z);
   const geo=new THREE.ConeGeometry(7,70,20,1,true); geo.translate(0,-35,0); geo.rotateX(Math.PI);
-  const mat=new THREE.MeshBasicMaterial({color:0xfff4c8,transparent:true,opacity:0.07,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false});
+  const mat=new THREE.MeshBasicMaterial({color:0xfff4c8,transparent:true,opacity:0.045,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,fog:false});
   const beams=[0,1].map(i=>{ const piv=new THREE.Group(); const m=new THREE.Mesh(geo,mat); m.rotation.x=-0.55; piv.add(m); piv.rotation.y=i*Math.PI; g.add(piv); return piv; });
   g.visible=false; scene.add(g); lights={g,beams,hq:h,mat}; }
 function updateSearchlights(dt){ const h=structures.find(x=>x.isHQ&&!x.dead); if(!h||OPT.gfx==='low'){ if(lights) lights.g.visible=false; return; } if(!lights||lights.hq!==h) makeSearchlights(h);
