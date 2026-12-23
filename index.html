@@ -906,6 +906,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Breezy and starry</b>: grass, flowers and trees sway gently in the breeze (Calm effects keeps them still); and every story chapter now earns up to three stars, just like the campaign, with a Story star medal for 30.</li>
           <li><b>Living battlefield</b>: butterflies flutter over the flower patches on sunny maps; the rover kicks up dust when it drives fast on dry ground; explosion scorch marks now have soft, ragged edges that hug the ground; and story chapter cards remember your best time.</li>
           <li><b>Real flowers</b>: wildflowers now have green stems, a ring of coloured petals and a yellow centre, and grow in little clumps.</li>
           <li><b>Better looks</b>: the ground has texture, grass, pebbles and wildflowers that match each map; leafy trees grow beside the pines; richer, filmic colours and a soft vignette. Low graphics skips the extra plants.</li>
@@ -1384,7 +1385,9 @@ function updateSpawnMarks(){
     const a=spawnRad(sp), x=Math.sin(a)*(MAP-8), z=-Math.cos(a)*(MAP-8); m.position.set(x,H(x,z)+35,z); m.visible=true;
     m.material.opacity=(S.mode==='inter'?0.16:0.26)+0.08*Math.sin(S.time*3+i); });
 }
-let terrainGroup=null, groundTex=null;
+let terrainGroup=null, groundTex=null, treeList=[]; const swayU={value:0};
+function addSway(mat,amp){ if(calmOn()) return mat; mat.onBeforeCompile=sh=>{ sh.uniforms.uT=swayU; sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat swPh=instanceMatrix[3].x*0.21+instanceMatrix[3].z*0.17;\ntransformed.x+=sin(uT*1.7+swPh)*'+amp.toFixed(3)+'*position.y;\ntransformed.z+=cos(uT*1.3+swPh)*'+(amp*0.6).toFixed(3)+'*position.y;\n#endif'); }; return mat; }
+function updateSway(dt){ swayU.value+=dt; if(calmOn()) return; const t=swayU.value; for(const g of treeList){ g.rotation.z=Math.sin(t*0.8+g.userData.ph)*0.022; g.rotation.x=Math.cos(t*0.6+g.userData.ph)*0.015; } }
 function makeGroundTex(){ if(groundTex) return groundTex; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); x.fillStyle='#ffffff'; x.fillRect(0,0,N,N);
   const dot=(px,py,r,col)=>{ for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ x.beginPath(); x.arc(px+ox,py+oy,r,0,TAU); x.fillStyle=col; x.fill(); } };
   const blob=(px,py,r,rgb,a)=>{ for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,r); g.addColorStop(0,'rgba('+rgb+','+a+')'); g.addColorStop(1,'rgba('+rgb+',0)'); x.fillStyle=g; x.fillRect(px+ox-r,py+oy-r,r*2,r*2); } };
@@ -1402,7 +1405,7 @@ function scatterGround(L,cA,cB){ flowerSpots=[]; if(OPT.gfx==='low') return; con
   // grass tufts
   const tN=hi?5200:2200, tg=(()=>{ const parts=[]; for(let i=0;i<5;i++){ const b=new THREE.ConeGeometry(0.11,0.9+(i%3)*0.25,3,1).toNonIndexed(); b.translate(0,0.45,0); b.rotateZ((i%2?1:-1)*(0.15+i*0.07)); b.rotateY(i*1.25); b.translate(Math.cos(i*1.25)*0.12,0,Math.sin(i*1.25)*0.12); parts.push(b.attributes.position.array); }
     const all=new Float32Array(parts.reduce((a,q)=>a+q.length,0)); let o=0; for(const q of parts){ all.set(q,o); o+=q.length; } const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(all,3)); g.computeVertexNormals(); return g; })();
-  const tufts=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:1}),tN);
+  const tufts=new THREE.InstancedMesh(tg,addSway(new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:1}),0.14),tN);
   place(tufts,tN,16,[0.7,1.6],c=>c.copy(cA).lerp(cB,r()).multiplyScalar(snowy?1.3:dry?1.35:(1.05+r()*0.4)),0);
   // pebbles
   const pN=hi?1100:500, pg=new THREE.DodecahedronGeometry(0.28,0);
@@ -1415,7 +1418,7 @@ function scatterGround(L,cA,cB){ flowerSpots=[]; if(OPT.gfx==='low') return; con
     const petG=(()=>{ const ps=[]; for(let k=0;k<5;k++){ const pt=new THREE.SphereGeometry(0.15,6,4); pt.scale(1,0.32,0.62); const a=k/5*TAU; pt.rotateY(-a); pt.translate(Math.cos(a)*0.17,0.92,Math.sin(a)*0.17); ps.push(pt); } return merge(ps); })();
     const cenG=new THREE.SphereGeometry(0.085,6,4); cenG.scale(1,0.6,1); cenG.translate(0,0.95,0);
     const fN=hi?900:380, mk=(g,m)=>{ const im=new THREE.InstancedMesh(g,m,fN); im.frustumCulled=false; im.userData.own=true; return im; };
-    const stems=mk(stemG,new THREE.MeshStandardMaterial({color:0x4f8a3a,flatShading:true,roughness:1})), pets=mk(petG,new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:0.7,emissive:0x1a1a1a})), cens=mk(cenG,new THREE.MeshStandardMaterial({color:0xffc928,roughness:0.6,emissive:0x2a1a00}));
+    const stems=mk(stemG,addSway(new THREE.MeshStandardMaterial({color:0x4f8a3a,flatShading:true,roughness:1}),0.1)), pets=mk(petG,addSway(new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:0.7,emissive:0x1a1a1a}),0.1)), cens=mk(cenG,addSway(new THREE.MeshStandardMaterial({color:0xffc928,roughness:0.6,emissive:0x2a1a00}),0.1));
     const FC=[0xffe14a,0xffffff,0xff7eb6,0xa98bff,0xff8a3d,0xff5a5a,0x7ec8ff]; let k=0, guard=0;
     while(k<fN&&guard++<fN*3){ const cx=(r()*2-1)*(MAP-8), cz=(r()*2-1)*(MAP-8); if(!okAt(cx,cz,20)) continue; const pc=FC[Math.floor(r()*FC.length)], n=5+Math.floor(r()*9); if(flowerSpots.length<40) flowerSpots.push({x:cx,z:cz});
       for(let q=0;q<n&&k<fN;q++){ const x=cx+(r()-0.5)*7, z=cz+(r()-0.5)*7; if(!okAt(x,z,18)) continue; const sc=1.1+r()*0.8;
@@ -1425,7 +1428,7 @@ function scatterGround(L,cA,cB){ flowerSpots=[]; if(OPT.gfx==='low') return; con
 }
 function buildTerrain(L){
   if(terrainGroup){ terrainGroup.traverse(o=>{ if(o.isMesh&&o.userData.own){ o.geometry.dispose(); o.material.dispose(); } }); scene.remove(terrainGroup); }
-  terrainGroup=new THREE.Group(); scene.add(terrainGroup);
+  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[];
   TER={ox:L.ter.ox,oz:L.ter.oz,amp:L.ter.amp,flat:L.sites.map(s=>({x:s.x,z:s.z})).concat([{x:L.foe.x,z:L.foe.z,r0:38,r1:78}])};
   curWeather=L.ter.weather||(xmasOn()&&!L.ter.night?'snow':null); curNight=!!L.ter.night; setWeather(curWeather); starField.visible=curNight&&OPT.gfx!=='low';
   scene.background=new THREE.Color(L.ter.sky); scene.fog.color.setHex(L.ter.sky); paintSky(L.ter.sky);
@@ -1468,7 +1471,7 @@ function buildTerrain(L){
       const tr=new THREE.Mesh(G0.trunk,G0.trunkMat); tr.scale.set(1,s*0.5,1); tr.position.y=s*0.25; g.add(tr);
       if(r()<0.4&&L.ter.weather!=='snow'){ const lf=new THREE.Mesh(G0.leaf,G0.leafMat); lf.scale.set(s*0.55,s*0.48,s*0.55); lf.position.y=s*0.5+s*0.35; lf.rotation.y=r()*3; lf.castShadow=true; g.add(lf); const l2=new THREE.Mesh(G0.leaf,G0.leafMat); l2.scale.set(s*0.38,s*0.34,s*0.38); l2.position.set(s*0.22,s*0.5+s*0.68,-s*0.1); l2.castShadow=true; g.add(l2); }
       else { const cn=new THREE.Mesh(G0.pine,G0.pineMat); cn.scale.set(s*0.45,s*1.2,s*0.45); cn.position.y=s*0.5+s*0.6; cn.castShadow=true; g.add(cn); const c2=new THREE.Mesh(G0.pine,G0.pineMat); c2.scale.set(s*0.32,s*0.8,s*0.32); c2.position.y=s*0.5+s*1.25; g.add(c2); }
-      g.position.set(x,H(x,z)-0.1,z); terrainGroup.add(g);
+      g.position.set(x,H(x,z)-0.1,z); g.userData.ph=r()*6; treeList.push(g); terrainGroup.add(g);
     }
   }
   scatterGround(L,cA,cB);
@@ -2825,8 +2828,8 @@ STORY.forEach(c=>{ if(c.part===2&&!c.towers) c.towers=LEVELS[11].towers.slice();
 const storyDone=id=>!!((PROG.story||{})[id]);
 function storyOpen(i){ return i===0||storyDone(STORY[i-1].id); }
 function renderStory(){ const box=$('storyList'); if(!box) return; const nDone=STORY.filter(c=>storyDone(c.id)).length;
-  $('storyProg').textContent=nDone+' of '+STORY.length+' chapters complete'+(nDone===STORY.length?'. You saved the valley twice!':'.');
-  box.innerHTML=STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return (i===0?'<h3 class="stPart">Part one: The Iron Baron</h3>':c.part===2&&STORY[i-1].part!==2?'<h3 class="stPart">Part two: The Rust Queen</h3>':'')+'<button class="lvl chalCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="no">Chapter '+c.ch+(done?' · Done ✓'+((PROG.storyT||{})[c.id]?' · best '+fmtTime(PROG.storyT[c.id]):''):open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span></button>'; }).join('');
+  $('storyProg').textContent=nDone+' of '+STORY.length+' chapters complete · '+Object.values(PROG.storyS||{}).reduce((a,b)=>a+b,0)+' of '+STORY.length*3+' stars'+(nDone===STORY.length?'. You saved the valley twice!':'.');
+  box.innerHTML=STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return (i===0?'<h3 class="stPart">Part one: The Iron Baron</h3>':c.part===2&&STORY[i-1].part!==2?'<h3 class="stPart">Part two: The Rust Queen</h3>':'')+'<button class="lvl chalCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="no">Chapter '+c.ch+(done?' · '+'★'.repeat((PROG.storyS||{})[c.id]||1)+'☆'.repeat(3-((PROG.storyS||{})[c.id]||1))+((PROG.storyT||{})[c.id]?' · best '+fmtTime(PROG.storyT[c.id]):''):open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span></button>'; }).join('');
   box.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>playChapter(b.dataset.s))); }
 let dlgQ=null, dlgDone=null, dlgTyping=null;
 function playDialogue(lines,done){ dlgQ=lines.slice(); dlgDone=done; $('dlg').hidden=false; nextDlg(); }
@@ -2843,7 +2846,7 @@ function storyRadio(w){ if(!S.chal||!S.chal.c.story) return; const r=S.chal.c.ra
   box.querySelector('.rbFace').textContent=c.face; box.querySelector('.rbFace').style.borderColor=c.col; box.querySelector('b').textContent=c.name; box.querySelector('b').style.color=c.col; box.querySelector('span').textContent=r[1];
   box.hidden=false; box.classList.remove('rbIn'); void box.offsetWidth; box.classList.add('rbIn'); clearTimeout(storyRadio.t); storyRadio.t=setTimeout(()=>{ box.hidden=true; },7000);
   try{ if(OPT.sound!=='off'&&!muted&&AC){ tone(880,0.06,'sine',0.03); tone(1100,0.06,'sine',0.03,null,0.08); } }catch(e){} }
-function storyWin(c){ PROG.story=PROG.story||{}; PROG.story[c.id]=true; PROG.storyT=PROG.storyT||{}; if(!PROG.storyT[c.id]||S.time<PROG.storyT[c.id]) PROG.storyT[c.id]=Math.round(S.time); saveProg(); const i=STORY.indexOf(c), nx=STORY[i+1];
+function storyWin(c){ PROG.story=PROG.story||{}; PROG.story[c.id]=true; const stars=Math.max(1,3-S.lost-(hq&&hq.hp<hq.maxHp*0.5?1:0)); PROG.storyS=PROG.storyS||{}; PROG.storyS[c.id]=Math.max(PROG.storyS[c.id]||0,stars); $('bigStars').innerHTML=starsHtml(stars); if(Object.values(PROG.storyS).reduce((a,b)=>a+b,0)>=30) award('storystar'); PROG.storyT=PROG.storyT||{}; if(!PROG.storyT[c.id]||S.time<PROG.storyT[c.id]) PROG.storyT[c.id]=Math.round(S.time); saveProg(); const i=STORY.indexOf(c), nx=STORY[i+1];
   $('wLevel').textContent='Story · Chapter '+c.ch+' complete'; $('wNote').textContent=c.final2?'The Rust Queen has given up. The valley is free again. You are a legend, '+rankName()+'!':c.final?'The Iron Baron has surrendered. Part one complete! Part two, The Rust Queen, is now open.':'Chapter '+c.ch+', '+c.name+', complete. '+(nx?'Next up, chapter '+nx.ch+': '+nx.name+'.':'');
   $('nextBtn').hidden=!nx; $('nextBtn').textContent='Next chapter'; banner('Chapter '+c.ch+' complete',c.name,'good');
   if(c.final) award('storyhero'); if(c.final2) award('storylegend');
@@ -2903,6 +2906,7 @@ const MEDALS=[
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
   ['roadwarrior','Road warrior','Destroy 1,000 hostiles with the rover.'],
+  ['storystar','Story star','Earn 30 stars in story mode. Keep every outpost and your HQ healthy for three.'],
   ['storyhero','Hero of the valley','Finish part one of story mode.'],
   ['storylegend','Legend of Sector 7','Finish part two of story mode.'],
   ['paladin','Top of the line','Win a battle driving the Mk V Paladin Rover.'],
@@ -7592,7 +7596,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); if(S.mode==='won'&&!S.vs) updateCelebrate(dt); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing){ updateAlerts(dt); updateScan(dt); updateTopGun(dt); } updateAmbience(dt); updateSearchlights(dt); updateScorch(dt); updateButterflies(dt); if(playing) updateJets(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing){ updateAlerts(dt); updateScan(dt); updateTopGun(dt); } updateAmbience(dt); updateSearchlights(dt); updateScorch(dt); updateButterflies(dt); updateSway(dt); if(playing) updateJets(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
