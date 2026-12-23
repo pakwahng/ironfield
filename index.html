@@ -516,6 +516,7 @@ button.go:disabled{opacity:.45;cursor:default}
 @media (prefers-reduced-motion:reduce){#creditsRoll .crIn{animation:none;top:50%;transform:translate(-50%,-50%)}}
 #supply.flashRed{animation:supRed .5s ease-out}
 @keyframes supRed{0%,40%{color:#ff6a5a;transform:scale(1.12)}100%{transform:none}}
+.dCal{display:flex;gap:4px;margin-top:8px}.dCal span{width:26px;text-align:center;border-radius:6px;background:rgba(255,255,255,.06);padding:2px 0;font-size:11px;line-height:1.2}.dCal i{display:block;font-style:normal;opacity:.6}.dCal b{display:block;height:14px}.dCal .won{background:rgba(70,200,140,.28)}.dCal .tried{background:rgba(240,180,60,.22)}
 .chev{margin-left:8px;color:var(--signal);font-size:13px;letter-spacing:-1px;vertical-align:2px}
 .wc.tot{font-weight:700;background:rgba(255,255,255,.08)}
 .wc.tot i{display:none}
@@ -870,6 +871,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch twenty-two</b>: the daily op card shows your last seven days; fireworks for career milestones like 1,000 hostiles; the sector map flashes your HQ when it is under attack; and on Cadet and Recruit, engineers patch your HQ once per battle if it drops below 10%.</li>
           <li><b>Batch twenty-one</b>: tap the new Horn button to honk the rover horn (it startles birds, makes your dog bark and makes nearby raiders flinch); the last raiders give up if they hide for 40 seconds; snow falls on Christmas maps; and a Beep beep medal for 50 honks.</li>
           <li><b>Batch twenty</b>: a Christmas greeting and a 200 supply gift crate on Christmas Eve, Christmas Day and Boxing Day, with a Festive spirit medal; friendly jets fly over between waves; your squads cheer when a boss falls; and the supply counter flashes red when you cannot afford something.</li>
           <li><b>Batch nineteen</b>: the build tray shows how many of each tower you have; the Service record remembers your best tower ever; searchlights sweep the sky above your HQ at night; and your towers lock on to the Most Wanted raider whenever it is in range.</li>
@@ -1741,6 +1743,7 @@ function renderDaily(){ renderFestCard(); renderTipDay(); updateMedalBtn();
     '<div class="dBody"><b>Level '+(sp.lvl+1)+': '+L.name+'</b><span>'+sp.mods.map(m=>MODS.find(x=>x[0]===m)[1]).join(' + ')+' &middot; Perk: '+perkName(sp.perk)+'</span>'+
     '<span class="dRes">'+(r?(r.won?'Won today'+(r.stars?' &middot; '+r.stars+' star'+(r.stars>1?'s':''):''):'Best today: wave '+r.wave):'Not played yet today.')+' &middot; '+(()=>{ const n=new Date(), m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1), mins=Math.max(1,Math.round((m-n)/60000)); return 'Next op in '+(mins>=60?Math.floor(mins/60)+' h '+(mins%60)+' min':mins+' min'); })()+'</span></div>'+
     '<button type="button" class="go" id="dailyGo">'+(r&&r.won?'Play again':'Play daily op')+'</button>';
+  { const cal=document.createElement('div'); cal.className='dCal'; const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat']; for(let i=6;i>=0;i--){ const d=new Date(); d.setDate(d.getDate()-i); const rr=(PROG.daily||{})[dayKey(d)]; const c=document.createElement('span'); c.className=rr?(rr.won?'won':'tried'):''; c.title=DN[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)+': '+(rr?(rr.won?'won':'played'):'not played'); c.innerHTML='<i>'+DN[d.getDay()].charAt(0)+'</i><b>'+(rr?(rr.won?'✓':'·'):'')+'</b>'; cal.appendChild(c); } el.querySelector('.dBody').appendChild(cal); }
   $('dailyGo').addEventListener('click',()=>{ $('dailyGo').blur(); startDaily(); });
 }
 function startDaily(){ const sp=dailySpec(); dailyRun=sp; startLevel(sp.lvl); }
@@ -3208,6 +3211,7 @@ function hurtEnemy(e,dmg,pierce,small){
   if(e.shieldOn){ e.flash=0.05; if(!(e.msgT>0)){ e.msgT=1.2; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Shielded: destroy the Aegis drones',COL.hostile); } return; } if(e.burrowed) surface(e); if(small&&e.def.armour) dmg*=e.def.armour; if(e.def.cloak) e.revealT=2.5; if(!pierce&&e.warded>0) dmg*=0.5; e.hp-=dmg; e.flash=0.08; if(e.type==='tyrant'&&e.hp>0) tyrantPhase(e);
   if(e.hp<=0){
     if(!S.training&&!S.vs&&!S.sandbox&&!e.proxy){ PROG.kt=PROG.kt||{}; PROG.kt[e.type]=(PROG.kt[e.type]||0)+1; if(e.def.big||e.type==='boss'){ PROG.bigKills=(PROG.bigKills||0)+1; if(PROG.bigKills>=25) award('biggame'); } }
+    if(!S.training&&!S.vs&&!S.sandbox){ const tot=career().kills+S.kills+1; if([100,250,500,1000,2500,5000,10000,25000].includes(tot)) setTimeout(()=>{ banner(tot.toLocaleString('en-AU')+' hostiles!','That is your career total. Keep it up, '+rankName()+'.','good'); launchFireworks&&launchFireworks(); },200); }
     e.dead=true; S.kills++; S.supply+=e.def.reward*(S.event==='bounty'?1.5:1)*(S.nightShift?1.25:1); gainXP(e.def.big?60:e.elite?4:1);
     if(S.ctrl&&S.ctrl!=='rover'&&(curSrc===player||(curSrc&&curSrc===S.ctrlObj))) noteStreak();
     if(e.type==='convoy'&&S.op&&S.op.kind==='convoy') opEnd(true);
@@ -5566,6 +5570,7 @@ function updateTopGun(dt){ if(S.mode!=='inter'||S.vs){ S.tgT=2; return; } S.tgT=
   if(best) floatText(best.x,H(best.x,best.z)+8,best.z,'★ Top gun · '+best.kills+' kills',0xffd24a); }
 function updateAlerts(dt){
   const h=structures.find(x=>x.isHQ&&!x.dead);
+  if(h&&S.mode==='wave'&&!S.training&&!S.vs&&!S.lastStand&&(OPT.diff==='cadet'||OPT.diff==='recruit')&&h.hp>0&&h.hp/h.maxHp<0.1){ S.lastStand=true; h.hp=Math.min(h.maxHp,h.hp+h.maxHp*0.35); pulse(h.x,h.z,30,0x7dffa0); floatText(h.x,H(h.x,h.z)+10,h.z,'Emergency repair!',0x7dffa0); banner('Emergency repair!','Engineers patched your HQ. This only happens once per battle.','good'); S.hqAlertT=S.time; S.hqLastHp=h.hp; }
   if(h&&S.mode==='wave'&&!S.training){ if(S.hqLastHp!=null&&h.hp<S.hqLastHp-0.5&&S.time-(S.hqAlertT||-99)>30){ S.hqAlertT=S.time; banner('HQ under attack!','Get back and defend your Command HQ.','bad'); sfx('alarm'); } S.hqLastHp=h.hp; } else if(h) S.hqLastHp=h.hp;
   if(S.mode==='wave'&&!S.vs&&!S.queue.length&&enemies.length&&enemies.length<=2){ S.lastT=(S.lastT||0)+dt; if(S.lastT>40){ S.lastT=0; for(const e of enemies.slice()){ if(e.dead||e.def.big||['boss','rival','aicmd','tyrant','colossus','coalking'].includes(e.type)||e.wanted) continue; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'I give up!',0xffffff); hurtEnemy(e,1e7,true); } }
     if(S.lastT>12){ S.lastMarkT=(S.lastMarkT||0)-dt; if(S.lastMarkT<=0){ S.lastMarkT=2.5; for(const e of enemies){ if(!e.dead&&!e.cloaked) floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Last hostile',0xffd24a); } } } }
@@ -6867,6 +6872,7 @@ function drawMinimap(){
   c.strokeStyle='rgba(150,180,190,.12)'; c.lineWidth=1;
   for(let r=60;r<=MAP;r+=70){ c.beginPath(); c.arc(half,half,r*sc,0,TAU); c.stroke(); }
   c.strokeStyle='rgba(227,98,63,.35)'; c.strokeRect(X(-MAP),Z(-MAP),MAP*2*sc,MAP*2*sc);
+  if(S.hqAlertT!=null&&S.time-S.hqAlertT<5){ const h=structures.find(x=>x.isHQ&&!x.dead); if(h&&Math.sin(S.time*10)>0){ c.strokeStyle='#ff5a4a'; c.lineWidth=3; c.beginPath(); c.arc(X(h.x),Z(h.z),12,0,TAU); c.stroke(); c.lineWidth=1; } }
   const sps=S.mode==='wave'?S.spawns:S.nextSpawns, live=S.mode==='wave';
   for(const sp of sps){
     const a=spawnRad(sp), a0=a-0.16,a1=a+0.16, R=half-2, r=half-24*(w/352);
