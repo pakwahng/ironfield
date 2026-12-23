@@ -858,6 +858,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch twelve</b>: the victory screen warns which new hostiles wait in the next level; the daily op card counts down to the next op; a search box in the Field manual; Earned medals list the newest first; and a Scavenger medal for 100 crates.</li>
           <li><b>Cadet difficulty</b>: a gentler setting below Recruit, with softer and smaller waves and lots of supply. Great for younger commanders. Also new: a Devotee medal for a seven-day daily op streak, a happy bark when your dog brings back a crate, and a puff of dust when you sell something.</li>
           <li><b>Batch ten</b>: Sandbox tools can trigger meteors, air cover, fog, a storm or a Most Wanted raider; a Save picture button on the victory screen; the wave preview shows the total number of hostiles; flames behind your rover when you boost; and gold crates sparkle.</li>
           <li><b>Batch nine</b>: fireflies glow around your sites at night; a raider shouts a taunt as each wave arrives; the Medal case can show All, Earned or Not yet; Enter and Esc work on the win and loss screens; and about one battle in ten starts with a Lucky day bonus of 100 supply.</li>
@@ -1057,6 +1058,7 @@ button.go:disabled{opacity:.45;cursor:default}
         <div><div class="eyebrow">Reference</div><h1>Field <span>manual</span></h1></div>
         <button class="go" id="guideClose" type="button">Close</button>
       </div>
+      <input class="vsin" id="gSearch" type="search" placeholder="Search the manual, for example hopper or fortify" autocomplete="off" style="max-width:420px">
       <nav class="gnav" id="gNav" aria-label="Guide sections"></nav>
       <div class="gbody" id="gBody"></div>
       <div class="gfoot"><div class="btnRow"><button class="go alt" id="gPrev" type="button">Previous</button><button class="go alt" id="gNext" type="button">Next</button></div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span id="gNote"></span><button class="go alt" id="tutReset" type="button">Play the training</button></div></div>
@@ -1702,7 +1704,7 @@ function renderDaily(){ renderFestCard();
   const dt=new Date(), when=dt.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
   el.innerHTML='<div class="dHead"><span class="eyebrow">Daily op &middot; '+when+'</span>'+(dailyStreak()?'<span class="dStreak">Streak '+dailyStreak()+'</span>':'')+'</div>'+
     '<div class="dBody"><b>Level '+(sp.lvl+1)+': '+L.name+'</b><span>'+sp.mods.map(m=>MODS.find(x=>x[0]===m)[1]).join(' + ')+' &middot; Perk: '+perkName(sp.perk)+'</span>'+
-    '<span class="dRes">'+(r?(r.won?'Won today'+(r.stars?' &middot; '+r.stars+' star'+(r.stars>1?'s':''):''):'Best today: wave '+r.wave):'Not played yet today. A new op every day.')+'</span></div>'+
+    '<span class="dRes">'+(r?(r.won?'Won today'+(r.stars?' &middot; '+r.stars+' star'+(r.stars>1?'s':''):''):'Best today: wave '+r.wave):'Not played yet today.')+' &middot; '+(()=>{ const n=new Date(), m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1), mins=Math.max(1,Math.round((m-n)/60000)); return 'Next op in '+(mins>=60?Math.floor(mins/60)+' h '+(mins%60)+' min':mins+' min'); })()+'</span></div>'+
     '<button type="button" class="go" id="dailyGo">'+(r&&r.won?'Play again':'Play daily op')+'</button>';
   $('dailyGo').addEventListener('click',()=>{ $('dailyGo').blur(); startDaily(); });
 }
@@ -2624,6 +2626,7 @@ const MEDALS=[
   ['bountyhunter','Bounty hunter','Destroy a Most Wanted raider.'],
   ['bestfriend','Best friends','Pet your robot dog 20 times.'],
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
+  ['scavenger','Scavenger','Collect 100 supply crates.'],
   ['nightowl','Night owl','Win a battle on a night map.'],
   ['untouchable','Untouchable','Hold 10 waves without any site taking damage.'],
   ['roverace','Rover ace','Destroy 100 hostiles with your rover\'s own guns.'],
@@ -2702,7 +2705,7 @@ function renderWantedBoard(){ const el=$('wantedBox'); if(!el) return; const L=(
 function renderHof(){ const el=$('hofBox'); if(!el) return; const L=PROG.hof||[];
   el.innerHTML='<h2>Hall of fame</h2>'+(L.length?'<table class="hof"><thead><tr><th>#</th><th>Battle</th><th>Difficulty</th><th>Waves</th><th>Kills</th><th>Score</th><th>Date</th></tr></thead><tbody>'+L.map((e,i)=>'<tr'+(e.won?' class="won"':'')+'><td>'+(i+1)+'</td><td>'+e.m.replace(/</g,'')+(e.won?' ✓':'')+'</td><td>'+e.d[0].toUpperCase()+e.d.slice(1)+'</td><td>'+e.w+'</td><td>'+e.k.toLocaleString('en-AU')+'</td><td><b>'+e.s.toLocaleString('en-AU')+'</b></td><td>'+e.at+'</td></tr>').join('')+'</tbody></table><p class="hofNote">Score: 5 per kill, 80 per wave held, 1,000 for a win, 300 per star, more for Boss Rush. Harder difficulty and each modifier multiply it.</p>':'<p class="hofNote">Finish a battle in the campaign, Endless, a daily op or Boss Rush to get on the board.</p>'); }
 function medalProgress(id){ const lessonsDone=()=>LESSONS.filter(l=>lessonDone(l)).length, chalDone=()=>CHALLENGES.filter(x=>PROG.chal&&PROG.chal[x.id]&&PROG.chal[x.id].won).length;
-  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
+  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
     chal5:()=>[chalDone(),5],chal10:()=>[chalDone(),10],challenger:()=>[chalDone(),CHALLENGES.length],holdout:()=>[PROG.endlessBest||0,10],ironwill:()=>[PROG.endlessBest||0,20],general:()=>[rankOf(PROG.xp||0),RANKS.length]};
   if(!M[id]) return null; const [c,m]=M[id](); return [Math.min(c,m),m]; }
 function renderMedals(){
@@ -2711,7 +2714,8 @@ function renderMedals(){
   $('medalCount').textContent=n+' of '+MEDALS.length+' earned';
   const box=$('medalGrid'); box.innerHTML='';
   const mf=renderMedals.f||'all'; document.querySelectorAll('#medalFilter button').forEach(b=>b.classList.toggle('on',b.dataset.v===mf));
-  for(const [id,name,desc] of MEDALS){ if((mf==='got'&&!got[id])||(mf==='todo'&&got[id])) continue; const el=document.createElement('div'); el.className='medal'+(got[id]?' got':'');
+  const MLIST=mf==='got'?MEDALS.slice().sort((a,b)=>String(got[b[0]]||'').localeCompare(String(got[a[0]]||''))):MEDALS;
+  for(const [id,name,desc] of MLIST){ if((mf==='got'&&!got[id])||(mf==='todo'&&got[id])) continue; const el=document.createElement('div'); el.className='medal'+(got[id]?' got':'');
     el.innerHTML='<div class="medalDisc'+(got[id]?'':' off')+'">&#9733;</div><div><b></b><span></span>'+(got[id]?'<small></small>':'')+'</div>';
     el.querySelector('b').textContent=name; el.querySelector('span').textContent=desc;
     if(got[id]){ const d=got[id].split('-'); el.querySelector('small').textContent='Earned '+d[2]+'/'+d[1]+'/'+d[0]; }
@@ -3064,6 +3068,7 @@ function decorateRover(){ if(!festiveOn()||!rover) return; const h=new THREE.Gro
   part(G.cyl,std(0xffffff,{roughness:1}),0.75,0.2,0.75,0,0,0,h); const c=part(G.cone6,std(0xd02a2a,{roughness:0.8}),0.62,1.1,0.62,0,0.65,0,h); c.rotation.z=0.25; const pom=new THREE.Mesh(G.ico,std(0xffffff,{roughness:1})); pom.scale.setScalar(0.22); pom.position.set(0.3,1.2,0); h.add(pom); }
 function twinkle(){ if(!festLights.length) return; const t=S.time||0; for(const L of festLights){ const on=L.star?0.6+0.4*Math.sin(t*3):(Math.sin(t*2.2+L.ph*1.3)>-0.2); if(L.star) L.m.scale.setScalar(0.5+0.12*on); else L.m.material.color.setHex(on?L.c:0x222222); } }
 function crateBonus(cr){
+  if(!S.training&&!S.vs){ PROG.crateTotal=(PROG.crateTotal||0)+1; if(PROG.crateTotal>=100) award('scavenger'); if(PROG.crateTotal%10===0) saveProg(); }
   if(cr.kind==='gold') S.goldCrates=(S.goldCrates||0)+1;
   if(cr.kind==='gold'){ floatText(cr.x,H(cr.x,cr.z)+4.5,cr.z,'Gold crate!',0xffd040); if(!S.training) award('goldrush'); }
   else if(cr.kind==='repair'){ const R=25; let n=0;
@@ -3342,7 +3347,7 @@ function winLevel(how){
   $('bigStars').innerHTML=starsHtml(stars);
   const newT=next?next.towers.filter(t=>!L.towers.includes(t)).map(t=>BUILD[t].name):[];
   $('wNote').textContent=(myNick()?'Well done, '+rankName()+'! ':'')+(last?'The campaign is won. Every site in Sector 7 is in friendly hands. Replay any level to chase three stars.':
-    'Next up: '+next.name+'. '+(newT.length?'Unlocked: '+newT.join(', ')+'.':'')+' Three stars means no sites lost and the HQ above half.');
+    'Next up: '+next.name+'. '+(()=>{ const w=Object.keys(FOE_FIRST).filter(k=>FOE_FIRST[k]==='Level '+(S.lvl+2)&&FOE_NAMES[k]).map(k=>FOE_NAMES[k][1]); return w.length?'Watch out for '+w.join(', ')+'. ':''; })()+(newT.length?'Unlocked: '+newT.join(', ')+'.':'')+' Three stars means no sites lost and the HQ above half.');
   $('wReport').innerHTML=reportHtml();
   $('wSites').textContent=held+' / '+total; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
   $('nextBtn').hidden=last||!!S.daily;
@@ -5226,6 +5231,11 @@ const GUIDE=[
       <li>Use ${kb('F')} for 2× speed during quiet stretches, and pause with ${kb('P')} whenever you need to think.</li></ul>`},
 ];
 let gIdx=0, gFrom='menu';
+function guideSearch(q){ q=q.trim().toLowerCase(); if(!q){ renderGuide(); return; } const tmp=document.createElement('div'), body=$('gBody'); body.innerHTML='';
+  const hits=GUIDE.map((g,i)=>{ tmp.innerHTML=g.html(); const t=tmp.textContent.replace(/\s+/g,' '); const at=t.toLowerCase().indexOf(q); return at<0?null:{i,g,snip:(at>60?'… ':'')+t.slice(Math.max(0,at-60),at+q.length+90)+' …'}; }).filter(Boolean);
+  const h=document.createElement('p'); h.className='lsIntro'; h.textContent=hits.length?hits.length+(hits.length>1?' sections mention "':' section mentions "')+q+'". Pick one to open it.':'Nothing in the manual mentions "'+q+'".'; body.appendChild(h);
+  for(const x of hits){ const b=document.createElement('button'); b.type='button'; b.className='lsCard'; b.style.margin='8px 0'; b.style.display='block'; b.style.width='100%'; const nm=document.createElement('b'); nm.textContent=x.g.name; const sm=document.createElement('small'); sm.textContent=x.snip; b.appendChild(nm); b.appendChild(sm);
+    b.addEventListener('click',()=>{ gIdx=x.i; $('gSearch').value=''; renderGuide(); }); body.appendChild(b); } }
 function renderGuide(){
   $('gNav').innerHTML=GUIDE.map((g,i)=>'<button type="button" data-i="'+i+'" class="'+(i===gIdx?'on':'')+'">'+g.name+'</button>').join('');
   $('gNav').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ gIdx=+b.dataset.i; renderGuide(); }));
@@ -5234,7 +5244,7 @@ function renderGuide(){
   $('gNext').textContent=gIdx<GUIDE.length-1?'Next: '+GUIDE[gIdx+1].name:'Next';
   $('guide').scrollTop=0;
 }
-function openGuide(from){ gFrom=from; $('gNote').textContent=''; renderGuide(); $('guide').hidden=false; if(from==='pause') $('pause').hidden=true; else $('menu').hidden=true; }
+function openGuide(from){ gFrom=from; if($('gSearch')) $('gSearch').value=''; $('gNote').textContent=''; renderGuide(); $('guide').hidden=false; if(from==='pause') $('pause').hidden=true; else $('menu').hidden=true; }
 function closeGuide(){ $('guide').hidden=true; if(gFrom==='pause'&&S.paused) $('pause').hidden=false; else if(S.mode==='menu') $('menu').hidden=false; }
 $('guideBtn').addEventListener('click',()=>{ initAudio(); renderLessons(); $('menu').hidden=true; $('lessons').hidden=false; });
 $('practiseBtn').addEventListener('click',e=>{ e.currentTarget.blur(); $('over').hidden=true; startTraining(e.currentTarget.dataset.l); });
@@ -5244,6 +5254,8 @@ function renderLessons(){ const done=PROG.lessons||{}; if(PROG.trained) done.bas
   const nextL=LESSONS.find(l=>!done[l.id]);
   $('lessonList').innerHTML=LESSONS.map((l,i)=>'<button type="button" class="lsCard'+(done[l.id]?' done':'')+(l===nextL?' next':'')+'" data-l="'+l.id+'"><span class="lsNo">'+(done[l.id]?'✓':(i+1))+'</span><span><b>'+l.name+(l===nextL?' <i class="lsTag">Up next</i>':'')+'</b><small>'+l.blurb+'</small><em>'+l.steps.filter(st=>!(st.touchOff&&isTouch)).length+' steps</em></span></button>').join('');
   $('lessonList').querySelectorAll('.lsCard').forEach(b=>b.addEventListener('click',()=>startTraining(b.dataset.l))); }
+$('gSearch').addEventListener('input',e=>guideSearch(e.target.value));
+$('gSearch').addEventListener('keydown',e=>e.stopPropagation());
 $('manualBtn').addEventListener('click',()=>openGuide('menu'));
 $('pauseGuide').addEventListener('click',()=>openGuide('pause'));
 $('guideClose').addEventListener('click',closeGuide);
