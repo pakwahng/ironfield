@@ -858,6 +858,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Cadet difficulty</b>: a gentler setting below Recruit, with softer and smaller waves and lots of supply. Great for younger commanders. Also new: a Devotee medal for a seven-day daily op streak, a happy bark when your dog brings back a crate, and a puff of dust when you sell something.</li>
           <li><b>Batch ten</b>: Sandbox tools can trigger meteors, air cover, fog, a storm or a Most Wanted raider; a Save picture button on the victory screen; the wave preview shows the total number of hostiles; flames behind your rover when you boost; and gold crates sparkle.</li>
           <li><b>Batch nine</b>: fireflies glow around your sites at night; a raider shouts a taunt as each wave arrives; the Medal case can show All, Earned or Not yet; Enter and Esc work on the win and loss screens; and about one battle in ten starts with a Lucky day bonus of 100 supply.</li>
           <li><b>Batch eight</b>: shooting stars streak across night skies; bosses and giants drop supply crates when they fall; your squads cheer when you win; chevrons next to your rank on the title screen; and a new Night owl medal for winning a night battle.</li>
@@ -966,7 +967,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div id="festCard" hidden></div>
       <div id="dailyCard"></div>
       <div class="levels" id="levels"></div>
-      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button><button type="button" data-d="commander">Commander</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl" title="After each wave, spend up to half your supply repairing damage">Auto-repair</span><span class="seg fixSeg"><button type="button" data-f="0">Off</button><button type="button" data-f="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl" title="Presents, lights and a Santa hat. Auto turns it on from 15 December to 6 January.">Festive</span><span class="seg" id="festSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span><span class="lbl">Effects</span><span class="seg" id="calmSeg"><button type="button" data-v="full">Full</button><button type="button" data-v="calm" title="Less screen shake and softer flashes">Calm</button></span></div>
+      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="cadet">Cadet</button><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button><button type="button" data-d="commander">Commander</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl" title="After each wave, spend up to half your supply repairing damage">Auto-repair</span><span class="seg fixSeg"><button type="button" data-f="0">Off</button><button type="button" data-f="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl" title="Presents, lights and a Santa hat. Auto turns it on from 15 December to 6 January.">Festive</span><span class="seg" id="festSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span><span class="lbl">Effects</span><span class="seg" id="calmSeg"><button type="button" data-v="full">Full</button><button type="button" data-v="calm" title="Less screen shake and softer flashes">Calm</button></span></div>
       <div class="mods"><span class="lbl">Modifiers</span><span class="chips" id="modChips"></span><span id="modNote"></span></div>
       <div class="brief">
         <div><b>Deploy close</b>You can only build inside the rover's ring, 22 m at first and wider as your rover improves. Drive to each site you need to hold.</div>
@@ -1545,7 +1546,7 @@ const FOE_TIPS={
   phantom:['Phantoms sighted','Cloaked raiders. They show up only near your forces or once hit. Frost pylons, mortar splash and EMP flush them out.'],
 };
 // Difficulty and speed live in OPT, saved per browser.
-const DIFFS={recruit:{hp:0.9,dmg:0.85,supply:1.15,count:0.95,elite:0.6,xp:0.8,note:'Still a fight, with softer hostiles and more supply.'},regular:{hp:1.2,dmg:1.15,supply:0.95,count:1.1,elite:1,xp:1,note:'Hard. Bigger waves that hunt your weakest towers, troops and rover.'},veteran:{hp:1.55,dmg:1.45,supply:0.8,count:1.25,elite:1.3,xp:1.25,note:'Brutal. Tougher, harder-hitting hostiles, bigger waves and less supply. +25% XP.'},commander:{hp:1.9,dmg:1.75,supply:0.7,count:1.4,elite:1.6,xp:1.5,note:'Merciless. For veterans who have beaten the campaign. +50% XP.'}};
+const DIFFS={cadet:{hp:0.6,dmg:0.6,supply:1.35,count:0.8,elite:0.3,xp:0.6,note:'Gentle. Softer, smaller waves and lots of supply. Great for younger commanders.'},recruit:{hp:0.9,dmg:0.85,supply:1.15,count:0.95,elite:0.6,xp:0.8,note:'Still a fight, with softer hostiles and more supply.'},regular:{hp:1.2,dmg:1.15,supply:0.95,count:1.1,elite:1,xp:1,note:'Hard. Bigger waves that hunt your weakest towers, troops and rover.'},veteran:{hp:1.55,dmg:1.45,supply:0.8,count:1.25,elite:1.3,xp:1.25,note:'Brutal. Tougher, harder-hitting hostiles, bigger waves and less supply. +25% XP.'},commander:{hp:1.9,dmg:1.75,supply:0.7,count:1.4,elite:1.6,xp:1.5,note:'Merciless. For veterans who have beaten the campaign. +50% XP.'}};
 let OPT={diff:'regular',speed:1,help:true,sound:'all',gfx:(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)?'medium':'high'};
 try{ const o=JSON.parse(localStorage.getItem('ifv-options')||'null'); if(o) OPT=Object.assign(OPT,o); if(!DIFFS[OPT.diff]) OPT.diff='regular'; }catch(e){}
 function saveOpt(){ try{localStorage.setItem('ifv-options',JSON.stringify(OPT));}catch(e){} }
@@ -1710,7 +1711,7 @@ function recordDaily(won,stars){
   if(!S.daily) return; PROG.daily=PROG.daily||{}; const k=S.daily, r=PROG.daily[k]||{};
   if(won){ r.won=true; r.stars=Math.max(r.stars||0,stars||0); } r.wave=Math.max(r.wave||0,S.wave);
   PROG.daily[k]=r; const keys=Object.keys(PROG.daily).sort(); while(keys.length>60) delete PROG.daily[keys.shift()];
-  saveProg(); if(won&&!S.training){ award('dailyop'); if(dailyStreak()>=3) award('onduty'); }
+  saveProg(); if(won&&!S.training){ award('dailyop'); if(dailyStreak()>=3) award('onduty'); if(dailyStreak()>=7) award('devotee'); }
 }
 const modSup=()=>(hasMod('lean')?0.6:1)*(pk('quarter')?1.2:1);
 function perkName(id){ const x=PERKS.find(q=>q[0]===id); return x?x[1]:''; }
@@ -2655,6 +2656,7 @@ const MEDALS=[
   ['tyrant','Tyrant toppled','Defeat the Iron Tyrant on Iron Heart.'],
   ['dailyop','Daily duty','Win a daily op.'],
   ['onduty','On duty','Win daily ops three days running.'],
+  ['devotee','Devotee','Win daily ops seven days running.'],
   ['sideops','Special operations','Complete five side ops.'],
   ['sergeant','Sergeant','Reach commander rank 5.'],
   ['general','General','Reach the top commander rank.'],
@@ -2678,7 +2680,7 @@ function award(id){
 function career(){ PROG.career=PROG.career||{kills:0,wins:0,losses:0,time:0,built:0,waves:0,dep:{}}; return PROG.career; }
 function runMode(){ return S.chal?'Challenge: '+S.chal.c.name:S.rush?'Boss Rush':S.daily?'Daily op':S.endless?'Endless':'Level '+(S.lvl+1)+': '+LV().name; }
 function recordHof(won){ const stars=won&&!S.rush&&!S.endless?Math.max(1,3-S.lost-(hq&&hq.hp<hq.maxHp*0.5?1:0)):0;
-  const dm={recruit:0.8,regular:1,veteran:1.3,commander:1.6}[OPT.diff]||1, mm=1+0.15*(S.mods||[]).length, waves=Math.max(0,won?S.wave:S.wave-1);
+  const dm={cadet:0.6,recruit:0.8,regular:1,veteran:1.3,commander:1.6}[OPT.diff]||1, mm=1+0.15*(S.mods||[]).length, waves=Math.max(0,won?S.wave:S.wave-1);
   const score=Math.round(((S.kills||0)*5+waves*80+(won?1000:0)+stars*300+(won&&S.rush?2000:0))*dm*mm);
   const d=new Date(), at=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
   const e={m:runMode(),d:OPT.diff,w:waves,k:S.kills||0,t:Math.floor(S.time||0),s:score,won:!!won,at};
@@ -4128,7 +4130,7 @@ function undoBuild(){ const u=S.undo; if(!u||S.time>=u.t||!u.obj.alive) return; 
   S.supply+=u.cost; S.built=Math.max(0,S.built-1); floatText(o.x,H(o.x,o.z)+3,o.z,'Undone · +'+u.cost,COL.signal); sfx('pickup'); showUndo(); }
 function doSell(){
   const s=S.sel; if(!s||s.isSite||s.isFoe) return; if(!inReach(s)){sfx('deny');return;}
-  const v=sellValue(s); S.supply+=v; floatText(s.x,H(s.x,s.z)+3,s.z,'+'+v,COL.signal);
+  const v=sellValue(s); S.supply+=v; floatText(s.x,H(s.x,s.z)+3,s.z,'+'+v,COL.signal); for(let k=0;k<4;k++) smoke(s.x+rand(-1.5,1.5),H(s.x,s.z)+0.6,s.z+rand(-1.5,1.5),false);
   s.alive=false; scene.remove(s.g); if(s.ring) scene.remove(s.ring); if(s.dome){ scene.remove(s.dome); s.dome.geometry.dispose(); } structures=structures.filter(o=>o!==s); select(null); sfx('pickup');
 }
 $('upBtn').addEventListener('click',doUpgrade);
@@ -4579,7 +4581,7 @@ function updateVs(dt){
   }
 }
 function updateAI(dt){
-  const a=S.ai, dm={recruit:0.75,regular:1.1,veteran:1.4,commander:1.7}[OPT.diff]||1;
+  const a=S.ai, dm={cadet:0.55,recruit:0.75,regular:1.1,veteran:1.4,commander:1.7}[OPT.diff]||1;
   a.sup+=(1.4+S.vsClock/60*0.85)*dm*dt;
   a.def=Math.min(0.75,0.2+S.vsClock/700);
   a.hp=Math.min(1,a.hp+0.0007*dt);
@@ -5874,7 +5876,7 @@ function updateBuddy(dt){
     const c=crates.filter(cr=>dL(cr)<45&&dL(cr)>5&&safe(cr)).sort((a,c2)=>Math.hypot(a.x-b.x,a.z-b.z)-Math.hypot(c2.x-b.x,c2.z-b.z))[0];
     if(c){ b.fetch=c; b.fetchAt=S.time; floatText(b.x,H(b.x,b.z)+2.5,b.z,b.dogName+' fetches!',COL.ally); } }
   if(b.fetch){ const c=b.fetch; b.mode='guard'; b.chase=null; b.postX=c.x; b.postZ=c.z;
-    if(Math.hypot(c.x-b.x,c.z-b.z)<2.4){ crateBonus(c); S.supply+=c.value; S.crates=(S.crates||0)+1; S.dogFetch=(S.dogFetch||0)+1; if(!S.training&&!S.vs){ PROG.fetches=(PROG.fetches||0)+1; if(PROG.fetches>=10) award('goodboy'); } floatText(c.x,H(c.x,c.z)+3,c.z,'Good dog! +'+c.value+' supply',COL.signal); sfx('pickup');
+    if(Math.hypot(c.x-b.x,c.z-b.z)<2.4){ crateBonus(c); S.supply+=c.value; S.crates=(S.crates||0)+1; S.dogFetch=(S.dogFetch||0)+1; if(!S.training&&!S.vs){ PROG.fetches=(PROG.fetches||0)+1; if(PROG.fetches>=10) award('goodboy'); } floatText(c.x,H(c.x,c.z)+3,c.z,'Good dog! +'+c.value+' supply',COL.signal); sfx('pickup'); try{ if(OPT.sound!=='off') tone(760,0.07,'square',0.04,540,0.05); }catch(e){}
       scene.remove(c.g); crates.splice(crates.indexOf(c),1); b.fetch=null; b.mode='follow'; b.slot=0; b.slotN=1; } }
   else if(b.mode!=='follow'){ b.mode='follow'; b.slot=0; b.slotN=1; }
   // guard bark: a warning when hostiles come close to you
