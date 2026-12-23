@@ -906,6 +906,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Living battlefield</b>: butterflies flutter over the flower patches on sunny maps; the rover kicks up dust when it drives fast on dry ground; explosion scorch marks now have soft, ragged edges that hug the ground; and story chapter cards remember your best time.</li>
           <li><b>Real flowers</b>: wildflowers now have green stems, a ring of coloured petals and a yellow centre, and grow in little clumps.</li>
           <li><b>Better looks</b>: the ground has texture, grass, pebbles and wildflowers that match each map; leafy trees grow beside the pines; richer, filmic colours and a soft vignette. Low graphics skips the extra plants.</li>
           <li><b>Story part two: The Rust Queen</b>: eight more chapters, 9 to 16. A new villain steals the Baron's old machines, and the Baron switches sides to help you. Snowy and night battles, an all-air raid, a duel against the Queen's own war rover, and a final showdown at the Iron Heart. Finish it for the Legend of Sector 7 medal.</li>
@@ -1392,7 +1393,7 @@ function makeGroundTex(){ if(groundTex) return groundTex; const N=256, c=documen
   for(let i=0;i<700;i++) dot(Math.random()*N,Math.random()*N,rand(0.5,1.4),'rgba(0,0,0,'+rand(0.06,0.16).toFixed(3)+')');
   for(let i=0;i<300;i++) dot(Math.random()*N,Math.random()*N,rand(0.4,1),'rgba(255,255,255,'+rand(0.06,0.14).toFixed(3)+')');
   groundTex=new THREE.CanvasTexture(c); groundTex.wrapS=groundTex.wrapT=THREE.RepeatWrapping; groundTex.repeat.set(26,26); try{ groundTex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy()); }catch(e){} return groundTex; }
-function scatterGround(L,cA,cB){ if(OPT.gfx==='low') return; const hi=OPT.gfx==='high', r=mulberry(31+Math.round(L.ter.ox*0.7+L.ter.oz)), w=L.ter.weather, dry=w==='ash'||w==='embers', snowy=w==='snow';
+function scatterGround(L,cA,cB){ flowerSpots=[]; if(OPT.gfx==='low') return; const hi=OPT.gfx==='high', r=mulberry(31+Math.round(L.ter.ox*0.7+L.ter.oz)), w=L.ter.weather, dry=w==='ash'||w==='embers', snowy=w==='snow';
   const okAt=(x,z,pad)=>!TER.flat.some(s=>Math.hypot(x-s.x,z-s.z)<(s.r0?s.r0+4:pad));
   const M4=new THREE.Matrix4(), Q=new THREE.Quaternion(), E=new THREE.Euler(), V=new THREE.Vector3(), SC=new THREE.Vector3(), col=new THREE.Color();
   const place=(mesh,n,pad,scl,colFn,yOff)=>{ let k=0, guard=0; while(k<n&&guard++<n*4){ const x=(r()*2-1)*(MAP-4), z=(r()*2-1)*(MAP-4); if(!okAt(x,z,pad)) continue; const s=scl[0]+r()*(scl[1]-scl[0]);
@@ -1416,7 +1417,7 @@ function scatterGround(L,cA,cB){ if(OPT.gfx==='low') return; const hi=OPT.gfx===
     const fN=hi?900:380, mk=(g,m)=>{ const im=new THREE.InstancedMesh(g,m,fN); im.frustumCulled=false; im.userData.own=true; return im; };
     const stems=mk(stemG,new THREE.MeshStandardMaterial({color:0x4f8a3a,flatShading:true,roughness:1})), pets=mk(petG,new THREE.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:0.7,emissive:0x1a1a1a})), cens=mk(cenG,new THREE.MeshStandardMaterial({color:0xffc928,roughness:0.6,emissive:0x2a1a00}));
     const FC=[0xffe14a,0xffffff,0xff7eb6,0xa98bff,0xff8a3d,0xff5a5a,0x7ec8ff]; let k=0, guard=0;
-    while(k<fN&&guard++<fN*3){ const cx=(r()*2-1)*(MAP-8), cz=(r()*2-1)*(MAP-8); if(!okAt(cx,cz,20)) continue; const pc=FC[Math.floor(r()*FC.length)], n=5+Math.floor(r()*9);
+    while(k<fN&&guard++<fN*3){ const cx=(r()*2-1)*(MAP-8), cz=(r()*2-1)*(MAP-8); if(!okAt(cx,cz,20)) continue; const pc=FC[Math.floor(r()*FC.length)], n=5+Math.floor(r()*9); if(flowerSpots.length<40) flowerSpots.push({x:cx,z:cz});
       for(let q=0;q<n&&k<fN;q++){ const x=cx+(r()-0.5)*7, z=cz+(r()-0.5)*7; if(!okAt(x,z,18)) continue; const sc=1.1+r()*0.8;
         E.set((r()-0.5)*0.25,r()*TAU,(r()-0.5)*0.25); Q.setFromEuler(E); V.set(x,H(x,z)-0.05,z); SC.set(sc,sc*(0.85+r()*0.4),sc); M4.compose(V,Q,SC);
         stems.setMatrixAt(k,M4); pets.setMatrixAt(k,M4); cens.setMatrixAt(k,M4); pets.setColorAt(k,col.setHex(r()<0.85?pc:FC[Math.floor(r()*FC.length)])); k++; } }
@@ -2578,7 +2579,7 @@ function muzzle(x,y,z,color){ const f=flashes[flashIdx=(flashIdx+1)%flashes.leng
 const decalGeo=new THREE.CircleGeometry(1,14); decalGeo.rotateX(-Math.PI/2);
 const decals=[]; let decalIdx=0;
 for(let i=0;i<60;i++){ const m=new THREE.Mesh(decalGeo,new THREE.MeshBasicMaterial({color:0x14100c,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})); m.visible=false; m.renderOrder=1; scene.add(m); decals.push({m,life:0}); }
-function scorch(x,z,size){ const d=decals[decalIdx=(decalIdx+1)%decals.length]; d.m.position.set(x,H(x,z)+0.12,z); d.m.scale.setScalar(size*rand(0.5,0.7)); d.m.rotation.y=Math.random()*TAU; d.m.visible=true; d.life=28; d.m.material.opacity=0.42; }
+function scorch(x,z,size){ if(true){ addScorch(x,z,size*1.15); return; } const d=decals[decalIdx=(decalIdx+1)%decals.length]; d.m.position.set(x,H(x,z)+0.12,z); d.m.scale.setScalar(size*rand(0.5,0.7)); d.m.rotation.y=Math.random()*TAU; d.m.visible=true; d.life=28; d.m.material.opacity=0.7; }
 const debris=[]; let debrisIdx=0;
 for(let i=0;i<140;i++){ const m=new THREE.Mesh(G.box,M.foeDark); m.visible=false; m.castShadow=false; scene.add(m); debris.push({m,life:0,vx:0,vy:0,vz:0,spin:0}); }
 function shatter(x,y,z,n,mat,size){
@@ -2825,7 +2826,7 @@ const storyDone=id=>!!((PROG.story||{})[id]);
 function storyOpen(i){ return i===0||storyDone(STORY[i-1].id); }
 function renderStory(){ const box=$('storyList'); if(!box) return; const nDone=STORY.filter(c=>storyDone(c.id)).length;
   $('storyProg').textContent=nDone+' of '+STORY.length+' chapters complete'+(nDone===STORY.length?'. You saved the valley twice!':'.');
-  box.innerHTML=STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return (i===0?'<h3 class="stPart">Part one: The Iron Baron</h3>':c.part===2&&STORY[i-1].part!==2?'<h3 class="stPart">Part two: The Rust Queen</h3>':'')+'<button class="lvl chalCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="no">Chapter '+c.ch+(done?' · Done ✓':open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span></button>'; }).join('');
+  box.innerHTML=STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return (i===0?'<h3 class="stPart">Part one: The Iron Baron</h3>':c.part===2&&STORY[i-1].part!==2?'<h3 class="stPart">Part two: The Rust Queen</h3>':'')+'<button class="lvl chalCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="no">Chapter '+c.ch+(done?' · Done ✓'+((PROG.storyT||{})[c.id]?' · best '+fmtTime(PROG.storyT[c.id]):''):open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span></button>'; }).join('');
   box.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>playChapter(b.dataset.s))); }
 let dlgQ=null, dlgDone=null, dlgTyping=null;
 function playDialogue(lines,done){ dlgQ=lines.slice(); dlgDone=done; $('dlg').hidden=false; nextDlg(); }
@@ -2842,7 +2843,7 @@ function storyRadio(w){ if(!S.chal||!S.chal.c.story) return; const r=S.chal.c.ra
   box.querySelector('.rbFace').textContent=c.face; box.querySelector('.rbFace').style.borderColor=c.col; box.querySelector('b').textContent=c.name; box.querySelector('b').style.color=c.col; box.querySelector('span').textContent=r[1];
   box.hidden=false; box.classList.remove('rbIn'); void box.offsetWidth; box.classList.add('rbIn'); clearTimeout(storyRadio.t); storyRadio.t=setTimeout(()=>{ box.hidden=true; },7000);
   try{ if(OPT.sound!=='off'&&!muted&&AC){ tone(880,0.06,'sine',0.03); tone(1100,0.06,'sine',0.03,null,0.08); } }catch(e){} }
-function storyWin(c){ PROG.story=PROG.story||{}; PROG.story[c.id]=true; saveProg(); const i=STORY.indexOf(c), nx=STORY[i+1];
+function storyWin(c){ PROG.story=PROG.story||{}; PROG.story[c.id]=true; PROG.storyT=PROG.storyT||{}; if(!PROG.storyT[c.id]||S.time<PROG.storyT[c.id]) PROG.storyT[c.id]=Math.round(S.time); saveProg(); const i=STORY.indexOf(c), nx=STORY[i+1];
   $('wLevel').textContent='Story · Chapter '+c.ch+' complete'; $('wNote').textContent=c.final2?'The Rust Queen has given up. The valley is free again. You are a legend, '+rankName()+'!':c.final?'The Iron Baron has surrendered. Part one complete! Part two, The Rust Queen, is now open.':'Chapter '+c.ch+', '+c.name+', complete. '+(nx?'Next up, chapter '+nx.ch+': '+nx.name+'.':'');
   $('nextBtn').hidden=!nx; $('nextBtn').textContent='Next chapter'; banner('Chapter '+c.ch+' complete',c.name,'good');
   if(c.final) award('storyhero'); if(c.final2) award('storylegend');
@@ -3078,7 +3079,7 @@ function startLevel(i,endless,vs,training){
   if(rankPerk(2)) S.supply+=50;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
   RT=roverTier(); S.rup={}; applyRupStats(false); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+MK_NAMES[RT.mk-1];
-  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decorateFestive(); addHeadlights(); makeBirds(); S.wrecks=[]; setTimeout(makeFlies,0);
+  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decorateFestive(); addHeadlights(); makeBirds(); makeButterflies(); for(const m of scorches) m.visible=false; S.wrecks=[]; setTimeout(makeFlies,0);
   if(festiveOn()&&!S.festGreet&&!vs&&!training){ S.festGreet=true; setTimeout(()=>{ if(S.mode==='inter') floatText(hq.x,H(hq.x,hq.z)+16,hq.z,'Happy holidays, commander!',0xffe066); },2500); }
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
   focus.set(player.x,0,player.z);
@@ -5730,7 +5731,7 @@ function updatePlayer(dt){
   for(const s of foeStructs){ if(s.dead) continue; const c=cpoint(s,player.x,player.z); if(c.d<player.radius){ const p=player.radius-c.d; player.x+=c.nx*p; player.z+=c.nz*p; } }
   const sp=Math.hypot(player.vx,player.vz);
   if(sp>1.5) player.yaw=angLerp(player.yaw,yawTo(player.vx,player.vz),dt*8);
-  S.odo=(S.odo||0)+sp*dt; if(sp>2&&!(player.def&&player.def.fly)){ S.trackT=(S.trackT||0)-dt; if(S.trackT<=0){ S.trackT=0.11; dropTrack(player.x,player.z,player.yaw); } }
+  S.odo=(S.odo||0)+sp*dt; if(sp>2&&!(player.def&&player.def.fly)){ S.trackT=(S.trackT||0)-dt; if(S.trackT<=0){ S.trackT=0.11; dropTrack(player.x,player.z,player.yaw); } if(sp>11&&OPT.gfx!=='low'&&curWeather!=='rain'&&curWeather!=='snow'){ S.dustT=(S.dustT||0)-dt; if(S.dustT<=0){ S.dustT=0.09; const bx=player.x+Math.sin(player.yaw)*2.2+rand(-0.8,0.8), bz=player.z+Math.cos(player.yaw)*2.2+rand(-0.8,0.8); smoke(bx,H(bx,bz)+0.4,bz,false); } } }
   const y=H(player.x,player.z);
   rover.g.position.set(player.x,y+0.55+(S.siege?-0.25*S.siegeT:Math.sin(S.time*3)*0.12),player.z);
   rover.g.rotation.y=player.yaw;
@@ -7538,6 +7539,24 @@ function honk(){ if(S.ctrl&&S.ctrl!=='rover') return; if(!player.alive||S.time-(
   const b=units.find(u=>u.type==='buddy'&&u.alive); if(b&&Math.hypot(b.x-player.x,b.z-player.z)<40) setTimeout(()=>{ if(b.alive) floatText(b.x,H(b.x,b.z)+2.6,b.z,'Woof woof!',0xffb36a); },500);
   if(!S.training&&!S.vs){ PROG.honks=(PROG.honks||0)+1; if(PROG.honks>=50) award('beepbeep'); } }
 function startleBirds(x,z){ for(const b of birds){ if(Math.hypot(b.g.position.x-x,b.g.position.z-z)<60) b.flee=3; } }
+const scorches=[]; let scorchIdx=0, _scT=null;
+function scorchTex(){ if(_scT) return _scT; const c=document.createElement('canvas'); c.width=c.height=128; const x=c.getContext('2d'); const g=x.createRadialGradient(64,64,4,64,64,62); g.addColorStop(0,'rgba(20,14,10,1)'); g.addColorStop(0.45,'rgba(28,20,14,0.85)'); g.addColorStop(1,'rgba(40,30,20,0)'); x.fillStyle=g; x.fillRect(0,0,128,128);
+  for(let i=0;i<40;i++){ const a=Math.random()*TAU, d=rand(20,52); x.fillStyle='rgba(20,14,10,'+rand(0.15,0.4).toFixed(2)+')'; x.beginPath(); x.arc(64+Math.cos(a)*d,64+Math.sin(a)*d,rand(2,6),0,TAU); x.fill(); } _scT=new THREE.CanvasTexture(c); return _scT; }
+function addScorch(x,z,size){ let m=scorches[scorchIdx]; if(!m){ const g=new THREE.PlaneGeometry(2,2,6,6); g.rotateX(-Math.PI/2); m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xffffff,map:scorchTex(),transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4})); m.userData.base=Float32Array.from(g.attributes.position.array); m.renderOrder=1; scene.add(m); scorches[scorchIdx]=m; }
+  scorchIdx=(scorchIdx+1)%50; const r=Math.min(6,size*0.55)*rand(0.85,1.15), a=Math.random()*TAU, ca=Math.cos(a), sa=Math.sin(a), y0=H(x,z), b=m.userData.base, pa=m.geometry.attributes.position;
+  for(let k=0;k<pa.count;k++){ const lx=b[k*3]*r, lz=b[k*3+2]*r, wx=lx*ca-lz*sa, wz=lx*sa+lz*ca; pa.setXYZ(k,wx,H(x+wx,z+wz)-y0+0.18,wz); } pa.needsUpdate=true; m.geometry.computeBoundingSphere();
+  m.position.set(x,y0,z); m.userData.t=0; m.visible=true; m.material.opacity=0.7; }
+function updateScorch(dt){ for(const m of scorches){ if(!m.visible) continue; m.userData.t+=dt; const t=m.userData.t; m.material.opacity=t<18?0.7:Math.max(0,0.7*(1-(t-18)/10)); if(t>28) m.visible=false; } }
+let flowerSpots=[], butterflies=[];
+function makeButterflies(){ for(const b of butterflies) scene.remove(b.g); butterflies=[]; if(OPT.gfx==='low'||!flowerSpots.length) return; const n=Math.min(OPT.gfx==='high'?16:8,flowerSpots.length*2);
+  const BC=[0xffd23a,0xff8ad0,0x8ad4ff,0xffffff,0xff9a3a];
+  for(let i=0;i<n;i++){ const sp=flowerSpots[i%flowerSpots.length], g=new THREE.Group(), mat=new THREE.MeshBasicMaterial({color:BC[i%BC.length],side:THREE.DoubleSide});
+    const wg=new THREE.PlaneGeometry(0.42,0.34); wg.translate(0.21,0,0); const L=new THREE.Mesh(wg,mat), R=new THREE.Mesh(wg,mat); R.rotation.y=Math.PI; L.rotation.x=R.rotation.x=-Math.PI/2; const LP=new THREE.Group(), RP=new THREE.Group(); LP.add(L); RP.add(R); g.add(LP); g.add(RP);
+    const body=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.06,0.3),new THREE.MeshBasicMaterial({color:0x2a2018})); g.add(body);
+    scene.add(g); butterflies.push({g,LP,RP,cx:sp.x,cz:sp.z,a:Math.random()*TAU,ph:Math.random()*6,sp:rand(0.6,1.1),rad:rand(1.5,4)}); } }
+function updateButterflies(dt){ if(!butterflies.length) return; const on=darkness()<0.5; for(const b of butterflies){ b.g.visible=on; if(!on) continue; b.a+=dt*b.sp; b.ph+=dt*18;
+  const x=b.cx+Math.cos(b.a)*b.rad+Math.sin(b.a*2.3)*0.8, z=b.cz+Math.sin(b.a*1.3)*b.rad; b.g.position.set(x,H(x,z)+1.4+Math.sin(b.a*3)*0.5,z); b.g.rotation.y=-b.a-Math.PI/2;
+  const f=Math.sin(b.ph)*0.9; b.LP.rotation.z=f; b.RP.rotation.z=-f; } }
 function updateBirds(dt){ const dark=darkness()>0.5; for(const b of birds){ b.g.visible=!dark;
     b.flee=Math.max(0,b.flee-dt); const sp=b.sp*(b.flee>0?2.6:1); b.a+=sp*dt; const x=b.cx+Math.cos(b.a)*b.r, z=b.cz+Math.sin(b.a)*b.r, y=b.h+(b.flee>0?6:0)+Math.sin(b.a*3+b.ph)*0.8;
     b.g.position.set(x,y,z); b.g.rotation.y=Math.atan2(-Math.sin(b.a),Math.cos(b.a)); const fl=Math.sin(S.time*(b.flee>0?22:12)+b.ph)*0.6; b.wl.rotation.z=fl; b.wr.rotation.z=-fl; } }
@@ -7573,7 +7592,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); if(S.mode==='won'&&!S.vs) updateCelebrate(dt); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing){ updateAlerts(dt); updateScan(dt); updateTopGun(dt); } updateAmbience(dt); updateSearchlights(dt); if(playing) updateJets(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing){ updateAlerts(dt); updateScan(dt); updateTopGun(dt); } updateAmbience(dt); updateSearchlights(dt); updateScorch(dt); updateButterflies(dt); if(playing) updateJets(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
