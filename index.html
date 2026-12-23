@@ -847,6 +847,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch five</b>: a <b>Flawless wave</b> bonus when no site takes damage; tyre tracks behind your rover; new buildings pop up out of the ground; on 31 December and 1 January every wave you hold sets off fireworks; and two new medals, Untouchable and Rover ace.</li>
           <li><b>Batch four</b>: a new <b>Fog bank</b> event; unspent supply earns a savings bonus of up to 60 between waves; tips on the pause screen; paint your robot dog (silver, gold, red, blue, pink or black) in Garage &amp; armoury; and a warning when your rover's hull drops below a quarter.</li>
           <li><b>Batch three</b>: hostiles you have never met get a gold NEW tag in the wave preview; Hoppers now show in the wave preview; legendary towers wear their nickname; the Endless card shows your best on the chosen map; and wingmen call out their kills.</li>
           <li><b>Five more extras</b>: a slow-motion moment when a boss goes down; fireworks when you are promoted; towers that reach 25 kills earn a nickname like "Old Faithful"; a tip the first time a tower is wrecked; and the Continue button names your Endless map. New medals: Speedster and Living legend.</li>
@@ -2584,7 +2585,7 @@ function addStructure(type,x,z,rot,name){
   const s={type,def,g:mdl.g,head:mdl.head,x,z,rot:rot||0,hp:Math.round(def.hp*fm),maxHp:Math.round(def.hp*fm),level:1,spent:isSite?0:def.cost,cd:rand(0,0.5),tgt:null,scan:0,radius:def.radius,alive:true,hit:0,isHQ,isSite,name:name||def.name,phase:Math.random()*TAU,lastHit:99,warnT:0};
   if(isWall(type)){const c=Math.cos(s.rot),sn=Math.sin(s.rot); s.ax=x-c*4; s.az=z+sn*4; s.bx=x+c*4; s.bz=z-sn*4;}
   if(type==='post'){ s.ring=makeRing(0x9fd8ff,0.6); setRing(s.ring,x,z,POST_R); s.ring.visible=false; scene.add(s.ring); }
-  structures.push(s); if(isSite) sites.push(s); return s;
+  structures.push(s); if(isSite) sites.push(s); if(!isSite&&(S.mode==='inter'||S.mode==='wave')&&S.time>0.5&&!calmOn()){ popping.push({s,t:0,target:null}); } return s;
 }
 
 function setupLevel(i,endless){
@@ -2604,6 +2605,8 @@ const MEDALS=[
   ['bountyhunter','Bounty hunter','Destroy a Most Wanted raider.'],
   ['bestfriend','Best friends','Pet your robot dog 20 times.'],
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
+  ['untouchable','Untouchable','Hold 10 waves without any site taking damage.'],
+  ['roverace','Rover ace','Destroy 100 hostiles with your rover\'s own guns.'],
   ['speedster','Speedster','Win a campaign level in under a minute per wave.'],
   ['legend','Living legend','Have one tower earn 25 kills and a nickname.'],
   ['sheriff','Sheriff','Destroy 5 Most Wanted raiders.'],
@@ -2777,6 +2780,7 @@ function startLevel(i,endless,vs,training){
   startTutorial(); showPerkTag();
   if(!vs&&!training&&!restoring&&!S.daily&&!S.sandbox&&!S.chal&&(i>0||S.endless)) openPerkPick();
   if(S.sandbox){ S.supply=S.sbCfg.supply==='rich'?5000:S.sbCfg.supply==='inf'?99999:S.supply; $('sbBtn').hidden=false; renderSbPanel(); applyPendingLayout(); } else { $('sbBtn').hidden=true; $('sbPanel').hidden=true; }
+  if(newYearOn()&&!S.training&&!S.vs) setTimeout(()=>banner('Happy New Year, '+(myNick()||'Commander')+'!','Every wave you hold lights up the sky tonight.','good'),4200);
   if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools (top right) to spawn hostiles, change the sky and more.','good');
   else if(S.chal) banner('Challenge: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.rush) banner('Boss Rush','Six waves of bosses back to back, ending with the Iron Tyrant. Extra supply between waves. First contact in 40 s.','hostile');
@@ -2914,6 +2918,7 @@ function waveCleared(){
     if(S.wave%10===0){ const bonus=200+S.wave*10; S.supply+=bonus; for(const k in S.cd) S.cd[k]=0; setTimeout(()=>{ if(S.mode==='inter') banner('Milestone: wave '+S.wave+'!','+'+bonus+' supply and every ability is ready. Keep going!','good'); launchFireworks(8); },2400); }
     if(foeCore&&foeCore.dead&&S.rebuildAt&&S.wave>=S.rebuildAt){ clearFoeBase(); S.rebuilds++; buildFoeBase(S.lvl,1+0.5*S.rebuilds); S.rebuildAt=0; banner('Enemy HQ rebuilt','It is back, '+Math.round(50*S.rebuilds)+'% tougher than before.','hostile'); return; }
   }
+  const flaw=S.ws&&!S.ws.siteDmg&&!S.vs&&!S.training&&!S.sandbox&&S.wave>=1, fb=flaw?25+S.wave*5:0; if(flaw){ S.supply+=fb; PROG.flawless=(PROG.flawless||0)+1; setTimeout(()=>floatText(hq.x,H(hq.x,hq.z)+12,hq.z,'Flawless wave! +'+fb,0x7dff9a),600); if(PROG.flawless>=10) award('untouchable'); }
   const bonus=Math.round((40+S.wave*10+(S.rush?320:0))*modSup()); const save=(!S.vs&&!S.sandbox)?Math.min(60,Math.floor(S.supply*0.05)):0; S.supply+=bonus+save; if(save>=5) setTimeout(()=>floatText(player.x,H(player.x,player.z)+6,player.z,'Savings +'+save,COL.signal),1200); gainXP(10); saveProg();
   let autoFixed=null; if(OPT.autoFix&&!S.vs&&!S.training) autoFixed=fixAllQuiet(Math.floor(S.supply*0.5));
   showWaveReport(autoFixed);
@@ -2921,6 +2926,7 @@ function waveCleared(){
   S.mode='inter'; S.inter=Math.max(22,30-S.wave*0.5)*(hasMod('blitz')?0.5:1)*(S.chal&&S.chal.c.duel?1.5:1); S.interT=0;
   S.nextSpawns=pickSpawns();
   saveGame();
+  if(newYearOn()&&!S.vs) setTimeout(()=>{ if(S.mode==='inter') launchFireworks(10); },900);
   if(!S.vs&&!S.training&&!S.sandbox&&!L.endless&&L.waves!==Infinity&&L.waves>=8&&S.wave===Math.floor(L.waves/2)) setTimeout(()=>{ if(S.mode==='inter') banner('Halfway there!','Wave '+S.wave+' of '+L.waves+' held. Your progress is saved, so you can take a break and press Continue later.','good'); },3600);
   banner('Wave '+S.wave+' held','+'+bonus+' supply. Next: '+S.nextSpawns.map(sp=>targetName(sp)).filter((v,i,a)=>a.indexOf(v)===i).join(', ')+'.','good');
   sfx('clear');
@@ -2957,6 +2963,7 @@ function makeFoe(type,x,z,home){
 
 // ---------------------------------------------------------------- crates
 // ---------------------------------------------------------------- festive season
+function newYearOn(){ const d=new Date(), m=d.getMonth(), day=d.getDate(); return (m===11&&day===31)||(m===0&&day===1); }
 function festiveOn(){ const v=OPT.festive||'auto'; if(v==='on') return true; if(v==='off') return false; const d=new Date(), m=d.getMonth(), day=d.getDate(); return (m===11&&day>=15)||(m===0&&day<=6); }
 let festLights=[];
 function decorateFestive(){
@@ -3129,6 +3136,7 @@ function hurtEnemy(e,dmg,pierce,small){
     if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
     if(S.ws){ S.ws.kills++; if(curSrc) S.ws.by.set(curSrc,(S.ws.by.get(curSrc)||0)+1); }
     if(curSrc&&curSrc.type==='wingman'&&curSrc.wingRef&&S.time>=(S.banterT||0)&&Math.random()<0.5){ S.banterT=S.time+9; const L2=['Splash one!','Got one!','Scratch one raider!','Target down!','That one is done!','Easy!','Covering you!']; floatText(curSrc.x,H(curSrc.x,curSrc.z)+4,curSrc.z,curSrc.wingRef.name+': '+L2[Math.floor(Math.random()*L2.length)],0x6ab8ff); }
+    if(curSrc===player&&!S.training&&!S.vs){ PROG.roverKills=(PROG.roverKills||0)+1; if(PROG.roverKills>=100) award('roverace'); }
     if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; if(!curSrc.isUnit&&curSrc.def&&!curSrc.isSite&&curSrc!==player&&curSrc.kills===25&&!curSrc.nick) giveNick(curSrc); if(curSrc.isUnit&&curSrc.alive&&!curSrc.hero&&curSrc.type!=='escort'&&curSrc.kills>=HERO_AT&&units.filter(o=>o.alive&&o.hero).length<HERO_MAX) makeHero(curSrc); if(curSrc.def&&!curSrc.isUnit&&!curSrc.isSite&&curSrc!==player&&!curSrc.ability&&curSrc.g) vetPromote(curSrc); const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
       if(!S.training){ if(curSrc.type==='commando'&&curSrc.kills>=10) award('ghost'); if(curSrc.type==='stinger'&&e.type==='carrier') award('skyguard'); } }
     shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:(e.type==='colossus'||e.type==='coalking')?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
@@ -3152,7 +3160,7 @@ function hurtTarget(t,dmg){
   if(t.isUnit){ if(t.def.guard) dmg*=t.def.guard; if(t.fortT>0) dmg*=0.1; t.hp-=dmg; t.hit=0.1; t.lastHit=0; sfx('hit',t.x,t.z); if(t.hp<=0) killUnit(t); return; }
   if(t.spec==='hard') dmg*=0.75;
   if(S.training&&t.isSite){ t.lastHit=0; t.hit=0.12; return; } // sites cannot fall in training
-  if(S.ws&&!t.isFoe) S.ws.dmg+=dmg;
+  if(S.ws&&!t.isFoe) S.ws.dmg+=dmg; if(S.ws&&t.isSite) S.ws.siteDmg=(S.ws.siteDmg||0)+dmg;
   for(const gsh of structures){
     if(dmg<=0) break;
     if(gsh.type!=='shield'||!gsh.alive||!(gsh.energy>0)) continue;
@@ -5358,7 +5366,7 @@ function updatePlayer(dt){
   for(const s of foeStructs){ if(s.dead) continue; const c=cpoint(s,player.x,player.z); if(c.d<player.radius){ const p=player.radius-c.d; player.x+=c.nx*p; player.z+=c.nz*p; } }
   const sp=Math.hypot(player.vx,player.vz);
   if(sp>1.5) player.yaw=angLerp(player.yaw,yawTo(player.vx,player.vz),dt*8);
-  S.odo=(S.odo||0)+sp*dt;
+  S.odo=(S.odo||0)+sp*dt; if(sp>2&&!(player.def&&player.def.fly)){ S.trackT=(S.trackT||0)-dt; if(S.trackT<=0){ S.trackT=0.11; dropTrack(player.x,player.z,player.yaw); } }
   const y=H(player.x,player.z);
   rover.g.position.set(player.x,y+0.55+(S.siege?-0.25*S.siegeT:Math.sin(S.time*3)*0.12),player.z);
   rover.g.rotation.y=player.yaw;
@@ -7084,6 +7092,16 @@ function updateCelebrate(dt){ celebT+=dt; if(celebT>9) return; const fade=celebT
   for(const u of units){ if(!u.alive||!u.g||u.def.fly||u.inB) continue; const base=H(u.x,u.z); u.celebPh=u.celebPh??Math.random()*TAU;
     const hop=Math.abs(Math.sin(celebT*(u.type==='buddy'?9:6)+u.celebPh))*(u.type==='buddy'?0.9:u.def.veh?0.35:0.7)*fade; u.g.position.y=base+hop;
     if(u.type==='buddy') u.g.rotation.y+=dt*8*fade; } }
+// tyre tracks: a pool of faint marks that fade behind the rover
+const trackPool=[]; let trackIdx=0;
+function dropTrack(x,z,yaw){ if(OPT.gfx==='low') return;
+  if(trackPool.length<110){ const m=new THREE.Mesh(new THREE.PlaneGeometry(0.42,1.1),new THREE.MeshBasicMaterial({color:0x2a241c,transparent:true,opacity:0,depthWrite:false})); m.rotation.order='YXZ'; m.rotation.x=-Math.PI/2; scene.add(m); trackPool.push({m,t:0}); }
+  for(const sx of [-0.85,0.85]){ const tr=trackPool[trackIdx=(trackIdx+1)%trackPool.length]; const c=Math.cos(yaw), sn=Math.sin(yaw), px=x+c*sx, pz=z-sn*sx;
+    tr.m.position.set(px,H(px,pz)+0.04,pz); tr.m.rotation.y=yaw; tr.t=6; tr.m.material.opacity=0.32; } }
+function updateTracks(dt){ for(const tr of trackPool){ if(tr.t>0){ tr.t-=dt; tr.m.material.opacity=Math.max(0,0.32*tr.t/6); } } }
+// new buildings pop up out of the ground
+const popping=[];
+function updatePops(dt){ for(let i=popping.length-1;i>=0;i--){ const p=popping[i]; if(p.target===null) p.target=p.s.g.scale.x; p.t+=dt*3; const k=Math.min(1,p.t), e=k<1?1-Math.pow(1-k,3)*(1-k*0.6):1; p.s.g.scale.setScalar(p.target*Math.max(0.05,e)); if(k>=1){ p.s.g.scale.setScalar(p.target); popping.splice(i,1); } } }
 function clearFireworks(){ for(const f of fireworks){ if(f.m){ scene.remove(f.m); f.m.material.dispose(); } } for(const f of fireworks) if(f.pts){ scene.remove(f.pts); f.pts.geometry.dispose(); f.pts.material.dispose(); } fireworks=[]; }
 function frame(now){
   requestAnimationFrame(frame);
@@ -7095,7 +7113,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); if(S.mode==='won'&&!S.vs) updateCelebrate(dt); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
