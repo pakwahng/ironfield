@@ -306,7 +306,7 @@ body.fps #tray,body.fps #abilBar,body.fps #unitPanel,body.fps #sel,body.fps #hel
 #scope{display:none;position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 0,transparent 32vmin,rgba(0,0,0,.92) 32.4vmin)}
 body.scoped #scope{display:block}
 #weapBtn,#quadBtn{display:none}
-body.fps #siegeBtn{display:none}
+body.fps #siegeBtn,body.fps #hornBtn{display:none}
 #siegeBtn.on{background:var(--ally);color:#06201c}
 body.fps.touch #weapBtn,body.fps.touch #quadBtn{display:block}
 @media (max-width:720px){ #weapBar{bottom:auto;top:calc(250px + env(safe-area-inset-top,0px));left:auto;right:calc(12px + env(safe-area-inset-right,0px));transform:none;flex-direction:column;gap:3px} .wslot{min-width:0;padding:4px 8px} .wslot b{font-size:10.5px} .wslot span{font-size:10px} }
@@ -710,7 +710,7 @@ button.go:disabled{opacity:.45;cursor:default}
     <div id="weapBar" hidden></div>
     <div id="scope" aria-hidden="true"></div>
     <button id="undoBtn" type="button" hidden>Undo</button>
-    <div id="ctrlDock"><button id="weapBtn" type="button">Weapon</button><button id="quadBtn" type="button">Bike</button><button id="siegeBtn" type="button" title="Siege mode (Shift+O)">Siege</button><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button></div>
+    <div id="ctrlDock"><button id="weapBtn" type="button">Weapon</button><button id="quadBtn" type="button">Bike</button><button id="siegeBtn" type="button" title="Siege mode (Shift+O)">Siege</button><button id="hornBtn" type="button" title="Honk the horn">Horn</button><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button></div>
     <div id="waveReport" class="panel" hidden></div>
     <div id="bossBar" hidden><div class="bbTop"><b id="bossName">Boss</b><span id="bossPhase"></span></div><div class="bbBar"><i id="bossFill"></i></div></div>
     <div id="perkPick" hidden><div class="eyebrow">Choose a commander perk</div><div class="pkCards"></div><div class="pkNote">The countdown waits while you choose. The perk lasts for this run.</div></div>
@@ -870,6 +870,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch twenty-one</b>: tap the new Horn button to honk the rover horn (it startles birds, makes your dog bark and makes nearby raiders flinch); the last raiders give up if they hide for 40 seconds; snow falls on Christmas maps; and a Beep beep medal for 50 honks.</li>
           <li><b>Batch twenty</b>: a Christmas greeting and a 200 supply gift crate on Christmas Eve, Christmas Day and Boxing Day, with a Festive spirit medal; friendly jets fly over between waves; your squads cheer when a boss falls; and the supply counter flashes red when you cannot afford something.</li>
           <li><b>Batch nineteen</b>: the build tray shows how many of each tower you have; the Service record remembers your best tower ever; searchlights sweep the sky above your HQ at night; and your towers lock on to the Most Wanted raider whenever it is in range.</li>
           <li><b>Batch eighteen</b>: an Upgrade all button raises every tower of the selected type in one tap; the Service record keeps a Hunter's log of the hostiles you destroy most; a Big game hunter medal for 25 bosses or giants; and your rover pulls a victory donut when you win.</li>
@@ -1340,7 +1341,7 @@ function buildTerrain(L){
   if(terrainGroup){ terrainGroup.traverse(o=>{ if(o.isMesh&&o.userData.own){ o.geometry.dispose(); o.material.dispose(); } }); scene.remove(terrainGroup); }
   terrainGroup=new THREE.Group(); scene.add(terrainGroup);
   TER={ox:L.ter.ox,oz:L.ter.oz,amp:L.ter.amp,flat:L.sites.map(s=>({x:s.x,z:s.z})).concat([{x:L.foe.x,z:L.foe.z,r0:38,r1:78}])};
-  curWeather=L.ter.weather||null; curNight=!!L.ter.night; setWeather(curWeather); starField.visible=curNight&&OPT.gfx!=='low';
+  curWeather=L.ter.weather||(xmasOn()&&!L.ter.night?'snow':null); curNight=!!L.ter.night; setWeather(curWeather); starField.visible=curNight&&OPT.gfx!=='low';
   scene.background=new THREE.Color(L.ter.sky); scene.fog.color.setHex(L.ter.sky); paintSky(L.ter.sky);
   const night=!!L.ter.night; hemi.intensity=night?0.42:0.7; sun.intensity=night?0.5:0.95; sun.color.setHex(night?0xa8bcff:0xffd9ab); scene.fog.near=night?70:150; scene.fog.far=night?270:430;
   duskT=0; duskShown=-1; duskBase={sky:L.ter.sky,night:night}; S.nightShift=false;
@@ -2661,6 +2662,7 @@ const MEDALS=[
   ['bestfriend','Best friends','Pet your robot dog 20 times.'],
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
+  ['beepbeep','Beep beep','Honk the rover horn 50 times.'],
   ['festive','Festive spirit','Play a battle on Christmas Eve, Christmas Day or Boxing Day.'],
   ['biggame','Big game hunter','Destroy 25 bosses or giants.'],
   ['handsoff','Hands off','Win a battle without firing a single shot yourself.'],
@@ -2745,7 +2747,7 @@ function renderWantedBoard(){ const el=$('wantedBox'); if(!el) return; const L=(
 function renderHof(){ const el=$('hofBox'); if(!el) return; const L=PROG.hof||[];
   el.innerHTML='<h2>Hall of fame</h2>'+(L.length?'<table class="hof"><thead><tr><th>#</th><th>Battle</th><th>Difficulty</th><th>Waves</th><th>Kills</th><th>Score</th><th>Date</th></tr></thead><tbody>'+L.map((e,i)=>'<tr'+(e.won?' class="won"':'')+'><td>'+(i+1)+'</td><td>'+e.m.replace(/</g,'')+(e.won?' ✓':'')+'</td><td>'+e.d[0].toUpperCase()+e.d.slice(1)+'</td><td>'+e.w+'</td><td>'+e.k.toLocaleString('en-AU')+'</td><td><b>'+e.s.toLocaleString('en-AU')+'</b></td><td>'+e.at+'</td></tr>').join('')+'</tbody></table><p class="hofNote">Score: 5 per kill, 80 per wave held, 1,000 for a win, 300 per star, more for Boss Rush. Harder difficulty and each modifier multiply it.</p>':'<p class="hofNote">Finish a battle in the campaign, Endless, a daily op or Boss Rush to get on the board.</p>'); }
 function medalProgress(id){ const lessonsDone=()=>LESSONS.filter(l=>lessonDone(l)).length, chalDone=()=>CHALLENGES.filter(x=>PROG.chal&&PROG.chal[x.id]&&PROG.chal[x.id].won).length;
-  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],biggame:()=>[PROG.bigKills||0,25],globetrotter:()=>[Object.values(PROG.endMapBest||{}).filter(v=>v>=5).length,5],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
+  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],biggame:()=>[PROG.bigKills||0,25],beepbeep:()=>[PROG.honks||0,50],globetrotter:()=>[Object.values(PROG.endMapBest||{}).filter(v=>v>=5).length,5],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
     chal5:()=>[chalDone(),5],chal10:()=>[chalDone(),10],challenger:()=>[chalDone(),CHALLENGES.length],holdout:()=>[PROG.endlessBest||0,10],ironwill:()=>[PROG.endlessBest||0,20],general:()=>[rankOf(PROG.xp||0),RANKS.length]};
   if(!M[id]) return null; const [c,m]=M[id](); return [Math.min(c,m),m]; }
 function renderMedals(){
@@ -3845,6 +3847,7 @@ function toggleHold(){ if(!selUnits.length) return; const all=selUnits.every(u=>
 $('specBtn').addEventListener('click',e=>{e.currentTarget.blur(); useSpecial(selUnits);});
 $('ctrlBtn').addEventListener('click',e=>{ e.currentTarget.blur(); toggleCtrl(); });
 $('siegeBtn').addEventListener('click',e=>{ e.currentTarget.blur(); toggleSiege(); });
+$('hornBtn').addEventListener('click',e=>{ e.currentTarget.blur(); honk(); });
 $('weapBtn').addEventListener('click',e=>{ e.currentTarget.blur(); cycleWeapon(1); });
 $('quadBtn').addEventListener('click',e=>{ e.currentTarget.blur(); callQuad(); });
 $('fireBtn').addEventListener('pointerdown',e=>{ e.preventDefault(); fireHold=true; manualFire(); });
@@ -5564,7 +5567,8 @@ function updateTopGun(dt){ if(S.mode!=='inter'||S.vs){ S.tgT=2; return; } S.tgT=
 function updateAlerts(dt){
   const h=structures.find(x=>x.isHQ&&!x.dead);
   if(h&&S.mode==='wave'&&!S.training){ if(S.hqLastHp!=null&&h.hp<S.hqLastHp-0.5&&S.time-(S.hqAlertT||-99)>30){ S.hqAlertT=S.time; banner('HQ under attack!','Get back and defend your Command HQ.','bad'); sfx('alarm'); } S.hqLastHp=h.hp; } else if(h) S.hqLastHp=h.hp;
-  if(S.mode==='wave'&&!S.vs&&!S.queue.length&&enemies.length&&enemies.length<=2){ S.lastT=(S.lastT||0)+dt; if(S.lastT>12){ S.lastMarkT=(S.lastMarkT||0)-dt; if(S.lastMarkT<=0){ S.lastMarkT=2.5; for(const e of enemies){ if(!e.dead&&!e.cloaked) floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Last hostile',0xffd24a); } } } }
+  if(S.mode==='wave'&&!S.vs&&!S.queue.length&&enemies.length&&enemies.length<=2){ S.lastT=(S.lastT||0)+dt; if(S.lastT>40){ S.lastT=0; for(const e of enemies.slice()){ if(e.dead||e.def.big||['boss','rival','aicmd','tyrant','colossus','coalking'].includes(e.type)||e.wanted) continue; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'I give up!',0xffffff); hurtEnemy(e,1e7,true); } }
+    if(S.lastT>12){ S.lastMarkT=(S.lastMarkT||0)-dt; if(S.lastMarkT<=0){ S.lastMarkT=2.5; for(const e of enemies){ if(!e.dead&&!e.cloaked) floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Last hostile',0xffd24a); } } } }
   else S.lastT=0;
 }
 function updateStructures(dt){
@@ -7262,6 +7266,12 @@ function makeBirds(){ for(const b of birds) scene.remove(b.g); birds.length=0; i
     for(let i=0;i<5;i++){ const g=new THREE.Group(), body=part(G.box,mat,0.18,0.14,0.5,0,0,0,g), wl=new THREE.Group(), wr=new THREE.Group(); g.add(wl); g.add(wr);
       part(G.box,mat,0.7,0.04,0.26,-0.36,0,0,wl); part(G.box,mat,0.7,0.04,0.26,0.36,0,0,wr); scene.add(g);
       birds.push({g,wl,wr,cx,cz,r:r+rand(-4,4),h:h+rand(-2,2),a:i*0.35+f*3,sp:rand(0.35,0.45),flee:0,ph:Math.random()*6}); } } }
+function honk(){ if(S.ctrl&&S.ctrl!=='rover') return; if(!player.alive||S.time-(S.honkT||-9)<1.2) return; S.honkT=S.time;
+  try{ if(OPT.sound!=='off'&&!muted){ tone(392,0.28,'square',0.05); tone(330,0.32,'square',0.05,null,0.3); } }catch(e){}
+  floatText(player.x,H(player.x,player.z)+4,player.z,'Beep beep!',0xffffff); startleBirds(player.x,player.z);
+  for(const e of enemies){ if(!e.dead&&!e.def.big&&e.type!=='boss'&&Math.hypot(e.x-player.x,e.z-player.z)<18&&S.time-(e.honked||-99)>8){ e.honked=S.time; e.stunT=Math.max(e.stunT||0,0.5); } }
+  const b=units.find(u=>u.type==='buddy'&&u.alive); if(b&&Math.hypot(b.x-player.x,b.z-player.z)<40) setTimeout(()=>{ if(b.alive) floatText(b.x,H(b.x,b.z)+2.6,b.z,'Woof woof!',0xffb36a); },500);
+  if(!S.training&&!S.vs){ PROG.honks=(PROG.honks||0)+1; if(PROG.honks>=50) award('beepbeep'); } }
 function startleBirds(x,z){ for(const b of birds){ if(Math.hypot(b.g.position.x-x,b.g.position.z-z)<60) b.flee=3; } }
 function updateBirds(dt){ const dark=darkness()>0.5; for(const b of birds){ b.g.visible=!dark;
     b.flee=Math.max(0,b.flee-dt); const sp=b.sp*(b.flee>0?2.6:1); b.a+=sp*dt; const x=b.cx+Math.cos(b.a)*b.r, z=b.cz+Math.sin(b.a)*b.r, y=b.h+(b.flee>0?6:0)+Math.sin(b.a*3+b.ph)*0.8;
