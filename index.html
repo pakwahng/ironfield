@@ -507,6 +507,13 @@ button.go:disabled{opacity:.45;cursor:default}
 @keyframes shoot{0%{opacity:0;translate:0 0}15%{opacity:1}100%{opacity:0;translate:260px 85px}}
 .medal.pinned{outline:2px solid var(--signal);outline-offset:-2px}
 .pinM{display:block;font-size:12px;color:var(--signal);margin-top:2px;font-weight:600}
+#creditsRoll{position:fixed;inset:0;z-index:60;background:#06090c;overflow:hidden;cursor:pointer;color:#e8eef2;text-align:center}
+#creditsRoll .crIn{position:absolute;left:50%;top:100%;width:min(560px,90vw);transform:translateX(-50%);animation:crRoll 30s linear forwards}
+#creditsRoll h2{font-size:34px;margin:0 0 18px}#creditsRoll h3{margin:40px 0 10px;color:var(--signal);font-size:16px;letter-spacing:.12em;text-transform:uppercase}
+#creditsRoll p{margin:6px 0;font-size:17px;line-height:1.5}#creditsRoll .crBig{font-size:22px;margin:22px 0}#creditsRoll .crSmall{font-size:14px;opacity:.75}
+#creditsRoll .crSkip{position:absolute;right:16px;top:16px}
+@keyframes crRoll{from{top:100%;transform:translate(-50%,0)}to{top:0;transform:translate(-50%,-100%)}}
+@media (prefers-reduced-motion:reduce){#creditsRoll .crIn{animation:none;top:50%;transform:translate(-50%,-50%)}}
 .chev{margin-left:8px;color:var(--signal);font-size:13px;letter-spacing:-1px;vertical-align:2px}
 .wc.tot{font-weight:700;background:rgba(255,255,255,.08)}
 .wc.tot i{display:none}
@@ -860,6 +867,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch seventeen</b>: supply crates slide towards your rover when you drive close; the Medals button shows how many you have; and finishing the campaign rolls the end credits with your service record.</li>
           <li><b>Batch sixteen</b>: a Hands off medal for winning without firing yourself; nearby raiders panic when a boss or giant falls; a Tip of the day on the title screen; the break shows how much supply you will earn before the next wave; and Endless shows your best wave on that map.</li>
           <li><b>Batch fifteen</b>: gentle rain sounds in wet weather and crickets on quiet nights; tap an earned medal to pin it under your rank on the title screen; a Clutch medal for winning with your HQ below 15%; and a Top gun star over your best tower between waves.</li>
           <li><b>Batch fourteen</b>: idle towers slowly scan the horizon; towers call out Triple! and Mega kill! for quick multi-kills; Endless drops three supply crates near your HQ every five waves; and the Service record now shows distance driven, crates collected and crates fetched by your dog.</li>
@@ -1702,12 +1710,24 @@ function dailySpec(){
   const perk=PERKS[Math.floor(rnd()*PERKS.length)][0];
   return {key,lvl,mods,perk};
 }
+function showCredits(){ if($('creditsRoll')) return; const c=career(), nick=myNick();
+  const el=document.createElement('div'); el.id='creditsRoll'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Credits');
+  const inner=document.createElement('div'); inner.className='crIn';
+  const add=(tag,txt,cls)=>{ const x=document.createElement(tag); if(cls) x.className=cls; x.textContent=txt; inner.appendChild(x); return x; };
+  add('h2','Ironfield Vanguard'); add('p','Campaign complete','crBig'); add('p','The Iron Heart has fallen. The valley is safe, thanks to you'+(nick?', Commander '+nick:', Commander')+'.');
+  const cr=document.querySelector('.credit'); if(cr){ const x=cr.cloneNode(true); x.className='crBig'; inner.appendChild(x); }
+  add('h3','Your service'); add('p','Battles won: '+c.wins); add('p','Hostiles destroyed: '+c.kills.toLocaleString('en-AU')); add('p','Waves held: '+c.waves); add('p','Medals: '+Object.keys(PROG.medals||{}).length+' of '+MEDALS.length);
+  add('h3','Special thanks'); add('p','Every Sentry Gun that held the line'); add('p','The squads who never asked why'); add('p','And the best robot dog in the valley');
+  add('p','Thanks for playing!','crBig'); add('p','Try Endless, the daily op or a harder difficulty next.','crSmall');
+  el.appendChild(inner); const tip=document.createElement('button'); tip.type='button'; tip.className='crSkip'; tip.textContent='Close'; el.appendChild(tip);
+  const close=()=>{ el.remove(); }; el.addEventListener('click',close); document.body.appendChild(el); setTimeout(close,32000); }
+function updateMedalBtn(){ try{ const n=Object.keys(PROG.medals||{}).filter(k=>MEDALS.some(m=>m[0]===k)).length; $('medalsBtn').textContent='Medals '+n+'/'+MEDALS.length; }catch(e){} }
 function renderTipDay(){ try{ const el=$('tipDay'); if(!el) return; const d=new Date(), k=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5); el.textContent='Tip of the day: '+PAUSE_TIPS[k%PAUSE_TIPS.length]; }catch(e){} }
 function dailyStreak(){ let n=0; const d=new Date(); for(;;){ const r=PROG.daily&&PROG.daily[dayKey(d)]; if(r&&r.won){ n++; d.setDate(d.getDate()-1); } else if(n===0&&dayKey(d)===dayKey()){ d.setDate(d.getDate()-1); if(!(PROG.daily&&PROG.daily[dayKey(d)]&&PROG.daily[dayKey(d)].won)) break; } else break; } return n; }
 function renderFestCard(){ const el=$('festCard'); if(!el) return; const on=festiveOn(); el.hidden=!on; if(!on) return; const r=PROG.chal&&PROG.chal.winter;
   el.innerHTML='<div class="dHead"><span class="eyebrow">Festive mission</span>'+(r&&r.won?'<span class="dStreak">Won ✓</span>':'')+'</div><div class="dBody"><b>Winter siege</b><span>'+WINTER.blurb+'</span></div><button type="button" class="go" id="festGo">Play Winter siege</button>';
   $('festGo').addEventListener('click',()=>{ $('festGo').blur(); $('menu').hidden=true; startChal.force=true; startChal('winter'); startChal.force=false; }); }
-function renderDaily(){ renderFestCard(); renderTipDay();
+function renderDaily(){ renderFestCard(); renderTipDay(); updateMedalBtn();
   const el=$('dailyCard'); if(!el) return; const sp=dailySpec(), L=LEVELS[sp.lvl], r=PROG.daily&&PROG.daily[sp.key];
   const dt=new Date(), when=dt.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
   el.innerHTML='<div class="dHead"><span class="eyebrow">Daily op &middot; '+when+'</span>'+(dailyStreak()?'<span class="dStreak">Streak '+dailyStreak()+'</span>':'')+'</div>'+
@@ -3360,6 +3380,7 @@ function winLevel(how){
   if(S.lvl+2>PROG.unlocked) PROG.unlocked=Math.min(LEVELS.length,S.lvl+2);
   saveProg();
   const last=S.lvl===LEVELS.length-1, next=LEVELS[S.lvl+1];
+  if(last&&!S.daily&&!S.chal&&!S.rush&&!L.endless&&!S.training&&!S.sandbox) setTimeout(()=>{ if(!$('win').hidden) showCredits(); },2600);
   $('wLevel').textContent=DIFFS[OPT.diff]&&(OPT.diff!=='regular'?(OPT.diff[0].toUpperCase()+OPT.diff.slice(1)+' \u00b7 '):'')+(how==='base'?'Enemy HQ destroyed':'All '+L.waves+' waves held')+' \u00b7 Level '+(S.lvl+1)+', '+L.name+((S.mods||[]).length?' \u00b7 '+S.mods.map(m=>MODS.find(x=>x[0]===m)[1]).join(', '):'');
   $('bigStars').innerHTML=starsHtml(stars);
   const newT=next?next.towers.filter(t=>!L.towers.includes(t)).map(t=>BUILD[t].name):[];
@@ -5458,6 +5479,7 @@ function updatePlayer(dt){
   // crates
   for(let i=crates.length-1;i>=0;i--){
     const cr=crates[i];
+    { const dx=player.x-cr.x, dz=player.z-cr.z, d=Math.hypot(dx,dz); if(d<12&&d>0.5&&S.ctrl==='rover'){ const st=Math.min(d,10*dt)/d; cr.x+=dx*st; cr.z+=dz*st; cr.g.position.set(cr.x,H(cr.x,cr.z),cr.z); } }
     if(Math.hypot(cr.x-player.x,cr.z-player.z)<3.6){
       S.supply+=cr.value; S.crates=(S.crates||0)+1; floatText(cr.x,H(cr.x,cr.z)+3,cr.z,'+'+cr.value+' supply',COL.signal); sfx('pickup'); crateBonus(cr);
       scene.remove(cr.g); crates.splice(i,1);
@@ -6961,7 +6983,7 @@ $('photoSave').addEventListener('click',e=>{ e.stopPropagation(); e.currentTarge
 $('photoExit').addEventListener('click',e=>{ e.stopPropagation(); exitPhoto(); });
 $('photoBtn').addEventListener('click',e=>{ e.currentTarget.blur(); enterPhoto(); });
 $('photoHint').addEventListener('click',exitPhoto);
-window.addEventListener('keydown',e=>{ if(!S.photo&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Escape')&&!(e.target&&/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName))){ const win=!$('win').hidden, over=!$('over').hidden; if(win||over){ e.preventDefault(); e.stopImmediatePropagation(); if(e.code==='Escape') (win?$('winLvls'):$('overLvls')).click(); else (win?(!$('nextBtn').hidden?$('nextBtn'):$('winLvls')):$('againBtn')).click(); return; } } },true);
+window.addEventListener('keydown',e=>{ if(!S.photo&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Escape')&&!(e.target&&/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName))){ if($('creditsRoll')){ e.preventDefault(); e.stopImmediatePropagation(); $('creditsRoll').remove(); return; } const win=!$('win').hidden, over=!$('over').hidden; if(win||over){ e.preventDefault(); e.stopImmediatePropagation(); if(e.code==='Escape') (win?$('winLvls'):$('overLvls')).click(); else (win?(!$('nextBtn').hidden?$('nextBtn'):$('winLvls')):$('againBtn')).click(); return; } } },true);
 window.addEventListener('keydown',e=>{ if(S.photo){ e.stopImmediatePropagation(); e.preventDefault(); if(e.repeat) return; if(e.code==='KeyF') setPhotoFx(photoFx+1); else if(e.code==='KeyS') savePhoto(); else exitPhoto(); } },true);
 glCanvas.addEventListener('pointerdown',e=>{ if(!S.photo) return; e.stopImmediatePropagation(); photoDrag={x:e.clientX,y:e.clientY,t:performance.now(),moved:false}; },true);
 window.addEventListener('pointermove',e=>{ if(!S.photo||!photoDrag) return; const dx=e.clientX-photoDrag.x, dy=e.clientY-photoDrag.y; photoDrag.x=e.clientX; photoDrag.y=e.clientY; if(Math.abs(dx)+Math.abs(dy)>2) photoDrag.moved=true;
