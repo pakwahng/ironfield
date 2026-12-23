@@ -535,6 +535,9 @@ button.go:disabled{opacity:.45;cursor:default}
 .stPart{grid-column:1/-1;margin:14px 0 2px;font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal)}
 #gl{filter:saturate(1.14) contrast(1.06)}
 #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.32) 100%)}
+.mkSheet{max-width:1100px}.mkWrap{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:22px;align-items:start}@media (max-width:820px){.mkWrap{grid-template-columns:1fr}}
+#mkCanvas{width:100%;max-width:420px;aspect-ratio:1;border-radius:10px;border:1px solid var(--line);cursor:crosshair;display:block;margin-top:8px;touch-action:manipulation}
+.mkTools{flex-wrap:wrap}.mkSeg{flex-wrap:wrap}.mkSmall{font-size:12px!important;padding:5px 10px!important;margin-left:6px}.mkRow{display:flex;gap:6px;margin-top:6px}.mkCard{cursor:default}.mkRight .sbRow{flex-wrap:wrap;gap:6px}
 .chev{margin-left:8px;color:var(--signal);font-size:13px;letter-spacing:-1px;vertical-align:2px}
 .wc.tot{font-weight:700;background:rgba(255,255,255,.08)}
 .wc.tot i{display:none}
@@ -865,6 +868,32 @@ button.go:disabled{opacity:.45;cursor:default}
   </div>
   <div id="dlg" hidden><div class="dlgFace" id="dlgFace"></div><div class="dlgBody"><div><b id="dlgName"></b><small id="dlgRole"></small></div><p id="dlgText"></p><div class="dlgBtns"><button type="button" id="dlgSkip">Skip scene</button><button type="button" class="go" id="dlgNext">Next ▸</button></div></div></div>
   <div id="radioBox" hidden><div class="rbFace"></div><div><b></b><span></span></div></div>
+  <div id="makerScreen" class="screen" hidden>
+    <div class="sheet mkSheet">
+      <div class="gtop"><div><div class="eyebrow">Map maker</div><h1>Build your <span>own battlefield</span></h1></div><button class="go alt" id="mkBack" type="button">Back</button></div>
+      <div class="mkWrap">
+        <div class="mkLeft">
+          <div class="seg mkTools" id="mkTools"><button type="button" data-t="hq" class="on">Command HQ</button><button type="button" data-t="out">Outpost</button><button type="button" data-t="foe">Enemy HQ</button><button type="button" data-t="erase">Erase</button></div>
+          <canvas id="mkCanvas" width="400" height="400" aria-label="Map editor. Click to place the selected item."></canvas>
+          <p class="garNote" id="mkMsg">Pick a tool, then click the map. North is at the top.</p>
+        </div>
+        <div class="mkRight">
+          <div class="sbRow"><span class="lbl">Map name</span><input class="vsin" id="mkName" maxlength="24" autocomplete="off" placeholder="My battlefield"></div>
+          <div class="sbRow"><span class="lbl">Landscape</span><div class="seg mkSeg" id="mkTheme"></div></div>
+          <div class="sbRow"><span class="lbl">Hills</span><div class="seg mkSeg" id="mkHills" data-k="hills"><button type="button" data-v="0">Flat</button><button type="button" data-v="1">Rolling</button><button type="button" data-v="2">Rugged</button></div><button type="button" class="go alt mkSmall" id="mkReroll">New hills</button></div>
+          <div class="sbRow"><span class="lbl">Waves</span><div class="seg mkSeg" id="mkWaves" data-k="waves"><button type="button" data-v="5">5</button><button type="button" data-v="8">8</button><button type="button" data-v="10">10</button><button type="button" data-v="12">12</button><button type="button" data-v="15">15</button><button type="button" data-v="20">20</button></div></div>
+          <div class="sbRow"><span class="lbl">Enemies</span><div class="seg mkSeg" id="mkStr" data-k="str"><button type="button" data-v="0">Easy</button><button type="button" data-v="1">Medium</button><button type="button" data-v="2">Hard</button><button type="button" data-v="3">Extreme</button></div></div>
+          <div class="sbRow"><span class="lbl">Supply</span><div class="seg mkSeg" id="mkSup" data-k="sup"><button type="button" data-v="0">Low</button><button type="button" data-v="1">Normal</button><button type="button" data-v="2">Rich</button></div></div>
+          <div class="sbRow"><span class="lbl">Bosses</span><div class="seg mkSeg" id="mkBoss" data-k="boss"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></div></div>
+          <div class="sbRow"><span class="lbl">Towers</span><div class="seg mkSeg" id="mkTow" data-k="tow"><button type="button" data-v="0">Match enemies</button><button type="button" data-v="1">Everything</button></div></div>
+          <div class="btnRow"><button class="go" id="mkPlay" type="button">Play this map</button><button class="go alt" id="mkSave" type="button">Save</button><button class="go alt" id="mkNew" type="button">New map</button></div>
+          <div class="sbRow"><span class="lbl">Share</span><input class="vsin" id="mkCode" autocomplete="off" placeholder="Paste a map code here" style="max-width:230px"><button type="button" class="go alt mkSmall" id="mkCopy">Get code</button><button type="button" class="go alt mkSmall" id="mkLoad">Load code</button></div>
+          <div class="eyebrow" style="margin-top:12px">Your saved maps</div>
+          <div id="mkSaved" class="levels"></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div id="chalScreen" class="screen" hidden>
     <div class="sheet">
       <div class="eyebrow">Away from the campaign</div>
@@ -903,9 +932,10 @@ button.go:disabled{opacity:.45;cursor:default}
       <h1>Ironfield <span>Vanguard</span></h1>
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
       <p class="credit">Made by <b>Lachie</b> and <b>Pak</b></p>
-      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
+      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Map maker</b>: build your own battlefields! Place your Command HQ, up to five outposts and the enemy HQ, then choose from nine landscapes, how hilly it is, the number of waves, how tough the enemies are, starting supply, bosses and towers. Play it straight away, save up to 12 maps, and share a map code with friends so they can play your map too.</li>
           <li><b>Sky and lights</b>: cloud shadows drift slowly across the battlefield on sunny days; at night your rover's headlights throw visible beams; and supply crates now float down on colourful parachutes before you can grab them.</li>
           <li><b>Breezy and starry</b>: grass, flowers and trees sway gently in the breeze (Calm effects keeps them still); and every story chapter now earns up to three stars, just like the campaign, with a Story star medal for 30.</li>
           <li><b>Living battlefield</b>: butterflies flutter over the flower patches on sunny maps; the rover kicks up dust when it drives fast on dry ground; explosion scorch marks now have soft, ragged edges that hug the ground; and story chapter cards remember your best time.</li>
@@ -2860,8 +2890,61 @@ function storyWin(c){ PROG.story=PROG.story||{}; PROG.story[c.id]=true; const st
   $('nextBtn').hidden=!nx; $('nextBtn').textContent='Next chapter'; banner('Chapter '+c.ch+' complete',c.name,'good');
   if(c.final) award('storyhero'); if(c.final2) award('storylegend');
   let tries=0; const show=()=>{ if(!S.chal||S.chal.c!==c) return; if(!$('win').hidden) playDialogue(c.outro,()=>{ if(c.final||c.final2) showCredits(); }); else if(++tries<40) setTimeout(show,300); }; setTimeout(show,1200); }
-function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},(c.ter?{ter:Object.assign({},LEVELS[c.map].ter,c.ter)}:{}),{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:(c.bosses||[]).slice(),colossus:c.colossus||0,tyrant:c.tyrant||0,chal:c.id,blurb:c.blurb}); }
-function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).concat(STORY.map(x=>Object.assign(x,{story:true,req:0}))).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
+// ---------------------------------------------------------------- Map maker: design, play, save and share your own battlefields
+const MK_THEMES=[['Grassland',0],['Green hills',2],['Salt flats',3],['Red canyon',4],['Coast',6],['Snowfield',8],['Stormy',10],['Ash night',5],['Volcano night',11]];
+const MK_OUT=['North Outpost','East Outpost','South Outpost','West Outpost','Far Outpost'];
+let MK=null, mkTool='hq', customChal=null;
+function mkDefault(){ return {v:1,name:'',theme:0,hills:1,waves:8,str:1,sup:1,boss:1,tow:0,hq:{x:0,z:40},outs:[{x:-120,z:-80},{x:130,z:-60}],foe:{x:20,z:-220},seed:{ox:Math.round(rand(-8000,8000)),oz:Math.round(rand(-8000,8000))}}; }
+function mkClean(m){ const c=mkDefault(), cl=(v,a,b)=>clamp(Math.round(+v||0),a,b), pt=p=>({x:cl(p&&p.x,-MAP+30,MAP-30),z:cl(p&&p.z,-MAP+30,MAP-30)});
+  return {v:1,name:String(m.name||'').replace(/[<>]/g,'').slice(0,24),theme:cl(m.theme,0,MK_THEMES.length-1),hills:cl(m.hills,0,2),waves:[5,8,10,12,15,20].includes(+m.waves)?+m.waves:8,str:cl(m.str,0,3),sup:cl(m.sup,0,2),boss:m.boss?1:0,tow:m.tow?1:0,
+    hq:pt(m.hq||c.hq),outs:(Array.isArray(m.outs)?m.outs:[]).slice(0,5).map(pt),foe:pt(m.foe||c.foe),seed:{ox:cl(m.seed&&m.seed.ox,-9000,9000),oz:cl(m.seed&&m.seed.oz,-9000,9000)}}; }
+function mkSavedList(){ try{ return JSON.parse(localStorage.getItem('ifv-maps')||'[]').map(mkClean); }catch(e){ return []; } }
+function mkStore(list){ try{ localStorage.setItem('ifv-maps',JSON.stringify(list.slice(0,12))); }catch(e){} }
+function mkLevel(m){ const base=[1,4,7,10][m.str], th=LEVELS[MK_THEMES[m.theme][1]], sites=[{name:'Command HQ',x:m.hq.x,z:m.hq.z}].concat(m.outs.map((o,i)=>({name:MK_OUT[i],x:o.x,z:o.z}))), n=sites.length;
+  const a0=Math.atan2(m.foe.x,-m.foe.z)*180/Math.PI, spawns=[{a:a0,to:0},{a:a0-38,to:Math.min(1,n-1)},{a:a0+38,to:n>2?2:0},{a:a0+115,to:n-1},{a:a0-115,to:Math.max(0,n-2)}];
+  return {name:m.name||'My battlefield',blurb:'Your own map. '+n+' site'+(n>1?'s':'')+' to hold.',waves:m.waves,supply:Math.round(LEVELS[base].supply*[0.7,1,1.45][m.sup]),allow:Math.floor((n-1)/2),
+    bosses:m.boss?[Math.ceil(m.waves/2),m.waves]:[],colossus:0,tyrant:0,towers:(m.tow?LEVELS[11]:LEVELS[Math.max(2,base)]).towers.slice(),
+    ter:Object.assign({},th.ter,{ox:m.seed.ox,oz:m.seed.oz,amp:[0.45,1.0,1.6][m.hills]}),sites,foe:{x:m.foe.x,z:m.foe.z},spawns,base}; }
+function mkCheck(m){ const pts=[m.hq].concat(m.outs); for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++) if(Math.hypot(pts[i].x-pts[j].x,pts[i].z-pts[j].z)<45) return 'Two of your sites are too close together. Keep them at least 45 m apart.';
+  for(const p of pts) if(Math.hypot(p.x-m.foe.x,p.z-m.foe.z)<140) return 'The enemy HQ is too close to one of your sites. Keep it at least 140 m away.'; return ''; }
+function mkDraw(){ const c=$('mkCanvas'); if(!c||!MK) return; const x=c.getContext('2d'), W=c.width, sc=W/2/(MAP), X=v=>W/2+v*sc, Z=v=>W/2+v*sc, th=LEVELS[MK_THEMES[MK.theme][1]].ter;
+  const g=x.createLinearGradient(0,0,W,W); g.addColorStop(0,'#'+new THREE.Color(th.cA).getHexString()); g.addColorStop(1,'#'+new THREE.Color(th.cB).getHexString()); x.fillStyle=g; x.fillRect(0,0,W,W);
+  if(th.night){ x.fillStyle='rgba(10,8,20,0.35)'; x.fillRect(0,0,W,W); }
+  x.strokeStyle='rgba(255,255,255,0.12)'; x.lineWidth=1; for(let v=-MAP;v<=MAP;v+=54){ x.beginPath(); x.moveTo(X(v),0); x.lineTo(X(v),W); x.stroke(); x.beginPath(); x.moveTo(0,Z(v)); x.lineTo(W,Z(v)); x.stroke(); }
+  x.strokeStyle='rgba(227,98,63,0.6)'; x.lineWidth=2; x.strokeRect(1,1,W-2,W-2);
+  const a0=Math.atan2(MK.foe.x,-MK.foe.z); x.strokeStyle='rgba(227,98,63,0.55)'; x.lineWidth=6; x.beginPath(); x.arc(W/2,W/2,W/2-6,a0-Math.PI/2-0.9,a0-Math.PI/2+0.9); x.stroke();
+  const ring=(p,col,r)=>{ x.beginPath(); x.arc(X(p.x),Z(p.z),r,0,TAU); x.fillStyle=col; x.fill(); x.lineWidth=2; x.strokeStyle='rgba(0,0,0,0.5)'; x.stroke(); };
+  x.font='bold 11px system-ui,sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+  ring(MK.hq,'#ffffff',12); x.fillStyle='#10161c'; x.fillText('HQ',X(MK.hq.x),Z(MK.hq.z));
+  MK.outs.forEach((o,i)=>{ ring(o,'#5fd1c1',10); x.fillStyle='#06201c'; x.fillText(String(i+1),X(o.x),Z(o.z)); });
+  x.fillStyle='#e3623f'; x.fillRect(X(MK.foe.x)-12,Z(MK.foe.z)-12,24,24); x.fillStyle='#fff'; x.fillText('E',X(MK.foe.x),Z(MK.foe.z));
+  x.fillStyle='rgba(255,255,255,0.75)'; x.font='bold 12px system-ui,sans-serif'; x.fillText('N',W/2,12); }
+function mkSync(){ if(!MK) return; $('mkName').value=MK.name; $('mkTheme').innerHTML=MK_THEMES.map((t,i)=>'<button type="button" data-v="'+i+'"'+(i===MK.theme?' class="on"':'')+'>'+t[0]+'</button>').join('');
+  $('mkTheme').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); MK.theme=+b.dataset.v; mkSync(); }));
+  document.querySelectorAll('.mkSeg[data-k]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+MK[sg.dataset.k])));
+  document.querySelectorAll('#mkTools button').forEach(b=>b.classList.toggle('on',b.dataset.t===mkTool)); mkDraw(); mkRenderSaved(); }
+function mkMsg(t,bad){ const m=$('mkMsg'); m.textContent=t; m.style.color=bad?'#ff8a6a':''; }
+function mkClick(e){ const c=$('mkCanvas'), r=c.getBoundingClientRect(), wx=((e.clientX-r.left)/r.width*2-1)*MAP, wz=((e.clientY-r.top)/r.height*2-1)*MAP, p={x:clamp(Math.round(wx),-MAP+30,MAP-30),z:clamp(Math.round(wz),-MAP+30,MAP-30)};
+  const test=Object.assign({},MK,{outs:MK.outs.slice()});
+  if(mkTool==='hq') test.hq=p; else if(mkTool==='foe') test.foe=p;
+  else if(mkTool==='out'){ if(test.outs.length>=5){ mkMsg('You can have up to five outposts. Erase one first.',true); return; } test.outs.push(p); }
+  else { let bi=-1, bd=40; test.outs.forEach((o,i)=>{ const d=Math.hypot(o.x-p.x,o.z-p.z); if(d<bd){ bd=d; bi=i; } }); if(bi<0){ mkMsg('Click on an outpost to erase it. The HQs can be moved but not erased.',true); return; } test.outs.splice(bi,1); }
+  const err=mkCheck(test); if(err){ mkMsg(err,true); sfx('deny'); return; } MK=test; mkMsg(mkTool==='erase'?'Outpost removed.':'Placed. '+(1+MK.outs.length)+' site'+(MK.outs.length?'s':'')+' to defend.'); try{ sfx('build'); }catch(_){ } mkDraw(); }
+function mkRenderSaved(){ const box=$('mkSaved'); const list=mkSavedList(); if(!list.length){ box.innerHTML='<p class="garNote">No saved maps yet. Press Save to keep this one.</p>'; return; }
+  box.innerHTML=''; list.forEach((m,i)=>{ const b=document.createElement('div'); b.className='lvl chalCard mkCard'; const best=(PROG.custom||{})[m.name+'|'+m.seed.ox];
+    const nm=document.createElement('span'); nm.className='nm'; nm.textContent=m.name||'My battlefield'; const no=document.createElement('span'); no.className='no'; no.textContent=MK_THEMES[m.theme][0]+' · '+m.waves+' waves · '+['Easy','Medium','Hard','Extreme'][m.str]+(best?' · Won ✓':'');
+    const row=document.createElement('div'); row.className='mkRow'; const ld=document.createElement('button'); ld.type='button'; ld.className='go alt mkSmall'; ld.textContent='Edit'; const pl=document.createElement('button'); pl.type='button'; pl.className='go mkSmall'; pl.textContent='Play'; const dl=document.createElement('button'); dl.type='button'; dl.className='go alt mkSmall'; dl.textContent='Delete';
+    ld.addEventListener('click',()=>{ MK=mkClean(m); mkSync(); mkMsg('Loaded '+(MK.name||'your map')+'.'); }); pl.addEventListener('click',()=>{ MK=mkClean(m); mkPlay(); }); dl.addEventListener('click',()=>{ if(!confirm('Delete '+(m.name||'this map')+'?')) return; const L2=mkSavedList(); L2.splice(i,1); mkStore(L2); mkRenderSaved(); });
+    row.append(pl,ld,dl); b.append(no,nm,row); box.appendChild(b); }); }
+function mkSave(){ MK.name=$('mkName').value.trim().replace(/[<>]/g,'').slice(0,24)||'My battlefield'; const list=mkSavedList(); const i=list.findIndex(m=>m.name===MK.name); if(i>=0) list[i]=mkClean(MK); else { if(list.length>=12){ mkMsg('You have 12 saved maps. Delete one to save another.',true); return; } list.unshift(mkClean(MK)); } mkStore(list); mkRenderSaved(); mkMsg('Saved '+MK.name+'.'); award('architect'); }
+function mkPlay(){ MK.name=($('mkName').value||MK.name||'').trim().replace(/[<>]/g,'').slice(0,24)||'My battlefield'; const err=mkCheck(MK); if(err){ mkMsg(err,true); return; }
+  const lv=mkLevel(MK); customChal={id:'custom',custom:true,req:0,name:lv.name,map:lv.base,waves:lv.waves,bosses:lv.bosses,towers:lv.towers,blurb:lv.blurb,ter:lv.ter,lv,mkKey:MK.name+'|'+MK.seed.ox};
+  $('makerScreen').hidden=true; startChal.force=true; startChal('custom'); startChal.force=false; }
+function mkCode(){ return 'IFV1:'+btoa(unescape(encodeURIComponent(JSON.stringify(mkClean(MK))))); }
+function mkFromCode(t){ try{ t=String(t||'').trim(); if(!t.startsWith('IFV1:')) return null; return mkClean(JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))))); }catch(e){ return null; } }
+function openMaker(){ if(!MK) MK=mkDefault(); $('menu').hidden=true; $('makerScreen').hidden=false; mkSync(); }
+function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},(c.ter?{ter:Object.assign({},LEVELS[c.map].ter,c.ter)}:{}),{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:(c.bosses||[]).slice(),colossus:c.colossus||0,tyrant:c.tyrant||0,chal:c.id,blurb:c.blurb},c.lv||{}); }
+function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).concat(STORY.map(x=>Object.assign(x,{story:true,req:0}))).concat(customChal?[customChal]:[]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
   if(c.wingman){ S.wing=newWing(Math.max(1,wingTier()),0); S.wing2=null; }
   if(c.freeRup){ S.rup=Object.assign({},c.freeRup); applyRupStats(true); player.hp=player.maxHp; refreshRup(); ensurePodVis(); }
   if(c.duel||c.aiCmd){ S.rivalName=c.rival||['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
@@ -2915,6 +2998,8 @@ const MEDALS=[
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
   ['roadwarrior','Road warrior','Destroy 1,000 hostiles with the rover.'],
+  ['mapmaker','Map maker','Win a battle on a map you built yourself.'],
+  ['architect','Architect','Save a map in the Map maker.'],
   ['storystar','Story star','Earn 30 stars in story mode. Keep every outpost and your HQ healthy for three.'],
   ['storyhero','Hero of the valley','Finish part one of story mode.'],
   ['storylegend','Legend of Sector 7','Finish part two of story mode.'],
@@ -3099,7 +3184,7 @@ function startLevel(i,endless,vs,training){
   for(let k=0;k<3;k++) spawnCrate(40,140);
   placeDerricks();
   S.nextSpawns=pickSpawns();
-  ['menu','over','pause','win','sandbox','chalScreen','skScreen','storyScreen'].forEach(id=>$(id).hidden=true); if($('radioBox')) $('radioBox').hidden=true; $('nextBtn').textContent='Next level'; $('hud').hidden=false;
+  ['menu','over','pause','win','sandbox','chalScreen','skScreen','storyScreen','makerScreen'].forEach(id=>$(id).hidden=true); if($('radioBox')) $('radioBox').hidden=true; $('nextBtn').textContent='Next level'; $('hud').hidden=false;
   buildSiteList(); setBuild(null); select(null); refreshTray();
   applyTankTier();
   const fresh=S.endless?[]:L.towers.filter(t=>TOWER_LEVEL[t]===i+1&&i>0).map(t=>BUILD[t].name);
@@ -3112,6 +3197,7 @@ function startLevel(i,endless,vs,training){
   if(xmasOn()&&!S.training&&!S.vs&&!restoring) setTimeout(()=>{ if(S.mode!=='inter') return; const h=structures.find(x=>x.isHQ&&!x.dead)||player; S.bigDrop=true; spawnCrate(0,0,clamp(h.x+22,-MAP+8,MAP-8),clamp(h.z-22,-MAP+8,MAP-8),200); S.bigDrop=false; banner('Merry Christmas, '+(myNick()||'Commander')+'!','A gift crate worth 200 supply is waiting near your HQ. Go and grab it!','good'); award('festive'); },4200);
   if(newYearOn()&&!S.training&&!S.vs) setTimeout(()=>banner('Happy New Year, '+(myNick()||'Commander')+'!','Every wave you hold lights up the sky tonight.','good'),4200);
   if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools (top right) to spawn hostiles, change the sky and more.','good');
+  else if(S.chal&&S.chal.c.custom) banner('Your map: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.chal&&S.chal.c.story) banner('Chapter '+S.chal.c.ch+': '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.chal) banner('Challenge: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.rush) banner('Boss Rush','Six waves of bosses back to back, ending with the Iron Tyrant. Extra supply between waves. First contact in 40 s.','hostile');
@@ -3644,7 +3730,7 @@ function winLevel(how){
     $('wLevel').textContent=(c.skirmish?'Skirmish won':c.festive?'Winter siege won':c.duel?'Showdown won':'Challenge cleared')+(OPT.diff!=='regular'?' \u00b7 '+OPT.diff[0].toUpperCase()+OPT.diff.slice(1):'');
     $('bigStars').innerHTML=''; $('wNote').textContent=(myNick()?'Well done, '+rankName()+'! ':'')+(c.skirmish?c.name.replace('Skirmish · ','')+', '+c.waves+' waves held.':c.duel?'The enemy HQ is rubble. You won the showdown in '+fmtTime(S.time)+'.':c.name+(first?' cleared for the first time.':' cleared again.')+' '+CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length+' of '+CHALLENGES.length+' challenges done.');
     $('wReport').innerHTML=reportHtml(); $('wSites').textContent=sites.filter(x=>x.alive).length+' / '+sites.length; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
-    $('nextBtn').textContent='Next level'; $('nextBtn').hidden=true; banner('Challenge cleared',c.name,'good'); if(c.story) storyWin(c);
+    $('nextBtn').textContent='Next level'; $('nextBtn').hidden=true; banner('Challenge cleared',c.name,'good'); if(c.story) storyWin(c); if(c.custom){ PROG.custom=PROG.custom||{}; PROG.custom[c.mkKey]=1; saveProg(); award('mapmaker'); $('wLevel').textContent='Your map won'; $('wNote').textContent=c.name+' is held! Head back to the Map maker to make it harder, or build a new one.'; banner('Map won',c.name,'good'); }
     setTimeout(()=>{ if(S.mode==='won'){ $('win').hidden=false; $('hud').hidden=true; } },1600); return; }
   if(S.rush){ const t=Math.round(S.time), best=PROG.rushBest; const rec=!best||t<best; if(rec) PROG.rushBest=t; PROG.rushWins=(PROG.rushWins||0)+1;
     gainXP(600+(S.mods||[]).length*60); saveProg(); logRun(true); award('bossrush');
@@ -7319,6 +7405,17 @@ function startSandbox(cfg){ lastSandbox=cfg; sandboxCfg=cfg; $('sandbox').hidden
   $('chalBtn').addEventListener('click',()=>{ if((PROG.unlocked||1)<2){ sfx('deny'); return; } $('menu').hidden=true; renderChal(); $('chalScreen').hidden=false; });
   $('chalBack').addEventListener('click',()=>{ $('chalScreen').hidden=true; $('menu').hidden=false; });
   $('storyBtn').addEventListener('click',()=>{ initAudio(); $('menu').hidden=true; renderStory(); $('storyScreen').hidden=false; });
+  $('makerBtn').addEventListener('click',()=>{ initAudio(); openMaker(); });
+  $('mkBack').addEventListener('click',()=>{ $('makerScreen').hidden=true; $('menu').hidden=false; });
+  $('mkCanvas').addEventListener('click',mkClick);
+  document.querySelectorAll('#mkTools button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); mkTool=b.dataset.t; mkSync(); mkMsg({hq:'Click the map to move your Command HQ.',out:'Click the map to add an outpost (up to five).',foe:'Click the map to move the enemy HQ. Raiders come from that side.',erase:'Click an outpost to remove it.'}[mkTool]); }));
+  document.querySelectorAll('.mkSeg[data-k] button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); MK[b.parentNode.dataset.k]=+b.dataset.v; mkSync(); }));
+  $('mkName').addEventListener('input',e=>{ MK.name=e.target.value.replace(/[<>]/g,'').slice(0,24); }); $('mkName').addEventListener('keydown',e=>e.stopPropagation()); $('mkCode').addEventListener('keydown',e=>e.stopPropagation());
+  $('mkReroll').addEventListener('click',()=>{ MK.seed={ox:Math.round(rand(-8000,8000)),oz:Math.round(rand(-8000,8000))}; mkMsg('New hills rolled. Play to see them.'); });
+  $('mkNew').addEventListener('click',()=>{ MK=mkDefault(); mkSync(); mkMsg('Fresh map. Pick a tool and click the map.'); });
+  $('mkPlay').addEventListener('click',()=>{ initAudio(); mkPlay(); }); $('mkSave').addEventListener('click',mkSave);
+  $('mkCopy').addEventListener('click',()=>{ const c=mkCode(); $('mkCode').value=c; $('mkCode').select(); try{ if(navigator.clipboard) navigator.clipboard.writeText(c).catch(()=>{}); }catch(e){} mkMsg('Map code ready. Copy it and send it to a friend so they can load your map.'); });
+  $('mkLoad').addEventListener('click',()=>{ const m=mkFromCode($('mkCode').value); if(!m){ mkMsg('That code did not work. Check it starts with IFV1: and try again.',true); return; } MK=m; mkSync(); mkMsg('Loaded '+(MK.name||'a map')+' from a code.'); });
   $('storyBack').addEventListener('click',()=>{ $('storyScreen').hidden=true; $('menu').hidden=false; });
   $('dlgNext').addEventListener('click',e=>{ e.stopPropagation(); nextDlg(); }); $('dlgSkip').addEventListener('click',e=>{ e.stopPropagation(); endDlg(); }); $('dlg').addEventListener('click',()=>nextDlg());
   $('rushBtn').addEventListener('click',()=>{ if((PROG.unlocked||1)<8){ sfx('deny'); return; } $('menu').hidden=true; startRush(); });
@@ -7422,7 +7519,7 @@ function updateHud(){
   updateBossBar();
   if((helpChkT=(helpChkT+1)%45)===0) fitHelp();
   const L=LV();
-  setText('lvlName',L.name+(OPT.clock&&!S.vs?' · '+fmtTime(S.time||0):'')); setText('lvlNo',(S.sandbox?'Sandbox':S.chal?(S.chal.c.story?'Story · Chapter '+S.chal.c.ch:'Challenge'):S.rush?'Boss Rush':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
+  setText('lvlName',L.name+(OPT.clock&&!S.vs?' · '+fmtTime(S.time||0):'')); setText('lvlNo',(S.sandbox?'Sandbox':S.chal?(S.chal.c.story?'Story · Chapter '+S.chal.c.ch:S.chal.c.custom?'Your map':'Challenge'):S.rush?'Boss Rush':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
   { const wp=$('waveProg'), fin=!S.sandbox&&!S.vs&&!S.training&&!L.endless&&L.waves!==Infinity; if(wp.hidden===fin) wp.hidden=!fin;
     if(fin){ const done=Math.max(0,S.mode==='wave'?S.wave-1:S.wave), w=Math.round(done/L.waves*100)+'%'; if(wp.firstChild.style.width!==w) wp.firstChild.style.width=w; } }
   setText('waveNum',S.sandbox?String(S.wave):L.endless?S.wave+(PROG.endlessBest?' \u00b7 best '+PROG.endlessBest:''):L.waves===Infinity?String(S.wave):S.wave+' / '+L.waves);
