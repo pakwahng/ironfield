@@ -532,6 +532,7 @@ button.go:disabled{opacity:.45;cursor:default}
 #radioBox .rbFace{flex:0 0 38px;height:38px;border-radius:50%;border:2px solid var(--ally);display:grid;place-items:center;font-size:20px}
 #radioBox b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase}#radioBox span{font-size:14px;line-height:1.35}
 #radioBox.rbIn{animation:rbIn .35s ease-out}@keyframes rbIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.stPart{grid-column:1/-1;margin:14px 0 2px;font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal)}
 .chev{margin-left:8px;color:var(--signal);font-size:13px;letter-spacing:-1px;vertical-align:2px}
 .wc.tot{font-weight:700;background:rgba(255,255,255,.08)}
 .wc.tot i{display:none}
@@ -852,8 +853,8 @@ button.go:disabled{opacity:.45;cursor:default}
   <div id="storyScreen" class="screen" hidden>
     <div class="sheet">
       <div class="eyebrow">Story mode</div>
-      <h1>The Iron <span>Baron</span></h1>
-      <p>Eight chapters. Meet Sergeant Mae, Ozzie the engineer and Pip the scout pilot, and stop the Iron Baron from taking the valley. Each chapter opens and closes with a scene, and your team talks to you on the radio during the fight. Tap or press Enter to move the talking along.</p>
+      <h1>Story <span>mode</span></h1>
+      <p>Sixteen chapters in two parts. Meet Sergeant Mae, Ozzie the engineer and Pip the scout pilot, and stop first the Iron Baron, then the Rust Queen, from taking the valley. Each chapter opens and closes with a scene, and your team talks to you on the radio during the fight. Tap or press Enter to move the talking along.</p>
       <p class="garNote" id="storyProg"></p>
       <div class="levels" id="storyList"></div>
       <div class="btnRow"><button class="go alt" id="storyBack" type="button">Back</button></div>
@@ -902,6 +903,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Story part two: The Rust Queen</b>: eight more chapters, 9 to 16. A new villain steals the Baron's old machines, and the Baron switches sides to help you. Snowy and night battles, an all-air raid, a duel against the Queen's own war rover, and a final showdown at the Iron Heart. Finish it for the Legend of Sector 7 medal.</li>
           <li><b>Story mode</b>: a brand new Story button on the title screen. Eight chapters, The Iron Baron, with Sergeant Mae, Ozzie the engineer and Pip the scout pilot. Every chapter has an opening and closing scene, your team chats on the radio during battles, and finishing the story rolls the credits and earns the Hero of the valley medal.</li>
           <li><b>Tank depot and rover Armoury</b>: the Garage now lists every tank mark beside the rovers. Two new permanent Armoury upgrades: Rover gunnery (more rover gun and rocket damage) and Mechanic (cheaper Rover tab upgrades). And a Road warrior medal for 1,000 rover kills.</li>
           <li><b>Mammoth Tank</b>: a new Mk IV tank from Level 10, and in Endless from wave 20. The Rover tab now shows a dot when you can afford an upgrade.</li>
@@ -1599,9 +1601,9 @@ function buyRup(id){ const u=RUPS.find(r=>r.id===id); if(!u) return; const lv=ru
 function refreshRup(){ { const tb=document.querySelector('.trayTabs button[data-tab="rover"]'); if(tb){ const can=player.alive&&RUPS.some(u=>rupLv(u.id)<3&&S.supply>=rupCost(u,rupLv(u.id))); tb.classList.toggle('hasUp',can); } } document.querySelectorAll('.rcard').forEach(c=>{ const u=RUPS.find(r=>r.id===c.dataset.rup), lv=rupLv(u.id), mx=lv>=3, cost=c.querySelector('.cost'), cn=c.querySelector('.cnt');
   const w=mx?'Max':String(rupCost(u,lv)); if(cost.textContent!==w) cost.textContent=w; const l='Lv '+lv+'/3'; if(cn.textContent!==l) cn.textContent=l; c.classList.toggle('poor',!mx&&S.supply<rupCost(u,lv)); c.classList.toggle('maxed',mx); }); }
 let RT=ROVER_TIERS[0];
-function roverTier(){ if(S.training) return ROVER_TIERS[0]; if(S.sandbox) return ROVER_TIERS[4]; if(S.vs) return ROVER_TIERS[1]; if(S.endless) return ROVER_TIERS[(S.wave||0)>=30?4:(S.wave||0)>=15?3:2]; return S.lvl>=10?ROVER_TIERS[4]:S.lvl>=8?ROVER_TIERS[3]:S.lvl>=6?ROVER_TIERS[2]:S.lvl>=3?ROVER_TIERS[1]:ROVER_TIERS[0]; }
+function roverTier(){ if(S.training) return ROVER_TIERS[0]; if(S.chal&&S.chal.c.story&&S.chal.c.part===2) return ROVER_TIERS[S.chal.c.ch>=13?4:3]; if(S.sandbox) return ROVER_TIERS[4]; if(S.vs) return ROVER_TIERS[1]; if(S.endless) return ROVER_TIERS[(S.wave||0)>=30?4:(S.wave||0)>=15?3:2]; return S.lvl>=10?ROVER_TIERS[4]:S.lvl>=8?ROVER_TIERS[3]:S.lvl>=6?ROVER_TIERS[2]:S.lvl>=3?ROVER_TIERS[1]:ROVER_TIERS[0]; }
 const TANK_UNLOCK={4:'Bulwark Tank (Mk II)',6:'Titan Tank (Mk III)',9:'Mammoth Tank (Mk IV)'};
-function tankTier(){ if(S.sandbox) return TANK_TIERS[3]; if(S.endless) return TANK_TIERS[(S.wave||0)>=20?3:2]; return S.lvl>=9?TANK_TIERS[3]:S.lvl>=6?TANK_TIERS[2]:S.lvl>=4?TANK_TIERS[1]:TANK_TIERS[0]; }
+function tankTier(){ if(S.sandbox||(S.chal&&S.chal.c.story&&S.chal.c.part===2)) return TANK_TIERS[3]; if(S.endless) return TANK_TIERS[(S.wave||0)>=20?3:2]; return S.lvl>=9?TANK_TIERS[3]:S.lvl>=6?TANK_TIERS[2]:S.lvl>=4?TANK_TIERS[1]:TANK_TIERS[0]; }
 function applyTankTier(){
   const t=tankTier(); if(BUILD.tank.mk===t.mk) return;
   delete BUILD.tank.twin; delete BUILD.tank.coax; Object.assign(BUILD.tank,t);
@@ -2704,6 +2706,7 @@ const CAST={
   ozzie:{name:'Ozzie',role:'Engineer',face:'🔧',col:'#f0b23a'},
   pip:{name:'Pip',role:'Scout pilot',face:'🛩️',col:'#9fd8ff'},
   baron:{name:'The Iron Baron',role:'Raider warlord',face:'🤖',col:'#e3623f'},
+  queen:{name:'The Rust Queen',role:'Scrap pirate',face:'👑',col:'#d9853b'},
   you:{name:'You',role:'Commander',face:'⭐',col:'#ffffff'}};
 const STORY=[
   {id:'st1',ch:1,name:'The new commander',map:0,waves:5,blurb:'Your first day in Sector 7. Hold Dry Creek with Sergeant Mae watching.',
@@ -2738,12 +2741,45 @@ const STORY=[
    intro:[['baron','Welcome to the Iron Heart, Commander. My home. Your last stop.'],['baron','Meet my greatest creation. The Tyrant. It is my best toy EVER.'],['mae','Everyone is here, Commander. Ozzie, Pip, me. We are with you.'],['pip','Every plane in the valley is ready to help.'],['ozzie','And every spanner!'],['you','Let us finish this.']],
    radio:{1:['mae','This is it. Steady, Commander.'],6:['pip','Huge machine on the move!'],9:['baron','You are still here? Why are you STILL HERE?'],12:['baron','Tyrant, CRUSH THEM!']},
    outro:[['baron','No! My Tyrant! My beautiful Tyrant!'],['baron','Fine. FINE. I give up. The valley is yours.'],['mae','The Iron Baron has surrendered. The valley is free, Commander!'],['pip','Woohoo! Best day EVER!'],['ozzie','I am going to need a much bigger spanner to fix all this.'],['mae','You did it. You are a real hero of the valley. Thank you, Commander.']]},
+  {id:'st9',ch:9,part:2,name:'A new threat',map:4,waves:8,mul:0.85,blurb:'Peace lasts one week. Then rusty machines start stealing from Last Light.',
+   intro:[['mae','Commander, something is wrong at Last Light. The raiders are back.'],['pip','But they look different. All rusty and patched together. Like junk with legs.'],['baron','Psst. Commander. It is me, the Iron Baron. I am on your side now, remember?'],['baron','Those are MY old machines. Somebody stole them from my scrapyard.'],['you','Who would steal a scrapyard?'],['baron','Only one person. The Rust Queen.']],
+   radio:{1:['mae','Hold Last Light. We need to find out who is behind this.'],4:['pip','They squeak when they walk. Ozzie, can you hear that?'],8:['ozzie','Last wave! Keep those rust buckets away!']},
+   outro:[['ozzie','I took one apart. It has a little crown stamped on every bolt.'],['queen','Hello, little commander. I am the Rust Queen.'],['queen','The Baron was soft. I am NOT. Every machine in this valley will be mine, and I will melt them into a giant crown.'],['mae','She sounds worse than the Baron.'],['baron','Hey! I heard that.']]},
+  {id:'st10',ch:10,part:2,name:'Frozen out',map:8,waves:8,mul:0.85,ter:{weather:'snow'},blurb:'The Rust Queen freezes the north pass to cut off your supply trucks.',
+   intro:[['pip','Brrr! The Rust Queen built a giant freezer on the mountain. The whole Glacier Line is covered in snow.'],['mae','Our supply trucks cannot get through the ice. We have to hold the line until it melts.'],['ozzie','I put heaters in the towers. They will keep shooting even in the cold.'],['you','Then let us warm things up.']],
+   radio:{1:['queen','Cold enough for you, Commander? Hee hee!'],4:['pip','I can barely fly in this wind. Watch the north side!'],8:['mae','The ice is cracking. Hold on!']},
+   outro:[['mae','The ice has melted and the trucks are through. Well done!'],['queen','Grr. My lovely freezer. You will pay for that.'],['pip','Uh oh. I just saw her flying machines take off. Lots of them.']]},
+  {id:'st11',ch:11,part:2,name:'Sky pirates',map:2,waves:8,mul:0.6,air:true,ter:{night:true},blurb:'A night air raid. Every attacker comes from the sky. Pip leads the defence.',
+   intro:[['pip','This one is MY kind of fight. The Rust Queen is sending her sky pirates.'],['pip','Drones, bombers, even big carrier ships. All at night!'],['mae','Flak Batteries and Missile Silos, Commander. Lots of them.'],['ozzie','And Stinger Teams. They carry rockets on their shoulders. Very cool.'],['you','Pip, light them up for us.']],
+   radio:{1:['pip','Here they come! Look up!'],4:['mae','Keep building flak. They are coming from every side.'],6:['queen','My beautiful sky fleet! Stop shooting it!'],8:['pip','Last wave! Woohoo, they are falling like leaves!']},
+   outro:[['pip','The sky is clear! Best night EVER.'],['baron','Not bad, Commander. Not bad at all.'],['baron','I think I can help you next time. I still have my old ram plough in the shed.']]},
+  {id:'st12',ch:12,part:2,name:'The Baron\'s choice',map:7,waves:9,bosses:[9],mul:0.8,freeRup:{ram:2,engine:2},blurb:'The Iron Baron joins your side and bolts his old ram plough onto your rover.',
+   intro:[['baron','Here. My old ram plough and turbo engine. Bolted on and ready.'],['baron','Boost into the Rust Queen\'s machines and flatten them. It is very satisfying.'],['ozzie','I checked his bolts. They are actually good bolts.'],['mae','The Queen is attacking the Final Bastion. Trust the Baron, Commander. Just this once.'],['you','Thanks, Baron.'],['baron','Do not get mushy on me.']],
+   radio:{1:['baron','Ram them! Go on, ram them!'],5:['queen','Baron? You traitor! You were supposed to be EVIL!'],9:['baron','Big one coming. Ram it twice.']},
+   outro:[['baron','HA! Did you see that? Flat as a pancake!'],['queen','Fine. If machines cannot beat you, I will come myself.'],['mae','She is coming in person, Commander. In her own war rover.']]},
+  {id:'st13',ch:13,part:2,name:'Duel in the dust',map:3,waves:8,mul:0.8,aiCmd:true,rival:'The Rust Queen',blurb:'The Rust Queen drives her own war rover across the Salt Flats. She builds, she shoots, and she wants your HQ.',
+   intro:[['queen','Face me, Commander! My rover against yours. Winner takes the valley!'],['mae','She can build Sentry Guns and call in artillery, just like you. Watch out.'],['pip','I will tell you where she is from the sky.'],['you','Bring it on, Your Majesty.']],
+   radio:{1:['queen','Let us dance, little commander!'],3:['pip','She is building towers near the middle!'],5:['mae','Knock out her rover and she has to wait to come back.'],8:['queen','No no no! Do not touch my crown!']},
+   outro:[['queen','My rover! You scratched my rover!'],['queen','That is it. I am going to the Storm Front. I have a secret weapon there.'],['ozzie','A secret weapon? I hate secret weapons.']]},
+  {id:'st14',ch:14,part:2,name:'Storm chasers',map:10,waves:10,bosses:[5,10],mul:0.75,blurb:'Lightning, wind and the Queen\'s biggest machines. Hold the Storm Front.',
+   intro:[['pip','The storm is wild out here. Lightning everywhere!'],['mae','The Rust Queen is using the storm to charge up her machines.'],['ozzie','Lightning plus rusty metal. That is a bad mix. For her, I mean.'],['baron','She has two of my biggest machines. I am sorry. I built them too well.'],['you','We have beaten big machines before.']],
+   radio:{1:['mae','Stay near your HQ. The storm hides them.'],5:['pip','First giant! Coming from the west!'],8:['queen','Charge, my beauties! CHARGE!'],10:['baron','The second one! Same as the first, just angrier!']},
+   outro:[['mae','The storm is clearing. And so are the Queen\'s machines.'],['pip','I followed her. She is hiding on the Iron Coast. At night.'],['baron','Her rust factory is there. That is where she makes everything.']]},
+  {id:'st15',ch:15,part:2,name:'Rust and ruin',map:6,waves:10,bosses:[5,10],mul:0.75,ter:{night:true},blurb:'A night raid on the Rust Queen\'s factory coast. Shut it down.',
+   intro:[['mae','Her factory is pumping out machines all night long. We have to hold the coast until morning.'],['ozzie','Every machine she loses is one less for the final fight.'],['pip','I will drop flares so you can see.'],['queen','Nobody touches my factory! NOBODY!']],
+   radio:{1:['pip','Flares away! I can see them!'],5:['baron','That is my old walker. Knock it over for me.'],8:['mae','Sunrise is coming. Keep going!'],10:['queen','My factory! My poor factory!']},
+   outro:[['mae','Morning! The factory is shut down.'],['queen','You have made me very, VERY cross.'],['queen','Come to the Iron Heart, Commander. I have made the biggest machine the valley has ever seen. Out of the Baron\'s old fortress!'],['baron','My fortress? She stole my FORTRESS?'],['you','Then we go and get it back.']]},
+  {id:'st16',ch:16,part:2,name:'Queen of Rust',map:11,waves:12,bosses:[6],colossus:9,tyrant:12,mul:0.7,final2:true,blurb:'The last battle. The Rust Queen, her rebuilt fortress and her biggest machine yet.',
+   intro:[['queen','Welcome to MY Iron Heart. Look at my crown machine! Is it not beautiful?'],['baron','That was my Tyrant. She painted it ORANGE.'],['mae','Everyone is here, Commander. Mae, Ozzie, Pip, even the Baron.'],['ozzie','And a brand new spanner!'],['pip','Every plane in the valley is ready.'],['you','One last time. Let us save the valley.']],
+   radio:{1:['mae','This is it. Steady, Commander.'],6:['pip','Huge machine on the move!'],9:['baron','A colossus too? She really did raid my whole shed.'],12:['queen','Crown machine, CRUSH THEM!']},
+   outro:[['queen','My crown machine! It is all rusty now. Rustier than before!'],['queen','Fine. You win. I will go and be a nice scrap dealer. Probably.'],['baron','I will keep an eye on her. Takes a villain to watch a villain.'],['pip','The valley is free again! Double best day ever!'],['ozzie','I am going to build a statue of you, Commander. Out of spare parts.'],['mae','Commander, you have saved this valley twice. You are a legend of Sector 7. Thank you.']]},
 ];
+STORY.forEach(c=>{ if(c.part===2&&!c.towers) c.towers=LEVELS[11].towers.slice(); });
 const storyDone=id=>!!((PROG.story||{})[id]);
 function storyOpen(i){ return i===0||storyDone(STORY[i-1].id); }
 function renderStory(){ const box=$('storyList'); if(!box) return; const nDone=STORY.filter(c=>storyDone(c.id)).length;
-  $('storyProg').textContent=nDone+' of '+STORY.length+' chapters complete'+(nDone===STORY.length?'. The valley is free!':'.');
-  box.innerHTML=STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return '<button class="lvl chalCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="no">Chapter '+c.ch+(done?' · Done ✓':open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span></button>'; }).join('');
+  $('storyProg').textContent=nDone+' of '+STORY.length+' chapters complete'+(nDone===STORY.length?'. You saved the valley twice!':'.');
+  box.innerHTML=STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return (i===0?'<h3 class="stPart">Part one: The Iron Baron</h3>':c.part===2&&STORY[i-1].part!==2?'<h3 class="stPart">Part two: The Rust Queen</h3>':'')+'<button class="lvl chalCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="no">Chapter '+c.ch+(done?' · Done ✓':open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span></button>'; }).join('');
   box.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>playChapter(b.dataset.s))); }
 let dlgQ=null, dlgDone=null, dlgTyping=null;
 function playDialogue(lines,done){ dlgQ=lines.slice(); dlgDone=done; $('dlg').hidden=false; nextDlg(); }
@@ -2761,15 +2797,15 @@ function storyRadio(w){ if(!S.chal||!S.chal.c.story) return; const r=S.chal.c.ra
   box.hidden=false; box.classList.remove('rbIn'); void box.offsetWidth; box.classList.add('rbIn'); clearTimeout(storyRadio.t); storyRadio.t=setTimeout(()=>{ box.hidden=true; },7000);
   try{ if(OPT.sound!=='off'&&!muted&&AC){ tone(880,0.06,'sine',0.03); tone(1100,0.06,'sine',0.03,null,0.08); } }catch(e){} }
 function storyWin(c){ PROG.story=PROG.story||{}; PROG.story[c.id]=true; saveProg(); const i=STORY.indexOf(c), nx=STORY[i+1];
-  $('wLevel').textContent='Story · Chapter '+c.ch+' complete'; $('wNote').textContent=c.final?'The Iron Baron has surrendered. The valley is free. Thank you, '+rankName()+'!':'Chapter '+c.ch+', '+c.name+', complete. '+(nx?'Next up, chapter '+nx.ch+': '+nx.name+'.':'');
+  $('wLevel').textContent='Story · Chapter '+c.ch+' complete'; $('wNote').textContent=c.final2?'The Rust Queen has given up. The valley is free again. You are a legend, '+rankName()+'!':c.final?'The Iron Baron has surrendered. Part one complete! Part two, The Rust Queen, is now open.':'Chapter '+c.ch+', '+c.name+', complete. '+(nx?'Next up, chapter '+nx.ch+': '+nx.name+'.':'');
   $('nextBtn').hidden=!nx; $('nextBtn').textContent='Next chapter'; banner('Chapter '+c.ch+' complete',c.name,'good');
-  if(c.final) award('storyhero');
-  let tries=0; const show=()=>{ if(!S.chal||S.chal.c!==c) return; if(!$('win').hidden) playDialogue(c.outro,()=>{ if(c.final) showCredits(); }); else if(++tries<40) setTimeout(show,300); }; setTimeout(show,1200); }
-function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:(c.bosses||[]).slice(),colossus:c.colossus||0,tyrant:c.tyrant||0,chal:c.id,blurb:c.blurb}); }
+  if(c.final) award('storyhero'); if(c.final2) award('storylegend');
+  let tries=0; const show=()=>{ if(!S.chal||S.chal.c!==c) return; if(!$('win').hidden) playDialogue(c.outro,()=>{ if(c.final||c.final2) showCredits(); }); else if(++tries<40) setTimeout(show,300); }; setTimeout(show,1200); }
+function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},(c.ter?{ter:Object.assign({},LEVELS[c.map].ter,c.ter)}:{}),{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:(c.bosses||[]).slice(),colossus:c.colossus||0,tyrant:c.tyrant||0,chal:c.id,blurb:c.blurb}); }
 function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).concat(STORY.map(x=>Object.assign(x,{story:true,req:0}))).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
   if(c.wingman){ S.wing=newWing(Math.max(1,wingTier()),0); S.wing2=null; }
   if(c.freeRup){ S.rup=Object.assign({},c.freeRup); applyRupStats(true); player.hp=player.maxHp; refreshRup(); ensurePodVis(); }
-  if(c.duel||c.aiCmd){ S.rivalName=['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
+  if(c.duel||c.aiCmd){ S.rivalName=c.rival||['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
 function renderChal(){ const box=$('chalList'); if(!box) return; PROG.chal=PROG.chal||{};
   const un=PROG.unlocked||1;
   box.innerHTML=CHALLENGES.map(c=>{ const r=PROG.chal[c.id], lock=un<c.req; return '<button class="lvl chalCard" type="button" data-c="'+c.id+'"'+(lock?' disabled':'')+'><span class="no">'+(lock?'Reach Level '+c.req:r&&r.won?'Cleared ✓':'Challenge')+' · '+c.waves+' waves</span><span class="nm">'+c.name+'</span><span class="ds">'+c.blurb+'</span><span class="nw">Map: '+LEVELS[c.map].name+(r&&r.best?' · best: wave '+r.best:'')+'</span></button>'; }).join('');
@@ -2820,7 +2856,8 @@ const MEDALS=[
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
   ['roadwarrior','Road warrior','Destroy 1,000 hostiles with the rover.'],
-  ['storyhero','Hero of the valley','Finish all eight chapters of story mode.'],
+  ['storyhero','Hero of the valley','Finish part one of story mode.'],
+  ['storylegend','Legend of Sector 7','Finish part two of story mode.'],
   ['paladin','Top of the line','Win a battle driving the Mk V Paladin Rover.'],
   ['pimped','Fully loaded','Max out all eleven rover upgrades in one battle.'],
   ['weatherproof','Weatherproof','Win a battle in rain, snow, ash or embers.'],
