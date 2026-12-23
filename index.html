@@ -499,6 +499,9 @@ button.go:disabled{opacity:.45;cursor:default}
 .funFacts{margin-top:10px;font-size:13px}
 .funFacts ul{margin:4px 0 0;padding-left:18px;display:grid;gap:2px}
 .funFacts b{color:var(--signal)}
+#supply{transition:color .4s}
+#supply.gain{color:#7dff9a!important;transition:none}
+#supply.spend{color:#ff8a6a!important;transition:none}
 .wc.fresh{border-color:#f0c03a}
 .wc em{font-style:normal;font-size:9px;font-weight:700;color:#111;background:#f0c03a;border-radius:3px;padding:0 3px;margin-left:3px}
 .lvl .bt{display:block;margin-top:4px;font-size:11.5px;color:var(--mute)}
@@ -847,6 +850,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch six</b>: your supply counter rolls up and down and flashes green or red; birds circle the battlefield and scatter at big explosions; big wrecks keep smoking for a few seconds; the victory screen lists medals you earned that battle; and medal dates now use your local date.</li>
           <li><b>Batch five</b>: a <b>Flawless wave</b> bonus when no site takes damage; tyre tracks behind your rover; new buildings pop up out of the ground; on 31 December and 1 January every wave you hold sets off fireworks; and two new medals, Untouchable and Rover ace.</li>
           <li><b>Batch four</b>: a new <b>Fog bank</b> event; unspent supply earns a savings bonus of up to 60 between waves; tips on the pause screen; paint your robot dog (silver, gold, red, blue, pink or black) in Garage &amp; armoury; and a warning when your rover's hull drops below a quarter.</li>
           <li><b>Batch three</b>: hostiles you have never met get a gold NEW tag in the wave preview; Hoppers now show in the wave preview; legendary towers wear their nickname; the Endless card shows your best on the chosen map; and wingmen call out their kills.</li>
@@ -2406,7 +2410,9 @@ function updatePools(dt){
   for(const p of puffs){ if(p.life>0){ p.life-=dt; const k=1-p.life/p.max; p.m.position.y+=dt*2.6; p.m.position.x+=dt*0.8; p.m.scale.setScalar(0.6+k*2.2); p.m.material.opacity=0.5*(1-k)*Math.min(1,k*6); if(p.life<=0) p.m.visible=false; } }
 }
 const fx=[];
+var birds=[];
 function boom(x,y,z,size,color,life){
+  if(size>=4&&birds.length) startleBirds(x,z);
   if(size>=5) addShake(size*0.05,x,z);
   if(size>=3.5&&y-H(x,z)<4) scorch(x,z,size);
   const m=new THREE.Mesh(G.ico1,new THREE.MeshBasicMaterial({color,transparent:true,opacity:calmOn()?0.45:0.9,depthWrite:false}));
@@ -2652,7 +2658,7 @@ function award(id){
   if(S.sandbox) return;
   PROG.medals=PROG.medals||{}; if(PROG.medals[id]) return;
   const m=MEDALS.find(x=>x[0]===id); if(!m) return;
-  PROG.medals[id]=new Date().toISOString().slice(0,10); saveProg();
+  { const d=new Date(), p2=n=>String(n).padStart(2,'0'); PROG.medals[id]=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()); } saveProg(); S.runMedals=(S.runMedals||[]).concat([m[1]]);
   $('toastName').textContent=m[1]; $('toastDesc').textContent=m[2];
   const t=$('toast'); t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),4200); sfx('pickup');
 }
@@ -2752,7 +2758,7 @@ function startLevel(i,endless,vs,training){
   if(S.sandbox){ const B=LEVELS[i]; SANDBOX=Object.assign({},B,{name:'Sandbox: '+B.name,sandbox:true,towers:ORDER.filter(t=>BUILD[t]),waves:Infinity,bosses:[],colossus:0,tyrant:0,allow:99,supply:B.supply}); S.sbWaves=!!S.sbCfg.waves; S.sbSafe=true; S.sbInf=S.sbCfg.supply==='inf'; }
   if(!restoring&&!vs&&!training&&!dailyRun&&!S.sandbox&&!S.rush&&!S.chal) clearSave();
   setupLevel(i,endless); const L=LV();
-  Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0,drop:0,lift:0},lifts:[],aiming:false,aimK:'strike',drops:[],strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,odo:0,goldCrates:0,dogFetch:0,pets:0,caught:[],mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
+  Object.assign(S,{winT:0,cd:{strike:0,pulse:0,emp:0,drop:0,lift:0},lifts:[],aiming:false,aimK:'strike',drops:[],strikes:[],rebuildAt:0,rebuilds:0,ordered:false,crates:0,runMedals:[],odo:0,goldCrates:0,dogFetch:0,pets:0,caught:[],mode:'inter',supply:Math.round(L.supply*0.85*DF().supply*((vs||training||!OPT.mods.includes('lean'))?1:0.6)),wave:0,inter:40,queue:[],spawnT:0,spawns:[],kills:0,built:0,time:0,crateT:4,build:null,rot:0,sel:null,paused:false,lost:0});
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
   S.quadCd=0; S.streak=0; clearPods();
   S.op=null; if(opMark){ scene.remove(opMark); opMark=null; } opKey='';
@@ -2764,7 +2770,7 @@ function startLevel(i,endless,vs,training){
   if(rankPerk(2)) S.supply+=50;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
-  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decorateFestive(); addHeadlights();
+  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decorateFestive(); addHeadlights(); makeBirds(); S.wrecks=[];
   if(festiveOn()&&!S.festGreet&&!vs&&!training){ S.festGreet=true; setTimeout(()=>{ if(S.mode==='inter') floatText(hq.x,H(hq.x,hq.z)+16,hq.z,'Happy holidays, commander!',0xffe066); },2500); }
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
   focus.set(player.x,0,player.z);
@@ -3142,7 +3148,7 @@ function hurtEnemy(e,dmg,pierce,small){
     shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:(e.type==='colossus'||e.type==='coalking')?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
     if(e.def.brood) for(let k=0;k<e.def.brood;k++) pendingSpawns.push({t:'mite',x:e.x+rand(-1.6,1.6),z:e.z+rand(-1.6,1.6),home:e.home});
     const y=H(e.x,e.z);
-    boom(e.x,y+e.def.r,e.z,e.def.r*2.2,0xff8a4a,0.4); sfx(e.def.big?'boom':'die',e.x,e.z); if((e.def.big||e.type==='boss')&&!S.vs&&!calmOn()){ slowmoT=1.3; boom(e.x,y+e.def.r,e.z,e.def.r*4,0xffd070,0.7); } if(e.type==='colossus'&&!S.training) award('giantslayer'); if(e.wanted&&!e.wantedPaid){ e.wantedPaid=true; wantedDown(e); } if(e.type==='coalking'){ award('kingcoal'); banner('King Coal is beaten!','He dropped his sack: presents everywhere.','good'); S.bigDrop=true; for(let k=0;k<10;k++){ const a=k/10*TAU; spawnCrate(0,0,clamp(e.x+Math.cos(a)*rand(6,16),-MAP+8,MAP-8),clamp(e.z+Math.sin(a)*rand(6,16),-MAP+8,MAP-8),80+S.wave*5); } S.bigDrop=false; } if(e.type==='rival'){ banner((S.rivalName||'The rival')+' defeated','Their rover is scrap. +'+e.def.reward+' supply.','good'); if(!S.training&&!S.sandbox) award('rival'); S.rivalsBeaten=(S.rivalsBeaten||0)+1; }
+    boom(e.x,y+e.def.r,e.z,e.def.r*2.2,0xff8a4a,0.4); sfx(e.def.big?'boom':'die',e.x,e.z); if(e.def.big||e.type==='boss'||e.type==='juggernaut'||e.type==='brute') (S.wrecks=S.wrecks||[]).push({x:e.x,z:e.z,t:e.def.big?9:5,k:0}); if((e.def.big||e.type==='boss')&&!S.vs&&!calmOn()){ slowmoT=1.3; boom(e.x,y+e.def.r,e.z,e.def.r*4,0xffd070,0.7); } if(e.type==='colossus'&&!S.training) award('giantslayer'); if(e.wanted&&!e.wantedPaid){ e.wantedPaid=true; wantedDown(e); } if(e.type==='coalking'){ award('kingcoal'); banner('King Coal is beaten!','He dropped his sack: presents everywhere.','good'); S.bigDrop=true; for(let k=0;k<10;k++){ const a=k/10*TAU; spawnCrate(0,0,clamp(e.x+Math.cos(a)*rand(6,16),-MAP+8,MAP-8),clamp(e.z+Math.sin(a)*rand(6,16),-MAP+8,MAP-8),80+S.wave*5); } S.bigDrop=false; } if(e.type==='rival'){ banner((S.rivalName||'The rival')+' defeated','Their rover is scrap. +'+e.def.reward+' supply.','good'); if(!S.training&&!S.sandbox) award('rival'); S.rivalsBeaten=(S.rivalsBeaten||0)+1; }
     if(e.type==='tyrant'){ if(!S.training) award('tyrant'); for(const a of enemies) if(a.master===e&&!a.dead){ a.hp=0.01; hurtEnemy(a,1,true); }
       for(let k=0;k<8;k++) setTimeout(()=>{ boom(e.x+rand(-7,7),y+rand(2,12),e.z+rand(-7,7),rand(4,8),0xffa050,0.5); sfx('boom',e.x,e.z); },k*180);
       addShake(0.8,e.x,e.z); banner('The Iron Tyrant has fallen','Its forge-heart army is breaking. Hold on to the end of the wave.','good'); }
@@ -3279,6 +3285,7 @@ function funFacts(){ if(S.vs) return ''; const f=[], km=(S.odo||0)/1000;
   if(S.pets) f.push('Your dog got <b>'+S.pets+'</b> pat'+(S.pets===1?'':'s'));
   if(S.caught&&S.caught.length) f.push('You caught Most Wanted <b>'+S.caught.join(', ').replace(/</g,'')+'</b>');
   if(S.built) f.push('You deployed <b>'+S.built+'</b> thing'+(S.built===1?'':'s'));
+  if(S.runMedals&&S.runMedals.length) f.push('Medals earned: <b>'+S.runMedals.join(', ').replace(/</g,'')+'</b>');
   if(S.mode==='won'&&S.newBest) f.push('<b>New best time</b> for this level: '+fmtTime(S.time));
   return f.length?'<div class="funFacts"><span class="lbl">Fun facts</span><ul>'+f.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>':''; }
 function starsHtml(n){ let h=''; for(let i=1;i<=3;i++) h+=i<=n?'\u2605':'<i>\u2605</i>'; return h; }
@@ -7002,7 +7009,8 @@ function updateHud(){
     setText('foeTxt',foeCore.dead?'Destroyed':np?'Shielded · '+np+' pylon'+(np>1?'s':''):Math.ceil(ff*100)+'%');
   }
   const pF=player.alive?player.hp/player.maxHp:0; $('pBar').style.width=(pF*100).toFixed(1)+'%'; setText('pTxt',player.alive?Math.ceil(pF*100)+'%':'Down');
-  setText('supply',String(Math.floor(S.supply)));
+  { const tg=Math.floor(S.supply); if(S.supShow==null||Math.abs(tg-S.supShow)>2000) S.supShow=tg; const d=tg-S.supShow; S.supShow=Math.abs(d)<1?tg:S.supShow+d*0.18; setText('supply',String(Math.round(S.supShow)));
+    if(S.supPrev!=null&&Math.abs(tg-S.supPrev)>=5){ const el=$('supply'); el.classList.remove('gain','spend'); void el.offsetWidth; el.classList.add(tg>S.supPrev?'gain':'spend'); } S.supPrev=tg; }
   setText('income','+'+(1.0+pumpIncome+derrickIncome()).toFixed(1)+'/s');
   setText('unitCount','Units '+armyCount()+'/'+unitCap());
   const lb=$('launchBtn');
@@ -7099,6 +7107,17 @@ function dropTrack(x,z,yaw){ if(OPT.gfx==='low') return;
   for(const sx of [-0.85,0.85]){ const tr=trackPool[trackIdx=(trackIdx+1)%trackPool.length]; const c=Math.cos(yaw), sn=Math.sin(yaw), px=x+c*sx, pz=z-sn*sx;
     tr.m.position.set(px,H(px,pz)+0.04,pz); tr.m.rotation.y=yaw; tr.t=6; tr.m.material.opacity=0.32; } }
 function updateTracks(dt){ for(const tr of trackPool){ if(tr.t>0){ tr.t-=dt; tr.m.material.opacity=Math.max(0,0.32*tr.t/6); } } }
+// birds circle the field and scatter when things go bang; wrecks smoke for a while
+function makeBirds(){ for(const b of birds) scene.remove(b.g); birds.length=0; if(OPT.gfx==='low') return; const mat=std(0x2a2a2e,{roughness:0.9});
+  for(let f=0;f<2;f++){ const cx=rand(-120,120), cz=rand(-120,120), r=rand(30,55), h=rand(26,38);
+    for(let i=0;i<5;i++){ const g=new THREE.Group(), body=part(G.box,mat,0.18,0.14,0.5,0,0,0,g), wl=new THREE.Group(), wr=new THREE.Group(); g.add(wl); g.add(wr);
+      part(G.box,mat,0.7,0.04,0.26,-0.36,0,0,wl); part(G.box,mat,0.7,0.04,0.26,0.36,0,0,wr); scene.add(g);
+      birds.push({g,wl,wr,cx,cz,r:r+rand(-4,4),h:h+rand(-2,2),a:i*0.35+f*3,sp:rand(0.35,0.45),flee:0,ph:Math.random()*6}); } } }
+function startleBirds(x,z){ for(const b of birds){ if(Math.hypot(b.g.position.x-x,b.g.position.z-z)<60) b.flee=3; } }
+function updateBirds(dt){ const dark=darkness()>0.5; for(const b of birds){ b.g.visible=!dark;
+    b.flee=Math.max(0,b.flee-dt); const sp=b.sp*(b.flee>0?2.6:1); b.a+=sp*dt; const x=b.cx+Math.cos(b.a)*b.r, z=b.cz+Math.sin(b.a)*b.r, y=b.h+(b.flee>0?6:0)+Math.sin(b.a*3+b.ph)*0.8;
+    b.g.position.set(x,y,z); b.g.rotation.y=Math.atan2(-Math.sin(b.a),Math.cos(b.a)); const fl=Math.sin(S.time*(b.flee>0?22:12)+b.ph)*0.6; b.wl.rotation.z=fl; b.wr.rotation.z=-fl; } }
+function updateWrecks(dt){ if(!S.wrecks||!S.wrecks.length) return; for(const w of S.wrecks){ w.t-=dt; w.k-=dt; if(w.k<=0&&w.t>0){ w.k=0.45; smoke(w.x+rand(-1,1),H(w.x,w.z)+0.8,w.z+rand(-1,1),true); } } S.wrecks=S.wrecks.filter(w=>w.t>0); }
 // new buildings pop up out of the ground
 const popping=[];
 function updatePops(dt){ for(let i=popping.length-1;i>=0;i--){ const p=popping[i]; if(p.target===null) p.target=p.s.g.scale.x; p.t+=dt*3; const k=Math.min(1,p.t), e=k<1?1-Math.pow(1-k,3)*(1-k*0.6):1; p.s.g.scale.setScalar(p.target*Math.max(0.05,e)); if(k>=1){ p.s.g.scale.setScalar(p.target); popping.splice(i,1); } } }
@@ -7113,7 +7132,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); if(S.mode==='won'&&!S.vs) updateCelebrate(dt); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); if(playing) updateWrecks(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
