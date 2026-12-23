@@ -858,6 +858,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch fourteen</b>: idle towers slowly scan the horizon; towers call out Triple! and Mega kill! for quick multi-kills; Endless drops three supply crates near your HQ every five waves; and the Service record now shows distance driven, crates collected and crates fetched by your dog.</li>
           <li><b>Batch thirteen</b>: an alarm when your HQ is under attack; stragglers get a Last hostile marker; each wave shows how fast you cleared it; towers list their kills; and a Globetrotter medal for reaching wave 5 in Endless on five maps.</li>
           <li><b>Batch twelve</b>: the victory screen warns which new hostiles wait in the next level; the daily op card counts down to the next op; a search box in the Field manual; Earned medals list the newest first; and a Scavenger medal for 100 crates.</li>
           <li><b>Cadet difficulty</b>: a gentler setting below Recruit, with softer and smaller waves and lots of supply. Great for younger commanders. Also new: a Devotee medal for a seven-day daily op streak, a happy bark when your dog brings back a crate, and a puff of dust when you sell something.</li>
@@ -2692,13 +2693,13 @@ function recordHof(won){ const stars=won&&!S.rush&&!S.endless?Math.max(1,3-S.los
   PROG.hof=(PROG.hof||[]).concat([e]).sort((a,b)=>b.s-a.s).slice(0,15); const place=PROG.hof.indexOf(e);
   const best=Math.max(0,...(PROG.hof||[]).filter(x=>x!==e&&x.m===e.m).map(x=>x.s));
   S.lastScore={score,place,pb:score>best&&best>0,first:best===0}; }
-function logRun(won){ if(S.training||S.vs||S.sandbox) return; recordHof(won); const c=career(); c.kills+=S.kills||0; c.built+=S.built||0; c.time+=Math.floor(S.time||0); c.waves+=Math.max(0,won?S.wave:S.wave-1); if(won) c.wins++; else c.losses++; saveProg(); }
+function logRun(won){ if(S.training||S.vs||S.sandbox) return; recordHof(won); const c=career(); c.kills+=S.kills||0; c.built+=S.built||0; c.time+=Math.floor(S.time||0); c.waves+=Math.max(0,won?S.wave:S.wave-1); if(won) c.wins++; else c.losses++; c.odo=(c.odo||0)+Math.round(S.odo||0); saveProg(); }
 function renderCareer(){
   const c=career(), el=$('careerBox'); if(!el) return;
   const fav=(pred)=>{ let b=null,bn=0; for(const t in c.dep){ if(BUILD[t]&&pred(BUILD[t])&&c.dep[t]>bn){bn=c.dep[t];b=t;} } return b?BUILD[b].name+' ('+bn+')':'None yet'; };
   const hrs=Math.floor(c.time/3600), mins=Math.floor(c.time%3600/60);
   const cell=(l,v)=>'<div><span class="lbl">'+l+'</span><b>'+v+'</b></div>';
-  el.innerHTML='<h2>Service record</h2><div class="careerGrid">'+cell('Battles won',c.wins)+cell('Battles lost',c.losses)+cell('Waves held',c.waves)+cell('Hostiles destroyed',c.kills.toLocaleString('en-AU'))+cell('Deployed',c.built.toLocaleString('en-AU'))+cell('Time in the field',(hrs?hrs+' h ':'')+mins+' min')+cell('Favourite tower',fav(d=>!d.unit))+cell('Favourite squad',fav(d=>d.unit))+cell('Daily ops won',Object.values(PROG.daily||{}).filter(r=>r.won).length)+'</div>';
+  el.innerHTML='<h2>Service record</h2><div class="careerGrid">'+cell('Battles won',c.wins)+cell('Battles lost',c.losses)+cell('Waves held',c.waves)+cell('Hostiles destroyed',c.kills.toLocaleString('en-AU'))+cell('Deployed',c.built.toLocaleString('en-AU'))+cell('Time in the field',(hrs?hrs+' h ':'')+mins+' min')+cell('Favourite tower',fav(d=>!d.unit))+cell('Favourite squad',fav(d=>d.unit))+cell('Daily ops won',Object.values(PROG.daily||{}).filter(r=>r.won).length)+cell('Distance driven',((c.odo||0)/1000).toLocaleString('en-AU',{maximumFractionDigits:1})+' km')+cell('Crates collected',(PROG.crateTotal||0).toLocaleString('en-AU'))+cell('Crates fetched by dog',(PROG.fetches||0).toLocaleString('en-AU'))+'</div>';
 }
 function renderWantedBoard(){ const el=$('wantedBox'); if(!el) return; const L=(PROG.wantedLog||[]).slice().reverse();
   el.innerHTML='<h2>Wanted board</h2>'+(L.length?'<div class="wantedGrid"></div>':'<p class="lsIntro">No Most Wanted raiders taken down yet. From wave 3, watch for a gold star on the sector map.</p>');
@@ -2947,6 +2948,7 @@ function waveCleared(){
     if(S.wave>(PROG.endlessBest||0)){ PROG.endlessBest=S.wave; saveProg(); }
     { const mk='m'+endlessMapIdx(); PROG.endMapBest=PROG.endMapBest||{}; if(S.wave>(PROG.endMapBest[mk]||0)){ PROG.endMapBest[mk]=S.wave; saveProg(); } if(Object.values(PROG.endMapBest).filter(v=>v>=5).length>=5) award('globetrotter'); }
     if(S.wave>=10) award('holdout'); if(S.wave>=20) award('ironwill');
+    if(S.wave%5===0&&S.wave%10!==0){ const h=structures.find(x=>x.isHQ&&!x.dead)||player; S.bigDrop=true; for(let k=0;k<3;k++){ const a=k/3*TAU+Math.random(); spawnCrate(0,0,clamp(h.x+Math.sin(a)*16,-MAP+8,MAP-8),clamp(h.z+Math.cos(a)*16,-MAP+8,MAP-8),50+S.wave*4); } S.bigDrop=false; setTimeout(()=>{ if(S.mode==='inter') banner('Supply drop!','Three crates landed near your HQ.','good'); },1200); }
     if(S.wave%10===0){ const bonus=200+S.wave*10; S.supply+=bonus; for(const k in S.cd) S.cd[k]=0; setTimeout(()=>{ if(S.mode==='inter') banner('Milestone: wave '+S.wave+'!','+'+bonus+' supply and every ability is ready. Keep going!','good'); launchFireworks(8); },2400); }
     if(foeCore&&foeCore.dead&&S.rebuildAt&&S.wave>=S.rebuildAt){ clearFoeBase(); S.rebuilds++; buildFoeBase(S.lvl,1+0.5*S.rebuilds); S.rebuildAt=0; banner('Enemy HQ rebuilt','It is back, '+Math.round(50*S.rebuilds)+'% tougher than before.','hostile'); return; }
   }
@@ -3170,6 +3172,7 @@ function hurtEnemy(e,dmg,pierce,small){
     if(S.ws){ S.ws.kills++; if(curSrc) S.ws.by.set(curSrc,(S.ws.by.get(curSrc)||0)+1); }
     if(curSrc&&curSrc.type==='wingman'&&curSrc.wingRef&&S.time>=(S.banterT||0)&&Math.random()<0.5){ S.banterT=S.time+9; const L2=['Splash one!','Got one!','Scratch one raider!','Target down!','That one is done!','Easy!','Covering you!']; floatText(curSrc.x,H(curSrc.x,curSrc.z)+4,curSrc.z,curSrc.wingRef.name+': '+L2[Math.floor(Math.random()*L2.length)],0x6ab8ff); }
     if(curSrc===player&&!S.training&&!S.vs){ PROG.roverKills=(PROG.roverKills||0)+1; if(PROG.roverKills>=100) award('roverace'); }
+    if(curSrc&&!curSrc.isUnit&&curSrc!==player&&curSrc.def&&!curSrc.isSite){ curSrc.kq=(curSrc.kq||[]).filter(t=>S.time-t<1.5); curSrc.kq.push(S.time); if(curSrc.kq.length===3||curSrc.kq.length===5){ floatText(curSrc.x,H(curSrc.x,curSrc.z)+7,curSrc.z,curSrc.kq.length===3?'Triple!':'Mega kill!',0xffd24a); } }
     if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; if(!curSrc.isUnit&&curSrc.def&&!curSrc.isSite&&curSrc!==player&&curSrc.kills===25&&!curSrc.nick) giveNick(curSrc); if(curSrc.isUnit&&curSrc.alive&&!curSrc.hero&&curSrc.type!=='escort'&&curSrc.kills>=HERO_AT&&units.filter(o=>o.alive&&o.hero).length<HERO_MAX) makeHero(curSrc); if(curSrc.def&&!curSrc.isUnit&&!curSrc.isSite&&curSrc!==player&&!curSrc.ability&&curSrc.g) vetPromote(curSrc); const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
       if(!S.training){ if(curSrc.type==='commando'&&curSrc.kills>=10) award('ghost'); if(curSrc.type==='stinger'&&e.type==='carrier') award('skyguard'); } }
     shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:(e.type==='colossus'||e.type==='coalking')?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
@@ -5474,6 +5477,8 @@ function towerTarget(s,range,minRange,ground){
 }
 let curSrc=null;
 const STRIKE_SRC={ability:true,name:'Airstrike'};   // who is dealing damage right now, for kill credit
+const SCAN_T={sentry:1,mortar:1,rail:1,flak:1,longtom:1};
+function updateScan(dt){ for(const s of structures){ if(s.dead||!s.head||!SCAN_T[s.type]||s.stunT>0) continue; if(S.time-(s.aimT||-99)>3) s.head.rotation.y+=dt*0.35*(s.phase>Math.PI?1:-1); } }
 function updateAlerts(dt){
   const h=structures.find(x=>x.isHQ&&!x.dead);
   if(h&&S.mode==='wave'&&!S.training){ if(S.hqLastHp!=null&&h.hp<S.hqLastHp-0.5&&S.time-(S.hqAlertT||-99)>30){ S.hqAlertT=S.time; banner('HQ under attack!','Get back and defend your Command HQ.','bad'); sfx('alarm'); } S.hqLastHp=h.hp; } else if(h) S.hqLastHp=h.hp;
@@ -5509,7 +5514,7 @@ function updateStructures(dt){
       s.scan-=dt; if(s.scan<=0){s.scan=0.2; s.tgt=towerTarget(s,sRange(s),0,false);}
       const t=s.tgt; s.cd-=dt;
       if(t&&!t.dead){
-        s.head.rotation.y=angLerp(s.head.rotation.y,yawTo(t.x-s.x,t.z-s.z),dt*14);
+        s.aimT=S.time; s.head.rotation.y=angLerp(s.head.rotation.y,yawTo(t.x-s.x,t.z-s.z),dt*14);
         if(s.cd<=0){
           s.cd=sRate(s); const a=s.head.rotation.y, side=(Math.random()<0.5?-0.35:0.35);
           const mx=s.x-Math.sin(a)*2.2+Math.cos(a)*side, mz=s.z-Math.cos(a)*2.2-Math.sin(a)*side;
@@ -5521,14 +5526,14 @@ function updateStructures(dt){
     } else if(s.type==='longtom'){
       s.scan-=dt; if(s.scan<=0){ s.scan=0.4; s.tgt=towerTarget(s,sRange(s),s.def.minRange,true); }
       const t=s.tgt; s.cd-=dt;
-      if(t&&!t.dead){ s.head.rotation.y=angLerp(s.head.rotation.y,yawTo(t.x-s.x,t.z-s.z),dt*2.5);
+      if(t&&!t.dead){ s.aimT=S.time; s.head.rotation.y=angLerp(s.head.rotation.y,yawTo(t.x-s.x,t.z-s.z),dt*2.5);
         if(s.cd<=0){ s.cd=sRate(s); const dist=Math.hypot(t.x-s.x,t.z-s.z), dur=1.4+dist*0.025, tx=t.x+(t.vx||0)*dur, tz=t.z+(t.vz||0)*dur;
           fireShell(s.x,y+4,s.z,tx,tz,dur,14+dist*0.3,'ally',{dmg:sDmg(s),splash:s.def.splash,src:s}); boom(s.x,y+4.5,s.z,2.4,0xffb060,0.3); sfx('thump',s.x,s.z); addShake(0.1,s.x,s.z); } }
     } else if(s.type==='mortar'){
       s.scan-=dt; if(s.scan<=0){s.scan=0.3; s.tgt=towerTarget(s,sRange(s),s.def.minRange,true);}
       const t=s.tgt; s.cd-=dt;
       if(t&&!t.dead){
-        s.head.rotation.y=angLerp(s.head.rotation.y,yawTo(t.x-s.x,t.z-s.z),dt*5);
+        s.aimT=S.time; s.head.rotation.y=angLerp(s.head.rotation.y,yawTo(t.x-s.x,t.z-s.z),dt*5);
         if(s.cd<=0){
           s.cd=sRate(s);
           const dist=Math.hypot(t.x-s.x,t.z-s.z), dur=0.8+dist*0.03;
@@ -5567,7 +5572,7 @@ function updateStructures(dt){
       if(s.scan<=0){ s.scan=0.4; s.tgt=towerTarget(s,sRange(s),0,false); }
       const t=s.tgt; s.cd-=dt;
       if(t&&!t.dead){
-        s.head.rotation.y=angLerp(s.head.rotation.y,yawTo(t.x-s.x,t.z-s.z),dt*4);
+        s.aimT=S.time; s.head.rotation.y=angLerp(s.head.rotation.y,yawTo(t.x-s.x,t.z-s.z),dt*4);
         if(s.cd<=0){ s.cd=sRate(s); const a=s.head.rotation.y, mx=s.x-Math.sin(a)*3.4, mz=s.z-Math.cos(a)*3.4, ty=tY(t);
           for(let k=0;k<3;k++) tracer(mx,y+2+k*0.06,mz,t.x,ty,t.z,0x9ff4ff);
           boom(t.x,ty,t.z,2.6,0x9ff4ff,0.3); hurtHostile(t,sDmg(s)); sfx('rail',s.x,s.z); addShake(0.12,s.x,s.z); }
@@ -5576,7 +5581,7 @@ function updateStructures(dt){
       s.scan-=dt; if(s.scan<=0){s.scan=0.2; s.tgt=nearestEnemy(s.x,s.z,sRange(s),0,2);}
       const t=s.tgt; s.cd-=dt;
       if(t&&!t.dead){
-        s.head.rotation.y=angLerp(s.head.rotation.y,yawTo(t.x-s.x,t.z-s.z),dt*10);
+        s.aimT=S.time; s.head.rotation.y=angLerp(s.head.rotation.y,yawTo(t.x-s.x,t.z-s.z),dt*10);
         if(s.cd<=0){
           s.cd=sRate(s); const ty=tY(t), a=s.head.rotation.y;
           tracer(s.x-Math.sin(a)*1.4,y+3,s.z-Math.cos(a)*1.4,t.x,ty,t.z,0xffd080);
@@ -7210,7 +7215,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); if(S.mode==='won'&&!S.vs) updateCelebrate(dt); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing) updateAlerts(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing){ updateAlerts(dt); updateScan(dt); } if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
