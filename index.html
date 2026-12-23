@@ -336,7 +336,7 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
 button.go:disabled{opacity:.45;cursor:default}
 .armHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
 .armHead .garNote{margin:4px 0 0}
-#hangarGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:10px 0 18px}.armCard.locked{opacity:.55}.hgStats{font-size:12px;opacity:.85;margin:0}
+#depotGrid,#hangarGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:10px 0 18px}.armCard.locked{opacity:.55}.hgStats{font-size:12px;opacity:.85;margin:0}
 #armGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
 .armCard{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:6px}
 .armCard h3{margin:0;font-size:14px;font-family:var(--display);display:flex;gap:6px;align-items:center}
@@ -816,6 +816,8 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="sbRow"><span class="lbl">Dog paint</span><div class="seg" id="dogPaint"><button type="button" data-v="silver">Silver</button><button type="button" data-v="gold">Gold</button><button type="button" data-v="red">Red</button><button type="button" data-v="blue">Blue</button><button type="button" data-v="pink">Pink</button><button type="button" data-v="black">Black</button></div></div>
       <div class="armHead"><div><div class="eyebrow">Rover hangar</div><p class="garNote">Every rover you can drive. Better rovers unlock as you reach higher levels.</p></div></div>
       <div id="hangarGrid"></div>
+      <div class="armHead"><div><div class="eyebrow">Tank depot</div><p class="garNote">Every tank mark. Tanks you deploy use the best mark for the level you are on.</p></div></div>
+      <div id="depotGrid" class="hgGrid"></div>
       <div class="armHead"><div><div class="eyebrow">Armoury</div><p class="garNote" id="armPts"></p></div><button class="go alt" id="armReset" type="button">Refund all</button></div>
       <div id="armGrid"></div>
     </div>
@@ -878,6 +880,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Tank depot and rover Armoury</b>: the Garage now lists every tank mark beside the rovers. Two new permanent Armoury upgrades: Rover gunnery (more rover gun and rocket damage) and Mechanic (cheaper Rover tab upgrades). And a Road warrior medal for 1,000 rover kills.</li>
           <li><b>Mammoth Tank</b>: a new Mk IV tank from Level 10, and in Endless from wave 20. The Rover tab now shows a dot when you can afford an upgrade.</li>
           <li><b>Rover hangar</b>: the Garage now shows all five rovers with their stats, and which ones you have unlocked. Buying a Rocket pod in the Rover tab now bolts a pod onto the Mk I and Mk II. The pause screen lists your rover and its upgrades, and there is a Top of the line medal for winning in the Mk V.</li>
           <li><b>Two new rovers</b>: the Mk IV Warden Rover from Level 9 and the Mk V Paladin Rover from Level 11, each bigger, tougher and harder hitting, with their own look (side armour, twin rocket pods, a dozer blade and a light bar). In Endless your rover upgrades mid-run to the Mk IV at wave 15 and the Mk V at wave 30.</li>
@@ -1552,10 +1555,12 @@ const RUPS=[
   {id:'ram',name:'Ram plough',cost:[100,160,240],per:'Boosting into raiders damages them. More per level',ic:'<path d="M3 16h14l4-6H7z"/><path d="M3 16l2 3"/>'},
   {id:'respawn',name:'Rescue crew',cost:[60,100,150],per:'Rover is rebuilt 1.5 s faster per level',ic:'<path d="M12 5v14M5 12h14"/>'}];
 const rupLv=id=>(S.rup&&S.rup[id])||0;
+const rupCost=(u,lv)=>Math.round(u.cost[lv]*(1-0.08*au('mech')));
 function applyRupStats(heal){ const base=roverTier(), oldMax=player.maxHp||0; RT=Object.assign({},base); if(base.rocket) RT.rocket=Object.assign({},base.rocket);
-  RT.dmg*=1+0.2*rupLv('guns'); RT.rate*=Math.pow(0.88,rupLv('rof')); RT.range*=1+0.12*rupLv('barrel'); RT.hp*=1+0.2*rupLv('armour'); RT.regen*=1+0.6*rupLv('repair');
+  RT.dmg*=(1+0.2*rupLv('guns'))*(1+0.06*au('rgun')); RT.rate*=Math.pow(0.88,rupLv('rof')); RT.range*=1+0.12*rupLv('barrel'); RT.hp*=1+0.2*rupLv('armour'); RT.regen*=1+0.6*rupLv('repair');
   RT.speed*=1+0.08*rupLv('engine'); RT.boost*=1+0.08*rupLv('engine'); RT.reach+=4*rupLv('crane'); RT.respawn=Math.max(1.5,RT.respawn-1.5*rupLv('respawn'));
   const rk=rupLv('rocket'); if(rk){ if(!RT.rocket) RT.rocket={dmg:32,rate:2.8,splash:3,added:true}; RT.rocket.dmg*=1+0.35*(base.rocket?rk:rk-1); }
+  if(RT.rocket) RT.rocket.dmg*=1+0.06*au('rgun');
   ensurePodVis(); applyRoverPerk(); if(heal&&oldMax&&player.maxHp>oldMax) player.hp=Math.min(player.maxHp,player.hp+(player.maxHp-oldMax)); if(typeof applySiegeReach==='function') applySiegeReach(); }
 function ensurePodVis(){ if(!RT.rocket||!RT.rocket.added||!rover||!rover.head||rover.podVis||RT.mk>=3) return; rover.podVis=true; const h=rover.head;
   part(G.box,M.hull,0.8,0.55,0.95,0.85,0.15,0.2,h); for(const [x,y] of [[-0.18,0.08],[0.18,0.08],[-0.18,-0.16],[0.18,-0.16]]) part(G.cyl,M.foeDark,0.14,0.1,0.14,0.85+x,0.15+y,-0.3,h).rotation.x=Math.PI/2; }
@@ -1564,12 +1569,12 @@ function checkRoverTier(quiet){ if(S.vs||S.training) return; const t=roverTier()
   const keep=rover; scene.remove(keep.g); rover=modelRover(RT.mk); scene.add(rover.g); rover.g.visible=keep.g.visible; rover.g.position.copy(keep.g.position); rover.g.rotation.y=keep.g.rotation.y;
   try{ buildSiegeLegs(); decorateRover(); decorateFestive(); addHeadlights(); }catch(e){}
   $('roverName').textContent='Rover hull · Mk '+MK_NAMES[RT.mk-1]; if(!quiet){ banner('Rover upgraded!','You now drive the '+t.name+' (Mk '+MK_NAMES[t.mk-1]+'). '+t.blurb.split('.')[0]+'.','good'); launchFireworks(); } }
-function buyRup(id){ const u=RUPS.find(r=>r.id===id); if(!u) return; const lv=rupLv(id); if(lv>=3){ sfx('deny'); return; } const c=u.cost[lv];
+function buyRup(id){ const u=RUPS.find(r=>r.id===id); if(!u) return; const lv=rupLv(id); if(lv>=3){ sfx('deny'); return; } const c=rupCost(u,lv);
   if(S.supply<c||!player.alive||!(S.mode==='inter'||S.mode==='wave')){ sfx('deny'); return; }
   S.supply-=c; S.rup=S.rup||{}; S.rup[id]=lv+1; applyRupStats(true); sfx('build'); boom(player.x,H(player.x,player.z)+1.5,player.z,3,COL.ally,0.35); floatText(player.x,H(player.x,player.z)+4,player.z,u.name+' '+['I','II','III'][lv],COL.ally);
   if(!S.training&&!S.vs&&RUPS.every(r=>rupLv(r.id)>=3)) award('pimped'); refreshRup(); }
-function refreshRup(){ { const tb=document.querySelector('.trayTabs button[data-tab="rover"]'); if(tb){ const can=player.alive&&RUPS.some(u=>rupLv(u.id)<3&&S.supply>=u.cost[rupLv(u.id)]); tb.classList.toggle('hasUp',can); } } document.querySelectorAll('.rcard').forEach(c=>{ const u=RUPS.find(r=>r.id===c.dataset.rup), lv=rupLv(u.id), mx=lv>=3, cost=c.querySelector('.cost'), cn=c.querySelector('.cnt');
-  const w=mx?'Max':String(u.cost[lv]); if(cost.textContent!==w) cost.textContent=w; const l='Lv '+lv+'/3'; if(cn.textContent!==l) cn.textContent=l; c.classList.toggle('poor',!mx&&S.supply<u.cost[lv]); c.classList.toggle('maxed',mx); }); }
+function refreshRup(){ { const tb=document.querySelector('.trayTabs button[data-tab="rover"]'); if(tb){ const can=player.alive&&RUPS.some(u=>rupLv(u.id)<3&&S.supply>=rupCost(u,rupLv(u.id))); tb.classList.toggle('hasUp',can); } } document.querySelectorAll('.rcard').forEach(c=>{ const u=RUPS.find(r=>r.id===c.dataset.rup), lv=rupLv(u.id), mx=lv>=3, cost=c.querySelector('.cost'), cn=c.querySelector('.cnt');
+  const w=mx?'Max':String(rupCost(u,lv)); if(cost.textContent!==w) cost.textContent=w; const l='Lv '+lv+'/3'; if(cn.textContent!==l) cn.textContent=l; c.classList.toggle('poor',!mx&&S.supply<rupCost(u,lv)); c.classList.toggle('maxed',mx); }); }
 let RT=ROVER_TIERS[0];
 function roverTier(){ if(S.training) return ROVER_TIERS[0]; if(S.sandbox) return ROVER_TIERS[4]; if(S.vs) return ROVER_TIERS[1]; if(S.endless) return ROVER_TIERS[(S.wave||0)>=30?4:(S.wave||0)>=15?3:2]; return S.lvl>=10?ROVER_TIERS[4]:S.lvl>=8?ROVER_TIERS[3]:S.lvl>=6?ROVER_TIERS[2]:S.lvl>=3?ROVER_TIERS[1]:ROVER_TIERS[0]; }
 const TANK_UNLOCK={4:'Bulwark Tank (Mk II)',6:'Titan Tank (Mk III)',9:'Mammoth Tank (Mk IV)'};
@@ -1682,12 +1687,16 @@ const ARMOURY=[
   {id:'plate',name:'Plating',per:'+6% tower and barricade hull',icon:'🧱'},
   {id:'drill',name:'Drill',per:'+6% squad and vehicle hull',icon:'🪖'},
   {id:'rover',name:'Rover armour',per:'+8% rover hull',icon:'🛡️'},
-  {id:'support',name:'Air support',per:'Abilities recharge 6% faster',icon:'✈️'}];
+  {id:'support',name:'Air support',per:'Abilities recharge 6% faster',icon:'✈️'},
+  {id:'rgun',name:'Rover gunnery',per:'+6% rover gun and rocket damage',icon:'🔫'},
+  {id:'mech',name:'Mechanic',per:'Rover tab upgrades cost 8% less',icon:'🔧'}];
 const ARM_COST=[1,2,3];
 const armOn=()=>!S.vs&&!S.training&&!S.sandbox;
 const au=id=>armOn()?((PROG.arm||{})[id]||0):0;
 function renderHangar(){ const el=$('hangarGrid'); if(!el) return; const un=PROG.unlocked||1;
   el.innerHTML=ROVER_TIERS.map(t=>{ const need=+(t.lv.replace(/\D/g,''))||1, open=un>=need; return '<div class="armCard'+(open?'':' locked')+'"><h3><span>'+(open?'🚙':'🔒')+'</span>Mk '+MK_NAMES[t.mk-1]+' '+t.name+'</h3><p>'+(open?t.blurb:'Reach '+t.lv+' to unlock.')+'</p><p class="hgStats">Hull <b>'+t.hp+'</b> · Guns <b>'+t.dmg*(t.twin?2:1)+'</b> · Range <b>'+t.range+' m</b> · Rockets <b>'+(t.rocket?t.rocket.dmg:'none')+'</b> · Build ring <b>'+t.reach+' m</b></p><p class="hgStats">Drive it from '+t.lv+(t.mk>=3?' and in Endless'+(t.mk===4?' from wave 15':t.mk===5?' from wave 30':''):'')+'.</p></div>'; }).join(''); }
+function renderDepot(){ const el=$('depotGrid'); if(!el) return; const un=PROG.unlocked||1, lvOf=[TOWER_LEVEL.tank||3,5,7,10];
+  el.innerHTML=TANK_TIERS.map((t,i)=>{ const need=lvOf[i]||1, open=un>=need; return '<div class="armCard'+(open?'':' locked')+'"><h3><span>'+(open?'🛡️':'🔒')+'</span>Mk '+MK_NAMES[t.mk-1]+' '+t.name+'</h3><p>'+(open?t.blurb:'Reach Level '+need+' to unlock.')+'</p><p class="hgStats">Cost <b>'+t.cost+'</b> · Hull <b>'+t.hp+'</b> · Gun <b>'+t.dmg+(t.twin?' ×2':'')+'</b> · Range <b>'+t.range+' m</b>'+(t.coax?' · Machine gun':'')+'</p><p class="hgStats">Deploy it from Level '+need+(i===2?' and in Endless':i===3?' and in Endless from wave 20':'')+'.</p></div>'; }).join(''); }
 function renderArmoury(){ const P=armPoints(), left=P.earned-P.spent; const el=$('armPts'); if(!el) return;
   el.innerHTML='Permanent upgrades for the campaign, Endless and daily ops. You earn a point for every campaign star and every commander rank: <b>'+P.stars+'</b> stars + rank <b>'+P.rank+'</b> = <b>'+P.earned+'</b> points, <b style="color:#f0b23a">'+left+' to spend</b>. Not used in Versus or Sandbox.';
   $('armGrid').innerHTML=ARMOURY.map(u=>{ const t=(PROG.arm||{})[u.id]||0, c=ARM_COST[t]; return '<div class="armCard"><h3><span>'+u.icon+'</span>'+u.name+'</h3><p>'+u.per+' per level. Now: <b>'+t+' / 3</b></p><div class="armPips">'+[0,1,2].map(i=>'<i class="'+(i<t?'on':'')+'"></i>').join('')+'</div><button type="button" data-u="'+u.id+'" '+(t>=3||left<c?'disabled':'')+'>'+(t>=3?'Maxed':'Upgrade · '+c+' point'+(c>1?'s':''))+'</button></div>'; }).join(''); }
@@ -2719,6 +2728,7 @@ const MEDALS=[
   ['bestfriend','Best friends','Pet your robot dog 20 times.'],
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
+  ['roadwarrior','Road warrior','Destroy 1,000 hostiles with the rover.'],
   ['paladin','Top of the line','Win a battle driving the Mk V Paladin Rover.'],
   ['pimped','Fully loaded','Max out all eleven rover upgrades in one battle.'],
   ['weatherproof','Weatherproof','Win a battle in rain, snow, ash or embers.'],
@@ -2807,7 +2817,7 @@ function renderWantedBoard(){ const el=$('wantedBox'); if(!el) return; const L=(
 function renderHof(){ const el=$('hofBox'); if(!el) return; const L=PROG.hof||[];
   el.innerHTML='<h2>Hall of fame</h2>'+(L.length?'<table class="hof"><thead><tr><th>#</th><th>Battle</th><th>Difficulty</th><th>Waves</th><th>Kills</th><th>Score</th><th>Date</th></tr></thead><tbody>'+L.map((e,i)=>'<tr'+(e.won?' class="won"':'')+'><td>'+(i+1)+'</td><td>'+e.m.replace(/</g,'')+(e.won?' ✓':'')+'</td><td>'+e.d[0].toUpperCase()+e.d.slice(1)+'</td><td>'+e.w+'</td><td>'+e.k.toLocaleString('en-AU')+'</td><td><b>'+e.s.toLocaleString('en-AU')+'</b></td><td>'+e.at+'</td></tr>').join('')+'</tbody></table><p class="hofNote">Score: 5 per kill, 80 per wave held, 1,000 for a win, 300 per star, more for Boss Rush. Harder difficulty and each modifier multiply it.</p>':'<p class="hofNote">Finish a battle in the campaign, Endless, a daily op or Boss Rush to get on the board.</p>'); }
 function medalProgress(id){ const lessonsDone=()=>LESSONS.filter(l=>lessonDone(l)).length, chalDone=()=>CHALLENGES.filter(x=>PROG.chal&&PROG.chal[x.id]&&PROG.chal[x.id].won).length;
-  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],biggame:()=>[PROG.bigKills||0,25],beepbeep:()=>[PROG.honks||0,50],globetrotter:()=>[Object.values(PROG.endMapBest||{}).filter(v=>v>=5).length,5],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
+  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],biggame:()=>[PROG.bigKills||0,25],roadwarrior:()=>[PROG.roverKills||0,1000],beepbeep:()=>[PROG.honks||0,50],globetrotter:()=>[Object.values(PROG.endMapBest||{}).filter(v=>v>=5).length,5],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
     chal5:()=>[chalDone(),5],chal10:()=>[chalDone(),10],challenger:()=>[chalDone(),CHALLENGES.length],holdout:()=>[PROG.endlessBest||0,10],ironwill:()=>[PROG.endlessBest||0,20],general:()=>[rankOf(PROG.xp||0),RANKS.length]};
   if(!M[id]) return null; const [c,m]=M[id](); return [Math.min(c,m),m]; }
 function renderMedals(){
@@ -3277,7 +3287,7 @@ function hurtEnemy(e,dmg,pierce,small){
     if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
     if(S.ws){ S.ws.kills++; if(curSrc) S.ws.by.set(curSrc,(S.ws.by.get(curSrc)||0)+1); }
     if(curSrc&&curSrc.type==='wingman'&&curSrc.wingRef&&S.time>=(S.banterT||0)&&Math.random()<0.5){ S.banterT=S.time+9; const L2=['Splash one!','Got one!','Scratch one raider!','Target down!','That one is done!','Easy!','Covering you!']; floatText(curSrc.x,H(curSrc.x,curSrc.z)+4,curSrc.z,curSrc.wingRef.name+': '+L2[Math.floor(Math.random()*L2.length)],0x6ab8ff); }
-    if(curSrc===player&&!S.training&&!S.vs){ PROG.roverKills=(PROG.roverKills||0)+1; if(PROG.roverKills>=100) award('roverace'); }
+    if(curSrc===player&&!S.training&&!S.vs){ PROG.roverKills=(PROG.roverKills||0)+1; if(PROG.roverKills>=100) award('roverace'); if(PROG.roverKills>=1000) award('roadwarrior'); }
     if(curSrc&&!curSrc.isUnit&&curSrc!==player&&curSrc.def&&!curSrc.isSite){ curSrc.kq=(curSrc.kq||[]).filter(t=>S.time-t<1.5); curSrc.kq.push(S.time); if(curSrc.kq.length===3||curSrc.kq.length===5){ floatText(curSrc.x,H(curSrc.x,curSrc.z)+7,curSrc.z,curSrc.kq.length===3?'Triple!':'Mega kill!',0xffd24a); } }
     if(curSrc){ curSrc.kills=(curSrc.kills||0)+1; if(!curSrc.isUnit&&curSrc.def&&!curSrc.isSite&&curSrc!==player&&curSrc.kills===25&&!curSrc.nick) giveNick(curSrc); if(curSrc.isUnit&&curSrc.alive&&!curSrc.hero&&curSrc.type!=='escort'&&curSrc.kills>=HERO_AT&&units.filter(o=>o.alive&&o.hero).length<HERO_MAX) makeHero(curSrc); if(curSrc.def&&!curSrc.isUnit&&!curSrc.isSite&&curSrc!==player&&!curSrc.ability&&curSrc.g) vetPromote(curSrc); const cat=curSrc===player?'rover':curSrc.isUnit?'units':curSrc.ability?'abilities':'defences'; S.kcat=S.kcat||{}; S.kcat[cat]=(S.kcat[cat]||0)+1;
       if(!S.training){ if(curSrc.type==='commando'&&curSrc.kills>=10) award('ghost'); if(curSrc.type==='stinger'&&e.type==='carrier') award('skyguard'); } }
@@ -7069,7 +7079,7 @@ function buildSiteList(){
     $('wing2Note').textContent=r<WING2_RANK?'Unlocks at commander rank '+WING2_RANK+' ('+RANKS[WING2_RANK-1]+'): a second wingman with a gold flag flies with the first.':OPT.wingman!=='on'?'Switch on your first wingman to bring a second.':'A second wingman with a gold flag joins the first, at the same mark.'; };
   document.querySelectorAll('#wing2Seg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman2=b.dataset.v; saveOpt(); renderWing2(); sfx('order'); }));
   document.querySelectorAll('#wingSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman=b.dataset.v; saveOpt(); renderWing(); renderWing2(); sfx('order'); }));
-  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderHangar(); renderArmoury(); renderBuddy(); renderWing(); renderWing2(); $('garNick').value=myNick(); $('menu').hidden=true; $('garage').hidden=false; });
+  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderHangar(); renderDepot(); renderArmoury(); renderBuddy(); renderWing(); renderWing2(); $('garNick').value=myNick(); $('menu').hidden=true; $('garage').hidden=false; });
   $('garageClose').addEventListener('click',()=>{ $('garage').hidden=true; $('menu').hidden=false; });
   $('armReset').addEventListener('click',()=>{ PROG.arm={}; saveProg(); renderArmoury(); sfx('order'); });
   $('armGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-u]'); if(!b) return; b.blur(); const id=b.dataset.u; PROG.arm=PROG.arm||{}; const t=PROG.arm[id]||0, P=armPoints(); if(t>=3||P.earned-P.spent<ARM_COST[t]){ sfx('deny'); return; } PROG.arm[id]=t+1; saveProg(); sfx('build'); renderArmoury(); });
