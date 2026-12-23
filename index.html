@@ -233,6 +233,7 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 .trayTabs button:not([data-tab="build"]):not([data-tab="support"]).on{border-color:var(--signal);color:var(--signal);background:rgba(240,178,58,.12)}
 #tray[data-tab="rover"] .card:not(.rcard),#tray[data-tab="rover"] .traySep,#tray:not([data-tab="rover"]) .rcard{display:none}
 .trayTabs{grid-template-columns:1fr 1fr 1fr}
+.trayTabs button.hasUp{position:relative}.trayTabs button.hasUp::after{content:'';position:absolute;top:2px;right:3px;width:6px;height:6px;border-radius:50%;background:var(--signal)}
 .rcard .cnt{color:var(--signal)}.rcard.maxed .cost{color:var(--ally)}
 #tray[data-tab="build"] .card.unit,#tray[data-tab="build"] .card.sup,#tray[data-tab="support"] .card:not(.sup),#tray[data-tab="infantry"] .card:not(.inf),#tray[data-tab="vehicles"] .card:not(.veh){display:none}
 .card.unit svg{stroke:var(--signal)}
@@ -877,6 +878,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Mammoth Tank</b>: a new Mk IV tank from Level 10, and in Endless from wave 20. The Rover tab now shows a dot when you can afford an upgrade.</li>
           <li><b>Rover hangar</b>: the Garage now shows all five rovers with their stats, and which ones you have unlocked. Buying a Rocket pod in the Rover tab now bolts a pod onto the Mk I and Mk II. The pause screen lists your rover and its upgrades, and there is a Top of the line medal for winning in the Mk V.</li>
           <li><b>Two new rovers</b>: the Mk IV Warden Rover from Level 9 and the Mk V Paladin Rover from Level 11, each bigger, tougher and harder hitting, with their own look (side armour, twin rocket pods, a dozer blade and a light bar). In Endless your rover upgrades mid-run to the Mk IV at wave 15 and the Mk V at wave 30.</li>
           <li><b>Rover workshop</b>: a new Rover tab in the build tray with eleven upgrades you buy with supply during a battle, three levels each. Heavy guns, Rapid fire, Long barrels, Armour plates, Field repair, Turbo engine, Builder crane, Rocket pod (gives even the Mk I a rocket pod), Crate magnet, Ram plough (boost into raiders to flatten them) and Rescue crew. Max them all for the Fully loaded medal.</li>
@@ -1524,6 +1526,7 @@ const TANK_TIERS=[
   {mk:1,name:'Lancer Tank',cost:160,hp:728,speed:9.5,range:26,dmg:38,rate:1.7,splash:3,radius:1.8,barY:3.4,blurb:'Heavy armour and a long gun. Ground targets only.'},
   {mk:2,name:'Bulwark Tank',cost:200,hp:1080,speed:9.2,range:28,dmg:30,rate:1.3,splash:3.4,radius:2,barY:3.6,twin:true,blurb:'Mk II. Twin cannons, thicker armour, longer reach. Ground targets only.'},
   {mk:3,name:'Titan Tank',cost:260,hp:1560,speed:8.8,range:31,dmg:40,rate:1.2,splash:4,radius:2.3,barY:4,twin:true,coax:{range:20,dmg:7,rate:0.25},blurb:'Mk III. Twin long guns plus a machine gun that also hits flyers.'},
+  {mk:4,name:'Mammoth Tank',cost:320,hp:2200,speed:8.6,range:34,dmg:52,rate:1.1,splash:4.6,radius:2.6,barY:4.4,twin:true,coax:{range:24,dmg:10,rate:0.2},blurb:'Mk IV. The heaviest tank: huge twin guns, thick side armour and a faster machine gun that also hits flyers.'},
 ];
 // Rover marks: the rover improves as the campaign goes on. Level index 0-2: Mk I, 3-5: Mk II, 6-7: Mk III, 8-9: Mk IV, 10+: Mk V. Endless: Mk III, Mk IV from wave 15, Mk V from wave 30. Versus uses Mk II.
 const ROVER_TIERS=[
@@ -1565,12 +1568,12 @@ function buyRup(id){ const u=RUPS.find(r=>r.id===id); if(!u) return; const lv=ru
   if(S.supply<c||!player.alive||!(S.mode==='inter'||S.mode==='wave')){ sfx('deny'); return; }
   S.supply-=c; S.rup=S.rup||{}; S.rup[id]=lv+1; applyRupStats(true); sfx('build'); boom(player.x,H(player.x,player.z)+1.5,player.z,3,COL.ally,0.35); floatText(player.x,H(player.x,player.z)+4,player.z,u.name+' '+['I','II','III'][lv],COL.ally);
   if(!S.training&&!S.vs&&RUPS.every(r=>rupLv(r.id)>=3)) award('pimped'); refreshRup(); }
-function refreshRup(){ document.querySelectorAll('.rcard').forEach(c=>{ const u=RUPS.find(r=>r.id===c.dataset.rup), lv=rupLv(u.id), mx=lv>=3, cost=c.querySelector('.cost'), cn=c.querySelector('.cnt');
+function refreshRup(){ { const tb=document.querySelector('.trayTabs button[data-tab="rover"]'); if(tb){ const can=player.alive&&RUPS.some(u=>rupLv(u.id)<3&&S.supply>=u.cost[rupLv(u.id)]); tb.classList.toggle('hasUp',can); } } document.querySelectorAll('.rcard').forEach(c=>{ const u=RUPS.find(r=>r.id===c.dataset.rup), lv=rupLv(u.id), mx=lv>=3, cost=c.querySelector('.cost'), cn=c.querySelector('.cnt');
   const w=mx?'Max':String(u.cost[lv]); if(cost.textContent!==w) cost.textContent=w; const l='Lv '+lv+'/3'; if(cn.textContent!==l) cn.textContent=l; c.classList.toggle('poor',!mx&&S.supply<u.cost[lv]); c.classList.toggle('maxed',mx); }); }
 let RT=ROVER_TIERS[0];
 function roverTier(){ if(S.training) return ROVER_TIERS[0]; if(S.sandbox) return ROVER_TIERS[4]; if(S.vs) return ROVER_TIERS[1]; if(S.endless) return ROVER_TIERS[(S.wave||0)>=30?4:(S.wave||0)>=15?3:2]; return S.lvl>=10?ROVER_TIERS[4]:S.lvl>=8?ROVER_TIERS[3]:S.lvl>=6?ROVER_TIERS[2]:S.lvl>=3?ROVER_TIERS[1]:ROVER_TIERS[0]; }
-const TANK_UNLOCK={4:'Bulwark Tank (Mk II)',6:'Titan Tank (Mk III)'};
-function tankTier(){ return S.sandbox||S.endless||S.lvl>=6?TANK_TIERS[2]:S.lvl>=4?TANK_TIERS[1]:TANK_TIERS[0]; }
+const TANK_UNLOCK={4:'Bulwark Tank (Mk II)',6:'Titan Tank (Mk III)',9:'Mammoth Tank (Mk IV)'};
+function tankTier(){ if(S.sandbox) return TANK_TIERS[3]; if(S.endless) return TANK_TIERS[(S.wave||0)>=20?3:2]; return S.lvl>=9?TANK_TIERS[3]:S.lvl>=6?TANK_TIERS[2]:S.lvl>=4?TANK_TIERS[1]:TANK_TIERS[0]; }
 function applyTankTier(){
   const t=tankTier(); if(BUILD.tank.mk===t.mk) return;
   delete BUILD.tank.twin; delete BUILD.tank.coax; Object.assign(BUILD.tank,t);
@@ -2174,17 +2177,18 @@ function modelEngineer(){
   return {g,head};
 }
 function modelTank(){
-  const mk=(BUILD.tank&&BUILD.tank.mk)||1, k=mk===1?1:mk===2?1.15:1.32;
+  const mk=(BUILD.tank&&BUILD.tank.mk)||1, k=[1,1,1.15,1.32,1.45][mk]||1;
   const g=new THREE.Group();
   part(G.box,M.hullDark,2.6*k,0.8*k,3.8*k,0,0.55*k,0,g);
   part(G.box,M.steel,0.6*k,0.7*k,4*k,-1.35*k,0.4*k,0,g); part(G.box,M.steel,0.6*k,0.7*k,4*k,1.35*k,0.4*k,0,g);
   if(mk>=2){ part(G.box,M.hull,0.15,0.6*k,3.6*k,-1.72*k,0.6*k,0,g); part(G.box,M.hull,0.15,0.6*k,3.6*k,1.72*k,0.6*k,0,g); }
   const head=new THREE.Group(); head.position.y=1.25*k; g.add(head);
   part(G.box,M.hull,1.7*k,0.7*k,2*k,0,0,0.2*k,head);
-  const bl=mk===3?3.6:2.8;
+  const bl=mk>=3?3.6:2.8;
   if(mk===1) part(G.box,M.steel,0.28,0.28,bl,0,0.05,-2,head);
   else for(const x of [-0.32,0.32]) part(G.box,M.steel,0.26,0.26,bl*k,x*k,0.05,-1.1-bl*k/2,head);
-  if(mk===3){ part(G.box,M.hullDark,0.6,0.4,0.7,0.55*k,0.55*k,0.5,head); part(G.box,M.steel,0.12,0.12,1.2,0.55*k,0.6*k,-0.2,head); }
+  if(mk>=4){ for(const sd of [-1,1]){ part(G.box,M.amber,0.1,0.25*k,3.4*k,sd*1.85*k,0.85*k,0,g); part(G.cyl,M.foeDark,0.3,0.6,0.3,sd*0.7*k,1.2*k,1.9*k,g); } part(G.box,M.hullDark,1.3*k,0.35*k,1.1*k,0,0.5*k,-0.4*k,head); }
+  if(mk>=3){ part(G.box,M.hullDark,0.6,0.4,0.7,0.55*k,0.55*k,0.5,head); part(G.box,M.steel,0.12,0.12,1.2,0.55*k,0.6*k,-0.2,head); }
   part(G.box,M.ally,1.72*k,0.12,0.4,0,0.3*k,0.8*k,head);
   for(let i=1;i<mk;i++) part(G.box,M.amber,0.5,0.08,0.18,-0.5*k+i*0.32,0.38*k,1.05*k,head);
   return {g,head};
@@ -3037,7 +3041,7 @@ function showWaveReport(fx){ const w=S.ws; if(!w) return; let mvp=null,mk=0; for
 function fixAllQuiet(budget){ if(typeof damagedList!=='function') return null; const L=damagedList().sort((a,b)=>(b.isHQ-a.isHQ)||(b.isSite-a.isSite)||(a.hp/a.maxHp-b.hp/b.maxHp)); let spent=0,n=0; for(const s of L){ if(budget-spent<1) break; const c=fixOne(s,budget-spent); if(c>0){spent+=c;n++;} } S.supply-=spent; return {n,spent}; }
 function timeLeftTxt(){ const L=LV(); if(S.sandbox||S.vs||S.training||L.endless||L.waves===Infinity||S.wave<2) return ''; const left=(L.waves-S.wave)*S.time/S.wave; return left>45?' About '+Math.max(1,Math.round(left/60))+' min to go.':' Nearly there!'; }
 function waveCleared(){
-  if(LV().endless) setTimeout(()=>checkRoverTier(false),2500);
+  if(LV().endless) setTimeout(()=>{ checkRoverTier(false); const mk0=BUILD.tank.mk; applyTankTier(); if(BUILD.tank.mk>mk0) setTimeout(()=>{ if(S.mode==='inter'||S.mode==='wave') banner('New tank: '+BUILD.tank.name,'Tanks you deploy from now on are the Mk '+MK_NAMES[BUILD.tank.mk-1]+'.','good'); },4500); },2500);
   if(S.waveT0!=null&&!S.vs){ const t=S.time-S.waveT0; floatText(player.x,H(player.x,player.z)+5,player.z,'Wave cleared in '+fmtTime(t),COL.signal); S.waveT0=null; }
   const L=LV(); endEvent(); if(L.endless) setTimeout(nightCheck,10);
   if(S.wave>=L.waves){ winLevel(); return; }
@@ -3651,7 +3655,7 @@ function addUnit(type,x,z){
     mode:'guard',postX:x,postZ:z,slot:0,slotN:1,lastHit:99,hit:0,spent:def.cost,healT:0,healTgt:null};
   units.push(u);
   if(pk('drill')&&!restoring){ u.rank=2; u.maxHp=u.hp=Math.round(def.hp*1.3); }
-  if(!restoring&&!S.training){ if(new Set(units.map(o=>o.type)).size>=6) award('combined'); if(units.length>=12) award('company'); if(type==='tank'&&BUILD.tank.mk===3) award('titan'); }
+  if(!restoring&&!S.training){ if(new Set(units.map(o=>o.type)).size>=6) award('combined'); if(units.length>=12) award('company'); if(type==='tank'&&BUILD.tank.mk>=3) award('titan'); }
   return u;
 }
 function killUnit(u){
