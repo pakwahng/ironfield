@@ -860,6 +860,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch sixteen</b>: a Hands off medal for winning without firing yourself; nearby raiders panic when a boss or giant falls; a Tip of the day on the title screen; the break shows how much supply you will earn before the next wave; and Endless shows your best wave on that map.</li>
           <li><b>Batch fifteen</b>: gentle rain sounds in wet weather and crickets on quiet nights; tap an earned medal to pin it under your rank on the title screen; a Clutch medal for winning with your HQ below 15%; and a Top gun star over your best tower between waves.</li>
           <li><b>Batch fourteen</b>: idle towers slowly scan the horizon; towers call out Triple! and Mega kill! for quick multi-kills; Endless drops three supply crates near your HQ every five waves; and the Service record now shows distance driven, crates collected and crates fetched by your dog.</li>
           <li><b>Batch thirteen</b>: an alarm when your HQ is under attack; stragglers get a Last hostile marker; each wave shows how fast you cleared it; towers list their kills; and a Globetrotter medal for reaching wave 5 in Endless on five maps.</li>
@@ -972,6 +973,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div id="rankCard"></div>
       <div id="festCard" hidden></div>
       <div id="dailyCard"></div>
+      <p id="tipDay" class="lsIntro" style="margin:8px 0 0;font-size:13px"></p>
       <div class="levels" id="levels"></div>
       <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="cadet">Cadet</button><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button><button type="button" data-d="commander">Commander</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl" title="After each wave, spend up to half your supply repairing damage">Auto-repair</span><span class="seg fixSeg"><button type="button" data-f="0">Off</button><button type="button" data-f="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl" title="Presents, lights and a Santa hat. Auto turns it on from 15 December to 6 January.">Festive</span><span class="seg" id="festSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span><span class="lbl">Effects</span><span class="seg" id="calmSeg"><button type="button" data-v="full">Full</button><button type="button" data-v="calm" title="Less screen shake and softer flashes">Calm</button></span></div>
       <div class="mods"><span class="lbl">Modifiers</span><span class="chips" id="modChips"></span><span id="modNote"></span></div>
@@ -1700,11 +1702,12 @@ function dailySpec(){
   const perk=PERKS[Math.floor(rnd()*PERKS.length)][0];
   return {key,lvl,mods,perk};
 }
+function renderTipDay(){ try{ const el=$('tipDay'); if(!el) return; const d=new Date(), k=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5); el.textContent='Tip of the day: '+PAUSE_TIPS[k%PAUSE_TIPS.length]; }catch(e){} }
 function dailyStreak(){ let n=0; const d=new Date(); for(;;){ const r=PROG.daily&&PROG.daily[dayKey(d)]; if(r&&r.won){ n++; d.setDate(d.getDate()-1); } else if(n===0&&dayKey(d)===dayKey()){ d.setDate(d.getDate()-1); if(!(PROG.daily&&PROG.daily[dayKey(d)]&&PROG.daily[dayKey(d)].won)) break; } else break; } return n; }
 function renderFestCard(){ const el=$('festCard'); if(!el) return; const on=festiveOn(); el.hidden=!on; if(!on) return; const r=PROG.chal&&PROG.chal.winter;
   el.innerHTML='<div class="dHead"><span class="eyebrow">Festive mission</span>'+(r&&r.won?'<span class="dStreak">Won ✓</span>':'')+'</div><div class="dBody"><b>Winter siege</b><span>'+WINTER.blurb+'</span></div><button type="button" class="go" id="festGo">Play Winter siege</button>';
   $('festGo').addEventListener('click',()=>{ $('festGo').blur(); $('menu').hidden=true; startChal.force=true; startChal('winter'); startChal.force=false; }); }
-function renderDaily(){ renderFestCard();
+function renderDaily(){ renderFestCard(); renderTipDay();
   const el=$('dailyCard'); if(!el) return; const sp=dailySpec(), L=LEVELS[sp.lvl], r=PROG.daily&&PROG.daily[sp.key];
   const dt=new Date(), when=dt.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
   el.innerHTML='<div class="dHead"><span class="eyebrow">Daily op &middot; '+when+'</span>'+(dailyStreak()?'<span class="dStreak">Streak '+dailyStreak()+'</span>':'')+'</div>'+
@@ -2632,6 +2635,7 @@ const MEDALS=[
   ['bestfriend','Best friends','Pet your robot dog 20 times.'],
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
+  ['handsoff','Hands off','Win a battle without firing a single shot yourself.'],
   ['clutch','Clutch','Win a battle with your HQ below 15% health.'],
   ['globetrotter','Globetrotter','Reach wave 5 in Endless on five different maps.'],
   ['nightowl','Night owl','Win a battle on a night map.'],
@@ -3183,7 +3187,8 @@ function hurtEnemy(e,dmg,pierce,small){
     shatter(e.x,y0Of(e),e.z,e.def.big?(e.type==='tyrant'?32:(e.type==='colossus'||e.type==='coalking')?22:14):e.def.r>1.2?7:4,e.def.big?M.boss:M.foe,Math.max(1,e.def.r*1.4));
     if(e.def.brood) for(let k=0;k<e.def.brood;k++) pendingSpawns.push({t:'mite',x:e.x+rand(-1.6,1.6),z:e.z+rand(-1.6,1.6),home:e.home});
     const y=H(e.x,e.z);
-    boom(e.x,y+e.def.r,e.z,e.def.r*2.2,0xff8a4a,0.4); sfx(e.def.big?'boom':'die',e.x,e.z); if((e.def.big||e.type==='boss')&&!S.vs&&!S.training&&!e.proxy){ S.bigDrop=true; const n=e.def.big?3:2; for(let k=0;k<n;k++){ const a=k/n*TAU+Math.random(); spawnCrate(0,0,clamp(e.x+Math.sin(a)*6,-MAP+8,MAP-8),clamp(e.z+Math.cos(a)*6,-MAP+8,MAP-8),40+S.wave*6); } S.bigDrop=false; }
+    boom(e.x,y+e.def.r,e.z,e.def.r*2.2,0xff8a4a,0.4); sfx(e.def.big?'boom':'die',e.x,e.z); if((e.def.big||e.type==='boss')&&!S.vs&&!S.training&&!e.proxy){ let nr=0; for(const o of enemies){ if(o!==e&&!o.dead&&!o.def.big&&o.type!=='boss'&&Math.hypot(o.x-e.x,o.z-e.z)<30){ o.stunT=Math.max(o.stunT||0,1.6); if(nr++<4) floatText(o.x,H(o.x,o.z)+o.def.barY+1.2,o.z,'!',0xffd24a); } } if(nr>=3) floatText(e.x,H(e.x,e.z)+e.def.barY+4,e.z,'They panic!',COL.signal);
+      S.bigDrop=true; const n=e.def.big?3:2; for(let k=0;k<n;k++){ const a=k/n*TAU+Math.random(); spawnCrate(0,0,clamp(e.x+Math.sin(a)*6,-MAP+8,MAP-8),clamp(e.z+Math.cos(a)*6,-MAP+8,MAP-8),40+S.wave*6); } S.bigDrop=false; }
     if(e.def.big||e.type==='boss'||e.type==='juggernaut'||e.type==='brute') (S.wrecks=S.wrecks||[]).push({x:e.x,z:e.z,t:e.def.big?9:5,k:0}); if((e.def.big||e.type==='boss')&&!S.vs&&!calmOn()){ slowmoT=1.3; boom(e.x,y+e.def.r,e.z,e.def.r*4,0xffd070,0.7); } if(e.type==='colossus'&&!S.training) award('giantslayer'); if(e.wanted&&!e.wantedPaid){ e.wantedPaid=true; wantedDown(e); } if(e.type==='coalking'){ award('kingcoal'); banner('King Coal is beaten!','He dropped his sack: presents everywhere.','good'); S.bigDrop=true; for(let k=0;k<10;k++){ const a=k/10*TAU; spawnCrate(0,0,clamp(e.x+Math.cos(a)*rand(6,16),-MAP+8,MAP-8),clamp(e.z+Math.sin(a)*rand(6,16),-MAP+8,MAP-8),80+S.wave*5); } S.bigDrop=false; } if(e.type==='rival'){ banner((S.rivalName||'The rival')+' defeated','Their rover is scrap. +'+e.def.reward+' supply.','good'); if(!S.training&&!S.sandbox) award('rival'); S.rivalsBeaten=(S.rivalsBeaten||0)+1; }
     if(e.type==='tyrant'){ if(!S.training) award('tyrant'); for(const a of enemies) if(a.master===e&&!a.dead){ a.hp=0.01; hurtEnemy(a,1,true); }
       for(let k=0;k<8;k++) setTimeout(()=>{ boom(e.x+rand(-7,7),y+rand(2,12),e.z+rand(-7,7),rand(4,8),0xffa050,0.5); sfx('boom',e.x,e.z); },k*180);
@@ -3330,7 +3335,7 @@ function winLevel(how){
   if(S.mode==='won'||S.mode==='over') return;
   if(S.vs) return;
   $('nextBtn').textContent='Next level'; $('winLvls').textContent='Level select';
-  { const h=structures.find(x=>x.isHQ&&!x.dead); if(h&&!S.vs&&!S.training&&h.hp/h.maxHp<0.15) award('clutch'); }
+  { const h=structures.find(x=>x.isHQ&&!x.dead); if(h&&!S.vs&&!S.training&&h.hp/h.maxHp<0.15) award('clutch'); if(!S.pShots&&!S.vs&&!S.training&&!S.sandbox&&!LV().endless) award('handsoff'); }
   S.mode='won'; setBuild(null); select(null); sfx('clear'); launchFireworks(); celebT=0; cheerT=0; if(curNight&&!S.vs) award('nightowl'); if(S.wing&&units.some(u=>u.alive&&u.type==='wingman')) award('wingmates');
   if(S.chal){ const c=S.chal.c; PROG.chal=PROG.chal||{}; const r=PROG.chal[c.id]||{}; const first=!r.won; r.won=true; r.best=c.waves; PROG.chal[c.id]=r;
     gainXP(400+(S.mods||[]).length*50); saveProg(); logRun(true);
@@ -5446,7 +5451,7 @@ function updatePlayer(dt){
       curSrc=player;
       if(RT.twin){ for(const sd of [-1,1]) tracer(player.x+ox*sd,yy,player.z+oz*sd,t.x+rand(-0.3,0.3),tY(t),t.z+rand(-0.3,0.3),COL.ally); hurtHostile(t,RT.dmg*2*sDm*(pk('armour')?1.5:1),true); }
       else { tracer(player.x,yy,player.z,t.x,tY(t),t.z,COL.ally); hurtHostile(t,RT.dmg*sDm*(pk('armour')?1.5:1),true); }
-      curSrc=null; sfx('pshot',player.x,player.z);
+      curSrc=null; S.pShots=(S.pShots||0)+1; sfx('pshot',player.x,player.z);
     }
   } else { player.cd=Math.max(0,player.cd-dt); rover.head.rotation.y=angLerp(rover.head.rotation.y,0,dt*3); }
   if(RT.rocket){ player.cd2=(player.cd2||0)-dt; if(player.cd2<=0){ const r=nearestHostile(player.x,player.z,sRng+6,5,1); if(r){ player.cd2=RT.rocket.rate; const dist=Math.hypot(r.x-player.x,r.z-player.z), dur=0.45+dist*0.02; fireShell(player.x,y+2.4,player.z,r.x+(r.vx||0)*dur,r.z+(r.vz||0)*dur,dur,2+dist*0.12,'ally',{dmg:RT.rocket.dmg,splash:RT.rocket.splash,src:player}); sfx('thump',player.x,player.z); } else player.cd2=0.3; } }
@@ -6504,7 +6509,7 @@ function showDamageDir(){
   if(!best) return; const ang=yawTo(best.x-c.x,best.z-c.z)-aim.y, el=$('dmgDir');
   el.style.transform='translate(-50%,-50%) rotate('+(-ang)+'rad)'; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 }
-function footFire(){
+function footFire(){ S.pShots=(S.pShots||0)+1;
   if(S.ctrl!=='foot'||!cmd.alive) return;
   const w=FW(cmd.weap); if((cmd.mcd||0)>0) return;
   if(w.ammo&&cmd.ammo[w.id]<=0){ cmd.mcd=0.4; sfx('deny'); if(!(S.ctrlHintT>S.time)){ S.ctrlHintT=S.time+1.5; floatText(cmd.x,H(cmd.x,cmd.z)+2.4,cmd.z,'Out of '+w.name.toLowerCase()+': it refills over time',COL.signal); } return; }
@@ -7111,7 +7116,7 @@ function updateHud(){
   }
   else if(S.mode==='inter'){
     const tg=S.nextSpawns.map(sp=>targetName(sp)).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
-    if(S.sandbox&&!S.sbWaves) setText('statusTxt','Sandbox: waves are off. Use the tools, or Launch now for a wave.'); else setText('statusTxt','Wave '+(S.wave+1)+' in '+Math.ceil(S.inter)+' s'+(OPT.auto&&S.wave>=1?' (auto in '+Math.max(0,Math.ceil(8-(S.interT||0)))+' s)':'')+'.'+timeLeftTxt()+' Targets: '+tg+'.'); renderWaveChips(); lb.hidden=false; setText('launchBtn','Launch now \u00b7 +'+Math.ceil(S.inter)*2);
+    if(S.sandbox&&!S.sbWaves) setText('statusTxt','Sandbox: waves are off. Use the tools, or Launch now for a wave.'); else setText('statusTxt','Wave '+(S.wave+1)+' in '+Math.ceil(S.inter)+' s'+(OPT.auto&&S.wave>=1?' (auto in '+Math.max(0,Math.ceil(8-(S.interT||0)))+' s)':'')+'.'+timeLeftTxt()+' Targets: '+tg+'.'+(S.wave>=1?' About +'+Math.round((1.0+pumpIncome+derrickIncome())*S.inter)+' supply before it starts.':'')+(LV().endless?' Best on this map: wave '+((PROG.endMapBest||{})['m'+endlessMapIdx()]||0)+'.':'')); renderWaveChips(); lb.hidden=false; setText('launchBtn','Launch now \u00b7 +'+Math.ceil(S.inter)*2);
   }
   else if(S.mode==='wave'){ setText('statusTxt','Hostiles remaining: '+(enemies.length+S.queue.length)); lb.hidden=true; renderWaveChips(true); }
   refreshTray(); if(S.sel) refreshSel(false); refreshUnitPanel(false); refreshAbil(); updateTutorial();
