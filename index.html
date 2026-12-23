@@ -840,6 +840,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div id="careerBox"></div>
       <div id="hofBox"></div>
       <div id="wantedBox"></div>
+      <div class="seg" id="medalFilter" style="margin:6px 0 10px"><button type="button" data-v="all" class="on">All</button><button type="button" data-v="got">Earned</button><button type="button" data-v="todo">Not yet</button></div>
       <div id="medalGrid"></div>
     </div>
   </div>
@@ -854,6 +855,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch nine</b>: fireflies glow around your sites at night; a raider shouts a taunt as each wave arrives; the Medal case can show All, Earned or Not yet; Enter and Esc work on the win and loss screens; and about one battle in ten starts with a Lucky day bonus of 100 supply.</li>
           <li><b>Batch eight</b>: shooting stars streak across night skies; bosses and giants drop supply crates when they fall; your squads cheer when you win; chevrons next to your rank on the title screen; and a new Night owl medal for winning a night battle.</li>
           <li><b>Batch seven</b>: squads and vehicles get callsigns like Alpha and Bravo; your robot dog naps between waves; a rainbow after every thunderstorm; flawless waves in a row pay double then triple; and Endless cheers when you beat your best run.</li>
           <li><b>Batch six</b>: your supply counter rolls up and down and flashes green or red; birds circle the battlefield and scatter at big explosions; big wrecks keep smoking for a few seconds; the victory screen lists medals you earned that battle; and medal dates now use your local date.</li>
@@ -2702,7 +2704,8 @@ function renderMedals(){
   const got=PROG.medals||{}, n=MEDALS.filter(m=>got[m[0]]).length;
   $('medalCount').textContent=n+' of '+MEDALS.length+' earned';
   const box=$('medalGrid'); box.innerHTML='';
-  for(const [id,name,desc] of MEDALS){ const el=document.createElement('div'); el.className='medal'+(got[id]?' got':'');
+  const mf=renderMedals.f||'all'; document.querySelectorAll('#medalFilter button').forEach(b=>b.classList.toggle('on',b.dataset.v===mf));
+  for(const [id,name,desc] of MEDALS){ if((mf==='got'&&!got[id])||(mf==='todo'&&got[id])) continue; const el=document.createElement('div'); el.className='medal'+(got[id]?' got':'');
     el.innerHTML='<div class="medalDisc'+(got[id]?'':' off')+'">&#9733;</div><div><b></b><span></span>'+(got[id]?'<small></small>':'')+'</div>';
     el.querySelector('b').textContent=name; el.querySelector('span').textContent=desc;
     if(got[id]){ const d=got[id].split('-'); el.querySelector('small').textContent='Earned '+d[2]+'/'+d[1]+'/'+d[0]; }
@@ -2777,7 +2780,7 @@ function startLevel(i,endless,vs,training){
   if(rankPerk(2)) S.supply+=50;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
   RT=roverTier(); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+['I','II','III'][RT.mk-1];
-  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decorateFestive(); addHeadlights(); makeBirds(); S.wrecks=[];
+  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decorateFestive(); addHeadlights(); makeBirds(); S.wrecks=[]; setTimeout(makeFlies,0);
   if(festiveOn()&&!S.festGreet&&!vs&&!training){ S.festGreet=true; setTimeout(()=>{ if(S.mode==='inter') floatText(hq.x,H(hq.x,hq.z)+16,hq.z,'Happy holidays, commander!',0xffe066); },2500); }
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
   focus.set(player.x,0,player.z);
@@ -2793,6 +2796,7 @@ function startLevel(i,endless,vs,training){
   startTutorial(); showPerkTag();
   if(!vs&&!training&&!restoring&&!S.daily&&!S.sandbox&&!S.chal&&(i>0||S.endless)) openPerkPick();
   if(S.sandbox){ S.supply=S.sbCfg.supply==='rich'?5000:S.sbCfg.supply==='inf'?99999:S.supply; $('sbBtn').hidden=false; renderSbPanel(); applyPendingLayout(); } else { $('sbBtn').hidden=true; $('sbPanel').hidden=true; }
+  if(!S.training&&!S.vs&&!S.sandbox&&!restoring&&Math.random()<0.1){ S.supply+=100; setTimeout(()=>{ if(S.mode==='inter') banner('Lucky day!','A supply convoy got through: +100 supply to start.','good'); },6500); }
   if(newYearOn()&&!S.training&&!S.vs) setTimeout(()=>banner('Happy New Year, '+(myNick()||'Commander')+'!','Every wave you hold lights up the sky tonight.','good'),4200);
   if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools (top right) to spawn hostiles, change the sky and more.','good');
   else if(S.chal) banner('Challenge: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
@@ -2880,6 +2884,7 @@ function wantedDown(e){ S.caught=(S.caught||[]).concat([e.wantedName]); S.supply
 function startWave(early){
   if(early&&S.inter>0){const bonus=Math.ceil(S.inter)*2; S.supply+=bonus; floatText(player.x,3,player.z,'+'+bonus+' early launch',COL.signal);}
   const L=LV();
+  S.tauntDone=false;
   S.wave++; S.mode='wave'; S.spawns=S.nextSpawns; S.ws={kills:0,dmg:0,lost:0,t0:S.time,by:new Map()};
   if(!L.endless&&L.waves!==Infinity&&L.waves>1&&S.wave===L.waves&&!S.vs&&!S.training) setTimeout(()=>{ if(S.mode==='wave') banner('Final wave!','Hold this one and the sector is yours.','hostile'); },1800);
   const n=effN(S.wave), bc=bossCount(S.wave);
@@ -5304,6 +5309,7 @@ $('restartBtn').addEventListener('click',e=>{ const b=e.currentTarget; b.blur();
   if(S.vs||S.training){ sfx('deny'); return; }
   if(performance.now()-restartArm>3000){ restartArm=performance.now(); b.textContent='Restart? Click again'; setTimeout(()=>{ if(performance.now()-restartArm>=2900) b.textContent='Restart'; },3000); return; }
   restartArm=0; b.textContent='Restart'; S.paused=false; $('pause').hidden=true; $('againBtn').click(); });
+document.querySelectorAll('#medalFilter button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); renderMedals.f=b.dataset.v; renderMedals(); }));
 $('againBtn').addEventListener('click',()=>{ if(S.chal) startChal(S.chal.c.id); else if(S.rush) startRush(); else if(S.vs) vsRematch(); else if(S.sandbox&&lastSandbox) startSandbox(lastSandbox); else if(S.daily) startDaily(); else startLevel(S.lvl,S.endless); });
 $('nextBtn').addEventListener('click',()=>{ if(S.training){ if(trNextLesson) startTraining(trNextLesson.id); else startLevel(0); return; } if(S.vs) vsRematch(); else startLevel(Math.min(S.lvl+1,LEVELS.length-1)); });
 ['overLvls','winLvls','quitBtn'].forEach(id=>$(id).addEventListener('click',()=>{ const wasVs=S.vs; showMenu(); if(wasVs==='online') vsLeave(); }));
@@ -6209,6 +6215,7 @@ function updateGame(dt){
   else if(S.mode==='inter'){ if(S.sandbox&&!S.sbWaves){ S.inter=Math.max(S.inter,5); } else if(!S.perkOpen){ S.inter-=dt; S.interT=(S.interT||0)+dt; } if(S.sbInf) S.supply=Math.max(S.supply,99999); { const c=Math.ceil(S.inter); if(c<=3&&c>=1&&c!==S.lastBeep&&!S.sandbox){ S.lastBeep=c; try{ if(OPT.sound!=='off') tone(c===1?880:660,0.09,'sine',0.05); }catch(e){} floatText(player.x,H(player.x,player.z)+5,player.z,String(c),0xf0c03a); } if(c>3) S.lastBeep=0; } if(S.inter<=0) startWave(false); else if(OPT.auto&&S.wave>=1&&S.interT>=8&&!S.perkOpen) startWave(true); }
   else if(S.mode==='wave'){
     if(S.queue.length){ S.spawnT-=dt; while(S.spawnT<=0&&S.queue.length){ const q=S.queue.shift(); spawnFoe(q.t,q.sp); if(q.wanted) makeWanted(enemies[enemies.length-1]); S.spawnT+=S.spawnInterval; } }
+    if(!S.tauntDone&&!S.vs&&!S.training&&enemies.length>=3&&Math.random()<dt*0.5){ S.tauntDone=true; const e=enemies.find(x=>!x.dead&&!x.def.fly&&!x.cloaked); if(e){ const T2=['Charge!','For the Iron Heart!','Get that rover!','Smash their towers!','Nobody stops us!','Forward, raiders!','Their base is ours!']; floatText(e.x,H(e.x,e.z)+e.def.barY+1.5,e.z,T2[Math.floor(Math.random()*T2.length)],0xff8a6a); } }
     else if(enemies.length===0&&!pods.length) waveCleared();
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
@@ -6895,6 +6902,7 @@ $('photoSave').addEventListener('click',e=>{ e.stopPropagation(); e.currentTarge
 $('photoExit').addEventListener('click',e=>{ e.stopPropagation(); exitPhoto(); });
 $('photoBtn').addEventListener('click',e=>{ e.currentTarget.blur(); enterPhoto(); });
 $('photoHint').addEventListener('click',exitPhoto);
+window.addEventListener('keydown',e=>{ if(!S.photo&&(e.code==='Enter'||e.code==='NumpadEnter'||e.code==='Escape')&&!(e.target&&/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName))){ const win=!$('win').hidden, over=!$('over').hidden; if(win||over){ e.preventDefault(); e.stopImmediatePropagation(); if(e.code==='Escape') (win?$('winLvls'):$('overLvls')).click(); else (win?(!$('nextBtn').hidden?$('nextBtn'):$('winLvls')):$('againBtn')).click(); return; } } },true);
 window.addEventListener('keydown',e=>{ if(S.photo){ e.stopImmediatePropagation(); e.preventDefault(); if(e.repeat) return; if(e.code==='KeyF') setPhotoFx(photoFx+1); else if(e.code==='KeyS') savePhoto(); else exitPhoto(); } },true);
 glCanvas.addEventListener('pointerdown',e=>{ if(!S.photo) return; e.stopImmediatePropagation(); photoDrag={x:e.clientX,y:e.clientY,t:performance.now(),moved:false}; },true);
 window.addEventListener('pointermove',e=>{ if(!S.photo||!photoDrag) return; const dx=e.clientX-photoDrag.x, dy=e.clientY-photoDrag.y; photoDrag.x=e.clientX; photoDrag.y=e.clientY; if(Math.abs(dx)+Math.abs(dy)>2) photoDrag.moved=true;
@@ -7139,6 +7147,14 @@ function updateWrecks(dt){ if(!S.wrecks||!S.wrecks.length) return; for(const w o
 let rainbow=null;
 function spawnRainbow(){ if(rainbow||curNight) return; let el=document.getElementById('rainbowArc'); if(!el){ el=document.createElement('div'); el.id='rainbowArc'; document.body.appendChild(el); }
   el.style.opacity='0'; rainbow={el,t:0}; setTimeout(()=>{ if(S.mode==='inter'||S.mode==='wave') banner('A rainbow!','The storm has passed.','good'); },800); }
+let flies=null;
+function makeFlies(){ if(flies){ scene.remove(flies.pts); flies.pts.geometry.dispose(); flies=null; } if(OPT.gfx==='low'||!sites.length) return; const N=60, pos=new Float32Array(N*3), seeds=[];
+  for(let i=0;i<N;i++){ const st=sites[i%sites.length], a=Math.random()*TAU, r=rand(6,22); seeds.push({cx:st.x+Math.sin(a)*r,cz:st.z+Math.cos(a)*r,ph:Math.random()*6,sp:rand(0.4,0.9)}); }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); const m=new THREE.PointsMaterial({color:0xd8ff7a,size:0.55,map:fwSprite(),transparent:true,opacity:0.9,depthWrite:false,blending:THREE.AdditiveBlending});
+  const pts=new THREE.Points(g,m); pts.frustumCulled=false; scene.add(pts); flies={pts,seeds}; }
+function updateFlies(dt){ if(!flies) return; const on=darkness()>0.5; flies.pts.visible=on; if(!on) return; const a=flies.pts.geometry.attributes.position;
+  flies.seeds.forEach((f,i)=>{ const t=S.time*f.sp+f.ph; a.array[i*3]=f.cx+Math.sin(t)*2.2; a.array[i*3+1]=H(f.cx,f.cz)+1.2+Math.sin(t*1.7)*0.6; a.array[i*3+2]=f.cz+Math.cos(t*0.8)*2.2; }); a.needsUpdate=true;
+  flies.pts.material.opacity=0.55+Math.sin(S.time*3)*0.35; }
 let starT=6;
 function updateShootingStars(dt){ if(!curNight||OPT.gfx==='low'||calmOn()) return; starT-=dt; if(starT>0) return; starT=rand(7,16);
   const el=document.createElement('div'); el.className='shootStar'; el.style.left=rand(10,80)+'vw'; el.style.top=rand(3,18)+'vh'; document.body.appendChild(el); setTimeout(()=>el.remove(),1400); }
@@ -7158,7 +7174,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); if(S.mode==='won'&&!S.vs) updateCelebrate(dt); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
