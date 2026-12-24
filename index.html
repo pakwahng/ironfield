@@ -965,6 +965,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Living battlefield</b>: big blasts shatter boulders into rubble (the battle report counts them); and trees knocked down earlier regrow from saplings each time you clear a wave.</li>
           <li><b>Timber pays</b>: every tree you knock down earns 3 supply; big explosions blow nearby trees over; and your Service record counts the trees you have felled.</li>
           <li><b>Tree-mendous!</b>: a tree you knock down squashes any enemy it lands on; big enemies like brutes and colossi flatten trees as they stomp through; and the battle report counts the trees felled.</li>
           <li><b>Timber!</b>: ram a tree at full speed and it topples over (Lumberjack medal for 20); crash into a boulder and the rover bumps, shakes and slows down.</li>
@@ -1469,7 +1470,9 @@ function updateSpawnMarks(){
 }
 let obstacles=[];
 let fallingTrees=[];
-function fellTree(i,ax,az,mine){ const ob=obstacles[i]; obstacles.splice(i,1); fallingTrees.push({g:ob.g,ax,az,t:0,x:ob.x,z:ob.z,mine}); const ti=treeList.indexOf(ob.g); if(ti>=0) treeList.splice(ti,1); if(mine) floatText(ob.x,H(ob.x,ob.z)+5,ob.z,'Timber!',0xffd24a); try{ sfx('thump',ob.x,ob.z); }catch(e){} for(let k=0;k<4;k++) smoke(ob.x+rand(-1,1),H(ob.x,ob.z)+0.6,ob.z+rand(-1,1),false); S.felled=(S.felled||0)+1; if(mine&&!S.vs){ S.supply+=3; floatText(ob.x,H(ob.x,ob.z)+3.5,ob.z,'+3 timber',0xc89a5a); } if(mine&&!S.training&&!S.vs){ PROG.trees=(PROG.trees||0)+1; if(PROG.trees>=20) award('lumberjack'); } }
+function regrowTrees(){ const st=S.stumps||[]; S.stumps=[]; for(const f of st){ if(Math.hypot(player.x-f.x,player.z-f.z)<6) { S.stumps.push(f); continue; } f.g.visible=true; f.g.rotation.set(0,0,0); f.g.position.y=H(f.x,f.z)-0.1; f.g.scale.setScalar(0.05); f.grow=0; growing.push(f); obstacles.push({x:f.x,z:f.z,r:f.r0,g:f.g}); treeList.push(f.g); } }
+let growing=[];
+function fellTree(i,ax,az,mine){ const ob=obstacles[i]; obstacles.splice(i,1); fallingTrees.push({g:ob.g,ax,az,t:0,x:ob.x,z:ob.z,mine,r0:ob.r,s0:ob.g.scale.x}); const ti=treeList.indexOf(ob.g); if(ti>=0) treeList.splice(ti,1); if(mine) floatText(ob.x,H(ob.x,ob.z)+5,ob.z,'Timber!',0xffd24a); try{ sfx('thump',ob.x,ob.z); }catch(e){} for(let k=0;k<4;k++) smoke(ob.x+rand(-1,1),H(ob.x,ob.z)+0.6,ob.z+rand(-1,1),false); S.felled=(S.felled||0)+1; if(mine&&!S.vs){ S.supply+=3; floatText(ob.x,H(ob.x,ob.z)+3.5,ob.z,'+3 timber',0xc89a5a); } if(mine&&!S.training&&!S.vs){ PROG.trees=(PROG.trees||0)+1; if(PROG.trees>=20) award('lumberjack'); } }
 function stompTrees(){ for(const e of enemies){ if(e.dead||e.def.fly||e.burrowed||!(e.def.big||e.def.r>=1.4)) continue; const R=e.def.r+0.6; for(let i=obstacles.length-1;i>=0;i--){ const ob=obstacles[i]; if(!ob.g) continue; const dx=ob.x-e.x, dz=ob.z-e.z; if(Math.abs(dx)>R+ob.r||Math.abs(dz)>R+ob.r) continue; const d=Math.hypot(dx,dz); if(d<R+ob.r) fellTree(i,dx/(d||1),dz/(d||1),false); } } }
 function pushObs(o,rad,spd){ for(let i=obstacles.length-1;i>=0;i--){ const ob=obstacles[i]; const dx=o.x-ob.x, dz=o.z-ob.z; if(Math.abs(dx)>rad+ob.r||Math.abs(dz)>rad+ob.r) continue; const d=Math.hypot(dx,dz), m=rad+ob.r; if(d<m){ if(spd>16&&ob.g){ fellTree(i,-dx/(d||1),-dz/(d||1),true); continue; }
       if(spd>16&&!ob.g&&S.time-(o.bumpT||-9)>0.6){ o.bumpT=S.time; try{ sfx('hit',o.x,o.z); addShake(0.25,o.x,o.z); }catch(e){} if(o.vx!==undefined){ o.vx*=0.35; o.vz*=0.35; } } const k=d>0.001?(m-d)/d:0; o.x+=d>0.001?dx*k:m; o.z+=dz*k; } } }
@@ -1482,7 +1485,8 @@ function addCloudShadows(mat){ mat.onBeforeCompile=sh=>{ sh.uniforms.uT=swayU; s
   sh.fragmentShader='varying vec2 vCloudW;\nuniform float uT;\nuniform float uCA;\nuniform sampler2D uCloud;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat cl=texture2D(uCloud,vCloudW*0.0021+uT*vec2(0.0042,0.0024)).r;\ndiffuseColor.rgb*=1.0-uCA*smoothstep(0.3,0.85,cl);'); }; return mat; }
 function addSway(mat,amp){ if(calmOn()) return mat; mat.onBeforeCompile=sh=>{ sh.uniforms.uT=swayU; sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat swPh=instanceMatrix[3].x*0.21+instanceMatrix[3].z*0.17;\ntransformed.x+=sin(uT*1.7+swPh)*'+amp.toFixed(3)+'*position.y;\ntransformed.z+=cos(uT*1.3+swPh)*'+(amp*0.6).toFixed(3)+'*position.y;\n#endif'); }; return mat; }
 function updateSway(dt){ swayU.value+=dt; if(S.mode==='wave'){ S.stompT=(S.stompT||0)-dt; if(S.stompT<=0){ S.stompT=0.25; stompTrees(); } }
-  for(let i=fallingTrees.length-1;i>=0;i--){ const f=fallingTrees[i]; f.t+=dt; if(!f.hit&&f.t>0.75){ f.hit=1; if(f.mine){ const hx=f.x+f.ax*3.5, hz=f.z+f.az*3.5; let n=0; for(const e of enemies){ if(e.dead||e.def.fly) continue; if(Math.hypot(e.x-hx,e.z-hz)<3.2){ hurtEnemy(e,90+(S.wave||1)*8); n++; } } if(n){ floatText(hx,H(hx,hz)+4,hz,'Tree-mendous!',0xffd24a); addShake(0.3,hx,hz); } } } const k=Math.min(1,f.t/0.9), ang=k*k*1.45; f.g.rotation.set(-f.az*ang*-1,0,f.ax*ang*-1); if(f.t>8){ f.g.position.y-=dt*1.5; if(f.t>10){ f.g.parent&&f.g.parent.remove(f.g); fallingTrees.splice(i,1); } } } if(terrainMat){ const want=curWeather==='snow'&&(S.mode==='inter'||S.mode==='wave')?1:0; snowAmt+=(want-snowAmt)*Math.min(1,dt/60); terrainMat.emissive.setRGB(0.3*snowAmt,0.32*snowAmt,0.35*snowAmt); for(const m of [G0.pineMat,G0.leafMat,G0.rockMat]) m.emissive.setRGB(0.36*snowAmt,0.38*snowAmt,0.42*snowAmt); } if(festiveOn()) festLightMats.forEach((m,i)=>{ m.emissiveIntensity=0.5+0.9*Math.max(0,Math.sin(swayU.value*3+i*1.6)); }); cloudA.value+=(((darkness()>0.5||curWeather==='rain'||OPT.gfx==='low')?0:0.32)-cloudA.value)*Math.min(1,dt*0.5); if(calmOn()) return; const t=swayU.value; for(const g of treeList){ g.rotation.z=Math.sin(t*0.8+g.userData.ph)*0.022; g.rotation.x=Math.cos(t*0.6+g.userData.ph)*0.015; } }
+  for(let i=growing.length-1;i>=0;i--){ const f=growing[i]; f.grow+=dt/4; const k=Math.min(1,f.grow); f.g.scale.setScalar(f.s0*(0.05+0.95*(1-Math.pow(1-k,3)))); if(k>=1) growing.splice(i,1); }
+  for(let i=fallingTrees.length-1;i>=0;i--){ const f=fallingTrees[i]; f.t+=dt; if(!f.hit&&f.t>0.75){ f.hit=1; if(f.mine){ const hx=f.x+f.ax*3.5, hz=f.z+f.az*3.5; let n=0; for(const e of enemies){ if(e.dead||e.def.fly) continue; if(Math.hypot(e.x-hx,e.z-hz)<3.2){ hurtEnemy(e,90+(S.wave||1)*8); n++; } } if(n){ floatText(hx,H(hx,hz)+4,hz,'Tree-mendous!',0xffd24a); addShake(0.3,hx,hz); } } } const k=Math.min(1,f.t/0.9), ang=k*k*1.45; f.g.rotation.set(-f.az*ang*-1,0,f.ax*ang*-1); if(f.t>8){ f.g.position.y-=dt*1.5; if(f.t>10){ f.g.visible=false; fallingTrees.splice(i,1); (S.stumps=S.stumps||[]).push(f); } } } if(terrainMat){ const want=curWeather==='snow'&&(S.mode==='inter'||S.mode==='wave')?1:0; snowAmt+=(want-snowAmt)*Math.min(1,dt/60); terrainMat.emissive.setRGB(0.3*snowAmt,0.32*snowAmt,0.35*snowAmt); for(const m of [G0.pineMat,G0.leafMat,G0.rockMat]) m.emissive.setRGB(0.36*snowAmt,0.38*snowAmt,0.42*snowAmt); } if(festiveOn()) festLightMats.forEach((m,i)=>{ m.emissiveIntensity=0.5+0.9*Math.max(0,Math.sin(swayU.value*3+i*1.6)); }); cloudA.value+=(((darkness()>0.5||curWeather==='rain'||OPT.gfx==='low')?0:0.32)-cloudA.value)*Math.min(1,dt*0.5); if(calmOn()) return; const t=swayU.value; for(const g of treeList){ g.rotation.z=Math.sin(t*0.8+g.userData.ph)*0.022; g.rotation.x=Math.cos(t*0.6+g.userData.ph)*0.015; } }
 function makeGroundTex(){ if(groundTex) return groundTex; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); x.fillStyle='#ffffff'; x.fillRect(0,0,N,N);
   const dot=(px,py,r,col)=>{ for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ x.beginPath(); x.arc(px+ox,py+oy,r,0,TAU); x.fillStyle=col; x.fill(); } };
   const blob=(px,py,r,rgb,a)=>{ for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,r); g.addColorStop(0,'rgba('+rgb+','+a+')'); g.addColorStop(1,'rgba('+rgb+',0)'); x.fillStyle=g; x.fillRect(px+ox-r,py+oy-r,r*2,r*2); } };
@@ -1523,7 +1527,7 @@ function scatterGround(L,cA,cB){ flowerSpots=[]; if(OPT.gfx==='low') return; con
 }
 function buildTerrain(L){
   if(terrainGroup){ terrainGroup.traverse(o=>{ if(o.isMesh&&o.userData.own){ o.geometry.dispose(); o.material.dispose(); } }); scene.remove(terrainGroup); }
-  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[]; obstacles=[]; fallingTrees=[];
+  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[]; obstacles=[]; fallingTrees=[]; growing=[]; S.stumps=[];
   TER={ox:L.ter.ox,oz:L.ter.oz,amp:L.ter.amp,flat:L.sites.map(s=>({x:s.x,z:s.z})).concat([{x:L.foe.x,z:L.foe.z,r0:38,r1:78}])};
   curWeather=L.ter.weather||(xmasOn()&&!L.ter.night?'snow':null); curNight=!!L.ter.night; setWeather(curWeather); starField.visible=curNight&&OPT.gfx!=='low';
   scene.background=new THREE.Color(L.ter.sky); scene.fog.color.setHex(L.ter.sky); paintSky(L.ter.sky);
@@ -1560,7 +1564,7 @@ function buildTerrain(L){
     if(r()<0.5+0.4*(1-dense)){
       const s=0.6+r()*2.2*(L.ter.amp>1.4?1.5:1), m=new THREE.Mesh(G0.rock,G0.rockMat);
       m.scale.set(s,s*(0.5+r()*0.5),s*(0.7+r()*0.6)); m.rotation.set(r()*3,r()*3,r()*3);
-      m.position.set(x,H(x,z)+s*0.2,z); m.castShadow=true; m.receiveShadow=true; terrainGroup.add(m); if(s>0.9) obstacles.push({x,z,r:s*0.8});
+      m.position.set(x,H(x,z)+s*0.2,z); m.castShadow=true; m.receiveShadow=true; terrainGroup.add(m); if(s>0.9) obstacles.push({x,z,r:s*0.8,rock:m});
     } else if(r()<dense){
       const s=1.5+r()*2.5, g=new THREE.Group();
       const tr=new THREE.Mesh(G0.trunk,G0.trunkMat); tr.scale.set(1,s*0.5,1); tr.position.y=s*0.25; g.add(tr);
@@ -1576,7 +1580,7 @@ function buildTerrain(L){
     for(const f of L.forest||[]) for(let k=0;k<7;k++){ const x=f.x+(rr()-0.5)*16, z=f.z+(rr()-0.5)*16, s2=1.6+rr()*2.4, g=new THREE.Group(); const tr=new THREE.Mesh(G0.trunk,G0.trunkMat); tr.scale.set(1,s2*0.5,1); tr.position.y=s2*0.25; g.add(tr);
       if(rr()<0.45&&L.ter.weather!=='snow'){ const lf=new THREE.Mesh(G0.leaf,G0.leafMat); lf.scale.set(s2*0.55,s2*0.48,s2*0.55); lf.position.y=s2*0.5+s2*0.35; lf.castShadow=true; g.add(lf); } else { const cn=new THREE.Mesh(G0.pine,G0.pineMat); cn.scale.set(s2*0.45,s2*1.2,s2*0.45); cn.position.y=s2*0.5+s2*0.6; cn.castShadow=true; g.add(cn); }
       g.position.set(x,H(x,z)-0.1,z); g.userData.ph=rr()*6; treeList.push(g); terrainGroup.add(g); obstacles.push({x,z,r:0.5+s2*0.18,g}); }
-    for(const f of L.rocks||[]) for(let k=0;k<4;k++){ const x=f.x+(rr()-0.5)*10, z=f.z+(rr()-0.5)*10, s2=1.2+rr()*2.6, m=new THREE.Mesh(G0.rock,G0.rockMat); m.scale.set(s2,s2*(0.5+rr()*0.5),s2*(0.7+rr()*0.6)); m.rotation.set(rr()*3,rr()*3,rr()*3); m.position.set(x,H(x,z)+s2*0.2,z); m.castShadow=true; m.receiveShadow=true; terrainGroup.add(m); if(s2>0.9) obstacles.push({x,z,r:s2*0.8}); } }
+    for(const f of L.rocks||[]) for(let k=0;k<4;k++){ const x=f.x+(rr()-0.5)*10, z=f.z+(rr()-0.5)*10, s2=1.2+rr()*2.6, m=new THREE.Mesh(G0.rock,G0.rockMat); m.scale.set(s2,s2*(0.5+rr()*0.5),s2*(0.7+rr()*0.6)); m.rotation.set(rr()*3,rr()*3,rr()*3); m.position.set(x,H(x,z)+s2*0.2,z); m.castShadow=true; m.receiveShadow=true; terrainGroup.add(m); if(s2>0.9) obstacles.push({x,z,r:s2*0.8,rock:m}); } }
   scatterGround(L,cA,cB);
 }
 const G0={
@@ -2727,7 +2731,8 @@ function updatePools(dt){
 }
 const fx=[];
 var birds=[];
-function boom(x,y,z,size,color,life){ if(size>=5&&S.mode==='wave'&&obstacles.length){ const R=size*0.7; for(let i=obstacles.length-1;i>=0;i--){ const ob=obstacles[i]; if(!ob.g) continue; const dx=ob.x-x, dz=ob.z-z; if(Math.abs(dx)>R||Math.abs(dz)>R) continue; const d=Math.hypot(dx,dz); if(d<R) fellTree(i,dx/(d||1),dz/(d||1),false); } }
+function boom(x,y,z,size,color,life){ if(size>=5&&S.mode==='wave'&&obstacles.length){ const R=size*0.7; for(let i=obstacles.length-1;i>=0;i--){ const ob=obstacles[i]; if(!ob.g) continue; const dx=ob.x-x, dz=ob.z-z; if(Math.abs(dx)>R||Math.abs(dz)>R) continue; const d=Math.hypot(dx,dz); if(d<R) fellTree(i,dx/(d||1),dz/(d||1),false); }
+    if(size>=6){ const R2=size*0.5; for(let i=obstacles.length-1;i>=0;i--){ const ob=obstacles[i]; if(!ob.rock) continue; if(Math.hypot(ob.x-x,ob.z-z)<R2+ob.r*0.5){ obstacles.splice(i,1); const m=ob.rock; m.parent&&m.parent.remove(m); for(let k=0;k<5;k++){ const c=new THREE.Mesh(G0.rock,G0.rockMat); const sc=ob.r*rand(0.2,0.35); c.scale.setScalar(sc); c.position.set(ob.x+rand(-1.5,1.5)*ob.r,H(ob.x,ob.z)+sc*0.3,ob.z+rand(-1.5,1.5)*ob.r); c.rotation.set(rand(0,3),rand(0,3),0); c.castShadow=true; terrainGroup.add(c); } smoke(ob.x,H(ob.x,ob.z)+1,ob.z,false); S.rocksBlasted=(S.rocksBlasted||0)+1; } } } }
   if(size>=4&&birds.length) startleBirds(x,z);
   if(size>=5) addShake(size*0.05,x,z);
   if(size>=3.5&&y-H(x,z)<4) scorch(x,z,size);
@@ -3476,7 +3481,7 @@ function showWaveReport(fx){ const w=S.ws; if(!w) return; let mvp=null,mk=0; for
   el.hidden=false; clearTimeout(showWaveReport.t); showWaveReport.t=setTimeout(()=>{el.hidden=true;},7500); S.ws=null; }
 function fixAllQuiet(budget){ if(typeof damagedList!=='function') return null; const L=damagedList().sort((a,b)=>(b.isHQ-a.isHQ)||(b.isSite-a.isSite)||(a.hp/a.maxHp-b.hp/b.maxHp)); let spent=0,n=0; for(const s of L){ if(budget-spent<1) break; const c=fixOne(s,budget-spent); if(c>0){spent+=c;n++;} } S.supply-=spent; return {n,spent}; }
 function timeLeftTxt(){ const L=LV(); if(S.sandbox||S.vs||S.training||L.endless||L.waves===Infinity||S.wave<2) return ''; const left=(L.waves-S.wave)*S.time/S.wave; return left>45?' About '+Math.max(1,Math.round(left/60))+' min to go.':' Nearly there!'; }
-function waveCleared(){
+function waveCleared(){ try{ regrowTrees(); }catch(e){}
   if(LV().endless) setTimeout(()=>{ checkRoverTier(false); const mk0=BUILD.tank.mk; applyTankTier(); if(BUILD.tank.mk>mk0) setTimeout(()=>{ if(S.mode==='inter'||S.mode==='wave') banner('New tank: '+BUILD.tank.name,'Tanks you deploy from now on are the Mk '+MK_NAMES[BUILD.tank.mk-1]+'.','good'); },4500); },2500);
   if(S.waveT0!=null&&!S.vs){ const t=S.time-S.waveT0; floatText(player.x,H(player.x,player.z)+5,player.z,'Wave cleared in '+fmtTime(t),COL.signal); S.waveT0=null; }
   const L=LV(); endEvent(); if(L.endless) setTimeout(nightCheck,10);
@@ -3865,6 +3870,7 @@ function reportHtml(){
     '<div class="split">'+cell('Defences',k.defences)+cell('Units',k.units)+cell('Rover',k.rover)+cell('Abilities',k.abilities)+'</div>'+funFacts();
 }
 function funFacts(){ if(S.vs) return ''; const f=[], km=(S.odo||0)/1000;
+  if(S.rocksBlasted) f.push('<b>'+S.rocksBlasted+'</b> boulder'+(S.rocksBlasted===1?'':'s')+' blasted to rubble');
   if(S.felled) f.push('<b>'+S.felled+'</b> tree'+(S.felled===1?'':'s')+' felled');
   if(S.odo>50) f.push('Your rover drove <b>'+(km>=1?km.toFixed(1)+' km':Math.round(S.odo)+' m')+'</b>');
   if(S.crates) f.push('You grabbed <b>'+S.crates+'</b> supply crate'+(S.crates===1?'':'s')+(S.goldCrates?', <b>'+S.goldCrates+'</b> of them gold':''));
