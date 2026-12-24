@@ -965,6 +965,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Solid scenery</b>: rocks and trees are now solid. Your rover, the commander on foot and any vehicle you drive bump into them and slide round them instead of driving straight through.</li>
           <li><b>Snowy trees and progress bars</b>: settling snow now frosts the trees and rocks too; the Map maker has an Enemy base setting (Weak, Normal or Strong); and the Medal case and Story screen show progress bars.</li>
           <li><b>Outfits and snow</b>: dress your robot dog in a Santa hat, reindeer antlers with a glowing red nose, a party hat or a crown (Dress up medal); and during snowy battles the ground slowly turns white as the snow settles.</li>
           <li><b>Map maker extras</b>: five more starting towers to place (Missile silo, Long Tom, Drone hangar, Repair bay and Radar); a Snap to grid option for neat layouts; a Cartographer medal for five saved maps; and in the festive season, winning plays a little Jingle Bells.</li>
@@ -1463,6 +1464,8 @@ function updateSpawnMarks(){
     const a=spawnRad(sp), x=Math.sin(a)*(MAP-8), z=-Math.cos(a)*(MAP-8); m.position.set(x,H(x,z)+35,z); m.visible=true;
     m.material.opacity=(S.mode==='inter'?0.16:0.26)+0.08*Math.sin(S.time*3+i); });
 }
+let obstacles=[];
+function pushObs(o,rad){ for(const ob of obstacles){ const dx=o.x-ob.x, dz=o.z-ob.z; if(Math.abs(dx)>rad+ob.r||Math.abs(dz)>rad+ob.r) continue; const d=Math.hypot(dx,dz), m=rad+ob.r; if(d<m){ const k=d>0.001?(m-d)/d:0; o.x+=d>0.001?dx*k:m; o.z+=dz*k; } } }
 let terrainGroup=null, groundTex=null, treeList=[], terrainMat=null, snowAmt=0; const swayU={value:0}, cloudA={value:0.3}; let cloudTex=null;
 function makeCloudTex(){ if(cloudTex) return cloudTex; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,N,N);
   for(let i=0;i<26;i++){ const px=Math.random()*N, py=Math.random()*N, r=rand(18,48); for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,r); g.addColorStop(0,'rgba(255,255,255,0.9)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(px+ox-r,py+oy-r,r*2,r*2); } }
@@ -1512,7 +1515,7 @@ function scatterGround(L,cA,cB){ flowerSpots=[]; if(OPT.gfx==='low') return; con
 }
 function buildTerrain(L){
   if(terrainGroup){ terrainGroup.traverse(o=>{ if(o.isMesh&&o.userData.own){ o.geometry.dispose(); o.material.dispose(); } }); scene.remove(terrainGroup); }
-  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[];
+  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[]; obstacles=[];
   TER={ox:L.ter.ox,oz:L.ter.oz,amp:L.ter.amp,flat:L.sites.map(s=>({x:s.x,z:s.z})).concat([{x:L.foe.x,z:L.foe.z,r0:38,r1:78}])};
   curWeather=L.ter.weather||(xmasOn()&&!L.ter.night?'snow':null); curNight=!!L.ter.night; setWeather(curWeather); starField.visible=curNight&&OPT.gfx!=='low';
   scene.background=new THREE.Color(L.ter.sky); scene.fog.color.setHex(L.ter.sky); paintSky(L.ter.sky);
@@ -1549,23 +1552,23 @@ function buildTerrain(L){
     if(r()<0.5+0.4*(1-dense)){
       const s=0.6+r()*2.2*(L.ter.amp>1.4?1.5:1), m=new THREE.Mesh(G0.rock,G0.rockMat);
       m.scale.set(s,s*(0.5+r()*0.5),s*(0.7+r()*0.6)); m.rotation.set(r()*3,r()*3,r()*3);
-      m.position.set(x,H(x,z)+s*0.2,z); m.castShadow=true; m.receiveShadow=true; terrainGroup.add(m);
+      m.position.set(x,H(x,z)+s*0.2,z); m.castShadow=true; m.receiveShadow=true; terrainGroup.add(m); if(s>0.9) obstacles.push({x,z,r:s*0.8});
     } else if(r()<dense){
       const s=1.5+r()*2.5, g=new THREE.Group();
       const tr=new THREE.Mesh(G0.trunk,G0.trunkMat); tr.scale.set(1,s*0.5,1); tr.position.y=s*0.25; g.add(tr);
       if(r()<0.4&&L.ter.weather!=='snow'){ const lf=new THREE.Mesh(G0.leaf,G0.leafMat); lf.scale.set(s*0.55,s*0.48,s*0.55); lf.position.y=s*0.5+s*0.35; lf.rotation.y=r()*3; lf.castShadow=true; g.add(lf); const l2=new THREE.Mesh(G0.leaf,G0.leafMat); l2.scale.set(s*0.38,s*0.34,s*0.38); l2.position.set(s*0.22,s*0.5+s*0.68,-s*0.1); l2.castShadow=true; g.add(l2); }
       else { const cn=new THREE.Mesh(G0.pine,G0.pineMat); cn.scale.set(s*0.45,s*1.2,s*0.45); cn.position.y=s*0.5+s*0.6; cn.castShadow=true; g.add(cn); const c2=new THREE.Mesh(G0.pine,G0.pineMat); c2.scale.set(s*0.32,s*0.8,s*0.32); c2.position.y=s*0.5+s*1.25; g.add(c2); }
-      g.position.set(x,H(x,z)-0.1,z); g.userData.ph=r()*6; treeList.push(g); terrainGroup.add(g);
+      g.position.set(x,H(x,z)-0.1,z); g.userData.ph=r()*6; treeList.push(g); terrainGroup.add(g); obstacles.push({x,z,r:0.5+s*0.18});
     }
   }
   for(const t of L.xtrees||[]){ const g=new THREE.Group(), gm=std(0x1f7a34,{flatShading:true,roughness:0.9}); for(let k=0;k<3;k++){ const c=new THREE.Mesh(new THREE.ConeGeometry(2.6-k*0.7,2.8,8),gm); c.position.y=1.8+k*1.6; c.castShadow=true; g.add(c); } const tr=new THREE.Mesh(G0.trunk,G0.trunkMat); tr.scale.set(2,1.2,2); tr.position.y=0.5; g.add(tr);
     const star=new THREE.Mesh(new THREE.OctahedronGeometry(0.5,0),std(0xffd84a,{emissive:0xffd84a,emissiveIntensity:0.9})); star.position.y=6.6; g.add(star); for(let k=0;k<14;k++){ const a=k*2.4, h=1.2+(k/14)*4.4, r=2.4-(h-1.2)*0.42; const b=new THREE.Mesh(festLightGeo,festLightMats[k%4]); b.position.set(Math.cos(a)*r,h,Math.sin(a)*r); g.add(b); }
-    g.position.set(t.x,H(t.x,t.z),t.z); terrainGroup.add(g); }
+    g.position.set(t.x,H(t.x,t.z),t.z); terrainGroup.add(g); obstacles.push({x:t.x,z:t.z,r:1.4}); }
   if(L.forest||L.rocks){ const rr=mulberry(99+Math.round((L.ter.ox||0)+(L.ter.oz||0)));
     for(const f of L.forest||[]) for(let k=0;k<7;k++){ const x=f.x+(rr()-0.5)*16, z=f.z+(rr()-0.5)*16, s2=1.6+rr()*2.4, g=new THREE.Group(); const tr=new THREE.Mesh(G0.trunk,G0.trunkMat); tr.scale.set(1,s2*0.5,1); tr.position.y=s2*0.25; g.add(tr);
       if(rr()<0.45&&L.ter.weather!=='snow'){ const lf=new THREE.Mesh(G0.leaf,G0.leafMat); lf.scale.set(s2*0.55,s2*0.48,s2*0.55); lf.position.y=s2*0.5+s2*0.35; lf.castShadow=true; g.add(lf); } else { const cn=new THREE.Mesh(G0.pine,G0.pineMat); cn.scale.set(s2*0.45,s2*1.2,s2*0.45); cn.position.y=s2*0.5+s2*0.6; cn.castShadow=true; g.add(cn); }
-      g.position.set(x,H(x,z)-0.1,z); g.userData.ph=rr()*6; treeList.push(g); terrainGroup.add(g); }
-    for(const f of L.rocks||[]) for(let k=0;k<4;k++){ const x=f.x+(rr()-0.5)*10, z=f.z+(rr()-0.5)*10, s2=1.2+rr()*2.6, m=new THREE.Mesh(G0.rock,G0.rockMat); m.scale.set(s2,s2*(0.5+rr()*0.5),s2*(0.7+rr()*0.6)); m.rotation.set(rr()*3,rr()*3,rr()*3); m.position.set(x,H(x,z)+s2*0.2,z); m.castShadow=true; m.receiveShadow=true; terrainGroup.add(m); } }
+      g.position.set(x,H(x,z)-0.1,z); g.userData.ph=rr()*6; treeList.push(g); terrainGroup.add(g); obstacles.push({x,z,r:0.5+s2*0.18}); }
+    for(const f of L.rocks||[]) for(let k=0;k<4;k++){ const x=f.x+(rr()-0.5)*10, z=f.z+(rr()-0.5)*10, s2=1.2+rr()*2.6, m=new THREE.Mesh(G0.rock,G0.rockMat); m.scale.set(s2,s2*(0.5+rr()*0.5),s2*(0.7+rr()*0.6)); m.rotation.set(rr()*3,rr()*3,rr()*3); m.position.set(x,H(x,z)+s2*0.2,z); m.castShadow=true; m.receiveShadow=true; terrainGroup.add(m); if(s2>0.9) obstacles.push({x,z,r:s2*0.8}); } }
   scatterGround(L,cA,cB);
 }
 const G0={
@@ -6009,6 +6012,7 @@ function updatePlayer(dt){
   player.x=clamp(player.x+player.vx*dt,-MAP,MAP); player.z=clamp(player.z+player.vz*dt,-MAP,MAP);
   for(const s of structures){ const c=cpoint(s,player.x,player.z); if(c.d<player.radius){ const p=player.radius-c.d; player.x+=c.nx*p; player.z+=c.nz*p; } }
   for(const s of foeStructs){ if(s.dead) continue; const c=cpoint(s,player.x,player.z); if(c.d<player.radius){ const p=player.radius-c.d; player.x+=c.nx*p; player.z+=c.nz*p; } }
+  if(!(player.def&&player.def.fly)) pushObs(player,player.radius);
   const sp=Math.hypot(player.vx,player.vz);
   if(sp>1.5) player.yaw=angLerp(player.yaw,yawTo(player.vx,player.vz),dt*8);
   S.odo=(S.odo||0)+sp*dt; if(sp>2&&!(player.def&&player.def.fly)){ S.trackT=(S.trackT||0)-dt; if(S.trackT<=0){ S.trackT=0.11; dropTrack(player.x,player.z,player.yaw); } if(sp>11&&OPT.gfx!=='low'&&curWeather!=='rain'&&curWeather!=='snow'){ S.dustT=(S.dustT||0)-dt; if(S.dustT<=0){ S.dustT=0.09; const bx=player.x+Math.sin(player.yaw)*2.2+rand(-0.8,0.8), bz=player.z+Math.cos(player.yaw)*2.2+rand(-0.8,0.8); smoke(bx,H(bx,bz)+0.4,bz,false); } } }
@@ -7224,6 +7228,7 @@ function updateCtrl(dt){
     if(cmd.jy>0||cmd.vy>0){ cmd.vy-=22*dt; cmd.jy=Math.max(0,cmd.jy+cmd.vy*dt); if(cmd.jy===0) cmd.vy=0; }
     for(const st of structures){ if(!st.alive) continue; if(isWall(st.type)&&cmd.jy>1.1) continue; const c=cpoint(st,cmd.x,cmd.z); if(c.d<cmd.radius){ const p=cmd.radius-c.d; cmd.x+=c.nx*p; cmd.z+=c.nz*p; } }
     for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,cmd.x,cmd.z); if(c.d<cmd.radius){ const p=cmd.radius-c.d; cmd.x+=c.nx*p; cmd.z+=c.nz*p; } }
+    if(!(cmd.jy>1.5)) pushObs(cmd,cmd.radius);
     cmd.lastHit+=dt; if(cmd.lastHit>4) cmd.hp=Math.min(cmd.maxHp,cmd.hp+6*dt);
     for(const w of FOOT_WEAPONS){ if(!w.ammo||cmd.ammo[w.id]>=w.ammo) continue; cmd.refillT[w.id]+=dt; if(cmd.refillT[w.id]>=w.refill){ cmd.refillT[w.id]=0; cmd.ammo[w.id]++; } }
     renderWeapBar();
@@ -7233,7 +7238,7 @@ function updateCtrl(dt){
     const sp=o.def.speed*1.15*((keys.ShiftLeft||keys.ShiftRight||boostHold)?1.35:1);
     o.x=clamp(o.x+(rx*ix+fx*iy)*sp*dt,-MAP,MAP); o.z=clamp(o.z+(rz*ix+fz*iy)*sp*dt,-MAP,MAP);
     if(!o.def.fly){ for(const st of structures){ if(!st.alive) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } }
-    for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } } }
+    for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } } pushObs(o,o.radius); }
     o.yaw=angLerp(o.yaw,aim.y,dt*8); o.head.rotation.y=angLerp(o.head.rotation.y,aim.y-o.yaw,dt*14);
     o.g.position.set(o.x,H(o.x,o.z)+(o.def.fly?FLY_H+1+Math.sin(S.time*2)*0.2:0),o.z); o.g.rotation.y=o.yaw; if(o.g.userData.rotors) for(const r of o.g.userData.rotors) r.rotation.y+=dt*40; o.postX=o.x; o.postZ=o.z;
     o.lastHit+=dt; if(o.spCd>0) o.spCd-=dt; if(o.ocT>0) o.ocT-=dt; if(o.fortT>0) o.fortT-=dt;
