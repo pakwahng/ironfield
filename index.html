@@ -841,6 +841,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="sbRow"><span class="lbl">Dog name</span><input class="vsin" id="dogCustom" maxlength="12" autocomplete="off" placeholder="Or type your own name" style="max-width:200px"></div>
       <div class="sbRow"><span class="lbl">Robot dog</span><div class="seg" id="buddySeg"><button type="button" data-v="Sparky">Sparky</button><button type="button" data-v="Bolt">Bolt</button><button type="button" data-v="Rex">Rex</button><button type="button" data-v="Pixel">Pixel</button><button type="button" data-v="off">Off</button></div></div>
       <div class="sbRow"><span class="lbl">Dog paint</span><div class="seg" id="dogPaint"><button type="button" data-v="silver">Silver</button><button type="button" data-v="gold">Gold</button><button type="button" data-v="red">Red</button><button type="button" data-v="blue">Blue</button><button type="button" data-v="pink">Pink</button><button type="button" data-v="black">Black</button></div></div>
+      <div class="sbRow"><span class="lbl">Dog outfit</span><div class="seg" id="dogHat"><button type="button" data-v="auto">Seasonal</button><button type="button" data-v="santa">Santa hat</button><button type="button" data-v="antlers">Antlers</button><button type="button" data-v="party">Party hat</button><button type="button" data-v="crown">Crown</button><button type="button" data-v="none">None</button></div></div>
       <div class="armHead"><div><div class="eyebrow">Rover hangar</div><p class="garNote">Every rover you can drive. Better rovers unlock as you reach higher levels.</p></div></div>
       <div id="hangarGrid"></div>
       <div class="armHead"><div><div class="eyebrow">Tank depot</div><p class="garNote">Every tank mark. Tanks you deploy use the best mark for the level you are on.</p></div></div>
@@ -960,6 +961,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Outfits and snow</b>: dress your robot dog in a Santa hat, reindeer antlers with a glowing red nose, a party hat or a crown (Dress up medal); and during snowy battles the ground slowly turns white as the snow settles.</li>
           <li><b>Map maker extras</b>: five more starting towers to place (Missile silo, Long Tom, Drone hangar, Repair bay and Radar); a Snap to grid option for neat layouts; a Cartographer medal for five saved maps; and in the festive season, winning plays a little Jingle Bells.</li>
           <li><b>Festive polish</b>: snowman brutes burst into a puff of snow (melt 25 for the Snowman sweeper medal); your robot dog wears one proper Santa hat and digs up presents more often over the holidays; and the Map maker can plant decorated Christmas trees.</li>
           <li><b>Snowmen and names</b>: in the festive season some brutes turn up as snowmen (still just as tough); type your own name for the robot dog in the Garage; a Snow day medal for winning in the snow; and snowflakes drift across the title screen over the holidays.</li>
@@ -1456,7 +1458,7 @@ function updateSpawnMarks(){
     const a=spawnRad(sp), x=Math.sin(a)*(MAP-8), z=-Math.cos(a)*(MAP-8); m.position.set(x,H(x,z)+35,z); m.visible=true;
     m.material.opacity=(S.mode==='inter'?0.16:0.26)+0.08*Math.sin(S.time*3+i); });
 }
-let terrainGroup=null, groundTex=null, treeList=[]; const swayU={value:0}, cloudA={value:0.3}; let cloudTex=null;
+let terrainGroup=null, groundTex=null, treeList=[], terrainMat=null, snowAmt=0; const swayU={value:0}, cloudA={value:0.3}; let cloudTex=null;
 function makeCloudTex(){ if(cloudTex) return cloudTex; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,N,N);
   for(let i=0;i<26;i++){ const px=Math.random()*N, py=Math.random()*N, r=rand(18,48); for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,r); g.addColorStop(0,'rgba(255,255,255,0.9)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(px+ox-r,py+oy-r,r*2,r*2); } }
   cloudTex=new THREE.CanvasTexture(c); cloudTex.wrapS=cloudTex.wrapT=THREE.RepeatWrapping; return cloudTex; }
@@ -1464,7 +1466,7 @@ function addCloudShadows(mat){ mat.onBeforeCompile=sh=>{ sh.uniforms.uT=swayU; s
   sh.vertexShader='varying vec2 vCloudW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCloudW=(modelMatrix*vec4(transformed,1.0)).xz;');
   sh.fragmentShader='varying vec2 vCloudW;\nuniform float uT;\nuniform float uCA;\nuniform sampler2D uCloud;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat cl=texture2D(uCloud,vCloudW*0.0021+uT*vec2(0.0042,0.0024)).r;\ndiffuseColor.rgb*=1.0-uCA*smoothstep(0.3,0.85,cl);'); }; return mat; }
 function addSway(mat,amp){ if(calmOn()) return mat; mat.onBeforeCompile=sh=>{ sh.uniforms.uT=swayU; sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat swPh=instanceMatrix[3].x*0.21+instanceMatrix[3].z*0.17;\ntransformed.x+=sin(uT*1.7+swPh)*'+amp.toFixed(3)+'*position.y;\ntransformed.z+=cos(uT*1.3+swPh)*'+(amp*0.6).toFixed(3)+'*position.y;\n#endif'); }; return mat; }
-function updateSway(dt){ swayU.value+=dt; if(festiveOn()) festLightMats.forEach((m,i)=>{ m.emissiveIntensity=0.5+0.9*Math.max(0,Math.sin(swayU.value*3+i*1.6)); }); cloudA.value+=(((darkness()>0.5||curWeather==='rain'||OPT.gfx==='low')?0:0.32)-cloudA.value)*Math.min(1,dt*0.5); if(calmOn()) return; const t=swayU.value; for(const g of treeList){ g.rotation.z=Math.sin(t*0.8+g.userData.ph)*0.022; g.rotation.x=Math.cos(t*0.6+g.userData.ph)*0.015; } }
+function updateSway(dt){ swayU.value+=dt; if(terrainMat){ const want=curWeather==='snow'&&(S.mode==='inter'||S.mode==='wave')?1:0; snowAmt+=(want-snowAmt)*Math.min(1,dt/60); terrainMat.emissive.setRGB(0.3*snowAmt,0.32*snowAmt,0.35*snowAmt); } if(festiveOn()) festLightMats.forEach((m,i)=>{ m.emissiveIntensity=0.5+0.9*Math.max(0,Math.sin(swayU.value*3+i*1.6)); }); cloudA.value+=(((darkness()>0.5||curWeather==='rain'||OPT.gfx==='low')?0:0.32)-cloudA.value)*Math.min(1,dt*0.5); if(calmOn()) return; const t=swayU.value; for(const g of treeList){ g.rotation.z=Math.sin(t*0.8+g.userData.ph)*0.022; g.rotation.x=Math.cos(t*0.6+g.userData.ph)*0.015; } }
 function makeGroundTex(){ if(groundTex) return groundTex; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); x.fillStyle='#ffffff'; x.fillRect(0,0,N,N);
   const dot=(px,py,r,col)=>{ for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ x.beginPath(); x.arc(px+ox,py+oy,r,0,TAU); x.fillStyle=col; x.fill(); } };
   const blob=(px,py,r,rgb,a)=>{ for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,r); g.addColorStop(0,'rgba('+rgb+','+a+')'); g.addColorStop(1,'rgba('+rgb+',0)'); x.fillStyle=g; x.fillRect(px+ox-r,py+oy-r,r*2,r*2); } };
@@ -1527,7 +1529,7 @@ function buildTerrain(L){
   }
   geo.setAttribute('color',new THREE.BufferAttribute(cols,3));
   geo.computeVertexNormals();
-  const mesh=new THREE.Mesh(geo,addCloudShadows(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,metalness:0,map:makeGroundTex()})));
+  const mesh=new THREE.Mesh(geo,addCloudShadows(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:1,metalness:0,map:makeGroundTex()}))); terrainMat=mesh.material; snowAmt=0;
   mesh.receiveShadow=true; mesh.userData.own=true; terrainGroup.add(mesh);
 
   const postGeo=G0.post, postMat=G0.postMat;
@@ -2542,7 +2544,11 @@ function modelBuddy(){
   const legs=[]; for(const [x,z] of [[-0.2,-0.35],[0.2,-0.35],[-0.2,0.35],[0.2,0.35]]){ const l=part(G.box,dark,0.12,0.45,0.12,x,-0.38,z,body); legs.push(l); }
   const tail=part(G.box,metal,0.08,0.08,0.4,0,0.18,0.62,body); tail.rotation.x=-0.6;
   part(G.box,dark,0.03,0.35,0.03,0.12,0.45,0.3,body);
-  if(festiveOn()){ const hat=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.42,8),std(0xd02a2a,{roughness:0.7})); hat.position.set(0,0.42,0.02); hat.rotation.z=0.25; head.add(hat); const rim=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.05,6,12),std(0xffffff,{roughness:0.9})); rim.rotation.x=Math.PI/2; rim.position.set(0,0.23,0.02); head.add(rim); const pom=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,6),std(0xffffff,{roughness:0.9})); pom.position.set(0.09,0.62,0.02); head.add(pom); }
+  { const o=OPT.dogHat||'auto', kind=o==='auto'?(festiveOn()?'santa':'none'):o;
+    if(kind==='santa'){ const hat=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.42,8),std(0xd02a2a,{roughness:0.7})); hat.position.set(0,0.42,0.02); hat.rotation.z=0.25; head.add(hat); const rim=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.05,6,12),std(0xffffff,{roughness:0.9})); rim.rotation.x=Math.PI/2; rim.position.set(0,0.23,0.02); head.add(rim); const pom=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,6),std(0xffffff,{roughness:0.9})); pom.position.set(0.09,0.62,0.02); head.add(pom); }
+    else if(kind==='antlers'){ const am=std(0x7a4a26,{roughness:0.8}); for(const sd of [-1,1]){ const a=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,0.4,5),am); a.position.set(sd*0.13,0.4,0.05); a.rotation.z=-sd*0.35; head.add(a); for(const [h,ang] of [[0.1,0.9],[0.22,0.7]]){ const t=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.03,0.18,4),am); t.position.set(sd*(0.17+h*0.4),0.38+h,0.05); t.rotation.z=-sd*ang; head.add(t); } } const nose=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,6),std(0xff2a2a,{emissive:0xff2a2a,emissiveIntensity:0.8})); nose.position.set(0,-0.02,-0.42); head.add(nose); }
+    else if(kind==='party'){ const hat=new THREE.Mesh(new THREE.ConeGeometry(0.15,0.42,10),std([0x5ab0ff,0xff7eb6,0xffd84a][Math.floor(Math.random()*3)],{roughness:0.6})); hat.position.set(0,0.44,0); head.add(hat); const pom=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,6),std(0xffffff)); pom.position.set(0,0.67,0); head.add(pom); }
+    else if(kind==='crown'){ const gm=std(0xf0c03a,{metalness:0.7,roughness:0.3,emissive:0x5a4000,emissiveIntensity:0.4}); const band=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.1,10,1,true),gm); band.position.set(0,0.28,0); head.add(band); for(let k=0;k<5;k++){ const a=k/5*TAU, sp=new THREE.Mesh(new THREE.ConeGeometry(0.04,0.13,4),gm); sp.position.set(Math.cos(a)*0.15,0.39,Math.sin(a)*0.15); head.add(sp); } } }
   g.userData.legs=legs; g.userData.tail=tail; g.userData.head=head; g.scale.setScalar(1.5);
   return {g,head};
 }
@@ -3118,6 +3124,7 @@ const MEDALS=[
   ['dailymap','Explorer','Win a Map of the day in the Map maker.'],
   ['warmachine','War machine','Fit every Paladin workshop upgrade to level 3.'],
   ['mapmaker','Map maker','Win a battle on a map you built yourself.'],
+  ['dressup','Dress up','Pick an outfit for your robot dog in the Garage.'],
   ['cartographer','Cartographer','Save five maps in the Map maker.'],
   ['architect','Architect','Save a map in the Map maker.'],
   ['holidayhero','Holiday hero','Save Christmas in the festive story special.'],
@@ -7522,6 +7529,8 @@ function buildSiteList(){
   const lockPaint=()=>{ const r=rankOf(PROG.xp||0); document.querySelectorAll('#garage .sw').forEach(b=>{ const q=b.dataset.req, lk=!paintOK(q); b.classList.toggle('locked',lk); b.querySelector('em').textContent=lk?(q==='fest'?' · Play in the festive season':q==='st1'?' · Finish story part one':q==='st2'?' · Finish story part two':' · Rank '+q):''; }); };
   const renderBuddy=()=>{ const pre=[...document.querySelectorAll('#buddySeg button')].some(b=>b.dataset.v===(OPT.buddy||'Sparky')); $('dogCustom').value=pre?'':(OPT.buddy||''); document.querySelectorAll('#buddySeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(OPT.buddy||'Sparky'))); document.querySelectorAll('#dogPaint button').forEach(b=>b.classList.toggle('on',b.dataset.v===(OPT.dogPaint||'silver'))); };
   document.querySelectorAll('#dogPaint button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.dogPaint=b.dataset.v; saveOpt(); renderBuddy(); sfx('order'); }));
+  document.querySelectorAll('#dogHat button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.dogHat=b.dataset.v; saveOpt(); document.querySelectorAll('#dogHat button').forEach(x=>x.classList.toggle('on',x===b)); sfx('order'); if(b.dataset.v!=='auto'&&b.dataset.v!=='none') award('dressup'); }));
+  document.querySelectorAll('#dogHat button').forEach(x=>x.classList.toggle('on',x.dataset.v===(OPT.dogHat||'auto')));
   document.querySelectorAll('#buddySeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.buddy=b.dataset.v; saveOpt(); renderBuddy(); sfx('order'); }));
   $('dogCustom').addEventListener('input',e=>{ const v=e.target.value.replace(/[^\w .'-]/g,'').slice(0,12); if(v!==e.target.value) e.target.value=v; const t=v.trim(); if(t&&t.toLowerCase()!=='off'){ OPT.buddy=t; saveOpt(); document.querySelectorAll('#buddySeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===t)); } });
   $('dogCustom').addEventListener('keydown',e=>e.stopPropagation());
