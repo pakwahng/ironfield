@@ -535,6 +535,7 @@ button.go:disabled{opacity:.45;cursor:default}
 #radioBox b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase}#radioBox span{font-size:14px;line-height:1.35}
 #radioBox.rbIn{animation:rbIn .35s ease-out}@keyframes rbIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
 .newBadge{font-style:normal;font-size:10px;margin-left:6px;padding:1px 5px;border-radius:4px;background:var(--signal);color:#1a1206;vertical-align:2px}.medal.newM{box-shadow:0 0 0 1px var(--signal) inset}
+#menuSnow{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}#menuSnow i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:mSnow linear infinite}@keyframes mSnow{to{transform:translate(30px,110vh)}}
 .stWatch{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--signal);border:1px solid var(--signal);border-radius:5px;padding:2px 8px;cursor:pointer}
 .stCard{position:relative;padding-right:64px!important}.stFace{position:absolute;right:12px;top:12px;width:42px;height:42px;border-radius:50%;border:2px solid;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.05)}
 .stPart{grid-column:1/-1;margin:14px 0 2px;font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal)}
@@ -837,6 +838,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="sbRow"><span class="lbl">Rover name</span><input class="vsin" id="garRover" maxlength="16" autocomplete="off" placeholder="Give your rover a name" style="max-width:220px"><span class="garNote" style="margin:0">Shown on your rover hull bar during battles. Kept on this device only.</span></div>
       <div class="sbRow"><span class="lbl">Wingman</span><div class="seg" id="wingSeg"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></div><span class="garNote" id="wingNote" style="margin:0"></span></div>
       <div class="sbRow"><span class="lbl">Second wingman</span><div class="seg" id="wing2Seg"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></div><span class="garNote" id="wing2Note" style="margin:0"></span></div>
+      <div class="sbRow"><span class="lbl">Dog name</span><input class="vsin" id="dogCustom" maxlength="12" autocomplete="off" placeholder="Or type your own name" style="max-width:200px"></div>
       <div class="sbRow"><span class="lbl">Robot dog</span><div class="seg" id="buddySeg"><button type="button" data-v="Sparky">Sparky</button><button type="button" data-v="Bolt">Bolt</button><button type="button" data-v="Rex">Rex</button><button type="button" data-v="Pixel">Pixel</button><button type="button" data-v="off">Off</button></div></div>
       <div class="sbRow"><span class="lbl">Dog paint</span><div class="seg" id="dogPaint"><button type="button" data-v="silver">Silver</button><button type="button" data-v="gold">Gold</button><button type="button" data-v="red">Red</button><button type="button" data-v="blue">Blue</button><button type="button" data-v="pink">Pink</button><button type="button" data-v="black">Black</button></div></div>
       <div class="armHead"><div><div class="eyebrow">Rover hangar</div><p class="garNote">Every rover you can drive. Better rovers unlock as you reach higher levels.</p></div></div>
@@ -957,11 +959,12 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Snowmen and names</b>: in the festive season some brutes turn up as snowmen (still just as tough); type your own name for the robot dog in the Garage; a Snow day medal for winning in the snow; and snowflakes drift across the title screen over the holidays.</li>
           <li><b>New paints and stats</b>: finish story part one for Baron red rover paint and part two for Rust Queen orange; a Tinsel gold glow colour for the festive season; and the Service record now shows battles started and your favourite map.</li>
           <li><b>Twinkle and replay</b>: in the festive season your towers wear twinkling Christmas lights; playing during the festive season unlocks a Candy cane rover paint to keep; a Play again button on the title screen jumps back into your last battle; and the Map maker has a Clear items button.</li>
           <li><b>Comfort and streaks</b>: a UI size option makes the battle screen larger and easier to tap; playing the daily op 3, 7 and 14 days in a row each earns a bonus Armoury point; and a Marathon medal for three hours in battle.</li>
           <li><b>Holiday special</b>: a festive story chapter, Christmas in the valley, appears in Story mode during the festive season (win it for the Holiday hero medal); honking the horn in the festive season throws a snowball at the nearest raider; custom maps can have a briefing message; and new medals get a NEW badge until you look at them.</li>
-          <li><b>Christmas and handy bits</b>: on 24 to 26 December the Map of the day becomes a snowy Christmas map with extra presents; your robot dog wears a Santa hat in the festive season; a Show ranges button draws every tower's reach on the ground; and each rover in the hangar has a Test drive button that drops you into Sandbox to try it.</li>
+          <li><b>Christmas and handy bits</b>: on 24 to 26 December the Map of the day becomes a snowy Christmas map with extra presents; a Show ranges button draws every tower's reach on the ground; and each rover in the hangar has a Test drive button that drops you into Sandbox to try it.</li>
           <li><b>Names and lights</b>: name your rover in the Garage and see it on the hull bar; the glowing teal lights on your towers and vehicles shine brighter at night; finished story chapters have a Watch scenes button to replay the talking; and saved maps get a Copy button.</li>
           <li><b>Batch, Christmas Eve</b>: a fifth Paladin upgrade, the Repair drone, that circles your rover fixing nearby towers and squads; a Test drive medal for driving every rover; story chapter cards show who you will meet; and the Map maker gives every map a difficulty rating out of five stars.</li>
           <li><b>Pick your rover</b>: once you have unlocked a rover, the Rover hangar in the Garage lets you drive it on every map, including the Mk V Paladin with all its artillery. Choose Best for each map to go back to the automatic choice. Versus still uses the Mk II.</li>
@@ -1957,7 +1960,8 @@ function showCredits(){ if($('creditsRoll')) return; const c=career(), nick=myNi
   const close=()=>{ el.remove(); }; el.addEventListener('click',close); document.body.appendChild(el); setTimeout(close,32000); }
 function updateMedalBtn(){ try{ const n=Object.keys(PROG.medals||{}).filter(k=>MEDALS.some(m=>m[0]===k)).length, nw=Object.keys(PROG.medals||{}).filter(k=>!(PROG.seenMed||{})[k]).length; $('medalsBtn').textContent='Medals '+n+'/'+MEDALS.length+(nw&&PROG.seenMed?' · '+nw+' new':''); }catch(e){} }
 function renderQuick(){ const b=$('againQuick'), lp=OPT.lastPlay; if(!b) return; b.hidden=!lp||(lp.c==='sthol'&&!festiveOn()); if(lp) b.textContent='Play again · '+String(lp.n||'').slice(0,40); }
-function renderTipDay(){ try{ const el=$('tipDay'); if(!el) return; const d=new Date(), k=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5); el.textContent='Tip of the day: '+PAUSE_TIPS[k%PAUSE_TIPS.length]; }catch(e){} }
+function menuSnow(){ let el=$('menuSnow'); if(!festiveOn()||calmOn()){ if(el) el.remove(); return; } if(el) return; el=document.createElement('div'); el.id='menuSnow'; el.setAttribute('aria-hidden','true'); for(let i=0;i<46;i++){ const f=document.createElement('i'); f.style.left=(Math.random()*100)+'%'; f.style.animationDuration=(6+Math.random()*8)+'s'; f.style.animationDelay=(-Math.random()*12)+'s'; const sz=2+Math.random()*4; f.style.width=f.style.height=sz+'px'; f.style.opacity=(0.4+Math.random()*0.5).toFixed(2); el.appendChild(f); } $('menu').prepend(el); }
+function renderTipDay(){ menuSnow(); try{ const el=$('tipDay'); if(!el) return; const d=new Date(), k=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5); el.textContent='Tip of the day: '+PAUSE_TIPS[k%PAUSE_TIPS.length]; }catch(e){} }
 function dailyStreak(){ let n=0; const d=new Date(); for(;;){ const r=PROG.daily&&PROG.daily[dayKey(d)]; if(r&&r.won){ n++; d.setDate(d.getDate()-1); } else if(n===0&&dayKey(d)===dayKey()){ d.setDate(d.getDate()-1); if(!(PROG.daily&&PROG.daily[dayKey(d)]&&PROG.daily[dayKey(d)].won)) break; } else break; } return n; }
 function renderFestCard(){ const el=$('festCard'); if(!el) return; const on=festiveOn(); el.hidden=!on; if(!on) return; const r=PROG.chal&&PROG.chal.winter;
   el.innerHTML='<div class="dHead"><span class="eyebrow">Festive mission</span>'+(r&&r.won?'<span class="dStreak">Won ✓</span>':'')+'</div><div class="dBody"><b>Winter siege</b><span>'+WINTER.blurb+'</span></div><button type="button" class="go" id="festGo">Play Winter siege</button>';
@@ -2532,7 +2536,6 @@ function modelBuddy(){
   const legs=[]; for(const [x,z] of [[-0.2,-0.35],[0.2,-0.35],[-0.2,0.35],[0.2,0.35]]){ const l=part(G.box,dark,0.12,0.45,0.12,x,-0.38,z,body); legs.push(l); }
   const tail=part(G.box,metal,0.08,0.08,0.4,0,0.18,0.62,body); tail.rotation.x=-0.6;
   part(G.box,dark,0.03,0.35,0.03,0.12,0.45,0.3,body);
-  if(festiveOn()){ const hat=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.42,8),std(0xd02a2a,{roughness:0.7})); hat.position.set(0,0.42,0.02); hat.rotation.z=0.25; head.add(hat); const rim=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.05,6,12),std(0xffffff,{roughness:0.9})); rim.rotation.x=Math.PI/2; rim.position.set(0,0.23,0.02); head.add(rim); const pom=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,6),std(0xffffff,{roughness:0.9})); pom.position.set(0.09,0.62,0.02); head.add(pom); }
   g.userData.legs=legs; g.userData.tail=tail; g.userData.head=head; g.scale.setScalar(1.5);
   return {g,head};
 }
@@ -3114,6 +3117,7 @@ const MEDALS=[
   ['storylegend','Legend of Sector 7','Finish part two of story mode.'],
   ['paladin','Top of the line','Win a battle driving the Mk V Paladin Rover.'],
   ['pimped','Fully loaded','Max out all eleven rover upgrades in one battle.'],
+  ['snowday','Snow day','Win a battle while it is snowing.'],
   ['weatherproof','Weatherproof','Win a battle in rain, snow, ash or embers.'],
   ['beepbeep','Beep beep','Honk the rover horn 50 times.'],
   ['festive','Festive spirit','Play a battle on Christmas Eve, Christmas Day or Boxing Day.'],
@@ -3483,13 +3487,21 @@ function makeElite(e,trait){
   const ring=new THREE.Mesh(ringGeo,eliteMat[trait]); ring.scale.setScalar((d.r||1)*1.7); ring.position.y=0.25; e.g.add(ring); e.eliteRing=ring;
   PROG.seen=PROG.seen||{}; if(!PROG.seen.elite&&!S.sandbox){ PROG.seen.elite=1; saveProg(); setTimeout(()=>banner('Elites sighted','Raiders with a glowing ring carry a trait: gold Armoured, blue Swift, orange Volatile (explodes), green Regenerating. They pay triple supply.','hostile'),1500); }
 }
+function snowmanDress(mdl){ const b=mdl.body||mdl.g; b.children.forEach(c=>c.visible=false); const W=std(0xf4f8fb,{roughness:0.85}), K=std(0x1a1a1a), O=std(0xff8a2a,{roughness:0.6}), T=std(0x5a3a22);
+  const add=(geo,mat,x,y,z)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=true; b.add(m); return m; };
+  add(new THREE.SphereGeometry(1.15,12,9),W,0,1.0,0); add(new THREE.SphereGeometry(0.85,12,9),W,0,2.55,0); add(new THREE.SphereGeometry(0.6,12,9),W,0,3.7,0);
+  const nose=add(new THREE.ConeGeometry(0.13,0.6,6),O,0,3.7,-0.75); nose.rotation.x=-Math.PI/2;
+  for(const x of [-0.2,0.2]) add(new THREE.SphereGeometry(0.07,6,4),K,x,3.85,-0.52); for(const y of [2.35,2.7,3.0]) add(new THREE.SphereGeometry(0.08,6,4),K,0,y,-0.8);
+  for(const sd of [-1,1]){ const arm=add(new THREE.CylinderGeometry(0.05,0.05,1.4,4),T,sd*1.25,2.7,0); arm.rotation.z=sd*1.0; }
+  const sc=add(new THREE.TorusGeometry(0.55,0.12,6,12),std(0xd02a2a,{roughness:0.8}),0,3.2,0); sc.rotation.x=Math.PI/2; }
 function makeFoe(type,x,z,home){
   const def=FOES[type];
-  const mdl=modelFoe(type==='coalking'?'colossus':type); if(type==='coalking') coalKingDress(mdl.g); if(!def.fly&&type!=='convoy'&&type!=='aegis'&&type!=='coalking') addHats(mdl.g,true); mdl.g.position.set(x,H(x,z),z); scene.add(mdl.g);
+  const mdl=modelFoe(type==='coalking'?'colossus':type); if(type==='coalking') coalKingDress(mdl.g); const snowy=type==='brute'&&festiveOn()&&OPT.gfx!=='low'&&!S.vs&&Math.random()<0.5; if(snowy) snowmanDress(mdl); if(!def.fly&&type!=='convoy'&&type!=='aegis'&&type!=='coalking') addHats(mdl.g,true); mdl.g.position.set(x,H(x,z),z); scene.add(mdl.g);
   const n=effN(Math.max(1,S.wave))-1, scale=1+0.2*n+0.012*n*n;
   const hp=Math.round(def.hp*scale*DF().hp*modHp());
   const _n0=enemies.length; if(def.rival){ S.rivalSpawn={x,z}; }
-  enemies.push({burrowed:!!def.burrow,cloaked:!!def.burrow,cT:def.carrier||0,type,def,g:mdl.g,body:mdl.body,x,z,px:x,pz:z,vx:0,vz:0,hp,maxHp:hp,cd:rand(0,def.rate),tgt:null,home:home,retarget:0,slowT:0,slowMul:1,flash:0,bob:Math.random()*TAU,dead:false,yaw:0});
+  if(snowy) setTimeout(()=>{ const e=enemies[_n0]; if(e&&!e.dead&&!S.snowTip){ S.snowTip=1; floatText(e.x,H(e.x,e.z)+6,e.z,'A snowman brute!',0xffffff); } },50);
+  enemies.push({snowman:snowy,burrowed:!!def.burrow,cloaked:!!def.burrow,cT:def.carrier||0,type,def,g:mdl.g,body:mdl.body,x,z,px:x,pz:z,vx:0,vz:0,hp,maxHp:hp,cd:rand(0,def.rate),tgt:null,home:home,retarget:0,slowT:0,slowMul:1,flash:0,bob:Math.random()*TAU,dead:false,yaw:0});
   const ne=enemies[_n0]; if(ne&&!def.big&&type!=='aegis'&&type!=='mite'&&type!=='convoy'){
     const trait=forceElite==='random'?Object.keys(ELITES)[Math.floor(Math.random()*4)]:forceElite&&ELITES[forceElite]?forceElite:(!S.training&&!S.vs&&!S.sandbox&&(S.lvl>=5||S.endless)&&Math.random()<Math.min(0.25,(0.07+0.006*S.wave)*((DIFFS[OPT.diff]&&DIFFS[OPT.diff].elite)||1)))?Object.keys(ELITES)[Math.floor(Math.random()*4)]:null;
     if(trait) makeElite(ne,trait); }
@@ -3833,7 +3845,7 @@ function winLevel(how){
   if(S.mode==='won'||S.mode==='over') return;
   if(S.vs) return;
   $('nextBtn').textContent='Next level'; $('winLvls').textContent='Level select';
-  { const h=structures.find(x=>x.isHQ&&!x.dead); if(h&&!S.vs&&!S.training&&h.hp/h.maxHp<0.15) award('clutch'); if(!S.pShots&&!S.vs&&!S.training&&!S.sandbox&&!LV().endless) award('handsoff'); if(curWeather&&!S.vs&&!S.training) award('weatherproof'); if(RT.mk>=5&&!S.vs&&!S.training&&!S.sandbox) award('paladin'); }
+  { const h=structures.find(x=>x.isHQ&&!x.dead); if(h&&!S.vs&&!S.training&&h.hp/h.maxHp<0.15) award('clutch'); if(!S.pShots&&!S.vs&&!S.training&&!S.sandbox&&!LV().endless) award('handsoff'); if(curWeather&&!S.vs&&!S.training) award('weatherproof'); if(curWeather==='snow'&&!S.vs&&!S.training) award('snowday'); if(RT.mk>=5&&!S.vs&&!S.training&&!S.sandbox) award('paladin'); }
   S.mode='won'; setBuild(null); select(null); sfx('clear'); launchFireworks(); celebT=0; cheerT=0; if(curNight&&!S.vs) award('nightowl'); if(S.wing&&units.some(u=>u.alive&&u.type==='wingman')) award('wingmates');
   if(S.chal){ const c=S.chal.c; PROG.chal=PROG.chal||{}; const r=PROG.chal[c.id]||{}; const first=!r.won; r.won=true; r.best=c.waves; PROG.chal[c.id]=r;
     gainXP(400+(S.mods||[]).length*50); saveProg(); logRun(true);
@@ -7497,9 +7509,11 @@ function buildSiteList(){
     b.addEventListener('click',()=>{ const rq=set[k][2]||1; if(!paintOK(rq)){ sfx('deny'); return; } OPT.paint[key]=k; saveOpt(); applyPaint(); box.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b)); sfx('order'); }); box.appendChild(b); } };
   mk('swHull',PAINT_HULL,'hull'); mk('swAcc',PAINT_ACC,'acc');
   const lockPaint=()=>{ const r=rankOf(PROG.xp||0); document.querySelectorAll('#garage .sw').forEach(b=>{ const q=b.dataset.req, lk=!paintOK(q); b.classList.toggle('locked',lk); b.querySelector('em').textContent=lk?(q==='fest'?' · Play in the festive season':q==='st1'?' · Finish story part one':q==='st2'?' · Finish story part two':' · Rank '+q):''; }); };
-  const renderBuddy=()=>{ document.querySelectorAll('#buddySeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(OPT.buddy||'Sparky'))); document.querySelectorAll('#dogPaint button').forEach(b=>b.classList.toggle('on',b.dataset.v===(OPT.dogPaint||'silver'))); };
+  const renderBuddy=()=>{ const pre=[...document.querySelectorAll('#buddySeg button')].some(b=>b.dataset.v===(OPT.buddy||'Sparky')); $('dogCustom').value=pre?'':(OPT.buddy||''); document.querySelectorAll('#buddySeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(OPT.buddy||'Sparky'))); document.querySelectorAll('#dogPaint button').forEach(b=>b.classList.toggle('on',b.dataset.v===(OPT.dogPaint||'silver'))); };
   document.querySelectorAll('#dogPaint button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.dogPaint=b.dataset.v; saveOpt(); renderBuddy(); sfx('order'); }));
   document.querySelectorAll('#buddySeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.buddy=b.dataset.v; saveOpt(); renderBuddy(); sfx('order'); }));
+  $('dogCustom').addEventListener('input',e=>{ const v=e.target.value.replace(/[^\w .'-]/g,'').slice(0,12); if(v!==e.target.value) e.target.value=v; const t=v.trim(); if(t&&t.toLowerCase()!=='off'){ OPT.buddy=t; saveOpt(); document.querySelectorAll('#buddySeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===t)); } });
+  $('dogCustom').addEventListener('keydown',e=>e.stopPropagation());
   const renderWing=()=>{ const ok=rankOf(PROG.xp||0)>=WING_RANK; document.querySelectorAll('#wingSeg button').forEach(b=>{ b.classList.toggle('on',b.dataset.v===(OPT.wingman==='on'&&ok?'on':'off')); b.disabled=!ok&&b.dataset.v==='on'; });
     $('wingNote').textContent=ok?(()=>{ const t=wingTier(), nx=WING_TIERS[t]; return 'Mk '+WING_TIERS[t-1].mk+': '+WING_TIERS.slice(0,t).map((x,i)=>i?x.perk.charAt(0).toLowerCase()+x.perk.slice(1):x.perk).join(', ')+'. '+(nx?'Mk '+nx.mk+' at rank '+nx.r+' ('+RANKS[nx.r-1]+'): '+nx.perk.toLowerCase()+'.':'Fully upgraded.')+' Select it and press Follow to keep it by your side.'; })():'Unlocks at commander rank '+WING_RANK+' ('+RANKS[WING_RANK-1]+').'; };
   const renderWing2=()=>{ const r=rankOf(PROG.xp||0), ok=r>=WING2_RANK&&OPT.wingman==='on', v=ok&&OPT.wingman2!=='off'?'on':'off';
