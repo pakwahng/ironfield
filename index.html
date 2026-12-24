@@ -830,6 +830,16 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
 
   <div id="hurt"></div>
   <div id="toast" class="panel" role="status" aria-live="polite"><div class="medalDisc">&#9733;</div><div><span>Medal earned</span><b id="toastName"></b><span id="toastDesc"></span></div></div>
+  <div id="santa" class="screen" hidden>
+    <div class="sheet">
+      <div class="gtop"><div><div class="eyebrow">North Pole mail</div><h1>Dear <span>Santa</span></h1></div><button class="go" id="santaClose" type="button">Done</button></div>
+      <p class="garNote" id="santaStatus"></p>
+      <div class="sbRow"><span class="lbl">I wish for</span><div class="seg" id="santaPick"></div></div>
+      <div class="sbRow"><span class="lbl">My note</span><textarea id="santaNote" class="vsin" maxlength="140" rows="3" placeholder="Dear Santa, I have been a good commander this year..." style="flex:1;min-height:70px;resize:vertical"></textarea></div>
+      <div class="btnRow"><button class="go" id="santaSeal" type="button">Seal and send to Santa</button></div>
+      <p class="garNote">Your letter stays on this device. It is never sent anywhere.</p>
+    </div>
+  </div>
   <div id="garage" class="screen" hidden>
     <div class="sheet">
       <div class="gtop"><div><div class="eyebrow">Paint shop</div><h1>Gar<span>age</span></h1></div><button class="go" id="garageClose" type="button">Done</button></div>
@@ -964,9 +974,10 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <h1>Ironfield <span>Vanguard</span></h1>
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
       <p class="credit">Made by <b>Lachie</b> and <b>Pak</b></p>
-      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
+      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Letter to Santa</b>: in December, write a letter to Santa from the menu and pick the vehicle you want most. On Boxing Day (26 December) it is delivered free at the start of every mission. Your letter stays on your device.</li>
           <li><b>Golden animals</b>: very rarely a shiny golden animal appears on the battlefield. Tap it three times to tame a golden pet and earn the Lucky find medal. How to play also has a new Wildlife and pets page.</li>
           <li><b>Playtime</b>: your robot dog now bounds over to play with your pets between waves; honking the horn makes your pets do tricks and sends wild animals scampering; and the Garage shows your Critter collection. Tame all five kinds for the Critter collector medal.</li>
           <li><b>Pet presents and sounds</b>: on Christmas Eve, Christmas Day and Boxing Day each of your pets brings you a 25 supply present at the start of a battle; every animal now makes its own little sound when you tap it (boings, grunts, chirps and booms); and the battle report names your star pet.</li>
@@ -1633,7 +1644,7 @@ function scatterGround(L,cA,cB){ flowerSpots=[]; if(OPT.gfx==='low') return; con
 }
 function buildTerrain(L){
   if(terrainGroup){ terrainGroup.traverse(o=>{ if(o.isMesh&&o.userData.own){ o.geometry.dispose(); o.material.dispose(); } }); scene.remove(terrainGroup); }
-  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[]; obstacles=[]; fallingTrees=[]; growing=[]; S.stumps=[]; S.rooSeen=0; S.koalaSeen=0; S.wombatSeen=0; S.petGifts=0; S.goldSeen=0; if(S.koalaRider&&S.koalaRider.parent) S.koalaRider.parent.remove(S.koalaRider); S.koalaRider=null; koalas=[]; setTimeout(()=>{ try{ spawnRoos(); }catch(e){} },0);
+  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[]; obstacles=[]; fallingTrees=[]; growing=[]; S.stumps=[]; S.rooSeen=0; S.koalaSeen=0; S.wombatSeen=0; S.petGifts=0; S.goldSeen=0; setTimeout(()=>{ try{ if(S.mode==='inter'||S.mode==='wave') santaDeliver(); }catch(e){} },1500); if(S.koalaRider&&S.koalaRider.parent) S.koalaRider.parent.remove(S.koalaRider); S.koalaRider=null; koalas=[]; setTimeout(()=>{ try{ spawnRoos(); }catch(e){} },0);
   TER={ox:L.ter.ox,oz:L.ter.oz,amp:L.ter.amp,flat:L.sites.map(s=>({x:s.x,z:s.z})).concat([{x:L.foe.x,z:L.foe.z,r0:38,r1:78}])};
   curWeather=L.ter.weather||(xmasOn()&&!L.ter.night?'snow':null); curNight=!!L.ter.night; setWeather(curWeather); starField.visible=curNight&&OPT.gfx!=='low';
   scene.background=new THREE.Color(L.ter.sky); scene.fog.color.setHex(L.ter.sky); paintSky(L.ter.sky);
@@ -3252,6 +3263,7 @@ const MEDALS=[
   ['dailymap','Explorer','Win a Map of the day in the Map maker.'],
   ['warmachine','War machine','Fit every Paladin workshop upgrade to level 3.'],
   ['mapmaker','Map maker','Win a battle on a map you built yourself.'],
+  ['santamail','Dear Santa','Get your wished-for vehicle from Santa on Boxing Day.'],
   ['luckyfind','Lucky find','Tame a rare golden animal.'],
   ['collector','Critter collector','Tame one of every animal: a kangaroo, wombat, echidna, emu and koala.'],
   ['fullhouse','Full house','Have four pets following you and a koala riding your rover at the same time.'],
@@ -3453,7 +3465,7 @@ function startLevel(i,endless,vs,training){
   for(let k=0;k<3;k++) spawnCrate(40,140);
   placeDerricks();
   S.nextSpawns=pickSpawns();
-  ['menu','over','pause','win','sandbox','chalScreen','skScreen','storyScreen','makerScreen'].forEach(id=>$(id).hidden=true); if($('radioBox')) $('radioBox').hidden=true; $('nextBtn').textContent='Next level'; $('hud').hidden=false;
+  ['menu','over','pause','win','sandbox','chalScreen','skScreen','storyScreen','makerScreen','santa'].forEach(id=>$(id).hidden=true); if($('radioBox')) $('radioBox').hidden=true; $('nextBtn').textContent='Next level'; $('hud').hidden=false;
   buildSiteList(); setBuild(null); select(null); refreshTray();
   applyTankTier();
   const fresh=S.endless?[]:L.towers.filter(t=>TOWER_LEVEL[t]===i+1&&i>0).map(t=>BUILD[t].name);
@@ -3662,6 +3674,14 @@ function makeFoe(type,x,z,home){
 
 // ---------------------------------------------------------------- crates
 // ---------------------------------------------------------------- festive season
+const SANTA_VEH=[['tank','Lancer Tank'],['strider','Strider Mech'],['spear','Spear Hovertank'],['gunship','Gunship'],['thunder','Thunder SPG'],['drone','Scout Drone']];
+function boxingOn(){ const d=new Date(); return d.getMonth()===11&&d.getDate()===26; }
+function santaSeason(){ const d=new Date(); return d.getMonth()===11&&d.getDate()<=26; }
+function renderSanta(){ const w=PROG.santaWish, pick=$('santaPick'); pick.innerHTML=SANTA_VEH.map(([k,n])=>'<button type="button" data-v="'+k+'" class="'+((w&&w.v===k)||(!w&&k==='tank')?'on':'')+'">'+n+'</button>').join('');
+  pick.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); pick.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); sfx('order'); }));
+  $('santaNote').value=w?w.note||'':''; const nm=w?(SANTA_VEH.find(x=>x[0]===w.v)||[0,'vehicle'])[1]:'';
+  $('santaStatus').textContent=!w?'Write to Santa! Pick the vehicle you want most. On Boxing Day (Saturday 26 December) it will be waiting for you, free, at the start of every mission.':boxingOn()?'It\'s Boxing Day! Your '+nm+' arrives free at the start of every mission today.':'Your letter is with Santa. Your '+nm+' arrives free at the start of every mission on Boxing Day, Saturday 26 December.'; }
+function santaDeliver(){ if(!boxingOn()||!PROG.santaWish||S.vs||S.training||S.sandbox) return; const v=PROG.santaWish.v; if(!BUILD[v]) return; const a=Math.random()*TAU, x=clamp(player.x+Math.sin(a)*7,-MAP+10,MAP-10), z=clamp(player.z+Math.cos(a)*7,-MAP+10,MAP-10); addUnit(v,x,z); boom(x,H(x,z)+1.5,z,3,0xffffff,0.5); floatText(x,H(x,z)+5,z,'Santa delivered your '+BUILD[v].name+'!',0xffd24a); try{ banner('Merry Boxing Day!','Santa read your letter. Your '+BUILD[v].name+' is here, free, for this mission.','good'); }catch(e){} if(!PROG.medals||!PROG.medals.santamail) award('santamail'); }
 function xmasOn(){ const d=new Date(); return d.getMonth()===11&&d.getDate()>=24&&d.getDate()<=26; }
 function newYearOn(){ const d=new Date(), m=d.getMonth(), day=d.getDate(); return (m===11&&day===31)||(m===0&&day===1); }
 function festiveOn(){ const v=OPT.festive||'auto'; if(v==='on') return true; if(v==='off') return false; const d=new Date(), m=d.getMonth(), day=d.getDate(); return (m===11&&day>=15)||(m===0&&day<=6); }
@@ -7716,6 +7736,10 @@ function buildSiteList(){
   document.querySelectorAll('#wingSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman=b.dataset.v; saveOpt(); renderWing(); renderWing2(); sfx('order'); }));
   $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderHangar(); renderDepot(); renderArmoury(); renderBuddy(); renderWing(); renderWing2(); $('garNick').value=myNick(); $('garRover').value=OPT.roverName||''; $('menu').hidden=true; $('garage').hidden=false; });
   $('garageClose').addEventListener('click',()=>{ $('garage').hidden=true; $('menu').hidden=false; });
+  $('santaBtn').hidden=!santaSeason(); $('santaBtn').addEventListener('click',()=>{ initAudio(); renderSanta(); $('menu').hidden=true; $('santa').hidden=false; });
+  $('santaClose').addEventListener('click',()=>{ $('santa').hidden=true; $('menu').hidden=false; });
+  $('santaNote').addEventListener('keydown',e=>e.stopPropagation());
+  $('santaSeal').addEventListener('click',()=>{ const b=$('santaPick').querySelector('button.on'); PROG.santaWish={v:b?b.dataset.v:'tank',note:$('santaNote').value.slice(0,140)}; saveProg(); renderSanta(); sfx('pickup'); $('santaStatus').textContent='Sent! '+$('santaStatus').textContent; });
   $('armReset').addEventListener('click',()=>{ PROG.arm={}; saveProg(); renderArmoury(); sfx('order'); });
   $('palGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-u]'); if(!b) return; b.blur(); const id=b.dataset.u; PROG.arm=PROG.arm||{}; const t=PROG.arm[id]||0, P=armPoints(); if((PROG.unlocked||1)<11||t>=3||P.earned-P.spent<ARM_COST[t]){ sfx('deny'); return; } PROG.arm[id]=t+1; saveProg(); sfx('build'); if(PALADIN.every(u=>(PROG.arm[u.id]||0)>=3)) award('warmachine'); renderArmoury(); });
   $('armGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-u]'); if(!b) return; b.blur(); const id=b.dataset.u; PROG.arm=PROG.arm||{}; const t=PROG.arm[id]||0, P=armPoints(); if(t>=3||P.earned-P.spent<ARM_COST[t]){ sfx('deny'); return; } PROG.arm[id]=t+1; saveProg(); sfx('build'); renderArmoury(); });
