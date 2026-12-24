@@ -720,6 +720,8 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <label class="sbL">Elite<select id="sbElite"><option value="">No</option><option value="random">Random trait</option><option value="armoured">Armoured</option><option value="swift">Swift</option><option value="volatile">Volatile</option><option value="regen">Regenerating</option></select></label>
       <div class="sbL">Strength<span class="seg sm" id="sbStr"><button type="button" data-v="1" class="on">Wave 1</button><button type="button" data-v="8">Wave 8</button><button type="button" data-v="16">Wave 16</button></span></div>
       <div class="sbBtns three"><button type="button" id="sbSpawnNear">Spawn ahead</button><button type="button" id="sbSpawnEdge">At the edge</button><button type="button" id="sbPlace">Click to place</button></div>
+      <div class="sbL" style="margin-top:8px">Animal<select id="sbAnimal"><option value="roo">Kangaroo</option><option value="wombat">Wombat</option><option value="echidna">Echidna</option><option value="emu">Emu</option><option value="platypus">Platypus</option><option value="possum">Possum</option><option value="goldroo">Golden kangaroo</option><option value="mix">A mix of everything</option></select><label style="margin-left:8px;font-size:12px"><input type="checkbox" id="sbTame"> Tame them</label></div>
+      <div class="sbBtns three"><button type="button" id="sbAnimalNear">Animals ahead</button><button type="button" id="sbAnimalPlace">Click to place</button><button type="button" id="sbStampede">Stampede!</button></div>
       <div class="sbBtns three"><button type="button" id="sbWave">Launch a wave</button><button type="button" id="sbPods">Drop pods</button><button type="button" id="sbClear">Clear hostiles</button></div>
       <div class="sbBtns three" id="sbEvents"><button type="button" data-ev="meteor">Meteors</button><button type="button" data-ev="aircover">Air cover</button><button type="button" data-ev="fog">Fog</button><button type="button" data-ev="storm">Storm</button><button type="button" data-ev="wanted">Most Wanted</button><button type="button" data-ev="end">End event</button></div>
       <div class="sbBtns"><button type="button" id="sbCash">+1000 supply</button><button type="button" id="sbHeal">Repair everything</button></div>
@@ -979,6 +981,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Sandbox animals</b>: the Sandbox tools can now spawn animals: kangaroos, wombats, echidnas, emus, platypuses, possums, golden kangaroos or a mix of everything, 1 to 25 at a time, ahead of you or wherever you click. Tick Tame them to have them follow you, and press Stampede! to send a mob of kangaroos charging past.</li>
           <li><b>Pet talents</b>: every pet now has its own talent. Wombats dig up supply crates between waves, emus make your rover 10% faster while they run beside it, echidnas slow nearby enemies with their spikes, possums find shiny supply after each wave, and platypuses splash your rover clean (+10% hull) after each wave. The Garage shows each pet's talent.</li>
           <li><b>Stampede!</b>: now and then during a wave a mob of kangaroos thunders across the battlefield, bowling over raiders as they go (Stampede! medal); and a koala riding your rover now lobs gumnuts at nearby enemies.</li>
           <li><b>Wildlife setting and a Christmas barbie</b>: Options has a new Wildlife setting (All, Pets only or Off) for slower devices; wild animals far away now update less often so big maps run smoother; and on Christmas Day and Boxing Day a sizzling barbecue with prawns and snags sits by your HQ.</li>
@@ -1543,7 +1546,8 @@ let possums=[];
 function addOutback(){ possums=[]; kookas=[]; if(OPT.wild==='off'||OPT.wild==='pets'){ const sv=treeList; treeList=[]; try{ addNightLife(); }catch(e){} treeList=sv; return; } try{ addNightLife(); }catch(e){} kookas=[]; for(const w of willies) scene.remove(w.g); willies=[]; S.willyT=rand(25,50); S.boltT=rand(6,14); if(OPT.gfx==='low'||S.vs) return; const tl=treeList.filter(t=>!t.userData.koala); for(let i=0;i<Math.min(2,tl.length);i++){ const t=tl[Math.floor(Math.random()*tl.length)]; const k=modelKooka(); const s0=t.scale.x||1; k.scale.setScalar(1.6/s0); k.position.set(0,3.4/s0,0.3/s0); t.add(k); kookas.push({t,k,laughT:rand(10,30)}); } }
 function laugh(){ try{ if(OPT.sound==='off'||muted) return; const seq=[700,820,900,820,700,980,1050,980,760,620]; seq.forEach((f,i)=>tone(f,0.09,'square',0.018,f*0.85,i*0.11)); }catch(e){} }
 let stampede=null, gumnuts=[];
-function startStampede(){ if(stampede||OPT.wild==='off'||S.vs||S.training) return; const tgt=enemies.filter(e=>!e.dead&&!e.def.fly); if(!tgt.length) return; let cx=0,cz=0; for(const e of tgt){ cx+=e.x; cz+=e.z; } cx/=tgt.length; cz/=tgt.length; const a=Math.random()*TAU, dx=Math.cos(a), dz=Math.sin(a), R=110;
+function startStampede(){ if(stampede||OPT.wild==='off'||S.vs||S.training) return; const tgt=enemies.filter(e=>!e.dead&&!e.def.fly); if(!tgt.length) return; let cx=0,cz=0; for(const e of tgt){ cx+=e.x; cz+=e.z; } cx/=tgt.length; cz/=tgt.length; startStampedeAt(cx,cz); }
+function startStampedeAt(cx,cz){ if(stampede) return; const a=Math.random()*TAU, dx=Math.cos(a), dz=Math.sin(a), R=110;
   const herd=[]; for(let i=0;i<10;i++){ const g=modelRoo(); santaFor(g,'roo'); g.scale.setScalar(rand(1.2,1.5)); const side=(i-4.5)*3.2, back=rand(-6,6); const x=cx-dx*R+(-dz)*side-dx*back, z=cz-dz*R+dx*side-dz*back; g.position.set(x,H(x,z),z); scene.add(g); herd.push({g,x,z,ph:Math.random()}); }
   stampede={herd,dx,dz,t:0,hit:new Set()}; try{ banner('Stampede!','A mob of kangaroos is thundering across the battlefield. Stand clear and watch them bowl over the raiders!','good'); }catch(e){} try{ if(OPT.sound!=='off'&&!muted){ for(let i=0;i<8;i++) tone(70+Math.random()*20,0.12,'triangle',0.05,50,i*0.14); } }catch(e){} if(!S.training) award('stampede'); }
 function updateStampede(dt){ const st=stampede; if(!st) return; st.t+=dt; const sp=26; for(const r of st.herd){ r.x+=st.dx*sp*dt; r.z+=st.dz*sp*dt; r.ph=(r.ph+dt*2.8)%1; const ud=r.g.userData, k=Math.sin(r.ph*Math.PI); ud.body.position.y=k*1.4; ud.body.rotation.x=(r.ph<0.5?-0.3:0.2)*k; r.g.position.set(r.x,H(r.x,r.z),r.z); r.g.rotation.y=Math.atan2(st.dx,st.dz)+Math.PI;
@@ -3555,7 +3559,7 @@ function startLevel(i,endless,vs,training){
   S.ctrl='rover'; S.ctrlObj=null; cmd.alive=false; cmd.hp=cmd.maxHp; S.exitLockT=0; S.zoom=false; resetWeapons(); setFpsView(false); if(!gunVM) gunVM=makeGunVM();
   S.quadCd=0; S.streak=0; clearPods();
   S.op=null; if(opMark){ scene.remove(opMark); opMark=null; } opKey='';
-  S.sbPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
+  S.sbPlace=false; S.sbAnimalPlace=false; S.photo=false; S.sbAny=false; S.sbFreeze=false; cmd.jy=0; cmd.vy=0; { const a=document.getElementById('sbSky'), b=document.getElementById('sbWx'); if(a) a.value='map'; if(b) b.value='map'; } document.body.classList.remove('photo');
   S.xpRun=0;
   S.daily=(dailyRun&&!vs&&!training)?dailyRun.key:null; S.event=null; S.lastEvent=-9; showEventTag();
   S.mods=(vs||training)?[]:S.daily?dailyRun.mods.slice():OPT.mods.slice(); if(S.chal&&S.chal.c.mods) S.mods=[...new Set(S.mods.concat(S.chal.c.mods))]; S.perk=restoring?restorePerk:S.daily?dailyRun.perk:null; S.boons=restoring&&restoreBoons?restoreBoons:{}; S.siege=false; S.siegeT=0; S.aiCmd=null; S.wing=(!vs&&!training&&!S.chal&&!S.sandbox&&OPT.wingman==='on'&&rankOf(PROG.xp||0)>=WING_RANK)?newWing(wingTier(),0):null; S.wing2=(S.wing&&OPT.wingman2!=='off'&&rankOf(PROG.xp||0)>=WING2_RANK)?newWing(wingTier(),1,S.wing.name):null; S.buddyT=undefined; updateSiegeBtn(); S.lastScore=null; dailyRun=null; S.perkOpen=false; $('perkPick').hidden=true;
@@ -4801,6 +4805,7 @@ glCanvas.addEventListener('pointerdown',e=>{
   if(S.ctrl!=='rover'){
     if(e.pointerType==='touch'){ isTouch=true; showTouch(); lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false}; glCanvas.setPointerCapture(e.pointerId); return; }
     if(document.pointerLockElement!==glCanvas){ try{ glCanvas.requestPointerLock(); }catch(err){} lookDrag={id:e.pointerId,x:e.clientX,y:e.clientY,mouse:true}; }
+    if(S.sbAnimalPlace&&e.button===0&&document.pointerLockElement===glCanvas){ const h=castAim(ctrlEye(),aimDir(),200); const g=h.ground||h.end; sbAnimals('at',g.x,g.z); return; }
     if(S.sbPlace&&e.button===0&&document.pointerLockElement===glCanvas){ const h=castAim(ctrlEye(),aimDir(),200); const g=h.ground||h.end; sbSpawn('at',g.x,g.z); return; }
     if(e.button===0){ fireHold=true; manualFire(); }
     if(e.button===2) S.zoom=true;
@@ -4830,7 +4835,7 @@ glCanvas.addEventListener('pointerup',e=>{
       else { mouseNDC=ndcFrom(e); clickAt(mouseNDC,{x:e.clientX,y:e.clientY,shift:drag.shift}); }
     }
     else if(drag.right&&!drag.moved&&(S.mode==='inter'||S.mode==='wave')){
-      if(S.sbPlace){ S.sbPlace=false; $('sbPlace').classList.remove('on'); }
+      if(S.sbPlace){ S.sbPlace=false; $('sbPlace').classList.remove('on'); } if(S.sbAnimalPlace){ S.sbAnimalPlace=false; $('sbAnimalPlace').classList.remove('on'); }
       else if(S.build){ setBuild(null); }
       else if(S.aiming){ S.aiming=false; }
       else if(selUnits.length){ const p=pickGround(ndcFrom(e)); if(p) orderMove(p.x,p.z,e.shiftKey); }
@@ -4959,7 +4964,7 @@ function tapAnimal(ndc){ if(S.vs||(!roos.length&&!koalas.length)) return false; 
   if(r){ if(roos.filter(q=>q.pet).length>=4){ floatText(wp.x,wp.y+2.6,wp.z,'You have four pets already!',0xff8ab0); rec.taps=2; return true; } tameNow(r,wp.x,wp.y+2,wp.z,r.emu?'emu':r.echidna?'echidna':r.wombat?'wombat':'roo'); }
   else { const k=t.userData.koala; tameNow(t.userData,wp.x,wp.y+1,wp.z,'koala'); koalaName=t.userData.petName; t.remove(k); t.userData.koala=null; k.scale.setScalar(0.9); k.position.set(0,2.15,0.9); k.rotation.y=0; rover&&rover.g.add(k); S.koalaRider=k; }
   return true; }
-function clickAt(ndc,sc){ if(!S.build&&(tapPresent(ndc)||tapAnimal(ndc))) return;
+function clickAt(ndc,sc){ if(S.sandbox&&S.sbAnimalPlace){ const p=pickGround(ndc); if(p) sbAnimals('at',p.x,p.z); return; } if(!S.build&&(tapPresent(ndc)||tapAnimal(ndc))) return;
   if(S.sbPlace){ const p=pickGround(ndc); if(p) sbSpawn('at',p.x,p.z); return; }
   if(S.aiming){ const p=pickGround(ndc); if(p) useAbility(S.aimK||'strike',p.x,p.z); return; }
   if(!S.build&&sc){ const u=unitAtScreen(sc.x,sc.y); if(u){ const now=performance.now(), dbl=lastUnitClick.u&&lastUnitClick.u.type===u.type&&now-lastUnitClick.t<380; lastUnitClick={u,t:now};
@@ -7995,6 +8000,15 @@ function renderSbPanel(){
   const sel=$('sbType'); if(!sel.options.length){ Object.keys(FOES).filter(k=>k!=='aegis'&&k!=='mite').forEach(k=>{ const o=document.createElement('option'); o.value=k; const n=k==='boss'?'Warlord (boss)':(FOE_NAMES[k]||[k])[0]; o.textContent=n.charAt(0).toUpperCase()+n.slice(1); sel.appendChild(o); }); sel.value=SB.type; }
   sbSlotText(); $('sbSafeChk').checked=!!S.sbSafe; $('sbWaveChk').checked=!!S.sbWaves; $('sbInfChk').checked=!!S.sbInf; $('sbAnyChk').checked=!!S.sbAny; $('sbFreezeChk').checked=!!S.sbFreeze;
 }
+function sbAnimals(where,px,pz){ if(!S.sandbox) return; const kind0=$('sbAnimal').value, tame=$('sbTame').checked, n=SB.count||1; const fwdYaw=S.ctrl&&S.ctrl!=='rover'?aim.y:camYaw, c=(S.ctrl&&S.ctrl!=='rover'&&ctrlPos())||player;
+  const NM={roo:['Hopper','Sunny','Kip','Banjo'],wombat:['Digger','Nugget','Pudding'],echidna:['Spike','Prickles','Quill'],emu:['Zoom','Dash','Rocket'],platypus:['Paddles','Splash','Duckie'],possum:['Midnight','Fluffy','Pip']};
+  for(let i=0;i<n;i++){ let kind=kind0==='mix'?['roo','wombat','echidna','emu','platypus','possum'][Math.floor(Math.random()*6)]:kind0, gold=false; if(kind==='goldroo'){ kind='roo'; gold=true; }
+    let x,z; if(where==='at'){ const a=Math.random()*TAU, r=n>1?Math.sqrt(Math.random())*Math.min(14,3+n*0.5):0; x=px+Math.cos(a)*r; z=pz+Math.sin(a)*r; } else { const d=18+Math.random()*10, a=fwdYaw+rand(-0.5,0.5); x=c.x-Math.sin(a)*d; z=c.z-Math.cos(a)*d; } x=clamp(x,-MAP+5,MAP-5); z=clamp(z,-MAP+5,MAP-5);
+    const g=kind==='emu'?modelEmu():kind==='echidna'?modelEchidna():kind==='wombat'?modelWombat():kind==='platypus'?modelPlatypus():kind==='possum'?modelPossum():modelRoo(); if(gold) goldify(g); santaFor(g,kind); g.scale.setScalar(kind==='roo'?1.35:1.25); g.position.set(x,H(x,z),z); terrainGroup.add(g);
+    const r={g,x,z,yaw:Math.random()*TAU,hop:0,rest:rand(0,3),flee:0,wombat:kind!=='roo'?1:0,echidna:kind==='echidna'?1:0,emu:kind==='emu'?1:0,platypus:kind==='platypus'?1:0,possum:kind==='possum'?1:0,gold};
+    if(tame){ r.pet=true; const L=NM[kind]; r.petName=L[Math.floor(Math.random()*L.length)]; } roos.push(r); }
+  boom(where==='at'?px:c.x,H(where==='at'?px:c.x,where==='at'?pz:c.z)+1,where==='at'?pz:c.z,2,0xff8ab0,0.4); try{ critterSound(kind0==='mix'||kind0==='goldroo'?'roo':kind0); }catch(e){}
+  floatText(where==='at'?px:c.x,H(where==='at'?px:c.x,where==='at'?pz:c.z)+4,where==='at'?pz:c.z,n+' \u00d7 '+$('sbAnimal').selectedOptions[0].textContent+(tame?' (tame)':''),0xff8ab0); }
 function sbSpawn(where,px,pz){
   if(!S.sandbox) return; const n=SB.count, w0=S.wave; S.wave=Math.max(S.wave,SB.str-1)||SB.str-1;
   const fwdYaw=S.ctrl&&S.ctrl!=='rover'?aim.y:camYaw, c=(S.ctrl&&S.ctrl!=='rover'&&ctrlPos())||player;
@@ -8010,6 +8024,10 @@ function sbSpawn(where,px,pz){
 (function sandboxTools(){
   $('sbBtn').addEventListener('click',e=>{ e.currentTarget.blur(); $('sbPanel').hidden=!$('sbPanel').hidden; if(!$('sbPanel').hidden){ renderSbPanel(); if(document.pointerLockElement) document.exitPointerLock(); } });
   $('sbHide').addEventListener('click',()=>{ $('sbPanel').hidden=true; });
+  $('sbAnimalNear').addEventListener('click',e=>{ e.currentTarget.blur(); sbAnimals('near'); });
+  $('sbAnimalPlace').addEventListener('click',e=>{ e.currentTarget.blur(); S.sbAnimalPlace=!S.sbAnimalPlace; $('sbAnimalPlace').classList.toggle('on',S.sbAnimalPlace); if(S.sbAnimalPlace){ S.sbPlace=false; $('sbPlace').classList.remove('on'); setBuild(null); $('sbPanel').hidden=true; banner('Place animals','Click the ground to drop animals there. Right-click or press the button again to stop.',''); } });
+  $('sbStampede').addEventListener('click',e=>{ e.currentTarget.blur(); if(stampede) return; startStampedeAt(player.x,player.z); });
+  $('sbAnimal').addEventListener('keydown',e=>e.stopPropagation());
   $('sbType').addEventListener('change',e=>{ SB.type=e.target.value; });
   const seg=(id,key)=>$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); SB[key]=+b.dataset.v; $(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }));
   seg('sbCount','count'); seg('sbStr','str');
