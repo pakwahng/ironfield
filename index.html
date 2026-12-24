@@ -888,6 +888,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
           <div class="seg mkTools" id="mkTools"><button type="button" data-t="hq" class="on">Command HQ</button><button type="button" data-t="out">Outpost</button><button type="button" data-t="foe">Enemy HQ</button><button type="button" data-t="tower">Tower</button><button type="button" data-t="squad">Squad</button><button type="button" data-t="forest">Forest</button><button type="button" data-t="rocks">Rocks</button><button type="button" data-t="crate">Supply cache</button><button type="button" data-t="gate">Raider gate</button><button type="button" data-t="nest">Enemy gun nest</button><button type="button" data-t="oil">Oil well</button><button type="button" data-t="start">Rover start</button><button type="button" data-t="xtree">Christmas tree</button><button type="button" data-t="erase">Erase</button></div>
           <div class="seg mkTools" id="mkTowerPick" hidden></div>
           <canvas id="mkCanvas" width="400" height="400" aria-label="Map editor. Click to place the selected item."></canvas>
+          <label class="garNote" style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="mkSnap"> Snap to grid (10 m)</label>
           <p class="garNote" id="mkRate" style="margin:6px 0 0;color:var(--signal);font-weight:600"></p>
           <p class="garNote" id="mkMsg">Pick a tool, then click the map. North is at the top.</p>
         </div>
@@ -959,6 +960,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Map maker extras</b>: five more starting towers to place (Missile silo, Long Tom, Drone hangar, Repair bay and Radar); a Snap to grid option for neat layouts; a Cartographer medal for five saved maps; and in the festive season, winning plays a little Jingle Bells.</li>
           <li><b>Festive polish</b>: snowman brutes burst into a puff of snow (melt 25 for the Snowman sweeper medal); your robot dog wears one proper Santa hat and digs up presents more often over the holidays; and the Map maker can plant decorated Christmas trees.</li>
           <li><b>Snowmen and names</b>: in the festive season some brutes turn up as snowmen (still just as tough); type your own name for the robot dog in the Garage; a Snow day medal for winning in the snow; and snowflakes drift across the title screen over the holidays.</li>
           <li><b>New paints and stats</b>: finish story part one for Baron red rover paint and part two for Rust Queen orange; a Tinsel gold glow colour for the festive season; and the Service record now shows battles started and your favourite map.</li>
@@ -2964,7 +2966,7 @@ function storyWin(c){ if(c.holiday){ PROG.story=PROG.story||{}; PROG.story.sthol
 const MK_THEMES=[['Grassland',0],['Green hills',2],['Salt flats',3],['Red canyon',4],['Coast',6],['Snowfield',8],['Stormy',10],['Ash night',5],['Volcano night',11]];
 const MK_OUT=['North Outpost','East Outpost','South Outpost','West Outpost','Far Outpost'];
 let MK=null, mkTool='hq', customChal=null, mkTowerT='sentry';
-const MK_TOWERS=[['sentry','Sentry','S'],['mortar','Mortar','M'],['frost','Frost','F'],['wall','Barricade','B'],['tesla','Tesla','T'],['flak','Flak','A'],['rail','Rail','R'],['mine','Landmine','X']];
+const MK_TOWERS=[['sentry','Sentry','S'],['mortar','Mortar','M'],['frost','Frost','F'],['wall','Barricade','B'],['tesla','Tesla','T'],['flak','Flak','A'],['rail','Rail','R'],['mine','Landmine','X'],['silo','Missile silo','I'],['longtom','Long Tom','L'],['hangar','Drone hangar','H'],['repair','Repair bay','P'],['radar','Radar','D']];
 const MK_KINDS=['tower','squad','forest','rocks','crate','gate','nest','oil','start','xtree'], MK_LIMIT={gate:5,nest:8,oil:4,start:1}; let mkHist=[];
 function mkDefault(){ return {v:1,name:'',theme:0,hills:1,waves:8,str:1,sup:1,boss:1,tow:0,wx:0,time:0,mix:0,hq:{x:0,z:40},outs:[{x:-120,z:-80},{x:130,z:-60}],foe:{x:20,z:-220},items:[],seed:{ox:Math.round(rand(-8000,8000)),oz:Math.round(rand(-8000,8000))}}; }
 function mkClean(m){ const c=mkDefault(), cl=(v,a,b)=>clamp(Math.round(+v||0),a,b), pt=p=>({x:cl(p&&p.x,-MAP+30,MAP-30),z:cl(p&&p.z,-MAP+30,MAP-30)});
@@ -3015,7 +3017,7 @@ function mkSync(){ if(!MK) return; $('mkName').value=MK.name; $('mkNote').value=
   const tp=$('mkTowerPick'); tp.hidden=mkTool!=='tower'; tp.innerHTML=MK_TOWERS.map(q=>'<button type="button" data-tt="'+q[0]+'"'+(q[0]===mkTowerT?' class="on"':'')+'>'+q[1]+'</button>').join(''); tp.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); mkTowerT=b.dataset.tt; mkSync(); }));
   mkDraw(); mkRenderSaved(); const rt=$('mkRate'); if(rt) rt.textContent='Difficulty '+mkRating(MK); }
 function mkMsg(t,bad){ const m=$('mkMsg'); m.textContent=t; m.style.color=bad?'#ff8a6a':''; }
-function mkClick(e){ const c=$('mkCanvas'), r=c.getBoundingClientRect(), wx=((e.clientX-r.left)/r.width*2-1)*MAP, wz=((e.clientY-r.top)/r.height*2-1)*MAP, p={x:clamp(Math.round(wx),-MAP+30,MAP-30),z:clamp(Math.round(wz),-MAP+30,MAP-30)};
+function mkClick(e){ const c=$('mkCanvas'), r=c.getBoundingClientRect(), wx=((e.clientX-r.left)/r.width*2-1)*MAP, wz=((e.clientY-r.top)/r.height*2-1)*MAP, sn=v=>$('mkSnap')&&$('mkSnap').checked?Math.round(v/10)*10:Math.round(v), p={x:clamp(sn(wx),-MAP+30,MAP-30),z:clamp(sn(wz),-MAP+30,MAP-30)};
   const test=Object.assign({},MK,{outs:MK.outs.slice()});
   if(mkTool==='hq') test.hq=p; else if(mkTool==='foe') test.foe=p;
   else if(mkTool==='out'){ if(test.outs.length>=5){ mkMsg('You can have up to five outposts. Erase one first.',true); return; } test.outs.push(p); }
@@ -3034,7 +3036,7 @@ function mkCardList(box,list,opts){ box.innerHTML=''; list.forEach((m,i)=>{ cons
 function mkRenderSaved(){ const box=$('mkSaved'); const list=mkSavedList(); if(!list.length) box.innerHTML='<p class="garNote">No saved maps yet. Press Save to keep this one.</p>'; else mkCardList(box,list,{del:true});
   const fb=$('mkFeatured'); if(fb) mkCardList(fb,MK_FEATURED.map(mkClean),{del:false});
   const db=$('mkDailyBox'); if(db){ const dm=mkDaily(); if(dm) mkCardList(db,[dm],{del:false}); } }
-function mkSave(){ MK.name=$('mkName').value.trim().replace(/[<>]/g,'').slice(0,24)||'My battlefield'; const list=mkSavedList(); const i=list.findIndex(m=>m.name===MK.name); if(i>=0) list[i]=mkClean(MK); else { if(list.length>=12){ mkMsg('You have 12 saved maps. Delete one to save another.',true); return; } list.unshift(mkClean(MK)); } mkStore(list); mkRenderSaved(); mkMsg('Saved '+MK.name+'.'); award('architect'); }
+function mkSave(){ MK.name=$('mkName').value.trim().replace(/[<>]/g,'').slice(0,24)||'My battlefield'; const list=mkSavedList(); const i=list.findIndex(m=>m.name===MK.name); if(i>=0) list[i]=mkClean(MK); else { if(list.length>=12){ mkMsg('You have 12 saved maps. Delete one to save another.',true); return; } list.unshift(mkClean(MK)); } mkStore(list); mkRenderSaved(); mkMsg('Saved '+MK.name+'.'); award('architect'); if(mkSavedList().length>=5) award('cartographer'); }
 function mkPlay(){ MK.name=($('mkName').value||MK.name||'').trim().replace(/[<>]/g,'').slice(0,24)||'My battlefield'; const err=mkCheck(MK); if(err){ mkMsg(err,true); return; }
   const lv=mkLevel(MK); customChal={id:'custom',custom:true,req:0,air:lv.air,name:lv.name,map:lv.base,waves:lv.waves,bosses:lv.bosses,towers:lv.towers,blurb:lv.blurb,ter:lv.ter,lv,mkKey:MK.name+'|'+MK.seed.ox};
   $('makerScreen').hidden=true; startChal.force=true; startChal('custom'); startChal.force=false; }
@@ -3116,6 +3118,7 @@ const MEDALS=[
   ['dailymap','Explorer','Win a Map of the day in the Map maker.'],
   ['warmachine','War machine','Fit every Paladin workshop upgrade to level 3.'],
   ['mapmaker','Map maker','Win a battle on a map you built yourself.'],
+  ['cartographer','Cartographer','Save five maps in the Map maker.'],
   ['architect','Architect','Save a map in the Map maker.'],
   ['holidayhero','Holiday hero','Save Christmas in the festive story special.'],
   ['storystar','Story star','Earn 30 stars in story mode. Keep every outpost and your HQ healthy for three.'],
@@ -3854,7 +3857,7 @@ function winLevel(how){
   if(S.vs) return;
   $('nextBtn').textContent='Next level'; $('winLvls').textContent='Level select';
   { const h=structures.find(x=>x.isHQ&&!x.dead); if(h&&!S.vs&&!S.training&&h.hp/h.maxHp<0.15) award('clutch'); if(!S.pShots&&!S.vs&&!S.training&&!S.sandbox&&!LV().endless) award('handsoff'); if(curWeather&&!S.vs&&!S.training) award('weatherproof'); if(curWeather==='snow'&&!S.vs&&!S.training) award('snowday'); if(RT.mk>=5&&!S.vs&&!S.training&&!S.sandbox) award('paladin'); }
-  S.mode='won'; setBuild(null); select(null); sfx('clear'); launchFireworks(); celebT=0; cheerT=0; if(curNight&&!S.vs) award('nightowl'); if(S.wing&&units.some(u=>u.alive&&u.type==='wingman')) award('wingmates');
+  S.mode='won'; setBuild(null); select(null); sfx('clear'); if(festiveOn()&&OPT.sound!=='off'&&!muted){ try{ const N={E:659,G:784,C:523,D:587,F:698}; const tune=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',0.5],['E',3]]; let t=0.5; for(const [n,d] of tune){ tone(N[n],0.22*d,'triangle',0.06,null,t); tone(N[n]*2,0.06,'sine',0.02,null,t); t+=0.2*d; } }catch(e){} } launchFireworks(); celebT=0; cheerT=0; if(curNight&&!S.vs) award('nightowl'); if(S.wing&&units.some(u=>u.alive&&u.type==='wingman')) award('wingmates');
   if(S.chal){ const c=S.chal.c; PROG.chal=PROG.chal||{}; const r=PROG.chal[c.id]||{}; const first=!r.won; r.won=true; r.best=c.waves; PROG.chal[c.id]=r;
     gainXP(400+(S.mods||[]).length*50); saveProg(); logRun(true);
     { const nd=CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length; if(nd>=5) award('chal5'); if(nd>=10) award('chal10'); if(nd>=CHALLENGES.length) award('challenger'); }
