@@ -532,6 +532,7 @@ button.go:disabled{opacity:.45;cursor:default}
 #radioBox .rbFace{flex:0 0 38px;height:38px;border-radius:50%;border:2px solid var(--ally);display:grid;place-items:center;font-size:20px}
 #radioBox b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase}#radioBox span{font-size:14px;line-height:1.35}
 #radioBox.rbIn{animation:rbIn .35s ease-out}@keyframes rbIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.stCard{position:relative;padding-right:64px!important}.stFace{position:absolute;right:12px;top:12px;width:42px;height:42px;border-radius:50%;border:2px solid;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.05)}
 .stPart{grid-column:1/-1;margin:14px 0 2px;font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal)}
 #gl{filter:saturate(1.14) contrast(1.06)}
 #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.32) 100%)}
@@ -878,6 +879,7 @@ button.go:disabled{opacity:.45;cursor:default}
           <div class="seg mkTools" id="mkTools"><button type="button" data-t="hq" class="on">Command HQ</button><button type="button" data-t="out">Outpost</button><button type="button" data-t="foe">Enemy HQ</button><button type="button" data-t="tower">Tower</button><button type="button" data-t="squad">Squad</button><button type="button" data-t="forest">Forest</button><button type="button" data-t="rocks">Rocks</button><button type="button" data-t="crate">Supply cache</button><button type="button" data-t="gate">Raider gate</button><button type="button" data-t="nest">Enemy gun nest</button><button type="button" data-t="oil">Oil well</button><button type="button" data-t="start">Rover start</button><button type="button" data-t="erase">Erase</button></div>
           <div class="seg mkTools" id="mkTowerPick" hidden></div>
           <canvas id="mkCanvas" width="400" height="400" aria-label="Map editor. Click to place the selected item."></canvas>
+          <p class="garNote" id="mkRate" style="margin:6px 0 0;color:var(--signal);font-weight:600"></p>
           <p class="garNote" id="mkMsg">Pick a tool, then click the map. North is at the top.</p>
         </div>
         <div class="mkRight">
@@ -947,6 +949,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Batch, Christmas Eve</b>: a fifth Paladin upgrade, the Repair drone, that circles your rover fixing nearby towers and squads; a Test drive medal for driving every rover; story chapter cards show who you will meet; and the Map maker gives every map a difficulty rating out of five stars.</li>
           <li><b>Pick your rover</b>: once you have unlocked a rover, the Rover hangar in the Garage lets you drive it on every map, including the Mk V Paladin with all its artillery. Choose Best for each map to go back to the automatic choice. Versus still uses the Mk II.</li>
           <li><b>Map maker extras</b>: a Map of the day that changes every day (win it for the Explorer medal), four example maps to play or remix, and little picture previews on every map card. The Rover hangar now lists the artillery fitted to your Paladin.</li>
           <li><b>Paladin workshop</b>: once you have unlocked the Mk V Paladin Rover, the Garage lets you spend points fitting it with extra artillery: a Mortar battery, a homing Missile salvo, a Rail lance and Twin rocket pods, three levels each. They bolt on to the rover where you can see them. Max them all for the War machine medal.</li>
@@ -1832,7 +1835,8 @@ const PALADIN=[
   {id:'palMortar',name:'Mortar battery',icon:'💥',per:'Lobs heavy shells at raiders 25 to 75 m away. Bigger and faster each level.'},
   {id:'palSalvo',name:'Missile salvo',icon:'🚀',per:'Fires a volley of homing missiles that also hit flyers. More missiles each level.'},
   {id:'palRail',name:'Rail lance',icon:'⚡',per:'A piercing rail shot at the toughest raider within 65 m. Hits harder each level.'},
-  {id:'palPods',name:'Twin rocket pods',icon:'🎯',per:'+25% rocket damage and 12% faster rockets per level.'}];
+  {id:'palPods',name:'Twin rocket pods',icon:'🎯',per:'+25% rocket damage and 12% faster rockets per level.'},
+  {id:'palDrone',name:'Repair drone',icon:'🛠️',per:'A little drone flies round the rover fixing your towers and squads within 22 m. Faster repairs each level.'}];
 const palOn=()=>RT&&RT.mk>=5&&armOn();
 const pl=id=>palOn()?au(id):0;
 const armOn=()=>!S.vs&&!S.training&&!S.sandbox;
@@ -2902,7 +2906,7 @@ const storyDone=id=>!!((PROG.story||{})[id]);
 function storyOpen(i){ return i===0||storyDone(STORY[i-1].id); }
 function renderStory(){ const box=$('storyList'); if(!box) return; const nDone=STORY.filter(c=>storyDone(c.id)).length;
   $('storyProg').textContent=nDone+' of '+STORY.length+' chapters complete · '+Object.values(PROG.storyS||{}).reduce((a,b)=>a+b,0)+' of '+STORY.length*3+' stars'+(nDone===STORY.length?'. You saved the valley twice!':'.');
-  box.innerHTML=STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return (i===0?'<h3 class="stPart">Part one: The Iron Baron</h3>':c.part===2&&STORY[i-1].part!==2?'<h3 class="stPart">Part two: The Rust Queen</h3>':'')+'<button class="lvl chalCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="no">Chapter '+c.ch+(done?' · '+'★'.repeat((PROG.storyS||{})[c.id]||1)+'☆'.repeat(3-((PROG.storyS||{})[c.id]||1))+((PROG.storyT||{})[c.id]?' · best '+fmtTime(PROG.storyT[c.id]):''):open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span></button>'; }).join('');
+  box.innerHTML=STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return (i===0?'<h3 class="stPart">Part one: The Iron Baron</h3>':c.part===2&&STORY[i-1].part!==2?'<h3 class="stPart">Part two: The Rust Queen</h3>':'')+'<button class="lvl chalCard stCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="stFace" style="border-color:'+(CAST[c.intro[0][0]]||CAST.mae).col+'">'+(open?(CAST[c.intro[0][0]]||CAST.mae).face:'🔒')+'</span><span class="no">Chapter '+c.ch+(done?' · '+'★'.repeat((PROG.storyS||{})[c.id]||1)+'☆'.repeat(3-((PROG.storyS||{})[c.id]||1))+((PROG.storyT||{})[c.id]?' · best '+fmtTime(PROG.storyT[c.id]):''):open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span></button>'; }).join('');
   box.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>playChapter(b.dataset.s))); }
 let dlgQ=null, dlgDone=null, dlgTyping=null;
 function playDialogue(lines,done){ dlgQ=lines.slice(); dlgDone=done; $('dlg').hidden=false; nextDlg(); }
@@ -2976,7 +2980,7 @@ function mkSync(){ if(!MK) return; $('mkName').value=MK.name; $('mkTheme').inner
   document.querySelectorAll('.mkSeg[data-k]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+MK[sg.dataset.k])));
   document.querySelectorAll('#mkTools button').forEach(b=>b.classList.toggle('on',b.dataset.t===mkTool));
   const tp=$('mkTowerPick'); tp.hidden=mkTool!=='tower'; tp.innerHTML=MK_TOWERS.map(q=>'<button type="button" data-tt="'+q[0]+'"'+(q[0]===mkTowerT?' class="on"':'')+'>'+q[1]+'</button>').join(''); tp.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); mkTowerT=b.dataset.tt; mkSync(); }));
-  mkDraw(); mkRenderSaved(); }
+  mkDraw(); mkRenderSaved(); const rt=$('mkRate'); if(rt) rt.textContent='Difficulty '+mkRating(MK); }
 function mkMsg(t,bad){ const m=$('mkMsg'); m.textContent=t; m.style.color=bad?'#ff8a6a':''; }
 function mkClick(e){ const c=$('mkCanvas'), r=c.getBoundingClientRect(), wx=((e.clientX-r.left)/r.width*2-1)*MAP, wz=((e.clientY-r.top)/r.height*2-1)*MAP, p={x:clamp(Math.round(wx),-MAP+30,MAP-30),z:clamp(Math.round(wz),-MAP+30,MAP-30)};
   const test=Object.assign({},MK,{outs:MK.outs.slice()});
@@ -2984,10 +2988,11 @@ function mkClick(e){ const c=$('mkCanvas'), r=c.getBoundingClientRect(), wx=((e.
   else if(mkTool==='out'){ if(test.outs.length>=5){ mkMsg('You can have up to five outposts. Erase one first.',true); return; } test.outs.push(p); }
   else if(MK_KINDS.includes(mkTool)){ test.items=(MK.items||[]).slice(); if(mkTool==='start') test.items=test.items.filter(it=>it.k!=='start'); if(MK_LIMIT[mkTool]&&mkTool!=='start'&&test.items.filter(it=>it.k===mkTool).length>=MK_LIMIT[mkTool]){ mkMsg('You can place up to '+MK_LIMIT[mkTool]+' of those.',true); return; } if(test.items.length>=40){ mkMsg('That is the limit of 40 items. Erase some first.',true); return; } test.items.push(Object.assign({k:mkTool},mkTool==='tower'?{t:mkTowerT}:{},p)); }
   else { test.items=(MK.items||[]).slice(); let bi=-1, bd=30, bk=''; test.outs.forEach((o,i)=>{ const d=Math.hypot(o.x-p.x,o.z-p.z); if(d<bd){ bd=d; bi=i; bk='out'; } }); test.items.forEach((o,i)=>{ const d=Math.hypot(o.x-p.x,o.z-p.z); if(d<bd){ bd=d; bi=i; bk='item'; } }); if(bi<0){ mkMsg('Click on an outpost, tower, squad, forest, rock or cache to erase it. The HQs can be moved but not erased.',true); return; } if(bk==='out') test.outs.splice(bi,1); else test.items.splice(bi,1); }
-  const err=mkCheck(test); if(err){ mkMsg(err,true); sfx('deny'); return; } mkHist.push(JSON.stringify(MK)); if(mkHist.length>40) mkHist.shift(); MK=test; mkMsg(mkTool==='erase'?'Removed.':MK_KINDS.includes(mkTool)?'Placed. '+MK.items.length+' of 40 items used.':'Placed. '+(1+MK.outs.length)+' site'+(MK.outs.length?'s':'')+' to defend.'); try{ sfx('build'); }catch(_){ } mkDraw(); }
+  const err=mkCheck(test); if(err){ mkMsg(err,true); sfx('deny'); return; } mkHist.push(JSON.stringify(MK)); if(mkHist.length>40) mkHist.shift(); MK=test; { const rt=$('mkRate'); if(rt) rt.textContent='Difficulty '+mkRating(MK); } mkMsg(mkTool==='erase'?'Removed.':MK_KINDS.includes(mkTool)?'Placed. '+MK.items.length+' of 40 items used.':'Placed. '+(1+MK.outs.length)+' site'+(MK.outs.length?'s':'')+' to defend.'); try{ sfx('build'); }catch(_){ } mkDraw(); }
+function mkRating(m){ let d=[1,2,3.4,4.6][m.str]+m.waves/8+(m.items||[]).filter(i=>i.k==='nest').length*0.35-(m.items||[]).filter(i=>i.k==='tower'||i.k==='squad').length*0.15+(m.boss?0.4:0)+(m.mix===3?0.4:0)-[0.4,0,-0.4][m.sup]+m.outs.length*0.15; d=clamp(Math.round(d),1,5); return '★'.repeat(d)+'☆'.repeat(5-d); }
 function mkCardList(box,list,opts){ box.innerHTML=''; list.forEach((m,i)=>{ const b=document.createElement('div'); b.className='lvl chalCard mkCard'; const key=m.name+'|'+m.seed.ox, best=(PROG.custom||{})[key];
     const cv=document.createElement('canvas'); cv.width=cv.height=84; cv.className='mkThumb'; mkPaint(cv,m,true);
-    const txt=document.createElement('div'); txt.className='mkTxt'; const nm=document.createElement('span'); nm.className='nm'; nm.textContent=m.name||'My battlefield'; const no=document.createElement('span'); no.className='no'; no.textContent=MK_THEMES[m.theme][0]+' · '+m.waves+' waves · '+['Easy','Medium','Hard','Extreme'][m.str]+(best?' · Won ✓':'');
+    const txt=document.createElement('div'); txt.className='mkTxt'; const nm=document.createElement('span'); nm.className='nm'; nm.textContent=m.name||'My battlefield'; const no=document.createElement('span'); no.className='no'; no.textContent=MK_THEMES[m.theme][0]+' · '+m.waves+' waves · '+mkRating(m)+(best?' · Won ✓':'');
     const row=document.createElement('div'); row.className='mkRow'; const mkB=(t,cls,fn)=>{ const x=document.createElement('button'); x.type='button'; x.className=cls+' mkSmall'; x.textContent=t; x.addEventListener('click',fn); row.appendChild(x); };
     mkB('Play','go',()=>{ MK=mkClean(m); mkPlay(); }); mkB(opts.del?'Edit':'Remix','go alt',()=>{ MK=mkClean(m); if(!opts.del) MK.name=(MK.name+' remix').slice(0,24); mkSync(); mkMsg((opts.del?'Loaded ':'Remixing ')+(m.name||'your map')+'.'); });
     if(opts.del) mkB('Delete','go alt',()=>{ if(!confirm('Delete '+(m.name||'this map')+'?')) return; const L2=mkSavedList(); L2.splice(i,1); mkStore(L2); mkRenderSaved(); });
@@ -3068,6 +3073,7 @@ const MEDALS=[
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
   ['roadwarrior','Road warrior','Destroy 1,000 hostiles with the rover.'],
+  ['testdrive','Test drive','Drive every rover, Mk I to Mk V. Pick them in the Rover hangar.'],
   ['dailymap','Explorer','Win a Map of the day in the Map maker.'],
   ['warmachine','War machine','Fit every Paladin workshop upgrade to level 3.'],
   ['mapmaker','Map maker','Win a battle on a map you built yourself.'],
@@ -3163,7 +3169,7 @@ function renderWantedBoard(){ const el=$('wantedBox'); if(!el) return; const L=(
 function renderHof(){ const el=$('hofBox'); if(!el) return; const L=PROG.hof||[];
   el.innerHTML='<h2>Hall of fame</h2>'+(L.length?'<table class="hof"><thead><tr><th>#</th><th>Battle</th><th>Difficulty</th><th>Waves</th><th>Kills</th><th>Score</th><th>Date</th></tr></thead><tbody>'+L.map((e,i)=>'<tr'+(e.won?' class="won"':'')+'><td>'+(i+1)+'</td><td>'+e.m.replace(/</g,'')+(e.won?' ✓':'')+'</td><td>'+e.d[0].toUpperCase()+e.d.slice(1)+'</td><td>'+e.w+'</td><td>'+e.k.toLocaleString('en-AU')+'</td><td><b>'+e.s.toLocaleString('en-AU')+'</b></td><td>'+e.at+'</td></tr>').join('')+'</tbody></table><p class="hofNote">Score: 5 per kill, 80 per wave held, 1,000 for a win, 300 per star, more for Boss Rush. Harder difficulty and each modifier multiply it.</p>':'<p class="hofNote">Finish a battle in the campaign, Endless, a daily op or Boss Rush to get on the board.</p>'); }
 function medalProgress(id){ const lessonsDone=()=>LESSONS.filter(l=>lessonDone(l)).length, chalDone=()=>CHALLENGES.filter(x=>PROG.chal&&PROG.chal[x.id]&&PROG.chal[x.id].won).length;
-  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],biggame:()=>[PROG.bigKills||0,25],roadwarrior:()=>[PROG.roverKills||0,1000],beepbeep:()=>[PROG.honks||0,50],globetrotter:()=>[Object.values(PROG.endMapBest||{}).filter(v=>v>=5).length,5],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
+  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],biggame:()=>[PROG.bigKills||0,25],testdrive:()=>[Object.keys(PROG.drove||{}).length,5],roadwarrior:()=>[PROG.roverKills||0,1000],beepbeep:()=>[PROG.honks||0,50],globetrotter:()=>[Object.values(PROG.endMapBest||{}).filter(v=>v>=5).length,5],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
     chal5:()=>[chalDone(),5],chal10:()=>[chalDone(),10],challenger:()=>[chalDone(),CHALLENGES.length],holdout:()=>[PROG.endlessBest||0,10],ironwill:()=>[PROG.endlessBest||0,20],general:()=>[rankOf(PROG.xp||0),RANKS.length]};
   if(!M[id]) return null; const [c,m]=M[id](); return [Math.min(c,m),m]; }
 function renderMedals(){
@@ -3248,8 +3254,8 @@ function startLevel(i,endless,vs,training){
   if(S.chal&&S.chal.c.duel) S.supply+=400;
   if(rankPerk(2)) S.supply+=50;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
-  RT=roverTier(); S.rup={}; applyRupStats(false); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+MK_NAMES[RT.mk-1];
-  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decoratePaladin(); decorateFestive(); addHeadlights(); for(const p of palShots) scene.remove(p.m); palShots=[]; makeBirds(); makeButterflies(); for(const m of scorches) m.visible=false; S.wrecks=[]; setTimeout(makeFlies,0);
+  RT=roverTier(); S.rup={}; applyRupStats(false); if(!S.training&&!S.vs){ PROG.drove=PROG.drove||{}; PROG.drove[RT.mk]=1; if([1,2,3,4,5].every(k=>PROG.drove[k])) award('testdrive'); } BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+MK_NAMES[RT.mk-1];
+  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decoratePaladin(); decorateFestive(); addHeadlights(); for(const p of palShots) scene.remove(p.m); palShots=[]; if(palDroneM){ scene.remove(palDroneM); palDroneM=null; } makeBirds(); makeButterflies(); for(const m of scorches) m.visible=false; S.wrecks=[]; setTimeout(makeFlies,0);
   if(festiveOn()&&!S.festGreet&&!vs&&!training){ S.festGreet=true; setTimeout(()=>{ if(S.mode==='inter') floatText(hq.x,H(hq.x,hq.z)+16,hq.z,'Happy holidays, commander!',0xffe066); },2500); }
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
   focus.set(player.x,0,player.z);
@@ -3943,7 +3949,7 @@ function killFoe(f){
     else { banner('Enemy HQ destroyed','Their command is gone. The sector is yours.','good'); S.winT=2; }
   }
 }
-let palShots=[];
+let palShots=[], palDroneM=null;
 function palFire(fromY,t,dur,arc,dmg,splash,col,size){ const m=new THREE.Mesh(G.ico1,new THREE.MeshBasicMaterial({color:col})); m.scale.setScalar(size); scene.add(m); palShots.push({m,x0:player.x,y0:H(player.x,player.z)+fromY,z0:player.z,t:0,dur,arc,dmg,splash,tg:t,tx:t.x,tz:t.z}); }
 function updatePaladin(dt){
   for(let i=palShots.length-1;i>=0;i--){ const p=palShots[i]; p.t+=dt; if(p.tg&&!p.tg.dead){ p.tx=p.tg.x; p.tz=p.tg.z; } const k=Math.min(1,p.t/p.dur), ty=H(p.tx,p.tz)+(p.tg&&p.tg.def&&p.tg.def.fly?(p.tg.y||8):1);
@@ -3951,8 +3957,13 @@ function updatePaladin(dt){
     if(k>=1){ scene.remove(p.m); p.m.material.dispose(); palShots.splice(i,1); boom(p.tx,ty,p.tz,p.splash>0?3.5:1.8,0xffa24a,0.35); curSrc=player;
       if(p.splash>0){ for(const e of enemies.slice()) if(!e.dead&&!e.def.fly&&Math.hypot(e.x-p.tx,e.z-p.tz)<p.splash) hurtEnemy(e,p.dmg); for(const f of foeStructs) if(!f.dead&&Math.hypot(f.x-p.tx,f.z-p.tz)<p.splash) hurtFoe(f,p.dmg*0.5); }
       else if(p.tg&&!p.tg.dead) hurtHostile(p.tg,p.dmg,true); curSrc=null; } }
-  if(!palOn()||!player.alive||S.ctrl==='foot'||!(S.mode==='wave'||S.mode==='inter')) return;
-  const lm=pl('palMortar'), ls=pl('palSalvo'), lr=pl('palRail');
+  if(!palOn()||!player.alive||S.ctrl==='foot'||!(S.mode==='wave'||S.mode==='inter')){ if(palDroneM){ scene.remove(palDroneM); palDroneM=null; } return; }
+  const lm=pl('palMortar'), ls=pl('palSalvo'), lr=pl('palRail'), ld=pl('palDrone');
+  if(ld){ if(!palDroneM){ const d=new THREE.Group(); part(G.box,M.steel,0.6,0.25,0.6,0,0,0,d); for(const [x,z] of [[-0.5,-0.5],[0.5,-0.5],[-0.5,0.5],[0.5,0.5]]) part(G.cyl,M.ally,0.35,0.05,0.35,x,0.12,z,d); scene.add(d); palDroneM=d; }
+    const a=S.time*1.4, dx=player.x+Math.cos(a)*4, dz=player.z+Math.sin(a)*4; palDroneM.position.set(dx,H(player.x,player.z)+5+Math.sin(S.time*3)*0.4,dz); palDroneM.rotation.y=-a;
+    S.palD=(S.palD||0)-dt; if(S.palD<=0){ S.palD=1; const rate=[0,12,20,30][ld]; for(const o of structures) if(o.alive&&!o.dead&&!o.isFoe&&o.hp<o.maxHp&&Math.hypot(o.x-player.x,o.z-player.z)<22){ o.hp=Math.min(o.maxHp,o.hp+rate); if(Math.random()<0.3) floatText(o.x,H(o.x,o.z)+4,o.z,'+'+rate,0x7dffa0); }
+      for(const u of units) if(u.alive&&u.hp<u.maxHp&&Math.hypot(u.x-player.x,u.z-player.z)<22) u.hp=Math.min(u.maxHp,u.hp+rate*0.6); } }
+  else if(palDroneM){ scene.remove(palDroneM); palDroneM=null; }
   if(lm){ S.palM=(S.palM||1)-dt; if(S.palM<=0){ const t=nearestHostile(player.x,player.z,75,25,1); if(t){ S.palM=[0,4,3.4,2.8][lm]; palFire(2.6,t,1.3,18,[0,55,80,110][lm],5,0xffd27a,0.35); sfx('thump',player.x,player.z); } else S.palM=0.5; } }
   if(ls){ S.palS=(S.palS||2)-dt; if(S.palS<=0){ const list=enemies.filter(e=>!e.dead&&!e.cloaked&&Math.hypot(e.x-player.x,e.z-player.z)<60).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z)).slice(0,2+ls);
     if(list.length){ S.palS=[0,9,7.5,6][ls]; list.forEach((e,i)=>setTimeout(()=>{ if(!e.dead&&player.alive) palFire(2.4,e,0.8,6,[0,40,55,70][ls],0,0xff6a3a,0.22); },i*120)); sfx('shot',player.x,player.z); } else S.palS=0.6; } }
