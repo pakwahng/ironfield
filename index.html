@@ -534,6 +534,7 @@ button.go:disabled{opacity:.45;cursor:default}
 #radioBox .rbFace{flex:0 0 38px;height:38px;border-radius:50%;border:2px solid var(--ally);display:grid;place-items:center;font-size:20px}
 #radioBox b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase}#radioBox span{font-size:14px;line-height:1.35}
 #radioBox.rbIn{animation:rbIn .35s ease-out}@keyframes rbIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.newBadge{font-style:normal;font-size:10px;margin-left:6px;padding:1px 5px;border-radius:4px;background:var(--signal);color:#1a1206;vertical-align:2px}.medal.newM{box-shadow:0 0 0 1px var(--signal) inset}
 .stWatch{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--signal);border:1px solid var(--signal);border-radius:5px;padding:2px 8px;cursor:pointer}
 .stCard{position:relative;padding-right:64px!important}.stFace{position:absolute;right:12px;top:12px;width:42px;height:42px;border-radius:50%;border:2px solid;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.05)}
 .stPart{grid-column:1/-1;margin:14px 0 2px;font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal)}
@@ -889,6 +890,7 @@ button.go:disabled{opacity:.45;cursor:default}
         </div>
         <div class="mkRight">
           <div class="sbRow"><span class="lbl">Map name</span><input class="vsin" id="mkName" maxlength="24" autocomplete="off" placeholder="My battlefield"></div>
+          <div class="sbRow"><span class="lbl">Briefing</span><input class="vsin" id="mkNote" maxlength="80" autocomplete="off" placeholder="Optional message shown when the battle starts"></div>
           <div class="sbRow"><span class="lbl">Landscape</span><div class="seg mkSeg" id="mkTheme"></div></div>
           <div class="sbRow"><span class="lbl">Hills</span><div class="seg mkSeg" id="mkHills" data-k="hills"><button type="button" data-v="0">Flat</button><button type="button" data-v="1">Rolling</button><button type="button" data-v="2">Rugged</button></div><button type="button" class="go alt mkSmall" id="mkReroll">New hills</button></div>
           <div class="sbRow"><span class="lbl">Waves</span><div class="seg mkSeg" id="mkWaves" data-k="waves"><button type="button" data-v="5">5</button><button type="button" data-v="8">8</button><button type="button" data-v="10">10</button><button type="button" data-v="12">12</button><button type="button" data-v="15">15</button><button type="button" data-v="20">20</button></div></div>
@@ -954,6 +956,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Holiday special</b>: a festive story chapter, Christmas in the valley, appears in Story mode during the festive season (win it for the Holiday hero medal); honking the horn in the festive season throws a snowball at the nearest raider; custom maps can have a briefing message; and new medals get a NEW badge until you look at them.</li>
           <li><b>Christmas and handy bits</b>: on 24 to 26 December the Map of the day becomes a snowy Christmas map with extra presents; your robot dog wears a Santa hat in the festive season; a Show ranges button draws every tower's reach on the ground; and each rover in the hangar has a Test drive button that drops you into Sandbox to try it.</li>
           <li><b>Names and lights</b>: name your rover in the Garage and see it on the hull bar; the glowing teal lights on your towers and vehicles shine brighter at night; finished story chapters have a Watch scenes button to replay the talking; and saved maps get a Copy button.</li>
           <li><b>Batch, Christmas Eve</b>: a fifth Paladin upgrade, the Repair drone, that circles your rover fixing nearby towers and squads; a Test drive medal for driving every rover; story chapter cards show who you will meet; and the Map maker gives every map a difficulty rating out of five stars.</li>
@@ -1947,7 +1950,7 @@ function showCredits(){ if($('creditsRoll')) return; const c=career(), nick=myNi
   add('p','Thanks for playing!','crBig'); add('p','Try Endless, the daily op or a harder difficulty next.','crSmall');
   el.appendChild(inner); const tip=document.createElement('button'); tip.type='button'; tip.className='crSkip'; tip.textContent='Close'; el.appendChild(tip);
   const close=()=>{ el.remove(); }; el.addEventListener('click',close); document.body.appendChild(el); setTimeout(close,32000); }
-function updateMedalBtn(){ try{ const n=Object.keys(PROG.medals||{}).filter(k=>MEDALS.some(m=>m[0]===k)).length; $('medalsBtn').textContent='Medals '+n+'/'+MEDALS.length; }catch(e){} }
+function updateMedalBtn(){ try{ const n=Object.keys(PROG.medals||{}).filter(k=>MEDALS.some(m=>m[0]===k)).length, nw=Object.keys(PROG.medals||{}).filter(k=>!(PROG.seenMed||{})[k]).length; $('medalsBtn').textContent='Medals '+n+'/'+MEDALS.length+(nw&&PROG.seenMed?' · '+nw+' new':''); }catch(e){} }
 function renderTipDay(){ try{ const el=$('tipDay'); if(!el) return; const d=new Date(), k=Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate())/864e5); el.textContent='Tip of the day: '+PAUSE_TIPS[k%PAUSE_TIPS.length]; }catch(e){} }
 function dailyStreak(){ let n=0; const d=new Date(); for(;;){ const r=PROG.daily&&PROG.daily[dayKey(d)]; if(r&&r.won){ n++; d.setDate(d.getDate()-1); } else if(n===0&&dayKey(d)===dayKey()){ d.setDate(d.getDate()-1); if(!(PROG.daily&&PROG.daily[dayKey(d)]&&PROG.daily[dayKey(d)].won)) break; } else break; } return n; }
 function renderFestCard(){ const el=$('festCard'); if(!el) return; const on=festiveOn(); el.hidden=!on; if(!on) return; const r=PROG.chal&&PROG.chal.winter;
@@ -2911,11 +2914,16 @@ const STORY=[
    outro:[['queen','My crown machine! It is all rusty now. Rustier than before!'],['queen','Fine. You win. I will go and be a nice scrap dealer. Probably.'],['baron','I will keep an eye on her. Takes a villain to watch a villain.'],['pip','The valley is free again! Double best day ever!'],['ozzie','I am going to build a statue of you, Commander. Out of spare parts.'],['mae','Commander, you have saved this valley twice. You are a legend of Sector 7. Thank you.']]},
 ];
 STORY.forEach(c=>{ if(c.part===2&&!c.towers) c.towers=LEVELS[11].towers.slice(); });
+const HOLIDAY={id:'sthol',ch:'★',holiday:true,name:'Christmas in the valley',map:8,waves:6,mul:0.7,ter:{weather:'snow'},blurb:'A festive special. Raiders have pinched the valley\'s Christmas presents. Get them back before morning!',
+  intro:[['pip','Commander! Bad news. Someone has pinched every Christmas present in the valley!'],['mae','The tracks lead to the Glacier Line. Raiders, carrying sacks.'],['baron','Do not look at me! I am reformed. I even knitted myself a Santa hat.'],['ozzie','I have strapped tinsel to all the towers. For morale.'],['you','Then let us get those presents back before morning.']],
+  radio:{1:['pip','I can see them! They are wearing stolen Santa hats!'],3:['baron','Ho ho... hmm. How does the rest of it go?'],6:['mae','Last wave! Save Christmas, Commander!']},
+  outro:[['pip','The presents are safe! Every single one!'],['ozzie','And look, there is one with your name on it, Commander.'],['baron','I may have wrapped it myself. Do not shake it. It is a very small tank.'],['mae','Merry Christmas, Commander. From all of us in Sector 7.']]};
 const storyDone=id=>!!((PROG.story||{})[id]);
 function storyOpen(i){ return i===0||storyDone(STORY[i-1].id); }
 function renderStory(){ const box=$('storyList'); if(!box) return; const nDone=STORY.filter(c=>storyDone(c.id)).length;
   $('storyProg').textContent=nDone+' of '+STORY.length+' chapters complete · '+Object.values(PROG.storyS||{}).reduce((a,b)=>a+b,0)+' of '+STORY.length*3+' stars'+(nDone===STORY.length?'. You saved the valley twice!':'.');
-  box.innerHTML=STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return (i===0?'<h3 class="stPart">Part one: The Iron Baron</h3>':c.part===2&&STORY[i-1].part!==2?'<h3 class="stPart">Part two: The Rust Queen</h3>':'')+'<button class="lvl chalCard stCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="stFace" style="border-color:'+(CAST[c.intro[0][0]]||CAST.mae).col+'">'+(open?(CAST[c.intro[0][0]]||CAST.mae).face:'🔒')+'</span><span class="no">Chapter '+c.ch+(done?' · '+'★'.repeat((PROG.storyS||{})[c.id]||1)+'☆'.repeat(3-((PROG.storyS||{})[c.id]||1))+((PROG.storyT||{})[c.id]?' · best '+fmtTime(PROG.storyT[c.id]):''):open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span>'+(done?'<span class="stWatch" data-w="'+c.id+'" role="button" tabindex="0">Watch scenes ▸</span>':'')+'</button>'; }).join('');
+  const hol=festiveOn()?'<h3 class="stPart">Holiday special</h3><button class="lvl chalCard stCard" type="button" data-s="sthol"><span class="stFace" style="border-color:#d02a2a">🎄</span><span class="no">Festive season only · 6 waves'+(storyDone('sthol')?' · Done ✓':'')+'</span><span class="nm">'+HOLIDAY.name+'</span><span class="ds">'+HOLIDAY.blurb+'</span></button>':'';
+  box.innerHTML=hol+STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return (i===0?'<h3 class="stPart">Part one: The Iron Baron</h3>':c.part===2&&STORY[i-1].part!==2?'<h3 class="stPart">Part two: The Rust Queen</h3>':'')+'<button class="lvl chalCard stCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="stFace" style="border-color:'+(CAST[c.intro[0][0]]||CAST.mae).col+'">'+(open?(CAST[c.intro[0][0]]||CAST.mae).face:'🔒')+'</span><span class="no">Chapter '+c.ch+(done?' · '+'★'.repeat((PROG.storyS||{})[c.id]||1)+'☆'.repeat(3-((PROG.storyS||{})[c.id]||1))+((PROG.storyT||{})[c.id]?' · best '+fmtTime(PROG.storyT[c.id]):''):open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span>'+(done?'<span class="stWatch" data-w="'+c.id+'" role="button" tabindex="0">Watch scenes ▸</span>':'')+'</button>'; }).join('');
   box.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',e=>{ if(e.target.closest('.stWatch')) return; playChapter(b.dataset.s); }));
   box.querySelectorAll('.stWatch').forEach(w=>w.addEventListener('click',e=>{ e.stopPropagation(); const c=STORY.find(x=>x.id===w.dataset.w); if(!c) return; playDialogue(c.intro.concat([['mae','... and after the battle:']]).concat(c.outro),()=>{}); })); }
 let dlgQ=null, dlgDone=null, dlgTyping=null;
@@ -2926,14 +2934,14 @@ function nextDlg(){ if(dlgTyping){ clearInterval(dlgTyping.t); $('dlgText').text
   const el=$('dlgText'); el.textContent=''; let i=0; dlgTyping={full:txt,t:setInterval(()=>{ i+=2; el.textContent=txt.slice(0,i); if(i>=txt.length){ clearInterval(dlgTyping.t); dlgTyping=null; } },18)};
   try{ if(OPT.sound!=='off'&&!muted&&AC) tone(who==='baron'?180:520,0.05,'square',0.02); }catch(e){} }
 function endDlg(){ if(dlgTyping){ clearInterval(dlgTyping.t); dlgTyping=null; } $('dlg').hidden=true; dlgQ=null; const d=dlgDone; dlgDone=null; if(d) d(); }
-function playChapter(id){ const i=STORY.findIndex(c=>c.id===id); if(i<0||!storyOpen(i)) return; const c=STORY[i]; initAudio();
+function playChapter(id){ const i=STORY.findIndex(c=>c.id===id); if(id!=='sthol'&&(i<0||!storyOpen(i))) return; const c=id==='sthol'?HOLIDAY:STORY[i]; initAudio();
   $('storyScreen').hidden=true; $('win').hidden=true; $('over').hidden=true; $('menu').hidden=true;
   playDialogue(c.intro,()=>{ startChal.force=true; startChal(c.id); startChal.force=false; }); }
 function storyRadio(w){ if(!S.chal||!S.chal.c.story) return; const r=S.chal.c.radio&&S.chal.c.radio[w]; if(!r) return; const c=CAST[r[0]]||CAST.mae, box=$('radioBox');
   box.querySelector('.rbFace').textContent=c.face; box.querySelector('.rbFace').style.borderColor=c.col; box.querySelector('b').textContent=c.name; box.querySelector('b').style.color=c.col; box.querySelector('span').textContent=r[1];
   box.hidden=false; box.classList.remove('rbIn'); void box.offsetWidth; box.classList.add('rbIn'); clearTimeout(storyRadio.t); storyRadio.t=setTimeout(()=>{ box.hidden=true; },7000);
   try{ if(OPT.sound!=='off'&&!muted&&AC){ tone(880,0.06,'sine',0.03); tone(1100,0.06,'sine',0.03,null,0.08); } }catch(e){} }
-function storyWin(c){ PROG.story=PROG.story||{}; PROG.story[c.id]=true; const stars=Math.max(1,3-S.lost-(hq&&hq.hp<hq.maxHp*0.5?1:0)); PROG.storyS=PROG.storyS||{}; PROG.storyS[c.id]=Math.max(PROG.storyS[c.id]||0,stars); $('bigStars').innerHTML=starsHtml(stars); if(Object.values(PROG.storyS).reduce((a,b)=>a+b,0)>=30) award('storystar'); PROG.storyT=PROG.storyT||{}; if(!PROG.storyT[c.id]||S.time<PROG.storyT[c.id]) PROG.storyT[c.id]=Math.round(S.time); saveProg(); const i=STORY.indexOf(c), nx=STORY[i+1];
+function storyWin(c){ if(c.holiday){ PROG.story=PROG.story||{}; PROG.story.sthol=true; saveProg(); award('holidayhero'); $('wLevel').textContent='Holiday special complete'; $('wNote').textContent='Christmas is saved! Merry Christmas, '+rankName()+'!'; $('nextBtn').hidden=true; banner('Christmas saved!','Every present is back home.','good'); launchFireworks(); let tries=0; const show=()=>{ if(!$('win').hidden) playDialogue(c.outro,()=>{}); else if(++tries<40) setTimeout(show,300); }; setTimeout(show,1200); return; } PROG.story=PROG.story||{}; PROG.story[c.id]=true; const stars=Math.max(1,3-S.lost-(hq&&hq.hp<hq.maxHp*0.5?1:0)); PROG.storyS=PROG.storyS||{}; PROG.storyS[c.id]=Math.max(PROG.storyS[c.id]||0,stars); $('bigStars').innerHTML=starsHtml(stars); if(Object.values(PROG.storyS).reduce((a,b)=>a+b,0)>=30) award('storystar'); PROG.storyT=PROG.storyT||{}; if(!PROG.storyT[c.id]||S.time<PROG.storyT[c.id]) PROG.storyT[c.id]=Math.round(S.time); saveProg(); const i=STORY.indexOf(c), nx=STORY[i+1];
   $('wLevel').textContent='Story · Chapter '+c.ch+' complete'; $('wNote').textContent=c.final2?'The Rust Queen has given up. The valley is free again. You are a legend, '+rankName()+'!':c.final?'The Iron Baron has surrendered. Part one complete! Part two, The Rust Queen, is now open.':'Chapter '+c.ch+', '+c.name+', complete. '+(nx?'Next up, chapter '+nx.ch+': '+nx.name+'.':'');
   $('nextBtn').hidden=!nx; $('nextBtn').textContent='Next chapter'; banner('Chapter '+c.ch+' complete',c.name,'good');
   if(c.final) award('storyhero'); if(c.final2) award('storylegend');
@@ -2946,7 +2954,7 @@ const MK_TOWERS=[['sentry','Sentry','S'],['mortar','Mortar','M'],['frost','Frost
 const MK_KINDS=['tower','squad','forest','rocks','crate','gate','nest','oil','start'], MK_LIMIT={gate:5,nest:8,oil:4,start:1}; let mkHist=[];
 function mkDefault(){ return {v:1,name:'',theme:0,hills:1,waves:8,str:1,sup:1,boss:1,tow:0,wx:0,time:0,mix:0,hq:{x:0,z:40},outs:[{x:-120,z:-80},{x:130,z:-60}],foe:{x:20,z:-220},items:[],seed:{ox:Math.round(rand(-8000,8000)),oz:Math.round(rand(-8000,8000))}}; }
 function mkClean(m){ const c=mkDefault(), cl=(v,a,b)=>clamp(Math.round(+v||0),a,b), pt=p=>({x:cl(p&&p.x,-MAP+30,MAP-30),z:cl(p&&p.z,-MAP+30,MAP-30)});
-  return {v:1,name:String(m.name||'').replace(/[<>]/g,'').slice(0,24),theme:cl(m.theme,0,MK_THEMES.length-1),hills:cl(m.hills,0,2),waves:[5,8,10,12,15,20].includes(+m.waves)?+m.waves:8,str:cl(m.str,0,3),sup:cl(m.sup,0,2),boss:m.boss?1:0,tow:m.tow?1:0,wx:cl(m.wx,0,5),time:cl(m.time,0,2),mix:cl(m.mix,0,3),
+  return {v:1,note:String(m.note||'').replace(/[<>]/g,'').slice(0,80),name:String(m.name||'').replace(/[<>]/g,'').slice(0,24),theme:cl(m.theme,0,MK_THEMES.length-1),hills:cl(m.hills,0,2),waves:[5,8,10,12,15,20].includes(+m.waves)?+m.waves:8,str:cl(m.str,0,3),sup:cl(m.sup,0,2),boss:m.boss?1:0,tow:m.tow?1:0,wx:cl(m.wx,0,5),time:cl(m.time,0,2),mix:cl(m.mix,0,3),
     hq:pt(m.hq||c.hq),outs:(Array.isArray(m.outs)?m.outs:[]).slice(0,5).map(pt),foe:pt(m.foe||c.foe),items:(Array.isArray(m.items)?m.items:[]).filter(it=>it&&MK_KINDS.includes(it.k)).slice(0,40).map(it=>Object.assign({k:it.k},it.k==='tower'?{t:MK_TOWERS.some(q=>q[0]===it.t)?it.t:'sentry'}:{},pt(it))),seed:{ox:cl(m.seed&&m.seed.ox,-9000,9000),oz:cl(m.seed&&m.seed.oz,-9000,9000)}}; }
 function mkSavedList(){ try{ return JSON.parse(localStorage.getItem('ifv-maps')||'[]').map(mkClean); }catch(e){ return []; } }
 function mkStore(list){ try{ localStorage.setItem('ifv-maps',JSON.stringify(list.slice(0,12))); }catch(e){} }
@@ -2955,7 +2963,7 @@ function mkLevel(m){ const base=[1,4,7,10][m.str], th=LEVELS[MK_THEMES[m.theme][
   const ter=Object.assign({},th.ter,{ox:m.seed.ox,oz:m.seed.oz,amp:[0.45,1.0,1.6][m.hills]}); if(m.wx) ter.weather=[null,null,'rain','snow','ash','embers'][m.wx]; if(m.time===1&&ter.night){ ter.night=false; ter.sky=0x5d6e80; } if(m.time===2&&!ter.night){ ter.night=true; ter.sky=0x161a26; }
   const gates=m.items.filter(it=>it.k==='gate'); if(gates.length) spawns.splice(0,spawns.length,...gates.map(g=>{ let bi=0, bd=1e9; sites.forEach((st,i)=>{ const d=Math.hypot(st.x-g.x,st.z-g.z); if(d<bd){ bd=d; bi=i; } }); return {a:Math.atan2(g.x,-g.z)*180/Math.PI,to:bi}; }));
   const MIXES=[null,{grunt:1.7,runner:1.7,stalker:1.5,hopper:1.4},null,{brute:1.9,juggernaut:1.8,siege:1.6}];
-  return {mix:MIXES[m.mix]||undefined,air:m.mix===2,nests:m.items.filter(it=>it.k==='nest'),derricks:m.items.filter(it=>it.k==='oil'),start:m.items.find(it=>it.k==='start')||null,name:m.name||'My battlefield',blurb:'Your own map. '+n+' site'+(n>1?'s':'')+' to hold.',waves:m.waves,supply:Math.round(LEVELS[base].supply*[0.7,1,1.45][m.sup]),allow:Math.floor((n-1)/2),
+  return {mix:MIXES[m.mix]||undefined,air:m.mix===2,nests:m.items.filter(it=>it.k==='nest'),derricks:m.items.filter(it=>it.k==='oil'),start:m.items.find(it=>it.k==='start')||null,name:m.name||'My battlefield',blurb:m.note||('Your own map. '+n+' site'+(n>1?'s':'')+' to hold.'),waves:m.waves,supply:Math.round(LEVELS[base].supply*[0.7,1,1.45][m.sup]),allow:Math.floor((n-1)/2),
     bosses:m.boss?[Math.ceil(m.waves/2),m.waves]:[],colossus:0,tyrant:0,towers:(m.tow?LEVELS[11]:LEVELS[Math.max(2,base)]).towers.slice(),
     ter,sites,foe:{x:m.foe.x,z:m.foe.z},spawns,base,items:m.items.filter(it=>['tower','squad','crate'].includes(it.k)),forest:m.items.filter(it=>it.k==='forest'),rocks:m.items.filter(it=>it.k==='rocks')}; }
 function mkCheck(m){ const pts=[m.hq].concat(m.outs); for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++) if(Math.hypot(pts[i].x-pts[j].x,pts[i].z-pts[j].z)<45) return 'Two of your sites are too close together. Keep them at least 45 m apart.';
@@ -2985,7 +2993,7 @@ function mkPaint(c,MK,thumb){ if(!c||!MK) return; const x=c.getContext('2d'), W=
     else { x.fillStyle='#ffe07a'; x.fillRect(px-7,pz-7,14,14); x.strokeStyle='rgba(0,0,0,.55)'; x.lineWidth=1.5; x.strokeRect(px-7,pz-7,14,14); x.fillStyle='#10161c'; x.font='bold 10px system-ui,sans-serif'; x.fillText((MK_TOWERS.find(q=>q[0]===it.t)||['','','S'])[2],px,pz+0.5); x.font='bold 11px system-ui,sans-serif'; } }
   x.fillStyle='#e3623f'; x.fillRect(X(MK.foe.x)-12,Z(MK.foe.z)-12,24,24); x.fillStyle='#fff'; x.fillText('E',X(MK.foe.x),Z(MK.foe.z));
   if(!thumb){ x.fillStyle='rgba(255,255,255,0.75)'; x.font='bold 12px system-ui,sans-serif'; x.fillText('N',W/2,12); } }
-function mkSync(){ if(!MK) return; $('mkName').value=MK.name; $('mkTheme').innerHTML=MK_THEMES.map((t,i)=>'<button type="button" data-v="'+i+'"'+(i===MK.theme?' class="on"':'')+'>'+t[0]+'</button>').join('');
+function mkSync(){ if(!MK) return; $('mkName').value=MK.name; $('mkNote').value=MK.note||''; $('mkTheme').innerHTML=MK_THEMES.map((t,i)=>'<button type="button" data-v="'+i+'"'+(i===MK.theme?' class="on"':'')+'>'+t[0]+'</button>').join('');
   $('mkTheme').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); MK.theme=+b.dataset.v; mkSync(); }));
   document.querySelectorAll('.mkSeg[data-k]').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+MK[sg.dataset.k])));
   document.querySelectorAll('#mkTools button').forEach(b=>b.classList.toggle('on',b.dataset.t===mkTool));
@@ -3028,7 +3036,7 @@ function mkCode(){ return 'IFV1:'+btoa(unescape(encodeURIComponent(JSON.stringif
 function mkFromCode(t){ try{ t=String(t||'').trim(); if(!t.startsWith('IFV1:')) return null; return mkClean(JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))))); }catch(e){ return null; } }
 function openMaker(){ if(!MK) MK=mkDefault(); $('menu').hidden=true; $('makerScreen').hidden=false; mkSync(); }
 function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},(c.ter?{ter:Object.assign({},LEVELS[c.map].ter,c.ter)}:{}),{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:(c.bosses||[]).slice(),colossus:c.colossus||0,tyrant:c.tyrant||0,chal:c.id,blurb:c.blurb},c.lv||{}); }
-function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).concat(STORY.map(x=>Object.assign(x,{story:true,req:0}))).concat(customChal?[customChal]:[]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
+function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).concat([Object.assign(HOLIDAY,{story:true,req:0})]).concat(STORY.map(x=>Object.assign(x,{story:true,req:0}))).concat(customChal?[customChal]:[]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
   if(c.wingman){ S.wing=newWing(Math.max(1,wingTier()),0); S.wing2=null; }
   if(c.custom&&c.lv){ for(const n of c.lv.nests||[]) addFoe('turret',n.x,n.z,0); if(c.lv.start){ player.x=c.lv.start.x; player.z=c.lv.start.z; } }
   if(c.custom&&c.lv&&c.lv.items){ for(const it of c.lv.items){ if(it.k==='tower'){ const h=c.lv.sites[0], rot=it.t==='wall'?Math.atan2(c.lv.foe.x-it.x,c.lv.foe.z-it.z):0; const st=addStructure(it.t,it.x,it.z,rot); if(st) st.spent=Math.round((BUILD[it.t]||{cost:0}).cost*0.5); } else if(it.k==='squad') addUnit('trooper',it.x,it.z); else if(it.k==='crate'){ S.bigDrop=true; spawnCrate(0,0,it.x,it.z,80); S.bigDrop=false; } } }
@@ -3089,6 +3097,7 @@ const MEDALS=[
   ['warmachine','War machine','Fit every Paladin workshop upgrade to level 3.'],
   ['mapmaker','Map maker','Win a battle on a map you built yourself.'],
   ['architect','Architect','Save a map in the Map maker.'],
+  ['holidayhero','Holiday hero','Save Christmas in the festive story special.'],
   ['storystar','Story star','Earn 30 stars in story mode. Keep every outpost and your HQ healthy for three.'],
   ['storyhero','Hero of the valley','Finish part one of story mode.'],
   ['storylegend','Legend of Sector 7','Finish part two of story mode.'],
@@ -3192,7 +3201,7 @@ function renderMedals(){
   const MLIST=mf==='got'?MEDALS.slice().sort((a,b)=>String(got[b[0]]||'').localeCompare(String(got[a[0]]||''))):MEDALS;
   for(const [id,name,desc] of MLIST){ if((mf==='got'&&!got[id])||(mf==='todo'&&got[id])) continue; const el=document.createElement('div'); el.className='medal'+(got[id]?' got':'');
     el.innerHTML='<div class="medalDisc'+(got[id]?'':' off')+'">&#9733;</div><div><b></b><span></span>'+(got[id]?'<small></small>':'')+'</div>';
-    el.querySelector('b').textContent=name; el.querySelector('span').textContent=desc;
+    el.querySelector('b').textContent=name; el.querySelector('span').textContent=desc; if(renderMedals.fresh&&renderMedals.fresh.has(id)){ el.classList.add('newM'); const nb=document.createElement('em'); nb.className='newBadge'; nb.textContent='NEW'; el.querySelector('b').appendChild(nb); }
     if(got[id]){ const d=got[id].split('-'); el.querySelector('small').textContent='Earned '+d[2]+'/'+d[1]+'/'+d[0]+(PROG.pinMedal===id?' · Pinned':' · Tap to pin'); el.style.cursor='pointer'; el.tabIndex=0; el.setAttribute('role','button'); if(PROG.pinMedal===id) el.classList.add('pinned');
       const pin=()=>{ PROG.pinMedal=PROG.pinMedal===id?null:id; saveProg(); renderMedals(); renderRank(); }; el.addEventListener('click',pin); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pin(); } }); }
     else { const pr=medalProgress(id); if(pr&&pr[0]>0){ const w=document.createElement('div'); w.className='mProg'; w.innerHTML='<i><b style="width:'+Math.round(pr[0]/pr[1]*100)+'%"></b></i><span>'+pr[0]+' / '+pr[1]+'</span>'; el.lastElementChild.appendChild(w); } }
@@ -3287,7 +3296,7 @@ function startLevel(i,endless,vs,training){
   if(newYearOn()&&!S.training&&!S.vs) setTimeout(()=>banner('Happy New Year, '+(myNick()||'Commander')+'!','Every wave you hold lights up the sky tonight.','good'),4200);
   if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools (top right) to spawn hostiles, change the sky and more.','good');
   else if(S.chal&&S.chal.c.custom) banner('Your map: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
-  else if(S.chal&&S.chal.c.story) banner('Chapter '+S.chal.c.ch+': '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
+  else if(S.chal&&S.chal.c.story) banner((S.chal.c.holiday?'Holiday special':'Chapter '+S.chal.c.ch)+': '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.chal) banner('Challenge: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.rush) banner('Boss Rush','Six waves of bosses back to back, ending with the Iron Tyrant. Extra supply between waves. First contact in 40 s.','hostile');
   else if(!S.training) banner((S.daily?'Daily op: ':S.endless?'Endless: ':'Level '+(i+1)+': ')+L.name,(fresh.length?'New: '+fresh.join(', ')+'. ':'')+'First contact in 40 s. Enemy HQ lies '+compass(Math.atan2(L.foe.x-hq.x,-(L.foe.z-hq.z)))+'. '+(L.allow?'You can lose '+L.allow+' outpost'+(L.allow>1?'s':'')+'.':'Hold every site.'),'');
@@ -3965,7 +3974,7 @@ function palFire(fromY,t,dur,arc,dmg,splash,col,size){ const m=new THREE.Mesh(G.
 function updatePaladin(dt){
   for(let i=palShots.length-1;i>=0;i--){ const p=palShots[i]; p.t+=dt; if(p.tg&&!p.tg.dead){ p.tx=p.tg.x; p.tz=p.tg.z; } const k=Math.min(1,p.t/p.dur), ty=H(p.tx,p.tz)+(p.tg&&p.tg.def&&p.tg.def.fly?(p.tg.y||8):1);
     p.m.position.set(p.x0+(p.tx-p.x0)*k,p.y0+(ty-p.y0)*k+Math.sin(k*Math.PI)*p.arc,p.z0+(p.tz-p.z0)*k);
-    if(k>=1){ scene.remove(p.m); p.m.material.dispose(); palShots.splice(i,1); boom(p.tx,ty,p.tz,p.splash>0?3.5:1.8,0xffa24a,0.35); curSrc=player;
+    if(k>=1){ scene.remove(p.m); const snow=p.m.material.color.getHex()===0xffffff; p.m.material.dispose(); palShots.splice(i,1); boom(p.tx,ty,p.tz,snow?1.4:p.splash>0?3.5:1.8,snow?0xffffff:0xffa24a,0.35); if(snow) floatText(p.tx,ty+2,p.tz,'Splat!',0xffffff); curSrc=player;
       if(p.splash>0){ for(const e of enemies.slice()) if(!e.dead&&!e.def.fly&&Math.hypot(e.x-p.tx,e.z-p.tz)<p.splash) hurtEnemy(e,p.dmg); for(const f of foeStructs) if(!f.dead&&Math.hypot(f.x-p.tx,f.z-p.tz)<p.splash) hurtFoe(f,p.dmg*0.5); }
       else if(p.tg&&!p.tg.dead) hurtHostile(p.tg,p.dmg,true); curSrc=null; } }
   if(!palOn()||!player.alive||S.ctrl==='foot'||!(S.mode==='wave'||S.mode==='inter')){ if(palDroneM){ scene.remove(palDroneM); palDroneM=null; } return; }
@@ -4898,7 +4907,7 @@ function renderVsPick(){
 function openVs(){ renderVsMode(); $('menu').hidden=true; $('vs').hidden=false; $('vsPick').hidden=!!MATCH; $('vsMapRow').hidden=!!MATCH; $('vsLobby').hidden=!MATCH; renderVsPick(); renderLobby(); }
 $('vsBtn').addEventListener('click',()=>{ initAudio(); openVs(); });
 $('contBtn').addEventListener('click',()=>{ initAudio(); continueGame(); });
-$('medalsBtn').addEventListener('click',()=>{ renderMedals(); $('menu').hidden=true; $('medals').hidden=false; });
+$('medalsBtn').addEventListener('click',()=>{ const got=PROG.medals||{}, seen=PROG.seenMed||{}; renderMedals.fresh=new Set(Object.keys(got).filter(k=>!seen[k])); PROG.seenMed=Object.assign({},Object.fromEntries(Object.keys(got).map(k=>[k,1]))); saveProg(); updateMedalBtn(); renderMedals(); $('menu').hidden=true; $('medals').hidden=false; });
 $('medalsClose').addEventListener('click',()=>{ $('medals').hidden=true; $('menu').hidden=false; });
 $('vsBack').addEventListener('click',()=>{ vsLeave(); if(S.vs){ showMenu(); } else { $('vs').hidden=true; $('menu').hidden=false; } });
 $('vsAI').addEventListener('click',()=>{ vsLeave(); startVersus('ai'); });
@@ -7534,7 +7543,7 @@ function startSandbox(cfg){ if(!cfg.keepTD) testDriveMk=0; lastSandbox=cfg; sand
   $('mkCanvas').addEventListener('click',mkClick);
   document.querySelectorAll('#mkTools button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); mkTool=b.dataset.t; mkSync(); mkMsg({hq:'Click the map to move your Command HQ.',out:'Click the map to add an outpost (up to five).',foe:'Click the map to move the enemy HQ. Raiders come from that side.',tower:'Pick a tower type, then click to place it. It will already be built when the battle starts.',squad:'Click to place a Rifle Squad that starts there.',forest:'Click to plant a clump of trees.',rocks:'Click to drop a pile of boulders.',crate:'Click to hide a supply cache. Drive over it to collect it.',gate:'Click near where raiders should come from (up to five). Without gates they come from the enemy HQ side.',nest:'Click to place an enemy gun nest (up to eight). They shoot at anything nearby.',oil:'Click to place an oil well (up to four). Capture it for extra supply.',start:'Click where your rover should start the battle.',erase:'Click anything you placed to remove it.'}[mkTool]); }));
   document.querySelectorAll('.mkSeg[data-k] button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); mkHist.push(JSON.stringify(MK)); MK[b.parentNode.dataset.k]=+b.dataset.v; mkSync(); }));
-  $('mkName').addEventListener('input',e=>{ MK.name=e.target.value.replace(/[<>]/g,'').slice(0,24); }); $('mkName').addEventListener('keydown',e=>e.stopPropagation()); $('mkCode').addEventListener('keydown',e=>e.stopPropagation());
+  $('mkName').addEventListener('input',e=>{ MK.name=e.target.value.replace(/[<>]/g,'').slice(0,24); }); $('mkName').addEventListener('keydown',e=>e.stopPropagation()); $('mkNote').addEventListener('input',e=>{ MK.note=e.target.value.replace(/[<>]/g,'').slice(0,80); }); $('mkNote').addEventListener('keydown',e=>e.stopPropagation()); $('mkCode').addEventListener('keydown',e=>e.stopPropagation());
   $('mkReroll').addEventListener('click',()=>{ MK.seed={ox:Math.round(rand(-8000,8000)),oz:Math.round(rand(-8000,8000))}; mkMsg('New hills rolled. Play to see them.'); });
   $('mkUndo').addEventListener('click',()=>{ if(!mkHist.length){ mkMsg('Nothing to undo.',true); return; } MK=mkClean(JSON.parse(mkHist.pop())); mkSync(); mkMsg('Undone.'); });
   $('mkRandom').addEventListener('click',()=>{ mkHist.push(JSON.stringify(MK)); const m=mkGen(Math.random); if(!m){ mkMsg('Could not roll a good map. Try again.',true); return; } m.name=MK.name; MK=mkClean(m); mkSync(); mkMsg('A random map! Tweak anything you like, or press Random map again.'); });
@@ -7645,7 +7654,7 @@ function updateHud(){
   updateBossBar();
   if((helpChkT=(helpChkT+1)%45)===0) fitHelp();
   const L=LV();
-  setText('lvlName',L.name+(OPT.clock&&!S.vs?' · '+fmtTime(S.time||0):'')); setText('lvlNo',(S.sandbox?'Sandbox':S.chal?(S.chal.c.story?'Story · Chapter '+S.chal.c.ch:S.chal.c.custom?'Your map':'Challenge'):S.rush?'Boss Rush':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
+  setText('lvlName',L.name+(OPT.clock&&!S.vs?' · '+fmtTime(S.time||0):'')); setText('lvlNo',(S.sandbox?'Sandbox':S.chal?(S.chal.c.story?(S.chal.c.holiday?'Story · Holiday special':'Story · Chapter '+S.chal.c.ch):S.chal.c.custom?'Your map':'Challenge'):S.rush?'Boss Rush':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
   { const wp=$('waveProg'), fin=!S.sandbox&&!S.vs&&!S.training&&!L.endless&&L.waves!==Infinity; if(wp.hidden===fin) wp.hidden=!fin;
     if(fin){ const done=Math.max(0,S.mode==='wave'?S.wave-1:S.wave), w=Math.round(done/L.waves*100)+'%'; if(wp.firstChild.style.width!==w) wp.firstChild.style.width=w; } }
   setText('waveNum',S.sandbox?String(S.wave):L.endless?S.wave+(PROG.endlessBest?' \u00b7 best '+PROG.endlessBest:''):L.waves===Infinity?String(S.wave):S.wave+' / '+L.waves);
@@ -7773,7 +7782,8 @@ function makeBirds(){ for(const b of birds) scene.remove(b.g); birds.length=0; i
       birds.push({g,wl,wr,cx,cz,r:r+rand(-4,4),h:h+rand(-2,2),a:i*0.35+f*3,sp:rand(0.35,0.45),flee:0,ph:Math.random()*6}); } } }
 function honk(){ if(S.ctrl&&S.ctrl!=='rover') return; if(!player.alive||S.time-(S.honkT||-9)<1.2) return; S.honkT=S.time;
   try{ if(OPT.sound!=='off'&&!muted){ tone(392,0.28,'square',0.05); tone(330,0.32,'square',0.05,null,0.3); } }catch(e){}
-  floatText(player.x,H(player.x,player.z)+4,player.z,'Beep beep!',0xffffff); startleBirds(player.x,player.z);
+  floatText(player.x,H(player.x,player.z)+4,player.z,festiveOn()?'Ho ho ho!':'Beep beep!',0xffffff); startleBirds(player.x,player.z);
+  if(festiveOn()){ const t=nearestHostile(player.x,player.z,35,0,0); if(t) palFire(2.4,t,0.7,4,14,0,0xffffff,0.32); }
   for(const e of enemies){ if(!e.dead&&!e.def.big&&e.type!=='boss'&&Math.hypot(e.x-player.x,e.z-player.z)<18&&S.time-(e.honked||-99)>8){ e.honked=S.time; e.stunT=Math.max(e.stunT||0,0.5); } }
   const b=units.find(u=>u.type==='buddy'&&u.alive); if(b&&Math.hypot(b.x-player.x,b.z-player.z)<40) setTimeout(()=>{ if(b.alive) floatText(b.x,H(b.x,b.z)+2.6,b.z,'Woof woof!',0xffb36a); },500);
   if(!S.training&&!S.vs){ PROG.honks=(PROG.honks||0)+1; if(PROG.honks>=50) award('beepbeep'); } }
