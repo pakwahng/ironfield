@@ -977,6 +977,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Rescue the animal</b>: a new side op where raiders have caged a kangaroo, wombat, echidna or emu. Clear out the guards and drive up to the cage to free it. It joins you as a pet (or gives bonus supply if you already have four). Rescue three for the Hero of the bush medal.</li>
           <li><b>Christmas Day</b>: on 25 December three presents sit under your HQ's Christmas tree in every mission. Tap one to unwrap supply, a drone, a full repair or the big one (Unwrapped medal for three). Santa also writes back to your letter, and the letter screen counts the sleeps to Boxing Day.</li>
           <li><b>Letter to Santa</b>: in December, write a letter to Santa from the menu and pick the vehicle you want most. On Boxing Day (26 December) it is delivered free at the start of every mission. Your letter stays on your device.</li>
           <li><b>Golden animals</b>: very rarely a shiny golden animal appears on the battlefield. Tap it three times to tame a golden pet and earn the Lucky find medal. How to play also has a new Wildlife and pets page.</li>
@@ -3264,6 +3265,7 @@ const MEDALS=[
   ['dailymap','Explorer','Win a Map of the day in the Map maker.'],
   ['warmachine','War machine','Fit every Paladin workshop upgrade to level 3.'],
   ['mapmaker','Map maker','Win a battle on a map you built yourself.'],
+  ['bushhero','Hero of the bush','Rescue three caged animals in side ops.'],
   ['unwrapped','Unwrapped','Open three presents under your HQ tree on Christmas Day.'],
   ['santamail','Dear Santa','Get your wished-for vehicle from Santa on Boxing Day.'],
   ['luckyfind','Lucky find','Tame a rare golden animal.'],
@@ -7198,7 +7200,18 @@ function renderWeapBar(){
 // Side ops: optional missions on some waves. Destroy a convoy, or rescue a downed pilot on foot.
 let opMark=null;
 function startOp(){
-  const kinds=['convoy','pilot','nest','escort','beacon'], kind=kinds[Math.floor(Math.random()*kinds.length)];
+  const kinds=['convoy','pilot','nest','escort','beacon','critter'], kind=kinds[Math.floor(Math.random()*kinds.length)];
+  if(kind==='critter'){
+    let x,z,tries=0; do{ const a=Math.random()*TAU, r=rand(70,140); x=clamp(hq.x+Math.sin(a)*r,-MAP+20,MAP-20); z=clamp(hq.z-Math.cos(a)*r,-MAP+20,MAP-20); tries++; } while(tries<20&&structures.some(st=>Math.hypot(st.x-x,st.z-z)<16));
+    const ck=['roo','wombat','echidna','emu'][Math.floor(Math.random()*4)]; const g=new THREE.Group(); const an=ck==='emu'?modelEmu():ck==='echidna'?modelEchidna():ck==='wombat'?modelWombat():modelRoo(); an.scale.setScalar(1.2); g.add(an);
+    const bar=std(0x5a5a62,{metalness:0.6,roughness:0.4}); const Hh=ck==='emu'?3.6:ck==='roo'?2.9:1.6; for(let i=0;i<10;i++){ const a=i/10*TAU; const b=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,Hh,5),bar); b.position.set(Math.cos(a)*1.4,Hh/2,Math.sin(a)*1.4); g.add(b); } const top=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,0.12,12),bar); top.position.y=Hh; g.add(top);
+    const beam=new THREE.Mesh(G.cyl,new THREE.MeshBasicMaterial({color:0xff8ab0,transparent:true,opacity:0.25,depthWrite:false})); beam.scale.set(1.0,50,1.0); beam.position.y=25; g.add(beam);
+    g.position.set(x,H(x,z),z); scene.add(g); opMark=g;
+    for(let i=0;i<4+Math.floor(S.wave/3);i++){ const a=Math.random()*TAU; makeFoe(i%3===2?'brute':i%2?'runner':'grunt',x+Math.cos(a)*14,z+Math.sin(a)*14,sites[0]); }
+    S.op={kind,x,z,ck,t:150,reward:180+S.wave*20};
+    banner('Side op: rescue the animal','Raiders have caged a '+({roo:'kangaroo'}[ck]||ck)+' '+Math.round(Math.hypot(x-hq.x,z-hq.z))+' m '+compass(Math.atan2(x-hq.x,-(z-hq.z)))+' of the HQ. Clear them out and drive up to the cage to set it free!','');
+    sfx('alarm'); showOpTag(); return;
+  }
   if(kind==='escort'){
     const a=Math.random()*TAU, R=MAP-16; let x=clamp(hq.x+Math.sin(a)*R*1.4,-R,R), z=clamp(hq.z-Math.cos(a)*R*1.4,-R,R);
     const u=addUnit('escort',x,z); u.spent=0; u.hold=true; u.postX=hq.x+Math.sin(a)*9; u.postZ=hq.z-Math.cos(a)*9; u.maxHp=u.hp=Math.round(900*(1+0.08*S.wave));
@@ -7241,8 +7254,9 @@ function startOp(){
 function opEnd(ok,why){
   const op=S.op; if(!op) return; S.op=null; if(opMark){ scene.remove(opMark); opMark=null; }
   if(op.kind==='escort'&&op.u&&op.u.alive){ op.u.alive=false; scene.remove(op.u.g); }
-  if(ok){ S.supply+=op.reward; gainXP(100); PROG.ops=(PROG.ops||0)+1; saveProg(); if(PROG.ops>=5) award('sideops');
-    let extra=''; if(op.kind==='pilot'){ if(units.length<unitCap()){ addUnit('gunship',hq.x+8,hq.z+8); extra=' The pilot brought a Gunship.'; } cmd.hp=cmd.maxHp; }
+  if(ok){ if(op.kind==='critter'&&roos.filter(q=>q.pet).length>=4) op.reward+=150; S.supply+=op.reward; gainXP(100); PROG.ops=(PROG.ops||0)+1; saveProg(); if(PROG.ops>=5) award('sideops');
+    let extra=''; if(op.kind==='critter'){ const n=roos.filter(q=>q.pet).length; if(n<4&&!S.vs){ const g=op.ck==='emu'?modelEmu():op.ck==='echidna'?modelEchidna():op.ck==='wombat'?modelWombat():modelRoo(); santaFor(g,op.ck); g.scale.setScalar(op.ck==='wombat'?1.2:1.35); g.position.set(op.x,H(op.x,op.z),op.z); terrainGroup.add(g); const r={g,x:op.x,z:op.z,yaw:0,hop:0,rest:0,flee:0,wombat:op.ck!=='roo'?1:0,echidna:op.ck==='echidna'?1:0,emu:op.ck==='emu'?1:0}; roos.push(r); tameNow(r,op.x,H(op.x,op.z)+3,op.z,op.ck); extra=' The '+({roo:'kangaroo'}[op.ck]||op.ck)+' is so grateful it joined you as '+r.petName+'!'; } else { extra=' You already have four pets, so it hopped home happily. +150 bonus supply.'; } if(!S.training){ PROG.rescues=(PROG.rescues||0)+1; if(PROG.rescues>=3) award('bushhero'); } }
+    if(op.kind==='pilot'){ if(units.length<unitCap()){ addUnit('gunship',hq.x+8,hq.z+8); extra=' The pilot brought a Gunship.'; } cmd.hp=cmd.maxHp; }
     banner('Side op complete','+'+op.reward+' supply.'+extra,'good'); sfx('clear'); }
   else banner('Side op failed',why||'',''); showOpTag();
 }
@@ -7259,6 +7273,8 @@ function updateOps(dt){
     else if(ours&&theirs&&!(S.opHintT>S.time)){ S.opHintT=S.time+4; floatText(op.x,H(op.x,op.z)+7,op.z,'Clear the raiders from the ring',COL.hostile); }
     if(op.prog>=op.need){ opEnd(true); return; } if(op.t<=0){ opEnd(false,'The beacon went dark.'); return; } }
   else if(op.kind==='convoy'){ if(!op.e||op.e.dead&&S.op) { if(S.op) opEnd(false,'The convoy got away.'); } }
+  else if(op.kind==='critter'){ op.t-=dt; const near=(player.alive&&Math.hypot(player.x-op.x,player.z-op.z)<8)||(S.ctrl==='foot'&&cmd.alive&&Math.hypot(cmd.x-op.x,cmd.z-op.z)<5); const guarded=enemies.some(e=>!e.dead&&!e.def.fly&&Math.hypot(e.x-op.x,e.z-op.z)<16);
+    if(near&&!guarded){ boom(op.x,H(op.x,op.z)+1.5,op.z,3,0xff8ab0,0.5); opEnd(true); return; } if(near&&guarded&&!(S.opHintT>S.time)){ S.opHintT=S.time+4; floatText(op.x,H(op.x,op.z)+5,op.z,'Clear the raiders guarding the cage!',COL.hostile); } if(op.t<=0){ opEnd(false,'The raiders carried the animal away.'); return; } }
   else { op.t-=dt; if(opMark){ opMark.children[0].material.opacity=0.22+0.12*Math.sin(S.time*4); }
     const near=S.ctrl==='foot'&&cmd.alive&&Math.hypot(cmd.x-op.x,cmd.z-op.z)<4.5;
     if(near){ op.hold+=dt; if(op.hold>=1.5) opEnd(true); } else op.hold=0;
@@ -7270,6 +7286,7 @@ let opKey='';
 function showOpTag(){ const t=$('opTag'); if(!t) return; const op=S.op; const k=op?op.kind+'|'+Math.ceil(op.t||0)+'|'+(op.u?Math.round(op.u.hp/op.u.maxHp*100):'')+'|'+Math.floor(op.prog||0):''; if(k===opKey) return; opKey=k; t.hidden=!op; if(!op) return;
   if(op.kind==='escort'){ t.innerHTML='Side op &middot; <b>Escort the truck</b> '+Math.round(op.u.hp/op.u.maxHp*100)+'% hull'; return; }
   if(op.kind==='beacon'){ t.innerHTML='Side op &middot; <b>Hold the beacon</b> '+Math.round(op.prog/op.need*100)+'% &middot; '+Math.floor(op.t/60)+':'+String(Math.ceil(op.t)%60).padStart(2,'0'); return; }
+  if(op.kind==='critter'){ t.innerHTML='Side op &middot; <b>Rescue the '+({roo:'kangaroo'}[op.ck]||op.ck)+' '+Math.floor(op.t/60)+':'+String(Math.ceil(op.t)%60).padStart(2,'0')+'</b>'; return; }
   t.innerHTML='Side op &middot; <b>'+(op.kind==='nest'?'Destroy the gun nest':op.kind==='convoy'?'Destroy the convoy':'Rescue the pilot '+Math.floor(op.t/60)+':'+String(Math.ceil(op.t)%60).padStart(2,'0'))+'</b>'; }
 // Quad bike: a free personal ride, one at a time, called in on foot.
 function callQuad(){
@@ -7578,7 +7595,7 @@ function drawSiteMarkers(){
   octx.font='600 12px "Chakra Petch", system-ui, sans-serif'; octx.textAlign='center'; octx.lineWidth=3; octx.strokeStyle='rgba(10,14,18,.85)';
   const marks=sites.filter(s=>s.alive).map(s=>({x:s.x,z:s.z,y:s.def.barY+3,name:s.name,short:s.name.replace('Command ',''),hit:s.lastHit<3,foe:false}));
   if(S.op&&(S.op.kind==='escort'||S.op.kind==='beacon')){ const o=S.op.kind==='escort'?S.op.u:S.op; if(o&&(o.alive!==false)) marks.push({x:o.x,z:o.z,y:S.op.kind==='escort'?5:8,name:S.op.kind==='escort'?'Supply truck':'Beacon',short:S.op.kind==='escort'?'Truck':'Beacon',hit:false,foe:false,op:true}); }
-  else if(S.op){ const o=S.op.kind==='convoy'?S.op.e:S.op.kind==='nest'?S.op.f:S.op; if(o&&!o.dead) marks.push({x:o.x,z:o.z,y:S.op.kind==='pilot'?5:6,name:S.op.kind==='convoy'?'Convoy':S.op.kind==='nest'?'Gun nest':'Downed pilot',short:S.op.kind==='convoy'?'Convoy':S.op.kind==='nest'?'Nest':'Pilot',hit:false,foe:false,op:true}); }
+  else if(S.op){ const o=S.op.kind==='convoy'?S.op.e:S.op.kind==='nest'?S.op.f:S.op; if(o&&!o.dead) marks.push({x:o.x,z:o.z,y:S.op.kind==='pilot'?5:6,name:S.op.kind==='convoy'?'Convoy':S.op.kind==='nest'?'Gun nest':S.op.kind==='critter'?'Caged animal':'Downed pilot',short:S.op.kind==='convoy'?'Convoy':S.op.kind==='critter'?'Animal':S.op.kind==='nest'?'Nest':'Pilot',hit:false,foe:false,op:true}); }
   { let nlr=0; for(const e of enemies){ if(e.dead||!(e.lrT>0)||nlr>=4) continue; nlr++; marks.push({x:e.x,z:e.z,y:(e.def.barY||3)+2,name:'Long-range fire',short:(FOE_NAMES[e.type]||[e.type])[0],hit:true,foe:true}); } }
   for(const d of derricks) marks.push({x:d.x,z:d.z,y:10,name:d.name+(d.owner==='us'?' · yours':d.owner==='foe'?' · enemy':' · neutral'),short:d.name,hit:false,foe:d.owner==='foe'});
   if(foeCore&&!foeCore.dead) marks.push({x:foeCore.x,z:foeCore.z,y:foeCore.def.barY+3,name:'Enemy HQ'+(shielded()?' · shielded':''),short:'Enemy HQ',hit:false,foe:true});
