@@ -977,6 +977,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Christmas Day</b>: on 25 December three presents sit under your HQ's Christmas tree in every mission. Tap one to unwrap supply, a drone, a full repair or the big one (Unwrapped medal for three). Santa also writes back to your letter, and the letter screen counts the sleeps to Boxing Day.</li>
           <li><b>Letter to Santa</b>: in December, write a letter to Santa from the menu and pick the vehicle you want most. On Boxing Day (26 December) it is delivered free at the start of every mission. Your letter stays on your device.</li>
           <li><b>Golden animals</b>: very rarely a shiny golden animal appears on the battlefield. Tap it three times to tame a golden pet and earn the Lucky find medal. How to play also has a new Wildlife and pets page.</li>
           <li><b>Playtime</b>: your robot dog now bounds over to play with your pets between waves; honking the horn makes your pets do tricks and sends wild animals scampering; and the Garage shows your Critter collection. Tame all five kinds for the Critter collector medal.</li>
@@ -1644,7 +1645,7 @@ function scatterGround(L,cA,cB){ flowerSpots=[]; if(OPT.gfx==='low') return; con
 }
 function buildTerrain(L){
   if(terrainGroup){ terrainGroup.traverse(o=>{ if(o.isMesh&&o.userData.own){ o.geometry.dispose(); o.material.dispose(); } }); scene.remove(terrainGroup); }
-  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[]; obstacles=[]; fallingTrees=[]; growing=[]; S.stumps=[]; S.rooSeen=0; S.koalaSeen=0; S.wombatSeen=0; S.petGifts=0; S.goldSeen=0; setTimeout(()=>{ try{ if(S.mode==='inter'||S.mode==='wave') santaDeliver(); }catch(e){} },1500); if(S.koalaRider&&S.koalaRider.parent) S.koalaRider.parent.remove(S.koalaRider); S.koalaRider=null; koalas=[]; setTimeout(()=>{ try{ spawnRoos(); }catch(e){} },0);
+  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[]; obstacles=[]; fallingTrees=[]; growing=[]; S.stumps=[]; S.rooSeen=0; S.koalaSeen=0; S.wombatSeen=0; S.petGifts=0; S.goldSeen=0; setTimeout(()=>{ try{ if(S.mode==='inter'||S.mode==='wave') santaDeliver(); }catch(e){} },1500); setTimeout(()=>{ try{ spawnPresents(); if(presents.length) floatText(player.x,H(player.x,player.z)+6,player.z,'Merry Christmas! Presents are waiting under your HQ tree. Tap them!',0xffd24a); }catch(e){} },2200); if(S.koalaRider&&S.koalaRider.parent) S.koalaRider.parent.remove(S.koalaRider); S.koalaRider=null; koalas=[]; setTimeout(()=>{ try{ spawnRoos(); }catch(e){} },0);
   TER={ox:L.ter.ox,oz:L.ter.oz,amp:L.ter.amp,flat:L.sites.map(s=>({x:s.x,z:s.z})).concat([{x:L.foe.x,z:L.foe.z,r0:38,r1:78}])};
   curWeather=L.ter.weather||(xmasOn()&&!L.ter.night?'snow':null); curNight=!!L.ter.night; setWeather(curWeather); starField.visible=curNight&&OPT.gfx!=='low';
   scene.background=new THREE.Color(L.ter.sky); scene.fog.color.setHex(L.ter.sky); paintSky(L.ter.sky);
@@ -3218,7 +3219,7 @@ function clearWorld(){
   if(S.ruins) clearRuins();
   structures.forEach(s=>{ scene.remove(s.g); if(s.ring) scene.remove(s.ring); if(s.dome) scene.remove(s.dome); }); enemies.forEach(e=>scene.remove(e.g)); projectiles.forEach(p=>scene.remove(p.m)); crates.forEach(c=>scene.remove(c.g));
   fx.forEach(f=>{scene.remove(f.m);f.m.material.dispose();});
-  clearMines(); clearDerricks(); clearAllyDrones(); if(hq&&hq.festTree) scene.remove(hq.festTree); festLights=[]; if(S.sleigh){ scene.remove(S.sleigh.g); S.sleigh=null; } S.sleighDone=false; if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; if(S.lifts){ for(const L of S.lifts) scene.remove(L.heli); } structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
+  clearMines(); clearDerricks(); clearAllyDrones(); if(hq&&hq.festTree) scene.remove(hq.festTree); for(const p of presents) p.g.parent&&p.g.parent.remove(p.g); presents=[]; festLights=[]; if(S.sleigh){ scene.remove(S.sleigh.g); S.sleigh=null; } S.sleighDone=false; if(S.worm&&S.worm.g) scene.remove(S.worm.g); S.worm=null; if(S.lifts){ for(const L of S.lifts) scene.remove(L.heli); } structures=[]; enemies=[]; projectiles=[]; crates=[]; sites=[]; fx.length=0; floats.length=0;
   if(rover){ scene.remove(rover.g); rover=null; }
   clearFoeBase(); clearUnits(); pendingSpawns=[];
 }
@@ -3263,6 +3264,7 @@ const MEDALS=[
   ['dailymap','Explorer','Win a Map of the day in the Map maker.'],
   ['warmachine','War machine','Fit every Paladin workshop upgrade to level 3.'],
   ['mapmaker','Map maker','Win a battle on a map you built yourself.'],
+  ['unwrapped','Unwrapped','Open three presents under your HQ tree on Christmas Day.'],
   ['santamail','Dear Santa','Get your wished-for vehicle from Santa on Boxing Day.'],
   ['luckyfind','Lucky find','Tame a rare golden animal.'],
   ['collector','Critter collector','Tame one of every animal: a kangaroo, wombat, echidna, emu and koala.'],
@@ -3675,12 +3677,24 @@ function makeFoe(type,x,z,home){
 // ---------------------------------------------------------------- crates
 // ---------------------------------------------------------------- festive season
 const SANTA_VEH=[['tank','Lancer Tank'],['strider','Strider Mech'],['spear','Spear Hovertank'],['gunship','Gunship'],['thunder','Thunder SPG'],['drone','Scout Drone']];
+function xmasDayOn(){ const d=new Date(); return d.getMonth()===11&&d.getDate()===25; }
+let presents=[];
+function spawnPresents(){ for(const p of presents) p.g.parent&&p.g.parent.remove(p.g); presents=[]; if(!xmasDayOn()||S.vs||S.training) return; const hq=structures.find(x=>x.isHQ); if(!hq) return; const tx=hq.x+11, tz=hq.z+5;
+  for(let i=0;i<3;i++){ const a=i/3*TAU+0.4, x=tx+Math.cos(a)*2.6, z=tz+Math.sin(a)*2.6; const g=new THREE.Group(); const wrap=[0xd02a2a,0x2a8a4a,0x2a5ad0][i], sz=0.9+i*0.15; const box=new THREE.Mesh(new THREE.BoxGeometry(sz,sz*0.8,sz),std(wrap,{roughness:0.6})); box.position.y=sz*0.4; box.castShadow=true; g.add(box); const rib=std(0xffd040,{roughness:0.4,metalness:0.3});
+    const r1=new THREE.Mesh(new THREE.BoxGeometry(sz*1.04,sz*0.84,0.14),rib); r1.position.y=sz*0.4; g.add(r1); const r2=new THREE.Mesh(new THREE.BoxGeometry(0.14,sz*0.84,sz*1.04),rib); r2.position.y=sz*0.4; g.add(r2); for(const sd of [-1,1]){ const bw=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,6),rib); bw.scale.set(1.3,0.8,0.6); bw.position.set(sd*0.14,sz*0.84,0); bw.rotation.z=sd*0.5; g.add(bw); }
+    g.position.set(x,H(x,z),z); g.rotation.y=Math.random()*TAU; scene.add(g); presents.push({g,x,z}); } }
+function tapPresent(ndc){ if(!presents.length) return false; ray.setFromCamera(ndc,camera); const hits=ray.intersectObjects(presents.map(p=>p.g),true); if(!hits.length) return false; let o=hits[0].object; while(o&&!presents.some(p=>p.g===o)) o=o.parent; const i=presents.findIndex(p=>p.g===o); if(i<0) return false; const pr=presents[i]; presents.splice(i,1); pr.g.parent&&pr.g.parent.remove(pr.g);
+  const y=H(pr.x,pr.z); for(let k=0;k<8;k++) smoke(pr.x+rand(-1,1),y+rand(0.3,1.5),pr.z+rand(-1,1),false); boom(pr.x,y+1,pr.z,2.5,0xffd24a,0.5); try{ sfx('pickup'); }catch(e){}
+  const roll=Math.random(); let msg; if(roll<0.45){ const v=[60,80,100,120][Math.floor(Math.random()*4)]; S.supply+=v; msg='+'+v+' supply!'; } else if(roll<0.7){ addUnit('drone',pr.x+2,pr.z+2); msg='A Scout Drone!'; } else if(roll<0.9){ player.hp=player.maxHp; msg='Full rover repair!'; } else { S.supply+=250; msg='The big one! +250 supply!'; }
+  floatText(pr.x,y+3,pr.z,'You unwrapped: '+msg,0xffd24a); if(!S.training){ PROG.unwrapped=(PROG.unwrapped||0)+1; saveProg(); if(PROG.unwrapped>=3) award('unwrapped'); } return true; }
 function boxingOn(){ const d=new Date(); return d.getMonth()===11&&d.getDate()===26; }
 function santaSeason(){ const d=new Date(); return d.getMonth()===11&&d.getDate()<=26; }
 function renderSanta(){ const w=PROG.santaWish, pick=$('santaPick'); pick.innerHTML=SANTA_VEH.map(([k,n])=>'<button type="button" data-v="'+k+'" class="'+((w&&w.v===k)||(!w&&k==='tank')?'on':'')+'">'+n+'</button>').join('');
   pick.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); pick.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); sfx('order'); }));
   $('santaNote').value=w?w.note||'':''; const nm=w?(SANTA_VEH.find(x=>x[0]===w.v)||[0,'vehicle'])[1]:'';
-  $('santaStatus').textContent=!w?'Write to Santa! Pick the vehicle you want most. On Boxing Day (Saturday 26 December) it will be waiting for you, free, at the start of every mission.':boxingOn()?'It\'s Boxing Day! Your '+nm+' arrives free at the start of every mission today.':'Your letter is with Santa. Your '+nm+' arrives free at the start of every mission on Boxing Day, Saturday 26 December.'; }
+  const d0=new Date(), days=Math.round((new Date(d0.getFullYear(),11,26)-new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()))/864e5), cd=days>1?' ('+days+' sleeps to go!)':days===1?' (just one more sleep!)':''; const reply=w&&d0.getMonth()===11&&d0.getDate()>=25?'\n\nHo ho ho, Commander! Thank you for your letter. Your '+nm+' is all wrapped up'+(d0.getDate()===25?' and ready for tomorrow':' and waiting for you')+'. Keep your pets close and your HQ safe. Love, Santa':'';
+  $('santaStatus').style.whiteSpace='pre-line';
+  $('santaStatus').textContent=(!w?'Write to Santa! Pick the vehicle you want most. On Boxing Day (Saturday 26 December) it will be waiting for you, free, at the start of every mission.':boxingOn()?'It\'s Boxing Day! Your '+nm+' arrives free at the start of every mission today.':'Your letter is with Santa. Your '+nm+' arrives free at the start of every mission on Boxing Day, Saturday 26 December.'+cd)+reply; }
 function santaDeliver(){ if(!boxingOn()||!PROG.santaWish||S.vs||S.training||S.sandbox) return; const v=PROG.santaWish.v; if(!BUILD[v]) return; const a=Math.random()*TAU, x=clamp(player.x+Math.sin(a)*7,-MAP+10,MAP-10), z=clamp(player.z+Math.cos(a)*7,-MAP+10,MAP-10); addUnit(v,x,z); boom(x,H(x,z)+1.5,z,3,0xffffff,0.5); floatText(x,H(x,z)+5,z,'Santa delivered your '+BUILD[v].name+'!',0xffd24a); try{ banner('Merry Boxing Day!','Santa read your letter. Your '+BUILD[v].name+' is here, free, for this mission.','good'); }catch(e){} if(!PROG.medals||!PROG.medals.santamail) award('santamail'); }
 function xmasOn(){ const d=new Date(); return d.getMonth()===11&&d.getDate()>=24&&d.getDate()<=26; }
 function newYearOn(){ const d=new Date(), m=d.getMonth(), day=d.getDate(); return (m===11&&day===31)||(m===0&&day===1); }
@@ -4830,7 +4844,7 @@ function tapAnimal(ndc){ if(S.vs||(!roos.length&&!koalas.length)) return false; 
   if(r){ if(roos.filter(q=>q.pet).length>=4){ floatText(wp.x,wp.y+2.6,wp.z,'You have four pets already!',0xff8ab0); rec.taps=2; return true; } tameNow(r,wp.x,wp.y+2,wp.z,r.emu?'emu':r.echidna?'echidna':r.wombat?'wombat':'roo'); }
   else { const k=t.userData.koala; tameNow(t.userData,wp.x,wp.y+1,wp.z,'koala'); koalaName=t.userData.petName; t.remove(k); t.userData.koala=null; k.scale.setScalar(0.9); k.position.set(0,2.15,0.9); k.rotation.y=0; rover&&rover.g.add(k); S.koalaRider=k; }
   return true; }
-function clickAt(ndc,sc){ if(!S.build&&tapAnimal(ndc)) return;
+function clickAt(ndc,sc){ if(!S.build&&(tapPresent(ndc)||tapAnimal(ndc))) return;
   if(S.sbPlace){ const p=pickGround(ndc); if(p) sbSpawn('at',p.x,p.z); return; }
   if(S.aiming){ const p=pickGround(ndc); if(p) useAbility(S.aimK||'strike',p.x,p.z); return; }
   if(!S.build&&sc){ const u=unitAtScreen(sc.x,sc.y); if(u){ const now=performance.now(), dbl=lastUnitClick.u&&lastUnitClick.u.type===u.type&&now-lastUnitClick.t<380; lastUnitClick={u,t:now};
