@@ -965,7 +965,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
-          <li><b>Kangaroos!</b>: a mob of kangaroos now lives on every battlefield. They graze, hop about and bound away when your rover comes close. Get near one for the Roo spotter medal (they are off on Low graphics).</li>
+          <li><b>Kangaroos!</b>: a mob of cute kangaroos (some with a joey peeking out of the pouch) now lives on every battlefield. They graze, hop about and bound away when your rover comes close. Get near one for the Roo spotter medal (they are off on Low graphics).</li>
           <li><b>Living battlefield</b>: big blasts shatter boulders into rubble (the battle report counts them); and trees knocked down earlier regrow from saplings each time you clear a wave.</li>
           <li><b>Timber pays</b>: every tree you knock down earns 3 supply; big explosions blow nearby trees over; and your Service record counts the trees you have felled.</li>
           <li><b>Tree-mendous!</b>: a tree you knock down squashes any enemy it lands on; big enemies like brutes and colossi flatten trees as they stomp through; and the battle report counts the trees felled.</li>
@@ -1473,26 +1473,37 @@ let obstacles=[];
 let fallingTrees=[];
 function regrowTrees(){ const st=S.stumps||[]; S.stumps=[]; for(const f of st){ if(Math.hypot(player.x-f.x,player.z-f.z)<6) { S.stumps.push(f); continue; } f.g.visible=true; f.g.rotation.set(0,0,0); f.g.position.y=H(f.x,f.z)-0.1; f.g.scale.setScalar(0.05); f.grow=0; growing.push(f); obstacles.push({x:f.x,z:f.z,r:f.r0,g:f.g}); treeList.push(f.g); } }
 let growing=[], roos=[];
-function modelRoo(){ const g=new THREE.Group(), fur=std(0xb8794a,{roughness:0.9,flatShading:true}), pale=std(0xe0b890,{roughness:0.9,flatShading:true}), dk=std(0x2a1a10);
-  const body=new THREE.Group(); g.add(body);
-  const torso=new THREE.Mesh(new THREE.SphereGeometry(0.55,8,6),fur); torso.scale.set(0.8,1.25,1); torso.position.set(0,1.0,0); torso.rotation.x=0.35; body.add(torso);
-  const belly=new THREE.Mesh(new THREE.SphereGeometry(0.42,8,6),pale); belly.scale.set(0.7,1.1,0.6); belly.position.set(0,0.95,-0.22); body.add(belly);
-  const head=new THREE.Mesh(new THREE.SphereGeometry(0.25,8,6),fur); head.scale.set(0.8,0.85,1.3); head.position.set(0,1.75,-0.35); body.add(head);
-  for(const sd of [-1,1]){ const ear=new THREE.Mesh(new THREE.ConeGeometry(0.08,0.32,5),fur); ear.position.set(sd*0.12,2.02,-0.28); ear.rotation.z=-sd*0.25; body.add(ear); const eye=new THREE.Mesh(new THREE.SphereGeometry(0.035,5,4),dk); eye.position.set(sd*0.11,1.8,-0.6); body.add(eye);
-    const leg=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.25,0.75),fur); leg.position.set(sd*0.25,0.15,-0.1); body.add(leg); const thigh=new THREE.Mesh(new THREE.SphereGeometry(0.3,7,5),fur); thigh.position.set(sd*0.28,0.55,0.05); body.add(thigh);
-    const arm=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.32,0.08),fur); arm.position.set(sd*0.18,1.15,-0.45); arm.rotation.x=-0.6; body.add(arm); }
-  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.05,5,4),dk); nose.position.set(0,1.73,-0.68); body.add(nose);
-  const tail=new THREE.Mesh(new THREE.ConeGeometry(0.15,1.3,6),fur); tail.rotation.x=-1.25; tail.position.set(0,0.35,0.75); body.add(tail);
-  g.traverse(m=>{ if(m.isMesh) m.castShadow=true; }); g.userData.body=body; return g; }
+function modelRoo(){ const g=new THREE.Group(), fur=std(0xc98a58,{roughness:0.85}), pale=std(0xf2d6b4,{roughness:0.9}), pink=std(0xff9ab0,{roughness:0.7}), dk=std(0x1a1210,{roughness:0.3}), wh=std(0xffffff,{emissive:0xffffff,emissiveIntensity:0.6});
+  const body=new THREE.Group(); g.add(body); const S_=(r,w,h)=>new THREE.SphereGeometry(r,w||12,h||9); const add=(geo,mat,x,y,z,par)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); (par||body).add(m); return m; };
+  const torso=add(S_(0.55),fur,0,0.9,0); torso.scale.set(0.95,1.1,1);
+  const belly=add(S_(0.42),pale,0,0.85,-0.24); belly.scale.set(0.85,1,0.6);
+  const head=new THREE.Group(); head.position.set(0,1.62,-0.12); body.add(head);
+  const skull=add(S_(0.36),fur,0,0,0,head); skull.scale.set(1,0.95,0.95);
+  const snout=add(S_(0.2),pale,0,-0.1,-0.28,head); snout.scale.set(1.05,0.8,0.9);
+  add(S_(0.065,8,6),pink,0,-0.04,-0.46,head);
+  for(const sd of [-1,1]){
+    const eye=add(S_(0.095,10,8),dk,sd*0.15,0.06,-0.27,head); add(S_(0.032,6,5),wh,sd*0.15+0.03,0.1,-0.355,head);
+    const ck=add(S_(0.06,8,6),std(0xff8aa0,{roughness:0.9,transparent:true,opacity:0.7}),sd*0.24,-0.08,-0.2,head); ck.scale.set(1,0.6,0.5);
+    const ear=new THREE.Group(); ear.position.set(sd*0.17,0.3,0.02); ear.rotation.z=-sd*0.35; head.add(ear);
+    const eo=add(S_(0.13),fur,0,0.18,0,ear); eo.scale.set(0.7,1.5,0.35); const ei=add(S_(0.1),pink,0,0.18,-0.035,ear); ei.scale.set(0.55,1.25,0.25);
+    (g.userData.ears=g.userData.ears||[]).push(ear);
+    const thigh=add(S_(0.3),fur,sd*0.3,0.42,0.06); thigh.scale.set(0.9,1,1.1);
+    const foot=add(S_(0.14),fur,sd*0.3,0.08,-0.18); foot.scale.set(0.9,0.55,2.0);
+    const arm=add(S_(0.08,8,6),fur,sd*0.2,1.0,-0.42); arm.scale.set(1,1.8,1); }
+  const tail=add(new THREE.ConeGeometry(0.17,1.1,8),fur,0,0.25,0.75); tail.rotation.x=1.35;
+  if(Math.random()<0.45){ const jh=add(S_(0.15),fur,0,1.0,-0.48); add(S_(0.07,8,6),pale,0,0.96,-0.62); for(const sd of [-1,1]){ add(S_(0.04,6,5),dk,sd*0.065,1.03,-0.6); const je=add(S_(0.06),fur,sd*0.08,1.15,-0.46); je.scale.set(0.6,1.4,0.4); } const pouch=add(S_(0.24),pale,0,0.82,-0.42); pouch.scale.set(1,0.6,0.55); }
+  g.traverse(m=>{ if(m.isMesh) m.castShadow=true; }); g.userData.body=body; g.userData.head=head; return g; }
 function spawnRoos(){ roos=[]; if(OPT.gfx==='low'||S.vs) return; const n=4+Math.floor(Math.random()*4); for(let i=0;i<n;i++){ const a=Math.random()*TAU, r=rand(70,MAP-25), x=Math.sin(a)*r, z=Math.cos(a)*r; const g=modelRoo(); g.scale.setScalar(rand(1.2,1.5)); g.position.set(x,H(x,z),z); terrainGroup.add(g); roos.push({g,x,z,yaw:Math.random()*TAU,hop:0,rest:rand(0,4),flee:0}); } }
 function updateRoos(dt){ for(const r of roos){ const dp=Math.hypot(player.x-r.x,player.z-r.z); if(dp<16&&!S.rooSeen&&S.mode!=='menu'){ S.rooSeen=1; floatText(r.x,H(r.x,r.z)+3,r.z,'G\'day, roo!',0xe0b890); if(!S.training) award('roospot'); }
     if(dp<22){ r.flee=3; r.tyaw=Math.atan2(r.x-player.x,r.z-player.z); r.rest=0; }
+    rooIdle(r,dt);
     if(r.rest>0){ r.rest-=dt; r.g.userData.body.position.y=0; continue; }
     if(r.hop<=0){ if(r.flee>0) r.flee-=0.5; else { r.tyaw=(r.tyaw??r.yaw)+rand(-1.2,1.2); if(Math.random()<0.25){ r.rest=rand(2,6); continue; } } r.hop=0.5; }
     r.yaw=angLerp(r.yaw,r.tyaw??r.yaw,dt*6); const sp=r.flee>0?14:5; r.hop-=dt; const nx=r.x+Math.sin(r.yaw)*sp*dt, nz=r.z+Math.cos(r.yaw)*sp*dt;
     if(Math.abs(nx)>MAP-12||Math.abs(nz)>MAP-12){ r.tyaw=Math.atan2(-r.x,-r.z); } else { r.x=nx; r.z=nz; }
     const ph=1-Math.abs(r.hop/0.5*2-1); r.g.userData.body.position.y=ph*(r.flee>0?1.3:0.6); r.g.userData.body.rotation.x=(r.hop>0.25?-0.25:0.2)*ph;
     r.g.position.set(r.x,H(r.x,r.z),r.z); r.g.rotation.y=r.yaw+Math.PI; } }
+function rooIdle(r,dt){ const ud=r.g.userData; r.tw=(r.tw||rand(1,4))-dt; if(r.tw<=0){ r.tw=rand(1.5,5); r.twk=0.35; } if(r.twk>0){ r.twk-=dt; const a=Math.sin(r.twk*40)*0.25; ud.ears[Math.floor(r.tw*10)%2].rotation.x=a; } ud.head.rotation.y=Math.sin(S.time*0.7+r.x)*0.3; }
 function fellTree(i,ax,az,mine){ const ob=obstacles[i]; obstacles.splice(i,1); fallingTrees.push({g:ob.g,ax,az,t:0,x:ob.x,z:ob.z,mine,r0:ob.r,s0:ob.g.scale.x}); const ti=treeList.indexOf(ob.g); if(ti>=0) treeList.splice(ti,1); if(mine) floatText(ob.x,H(ob.x,ob.z)+5,ob.z,'Timber!',0xffd24a); try{ sfx('thump',ob.x,ob.z); }catch(e){} for(let k=0;k<4;k++) smoke(ob.x+rand(-1,1),H(ob.x,ob.z)+0.6,ob.z+rand(-1,1),false); S.felled=(S.felled||0)+1; if(mine&&!S.vs){ S.supply+=3; floatText(ob.x,H(ob.x,ob.z)+3.5,ob.z,'+3 timber',0xc89a5a); } if(mine&&!S.training&&!S.vs){ PROG.trees=(PROG.trees||0)+1; if(PROG.trees>=20) award('lumberjack'); } }
 function stompTrees(){ for(const e of enemies){ if(e.dead||e.def.fly||e.burrowed||!(e.def.big||e.def.r>=1.4)) continue; const R=e.def.r+0.6; for(let i=obstacles.length-1;i>=0;i--){ const ob=obstacles[i]; if(!ob.g) continue; const dx=ob.x-e.x, dz=ob.z-e.z; if(Math.abs(dx)>R+ob.r||Math.abs(dz)>R+ob.r) continue; const d=Math.hypot(dx,dz); if(d<R+ob.r) fellTree(i,dx/(d||1),dz/(d||1),false); } } }
 function pushObs(o,rad,spd){ for(let i=obstacles.length-1;i>=0;i--){ const ob=obstacles[i]; const dx=o.x-ob.x, dz=o.z-ob.z; if(Math.abs(dx)>rad+ob.r||Math.abs(dz)>rad+ob.r) continue; const d=Math.hypot(dx,dz), m=rad+ob.r; if(d<m){ if(spd>16&&ob.g){ fellTree(i,-dx/(d||1),-dz/(d||1),true); continue; }
