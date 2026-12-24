@@ -337,7 +337,7 @@ button.go:disabled{opacity:.45;cursor:default}
 .armHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
 .armHead .garNote{margin:4px 0 0}
 #depotGrid,#hangarGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:10px 0 18px}.armCard.locked{opacity:.55}.hgStats{font-size:12px;opacity:.85;margin:0}
-#armGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
+#palGrid,#armGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
 .armCard{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:6px}
 .armCard h3{margin:0;font-size:14px;font-family:var(--display);display:flex;gap:6px;align-items:center}
 .armCard p{margin:0;font-size:12px;opacity:.8}
@@ -835,6 +835,8 @@ button.go:disabled{opacity:.45;cursor:default}
       <div id="hangarGrid"></div>
       <div class="armHead"><div><div class="eyebrow">Tank depot</div><p class="garNote">Every tank mark. Tanks you deploy use the best mark for the level you are on.</p></div></div>
       <div id="depotGrid" class="hgGrid"></div>
+      <div class="armHead"><div><div class="eyebrow">Paladin workshop</div><p class="garNote" id="palNote"></p></div></div>
+      <div id="palGrid"></div>
       <div class="armHead"><div><div class="eyebrow">Armoury</div><p class="garNote" id="armPts"></p></div><button class="go alt" id="armReset" type="button">Refund all</button></div>
       <div id="armGrid"></div>
     </div>
@@ -940,6 +942,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Paladin workshop</b>: once you have unlocked the Mk V Paladin Rover, the Garage lets you spend points fitting it with extra artillery: a Mortar battery, a homing Missile salvo, a Rail lance and Twin rocket pods, three levels each. They bolt on to the rover where you can see them. Max them all for the War machine medal.</li>
           <li><b>Even more map tools</b>: raider gates to choose where attacks come from, enemy gun nests, oil wells to capture, a rover start point and landmines. New Weather, Time of day and Enemy types settings (infantry swarm, air raid or heavy armour), plus Undo and a Random map button.</li>
           <li><b>More map tools</b>: the Map maker can now place starting towers (Sentry, Mortar, Frost, Barricade, Tesla, Flak and Rail), Rifle Squads, forests, rock piles and hidden supply caches, up to 40 items per map. They save and share in map codes too.</li>
           <li><b>Map maker</b>: build your own battlefields! Place your Command HQ, up to five outposts and the enemy HQ, then choose from nine landscapes, how hilly it is, the number of waves, how tough the enemies are, starting supply, bosses and towers. Play it straight away, save up to 12 maps, and share a map code with friends so they can play your map too.</li>
@@ -1685,13 +1688,14 @@ function applyRupStats(heal){ const base=roverTier(), oldMax=player.maxHp||0; RT
   RT.speed*=1+0.08*rupLv('engine'); RT.boost*=1+0.08*rupLv('engine'); RT.reach+=4*rupLv('crane'); RT.respawn=Math.max(1.5,RT.respawn-1.5*rupLv('respawn'));
   const rk=rupLv('rocket'); if(rk){ if(!RT.rocket) RT.rocket={dmg:32,rate:2.8,splash:3,added:true}; RT.rocket.dmg*=1+0.35*(base.rocket?rk:rk-1); }
   if(RT.rocket) RT.rocket.dmg*=1+0.06*au('rgun');
+  if(RT.rocket&&RT.mk>=5&&armOn()&&au('palPods')){ RT.rocket.dmg*=1+0.25*au('palPods'); RT.rocket.rate*=Math.pow(0.88,au('palPods')); }
   ensurePodVis(); applyRoverPerk(); if(heal&&oldMax&&player.maxHp>oldMax) player.hp=Math.min(player.maxHp,player.hp+(player.maxHp-oldMax)); if(typeof applySiegeReach==='function') applySiegeReach(); }
 function ensurePodVis(){ if(!RT.rocket||!RT.rocket.added||!rover||!rover.head||rover.podVis||RT.mk>=3) return; rover.podVis=true; const h=rover.head;
   part(G.box,M.hull,0.8,0.55,0.95,0.85,0.15,0.2,h); for(const [x,y] of [[-0.18,0.08],[0.18,0.08],[-0.18,-0.16],[0.18,-0.16]]) part(G.cyl,M.foeDark,0.14,0.1,0.14,0.85+x,0.15+y,-0.3,h).rotation.x=Math.PI/2; }
 function checkRoverTier(quiet){ if(S.vs||S.training) return; const t=roverTier(); if(t.mk<=RT.mk) return; const pct=player.maxHp?player.hp/player.maxHp:1;
   applyRupStats(false); player.hp=Math.round(player.maxHp*Math.max(pct,0.5)); BUILD_R=RT.reach; applySiegeReach();
   const keep=rover; scene.remove(keep.g); rover=modelRover(RT.mk); scene.add(rover.g); rover.g.visible=keep.g.visible; rover.g.position.copy(keep.g.position); rover.g.rotation.y=keep.g.rotation.y;
-  try{ buildSiegeLegs(); decorateRover(); decorateFestive(); addHeadlights(); }catch(e){}
+  try{ buildSiegeLegs(); decorateRover(); decoratePaladin(); decorateFestive(); addHeadlights(); }catch(e){}
   $('roverName').textContent='Rover hull · Mk '+MK_NAMES[RT.mk-1]; if(!quiet){ banner('Rover upgraded!','You now drive the '+t.name+' (Mk '+MK_NAMES[t.mk-1]+'). '+t.blurb.split('.')[0]+'.','good'); launchFireworks(); } }
 function buyRup(id){ const u=RUPS.find(r=>r.id===id); if(!u) return; const lv=rupLv(id); if(lv>=3){ sfx('deny'); return; } const c=rupCost(u,lv);
   if(S.supply<c||!player.alive||!(S.mode==='inter'||S.mode==='wave')){ sfx('deny'); return; }
@@ -1815,6 +1819,13 @@ const ARMOURY=[
   {id:'rgun',name:'Rover gunnery',per:'+6% rover gun and rocket damage',icon:'🔫'},
   {id:'mech',name:'Mechanic',per:'Rover tab upgrades cost 8% less',icon:'🔧'}];
 const ARM_COST=[1,2,3];
+const PALADIN=[
+  {id:'palMortar',name:'Mortar battery',icon:'💥',per:'Lobs heavy shells at raiders 25 to 75 m away. Bigger and faster each level.'},
+  {id:'palSalvo',name:'Missile salvo',icon:'🚀',per:'Fires a volley of homing missiles that also hit flyers. More missiles each level.'},
+  {id:'palRail',name:'Rail lance',icon:'⚡',per:'A piercing rail shot at the toughest raider within 65 m. Hits harder each level.'},
+  {id:'palPods',name:'Twin rocket pods',icon:'🎯',per:'+25% rocket damage and 12% faster rockets per level.'}];
+const palOn=()=>RT&&RT.mk>=5&&armOn();
+const pl=id=>palOn()?au(id):0;
 const armOn=()=>!S.vs&&!S.training&&!S.sandbox;
 const au=id=>armOn()?((PROG.arm||{})[id]||0):0;
 function renderHangar(){ const el=$('hangarGrid'); if(!el) return; const un=PROG.unlocked||1;
@@ -1823,8 +1834,10 @@ function renderDepot(){ const el=$('depotGrid'); if(!el) return; const un=PROG.u
   el.innerHTML=TANK_TIERS.map((t,i)=>{ const need=lvOf[i]||1, open=un>=need; return '<div class="armCard'+(open?'':' locked')+'"><h3><span>'+(open?'🛡️':'🔒')+'</span>Mk '+MK_NAMES[t.mk-1]+' '+t.name+'</h3><p>'+(open?t.blurb:'Reach Level '+need+' to unlock.')+'</p><p class="hgStats">Cost <b>'+t.cost+'</b> · Hull <b>'+t.hp+'</b> · Gun <b>'+t.dmg+(t.twin?' ×2':'')+'</b> · Range <b>'+t.range+' m</b>'+(t.coax?' · Machine gun':'')+'</p><p class="hgStats">Deploy it from Level '+need+(i===2?' and in Endless':i===3?' and in Endless from wave 20':'')+'.</p></div>'; }).join(''); }
 function renderArmoury(){ const P=armPoints(), left=P.earned-P.spent; const el=$('armPts'); if(!el) return;
   el.innerHTML='Permanent upgrades for the campaign, Endless and daily ops. You earn a point for every campaign star and every commander rank: <b>'+P.stars+'</b> stars + rank <b>'+P.rank+'</b> = <b>'+P.earned+'</b> points, <b style="color:#f0b23a">'+left+' to spend</b>. Not used in Versus or Sandbox.';
+  { const pg=$('palGrid'), open=(PROG.unlocked||1)>=11; $('palNote').textContent=open?'Fit your Mk V Paladin with extra artillery. These use the same points as the Armoury below, and only work when you drive the Mk V (Level 11 and up, Endless from wave 30 and story Part Two from chapter 13).':'Reach Level 11 to unlock the Mk V Paladin Rover, then fit it with extra artillery here.';
+    pg.innerHTML=PALADIN.map(u=>{ const t=(PROG.arm||{})[u.id]||0, c=ARM_COST[t]; return '<div class="armCard'+(open?'':' locked')+'"><h3><span>'+(open?u.icon:'🔒')+'</span>'+u.name+'</h3><p>'+u.per+' Now: <b>'+t+' / 3</b></p><div class="armPips">'+[0,1,2].map(i=>'<i class="'+(i<t?'on':'')+'"></i>').join('')+'</div><button type="button" data-u="'+u.id+'" '+(!open||t>=3||left<c?'disabled':'')+'>'+(!open?'Locked':t>=3?'Maxed':'Fit · '+c+' point'+(c>1?'s':''))+'</button></div>'; }).join(''); }
   $('armGrid').innerHTML=ARMOURY.map(u=>{ const t=(PROG.arm||{})[u.id]||0, c=ARM_COST[t]; return '<div class="armCard"><h3><span>'+u.icon+'</span>'+u.name+'</h3><p>'+u.per+' per level. Now: <b>'+t+' / 3</b></p><div class="armPips">'+[0,1,2].map(i=>'<i class="'+(i<t?'on':'')+'"></i>').join('')+'</div><button type="button" data-u="'+u.id+'" '+(t>=3||left<c?'disabled':'')+'>'+(t>=3?'Maxed':'Upgrade · '+c+' point'+(c>1?'s':''))+'</button></div>'; }).join(''); }
-function armPoints(){ const stars=LEVELS.reduce((a,L,i)=>a+(PROG.stars[i]||0),0), rank=rankOf(PROG.xp||0); return {earned:stars+rank, stars, rank, spent:ARMOURY.reduce((a,u)=>{ const t=(PROG.arm||{})[u.id]||0; let c=0; for(let i=0;i<t;i++) c+=ARM_COST[i]; return a+c; },0)}; }
+function armPoints(){ const stars=LEVELS.reduce((a,L,i)=>a+(PROG.stars[i]||0),0), rank=rankOf(PROG.xp||0); return {earned:stars+rank, stars, rank, spent:ARMOURY.concat(PALADIN).reduce((a,u)=>{ const t=(PROG.arm||{})[u.id]||0; let c=0; for(let i=0;i<t;i++) c+=ARM_COST[i]; return a+c; },0)}; }
 let restorePerk=null, restoreBoons=null;
 // Squad specials: one active power per squad, on its own cooldown. Fired from the unit panel or the ` key.
 const SPECIALS={
@@ -3032,6 +3045,7 @@ const MEDALS=[
   ['goldrush','Gold rush','Pick up a gold supply crate.'],
   ['scavenger','Scavenger','Collect 100 supply crates.'],
   ['roadwarrior','Road warrior','Destroy 1,000 hostiles with the rover.'],
+  ['warmachine','War machine','Fit every Paladin workshop upgrade to level 3.'],
   ['mapmaker','Map maker','Win a battle on a map you built yourself.'],
   ['architect','Architect','Save a map in the Map maker.'],
   ['storystar','Story star','Earn 30 stars in story mode. Keep every outpost and your HQ healthy for three.'],
@@ -3211,7 +3225,7 @@ function startLevel(i,endless,vs,training){
   if(rankPerk(2)) S.supply+=50;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
   RT=roverTier(); S.rup={}; applyRupStats(false); BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+MK_NAMES[RT.mk-1];
-  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decorateFestive(); addHeadlights(); makeBirds(); makeButterflies(); for(const m of scorches) m.visible=false; S.wrecks=[]; setTimeout(makeFlies,0);
+  rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decoratePaladin(); decorateFestive(); addHeadlights(); for(const p of palShots) scene.remove(p.m); palShots=[]; makeBirds(); makeButterflies(); for(const m of scorches) m.visible=false; S.wrecks=[]; setTimeout(makeFlies,0);
   if(festiveOn()&&!S.festGreet&&!vs&&!training){ S.festGreet=true; setTimeout(()=>{ if(S.mode==='inter') floatText(hq.x,H(hq.x,hq.z)+16,hq.z,'Happy holidays, commander!',0xffe066); },2500); }
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
   focus.set(player.x,0,player.z);
@@ -3905,6 +3919,26 @@ function killFoe(f){
     else { banner('Enemy HQ destroyed','Their command is gone. The sector is yours.','good'); S.winT=2; }
   }
 }
+let palShots=[];
+function palFire(fromY,t,dur,arc,dmg,splash,col,size){ const m=new THREE.Mesh(G.ico1,new THREE.MeshBasicMaterial({color:col})); m.scale.setScalar(size); scene.add(m); palShots.push({m,x0:player.x,y0:H(player.x,player.z)+fromY,z0:player.z,t:0,dur,arc,dmg,splash,tg:t,tx:t.x,tz:t.z}); }
+function updatePaladin(dt){
+  for(let i=palShots.length-1;i>=0;i--){ const p=palShots[i]; p.t+=dt; if(p.tg&&!p.tg.dead){ p.tx=p.tg.x; p.tz=p.tg.z; } const k=Math.min(1,p.t/p.dur), ty=H(p.tx,p.tz)+(p.tg&&p.tg.def&&p.tg.def.fly?(p.tg.y||8):1);
+    p.m.position.set(p.x0+(p.tx-p.x0)*k,p.y0+(ty-p.y0)*k+Math.sin(k*Math.PI)*p.arc,p.z0+(p.tz-p.z0)*k);
+    if(k>=1){ scene.remove(p.m); p.m.material.dispose(); palShots.splice(i,1); boom(p.tx,ty,p.tz,p.splash>0?3.5:1.8,0xffa24a,0.35); curSrc=player;
+      if(p.splash>0){ for(const e of enemies.slice()) if(!e.dead&&!e.def.fly&&Math.hypot(e.x-p.tx,e.z-p.tz)<p.splash) hurtEnemy(e,p.dmg); for(const f of foeStructs) if(!f.dead&&Math.hypot(f.x-p.tx,f.z-p.tz)<p.splash) hurtFoe(f,p.dmg*0.5); }
+      else if(p.tg&&!p.tg.dead) hurtHostile(p.tg,p.dmg,true); curSrc=null; } }
+  if(!palOn()||!player.alive||S.ctrl==='foot'||!(S.mode==='wave'||S.mode==='inter')) return;
+  const lm=pl('palMortar'), ls=pl('palSalvo'), lr=pl('palRail');
+  if(lm){ S.palM=(S.palM||1)-dt; if(S.palM<=0){ const t=nearestHostile(player.x,player.z,75,25,1); if(t){ S.palM=[0,4,3.4,2.8][lm]; palFire(2.6,t,1.3,18,[0,55,80,110][lm],5,0xffd27a,0.35); sfx('thump',player.x,player.z); } else S.palM=0.5; } }
+  if(ls){ S.palS=(S.palS||2)-dt; if(S.palS<=0){ const list=enemies.filter(e=>!e.dead&&!e.cloaked&&Math.hypot(e.x-player.x,e.z-player.z)<60).sort((a,b)=>Math.hypot(a.x-player.x,a.z-player.z)-Math.hypot(b.x-player.x,b.z-player.z)).slice(0,2+ls);
+    if(list.length){ S.palS=[0,9,7.5,6][ls]; list.forEach((e,i)=>setTimeout(()=>{ if(!e.dead&&player.alive) palFire(2.4,e,0.8,6,[0,40,55,70][ls],0,0xff6a3a,0.22); },i*120)); sfx('shot',player.x,player.z); } else S.palS=0.6; } }
+  if(lr){ S.palR=(S.palR||3)-dt; if(S.palR<=0){ let best=null; for(const e of enemies) if(!e.dead&&!e.cloaked&&Math.hypot(e.x-player.x,e.z-player.z)<65&&(!best||e.hp>best.hp)) best=e;
+    if(best){ S.palR=[0,6,5,4][lr]; const y=H(player.x,player.z)+2.8; tracer(player.x,y,player.z,best.x,tY(best),best.z,0x9ff4ff); curSrc=player; hurtHostile(best,[0,150,220,300][lr],false); curSrc=null; sfx('rail',player.x,player.z); } else S.palR=0.6; } } }
+function decoratePaladin(){ if(!rover||!RT||RT.mk<5||!armOn()) return; const g=rover.g, dk=M.hullDark, st=M.steel;
+  if(au('palMortar')){ const t=part(G.cyl,st,0.5,1.6,0.5,-1.1,2.3,1.6,g); t.rotation.x=-0.6; part(G.box,dk,0.9,0.4,0.9,-1.1,1.7,1.7,g); }
+  if(au('palSalvo')){ part(G.box,dk,1.1,0.7,0.9,1.15,1.9,1.5,g); for(const [x,y] of [[-0.3,0.15],[0,0.15],[0.3,0.15],[-0.3,-0.12],[0,-0.12],[0.3,-0.12]]) part(G.box,M.foeDark,0.16,0.16,0.1,1.15+x,1.9+y,1.03,g); }
+  if(au('palRail')){ part(G.box,st,0.22,0.22,3.2,0,2.55,-0.6,g); for(const z of [-1.4,-0.6,0.2]) part(G.box,std(0x9ff4ff,{emissive:0x5fd8ff,emissiveIntensity:0.9}),0.34,0.34,0.1,0,2.55,z,g); }
+  if(au('palPods')) part(G.box,M.hull,0.9,0.6,1.0,0,2.2,0.9,g); }
 function hurtHostile(t,dmg,small){ if(t.isFoe) hurtFoe(t,dmg); else hurtEnemy(t,dmg,false,small); }
 function nearestHostile(x,z,range,minRange,mode){
   const u=nearestEnemy(x,z,range,minRange,mode); if(u) return u;
@@ -6739,7 +6773,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*(1.0+(S.chal&&S.chal.c.duel?2:0))*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); updateWingman(dt); twinkle(); updateSleigh(dt); if(S.aiCmd) updateAICmd(dt); updateStorm(dt); updateMeteors(dt); updateGunship(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updatePaladin(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); updateWingman(dt); twinkle(); updateSleigh(dt); if(S.aiCmd) updateAICmd(dt); updateStorm(dt); updateMeteors(dt); updateGunship(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
@@ -7396,6 +7430,7 @@ function buildSiteList(){
   $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderHangar(); renderDepot(); renderArmoury(); renderBuddy(); renderWing(); renderWing2(); $('garNick').value=myNick(); $('menu').hidden=true; $('garage').hidden=false; });
   $('garageClose').addEventListener('click',()=>{ $('garage').hidden=true; $('menu').hidden=false; });
   $('armReset').addEventListener('click',()=>{ PROG.arm={}; saveProg(); renderArmoury(); sfx('order'); });
+  $('palGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-u]'); if(!b) return; b.blur(); const id=b.dataset.u; PROG.arm=PROG.arm||{}; const t=PROG.arm[id]||0, P=armPoints(); if((PROG.unlocked||1)<11||t>=3||P.earned-P.spent<ARM_COST[t]){ sfx('deny'); return; } PROG.arm[id]=t+1; saveProg(); sfx('build'); if(PALADIN.every(u=>(PROG.arm[u.id]||0)>=3)) award('warmachine'); renderArmoury(); });
   $('armGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-u]'); if(!b) return; b.blur(); const id=b.dataset.u; PROG.arm=PROG.arm||{}; const t=PROG.arm[id]||0, P=armPoints(); if(t>=3||P.earned-P.spent<ARM_COST[t]){ sfx('deny'); return; } PROG.arm[id]=t+1; saveProg(); sfx('build'); renderArmoury(); });
   applyPaint();
 })();
