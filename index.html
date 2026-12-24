@@ -965,6 +965,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Kangaroos!</b>: a mob of kangaroos now lives on every battlefield. They graze, hop about and bound away when your rover comes close. Get near one for the Roo spotter medal (they are off on Low graphics).</li>
           <li><b>Living battlefield</b>: big blasts shatter boulders into rubble (the battle report counts them); and trees knocked down earlier regrow from saplings each time you clear a wave.</li>
           <li><b>Timber pays</b>: every tree you knock down earns 3 supply; big explosions blow nearby trees over; and your Service record counts the trees you have felled.</li>
           <li><b>Tree-mendous!</b>: a tree you knock down squashes any enemy it lands on; big enemies like brutes and colossi flatten trees as they stomp through; and the battle report counts the trees felled.</li>
@@ -1471,7 +1472,27 @@ function updateSpawnMarks(){
 let obstacles=[];
 let fallingTrees=[];
 function regrowTrees(){ const st=S.stumps||[]; S.stumps=[]; for(const f of st){ if(Math.hypot(player.x-f.x,player.z-f.z)<6) { S.stumps.push(f); continue; } f.g.visible=true; f.g.rotation.set(0,0,0); f.g.position.y=H(f.x,f.z)-0.1; f.g.scale.setScalar(0.05); f.grow=0; growing.push(f); obstacles.push({x:f.x,z:f.z,r:f.r0,g:f.g}); treeList.push(f.g); } }
-let growing=[];
+let growing=[], roos=[];
+function modelRoo(){ const g=new THREE.Group(), fur=std(0xb8794a,{roughness:0.9,flatShading:true}), pale=std(0xe0b890,{roughness:0.9,flatShading:true}), dk=std(0x2a1a10);
+  const body=new THREE.Group(); g.add(body);
+  const torso=new THREE.Mesh(new THREE.SphereGeometry(0.55,8,6),fur); torso.scale.set(0.8,1.25,1); torso.position.set(0,1.0,0); torso.rotation.x=0.35; body.add(torso);
+  const belly=new THREE.Mesh(new THREE.SphereGeometry(0.42,8,6),pale); belly.scale.set(0.7,1.1,0.6); belly.position.set(0,0.95,-0.22); body.add(belly);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.25,8,6),fur); head.scale.set(0.8,0.85,1.3); head.position.set(0,1.75,-0.35); body.add(head);
+  for(const sd of [-1,1]){ const ear=new THREE.Mesh(new THREE.ConeGeometry(0.08,0.32,5),fur); ear.position.set(sd*0.12,2.02,-0.28); ear.rotation.z=-sd*0.25; body.add(ear); const eye=new THREE.Mesh(new THREE.SphereGeometry(0.035,5,4),dk); eye.position.set(sd*0.11,1.8,-0.6); body.add(eye);
+    const leg=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.25,0.75),fur); leg.position.set(sd*0.25,0.15,-0.1); body.add(leg); const thigh=new THREE.Mesh(new THREE.SphereGeometry(0.3,7,5),fur); thigh.position.set(sd*0.28,0.55,0.05); body.add(thigh);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.32,0.08),fur); arm.position.set(sd*0.18,1.15,-0.45); arm.rotation.x=-0.6; body.add(arm); }
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(0.05,5,4),dk); nose.position.set(0,1.73,-0.68); body.add(nose);
+  const tail=new THREE.Mesh(new THREE.ConeGeometry(0.15,1.3,6),fur); tail.rotation.x=-1.25; tail.position.set(0,0.35,0.75); body.add(tail);
+  g.traverse(m=>{ if(m.isMesh) m.castShadow=true; }); g.userData.body=body; return g; }
+function spawnRoos(){ roos=[]; if(OPT.gfx==='low'||S.vs) return; const n=4+Math.floor(Math.random()*4); for(let i=0;i<n;i++){ const a=Math.random()*TAU, r=rand(70,MAP-25), x=Math.sin(a)*r, z=Math.cos(a)*r; const g=modelRoo(); g.scale.setScalar(rand(1.2,1.5)); g.position.set(x,H(x,z),z); terrainGroup.add(g); roos.push({g,x,z,yaw:Math.random()*TAU,hop:0,rest:rand(0,4),flee:0}); } }
+function updateRoos(dt){ for(const r of roos){ const dp=Math.hypot(player.x-r.x,player.z-r.z); if(dp<16&&!S.rooSeen&&S.mode!=='menu'){ S.rooSeen=1; floatText(r.x,H(r.x,r.z)+3,r.z,'G\'day, roo!',0xe0b890); if(!S.training) award('roospot'); }
+    if(dp<22){ r.flee=3; r.tyaw=Math.atan2(r.x-player.x,r.z-player.z); r.rest=0; }
+    if(r.rest>0){ r.rest-=dt; r.g.userData.body.position.y=0; continue; }
+    if(r.hop<=0){ if(r.flee>0) r.flee-=0.5; else { r.tyaw=(r.tyaw??r.yaw)+rand(-1.2,1.2); if(Math.random()<0.25){ r.rest=rand(2,6); continue; } } r.hop=0.5; }
+    r.yaw=angLerp(r.yaw,r.tyaw??r.yaw,dt*6); const sp=r.flee>0?14:5; r.hop-=dt; const nx=r.x+Math.sin(r.yaw)*sp*dt, nz=r.z+Math.cos(r.yaw)*sp*dt;
+    if(Math.abs(nx)>MAP-12||Math.abs(nz)>MAP-12){ r.tyaw=Math.atan2(-r.x,-r.z); } else { r.x=nx; r.z=nz; }
+    const ph=1-Math.abs(r.hop/0.5*2-1); r.g.userData.body.position.y=ph*(r.flee>0?1.3:0.6); r.g.userData.body.rotation.x=(r.hop>0.25?-0.25:0.2)*ph;
+    r.g.position.set(r.x,H(r.x,r.z),r.z); r.g.rotation.y=r.yaw+Math.PI; } }
 function fellTree(i,ax,az,mine){ const ob=obstacles[i]; obstacles.splice(i,1); fallingTrees.push({g:ob.g,ax,az,t:0,x:ob.x,z:ob.z,mine,r0:ob.r,s0:ob.g.scale.x}); const ti=treeList.indexOf(ob.g); if(ti>=0) treeList.splice(ti,1); if(mine) floatText(ob.x,H(ob.x,ob.z)+5,ob.z,'Timber!',0xffd24a); try{ sfx('thump',ob.x,ob.z); }catch(e){} for(let k=0;k<4;k++) smoke(ob.x+rand(-1,1),H(ob.x,ob.z)+0.6,ob.z+rand(-1,1),false); S.felled=(S.felled||0)+1; if(mine&&!S.vs){ S.supply+=3; floatText(ob.x,H(ob.x,ob.z)+3.5,ob.z,'+3 timber',0xc89a5a); } if(mine&&!S.training&&!S.vs){ PROG.trees=(PROG.trees||0)+1; if(PROG.trees>=20) award('lumberjack'); } }
 function stompTrees(){ for(const e of enemies){ if(e.dead||e.def.fly||e.burrowed||!(e.def.big||e.def.r>=1.4)) continue; const R=e.def.r+0.6; for(let i=obstacles.length-1;i>=0;i--){ const ob=obstacles[i]; if(!ob.g) continue; const dx=ob.x-e.x, dz=ob.z-e.z; if(Math.abs(dx)>R+ob.r||Math.abs(dz)>R+ob.r) continue; const d=Math.hypot(dx,dz); if(d<R+ob.r) fellTree(i,dx/(d||1),dz/(d||1),false); } } }
 function pushObs(o,rad,spd){ for(let i=obstacles.length-1;i>=0;i--){ const ob=obstacles[i]; const dx=o.x-ob.x, dz=o.z-ob.z; if(Math.abs(dx)>rad+ob.r||Math.abs(dz)>rad+ob.r) continue; const d=Math.hypot(dx,dz), m=rad+ob.r; if(d<m){ if(spd>16&&ob.g){ fellTree(i,-dx/(d||1),-dz/(d||1),true); continue; }
@@ -1484,7 +1505,7 @@ function addCloudShadows(mat){ mat.onBeforeCompile=sh=>{ sh.uniforms.uT=swayU; s
   sh.vertexShader='varying vec2 vCloudW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCloudW=(modelMatrix*vec4(transformed,1.0)).xz;');
   sh.fragmentShader='varying vec2 vCloudW;\nuniform float uT;\nuniform float uCA;\nuniform sampler2D uCloud;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat cl=texture2D(uCloud,vCloudW*0.0021+uT*vec2(0.0042,0.0024)).r;\ndiffuseColor.rgb*=1.0-uCA*smoothstep(0.3,0.85,cl);'); }; return mat; }
 function addSway(mat,amp){ if(calmOn()) return mat; mat.onBeforeCompile=sh=>{ sh.uniforms.uT=swayU; sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat swPh=instanceMatrix[3].x*0.21+instanceMatrix[3].z*0.17;\ntransformed.x+=sin(uT*1.7+swPh)*'+amp.toFixed(3)+'*position.y;\ntransformed.z+=cos(uT*1.3+swPh)*'+(amp*0.6).toFixed(3)+'*position.y;\n#endif'); }; return mat; }
-function updateSway(dt){ swayU.value+=dt; if(S.mode==='wave'){ S.stompT=(S.stompT||0)-dt; if(S.stompT<=0){ S.stompT=0.25; stompTrees(); } }
+function updateSway(dt){ swayU.value+=dt; if(roos.length&&S.mode!=='menu') updateRoos(dt); if(S.mode==='wave'){ S.stompT=(S.stompT||0)-dt; if(S.stompT<=0){ S.stompT=0.25; stompTrees(); } }
   for(let i=growing.length-1;i>=0;i--){ const f=growing[i]; f.grow+=dt/4; const k=Math.min(1,f.grow); f.g.scale.setScalar(f.s0*(0.05+0.95*(1-Math.pow(1-k,3)))); if(k>=1) growing.splice(i,1); }
   for(let i=fallingTrees.length-1;i>=0;i--){ const f=fallingTrees[i]; f.t+=dt; if(!f.hit&&f.t>0.75){ f.hit=1; if(f.mine){ const hx=f.x+f.ax*3.5, hz=f.z+f.az*3.5; let n=0; for(const e of enemies){ if(e.dead||e.def.fly) continue; if(Math.hypot(e.x-hx,e.z-hz)<3.2){ hurtEnemy(e,90+(S.wave||1)*8); n++; } } if(n){ floatText(hx,H(hx,hz)+4,hz,'Tree-mendous!',0xffd24a); addShake(0.3,hx,hz); } } } const k=Math.min(1,f.t/0.9), ang=k*k*1.45; f.g.rotation.set(-f.az*ang*-1,0,f.ax*ang*-1); if(f.t>8){ f.g.position.y-=dt*1.5; if(f.t>10){ f.g.visible=false; fallingTrees.splice(i,1); (S.stumps=S.stumps||[]).push(f); } } } if(terrainMat){ const want=curWeather==='snow'&&(S.mode==='inter'||S.mode==='wave')?1:0; snowAmt+=(want-snowAmt)*Math.min(1,dt/60); terrainMat.emissive.setRGB(0.3*snowAmt,0.32*snowAmt,0.35*snowAmt); for(const m of [G0.pineMat,G0.leafMat,G0.rockMat]) m.emissive.setRGB(0.36*snowAmt,0.38*snowAmt,0.42*snowAmt); } if(festiveOn()) festLightMats.forEach((m,i)=>{ m.emissiveIntensity=0.5+0.9*Math.max(0,Math.sin(swayU.value*3+i*1.6)); }); cloudA.value+=(((darkness()>0.5||curWeather==='rain'||OPT.gfx==='low')?0:0.32)-cloudA.value)*Math.min(1,dt*0.5); if(calmOn()) return; const t=swayU.value; for(const g of treeList){ g.rotation.z=Math.sin(t*0.8+g.userData.ph)*0.022; g.rotation.x=Math.cos(t*0.6+g.userData.ph)*0.015; } }
 function makeGroundTex(){ if(groundTex) return groundTex; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); x.fillStyle='#ffffff'; x.fillRect(0,0,N,N);
@@ -1527,7 +1548,7 @@ function scatterGround(L,cA,cB){ flowerSpots=[]; if(OPT.gfx==='low') return; con
 }
 function buildTerrain(L){
   if(terrainGroup){ terrainGroup.traverse(o=>{ if(o.isMesh&&o.userData.own){ o.geometry.dispose(); o.material.dispose(); } }); scene.remove(terrainGroup); }
-  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[]; obstacles=[]; fallingTrees=[]; growing=[]; S.stumps=[];
+  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[]; obstacles=[]; fallingTrees=[]; growing=[]; S.stumps=[]; S.rooSeen=0; setTimeout(()=>{ try{ spawnRoos(); }catch(e){} },0);
   TER={ox:L.ter.ox,oz:L.ter.oz,amp:L.ter.amp,flat:L.sites.map(s=>({x:s.x,z:s.z})).concat([{x:L.foe.x,z:L.foe.z,r0:38,r1:78}])};
   curWeather=L.ter.weather||(xmasOn()&&!L.ter.night?'snow':null); curNight=!!L.ter.night; setWeather(curWeather); starField.visible=curNight&&OPT.gfx!=='low';
   scene.background=new THREE.Color(L.ter.sky); scene.fog.color.setHex(L.ter.sky); paintSky(L.ter.sky);
@@ -3145,6 +3166,7 @@ const MEDALS=[
   ['dailymap','Explorer','Win a Map of the day in the Map maker.'],
   ['warmachine','War machine','Fit every Paladin workshop upgrade to level 3.'],
   ['mapmaker','Map maker','Win a battle on a map you built yourself.'],
+  ['roospot','Roo spotter','Drive close to a kangaroo on the battlefield.'],
   ['lumberjack','Lumberjack','Knock down 20 trees by ramming them at speed.'],
   ['dressup','Dress up','Pick an outfit for your robot dog in the Garage.'],
   ['cartographer','Cartographer','Save five maps in the Map maker.'],
