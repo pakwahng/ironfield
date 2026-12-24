@@ -965,6 +965,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Timber!</b>: ram a tree at full speed and it topples over (Lumberjack medal for 20); crash into a boulder and the rover bumps, shakes and slows down.</li>
           <li><b>Solid scenery</b>: rocks and trees are now solid. Your rover, the commander on foot and any vehicle you drive bump into them and slide round them instead of driving straight through.</li>
           <li><b>Snowy trees and progress bars</b>: settling snow now frosts the trees and rocks too; the Map maker has an Enemy base setting (Weak, Normal or Strong); and the Medal case and Story screen show progress bars.</li>
           <li><b>Outfits and snow</b>: dress your robot dog in a Santa hat, reindeer antlers with a glowing red nose, a party hat or a crown (Dress up medal); and during snowy battles the ground slowly turns white as the snow settles.</li>
@@ -1465,7 +1466,9 @@ function updateSpawnMarks(){
     m.material.opacity=(S.mode==='inter'?0.16:0.26)+0.08*Math.sin(S.time*3+i); });
 }
 let obstacles=[];
-function pushObs(o,rad){ for(const ob of obstacles){ const dx=o.x-ob.x, dz=o.z-ob.z; if(Math.abs(dx)>rad+ob.r||Math.abs(dz)>rad+ob.r) continue; const d=Math.hypot(dx,dz), m=rad+ob.r; if(d<m){ const k=d>0.001?(m-d)/d:0; o.x+=d>0.001?dx*k:m; o.z+=dz*k; } } }
+let fallingTrees=[];
+function pushObs(o,rad,spd){ for(let i=obstacles.length-1;i>=0;i--){ const ob=obstacles[i]; const dx=o.x-ob.x, dz=o.z-ob.z; if(Math.abs(dx)>rad+ob.r||Math.abs(dz)>rad+ob.r) continue; const d=Math.hypot(dx,dz), m=rad+ob.r; if(d<m){ if(spd>16&&ob.g){ obstacles.splice(i,1); const ax=-dx/(d||1), az=-dz/(d||1); fallingTrees.push({g:ob.g,ax,az,t:0}); treeList.splice(treeList.indexOf(ob.g),1); floatText(ob.x,H(ob.x,ob.z)+5,ob.z,'Timber!',0xffd24a); try{ sfx('thump',ob.x,ob.z); }catch(e){} for(let k=0;k<4;k++) smoke(ob.x+rand(-1,1),H(ob.x,ob.z)+0.6,ob.z+rand(-1,1),false); if(!S.training&&!S.vs){ PROG.trees=(PROG.trees||0)+1; if(PROG.trees>=20) award('lumberjack'); } continue; }
+      if(spd>16&&!ob.g&&S.time-(o.bumpT||-9)>0.6){ o.bumpT=S.time; try{ sfx('hit',o.x,o.z); addShake(0.25,o.x,o.z); }catch(e){} if(o.vx!==undefined){ o.vx*=0.35; o.vz*=0.35; } } const k=d>0.001?(m-d)/d:0; o.x+=d>0.001?dx*k:m; o.z+=dz*k; } } }
 let terrainGroup=null, groundTex=null, treeList=[], terrainMat=null, snowAmt=0; const swayU={value:0}, cloudA={value:0.3}; let cloudTex=null;
 function makeCloudTex(){ if(cloudTex) return cloudTex; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); x.fillStyle='#000'; x.fillRect(0,0,N,N);
   for(let i=0;i<26;i++){ const px=Math.random()*N, py=Math.random()*N, r=rand(18,48); for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,r); g.addColorStop(0,'rgba(255,255,255,0.9)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(px+ox-r,py+oy-r,r*2,r*2); } }
@@ -1474,7 +1477,7 @@ function addCloudShadows(mat){ mat.onBeforeCompile=sh=>{ sh.uniforms.uT=swayU; s
   sh.vertexShader='varying vec2 vCloudW;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCloudW=(modelMatrix*vec4(transformed,1.0)).xz;');
   sh.fragmentShader='varying vec2 vCloudW;\nuniform float uT;\nuniform float uCA;\nuniform sampler2D uCloud;\n'+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nfloat cl=texture2D(uCloud,vCloudW*0.0021+uT*vec2(0.0042,0.0024)).r;\ndiffuseColor.rgb*=1.0-uCA*smoothstep(0.3,0.85,cl);'); }; return mat; }
 function addSway(mat,amp){ if(calmOn()) return mat; mat.onBeforeCompile=sh=>{ sh.uniforms.uT=swayU; sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat swPh=instanceMatrix[3].x*0.21+instanceMatrix[3].z*0.17;\ntransformed.x+=sin(uT*1.7+swPh)*'+amp.toFixed(3)+'*position.y;\ntransformed.z+=cos(uT*1.3+swPh)*'+(amp*0.6).toFixed(3)+'*position.y;\n#endif'); }; return mat; }
-function updateSway(dt){ swayU.value+=dt; if(terrainMat){ const want=curWeather==='snow'&&(S.mode==='inter'||S.mode==='wave')?1:0; snowAmt+=(want-snowAmt)*Math.min(1,dt/60); terrainMat.emissive.setRGB(0.3*snowAmt,0.32*snowAmt,0.35*snowAmt); for(const m of [G0.pineMat,G0.leafMat,G0.rockMat]) m.emissive.setRGB(0.36*snowAmt,0.38*snowAmt,0.42*snowAmt); } if(festiveOn()) festLightMats.forEach((m,i)=>{ m.emissiveIntensity=0.5+0.9*Math.max(0,Math.sin(swayU.value*3+i*1.6)); }); cloudA.value+=(((darkness()>0.5||curWeather==='rain'||OPT.gfx==='low')?0:0.32)-cloudA.value)*Math.min(1,dt*0.5); if(calmOn()) return; const t=swayU.value; for(const g of treeList){ g.rotation.z=Math.sin(t*0.8+g.userData.ph)*0.022; g.rotation.x=Math.cos(t*0.6+g.userData.ph)*0.015; } }
+function updateSway(dt){ swayU.value+=dt; for(let i=fallingTrees.length-1;i>=0;i--){ const f=fallingTrees[i]; f.t+=dt; const k=Math.min(1,f.t/0.9), ang=k*k*1.45; f.g.rotation.set(-f.az*ang*-1,0,f.ax*ang*-1); if(f.t>8){ f.g.position.y-=dt*1.5; if(f.t>10){ f.g.parent&&f.g.parent.remove(f.g); fallingTrees.splice(i,1); } } } if(terrainMat){ const want=curWeather==='snow'&&(S.mode==='inter'||S.mode==='wave')?1:0; snowAmt+=(want-snowAmt)*Math.min(1,dt/60); terrainMat.emissive.setRGB(0.3*snowAmt,0.32*snowAmt,0.35*snowAmt); for(const m of [G0.pineMat,G0.leafMat,G0.rockMat]) m.emissive.setRGB(0.36*snowAmt,0.38*snowAmt,0.42*snowAmt); } if(festiveOn()) festLightMats.forEach((m,i)=>{ m.emissiveIntensity=0.5+0.9*Math.max(0,Math.sin(swayU.value*3+i*1.6)); }); cloudA.value+=(((darkness()>0.5||curWeather==='rain'||OPT.gfx==='low')?0:0.32)-cloudA.value)*Math.min(1,dt*0.5); if(calmOn()) return; const t=swayU.value; for(const g of treeList){ g.rotation.z=Math.sin(t*0.8+g.userData.ph)*0.022; g.rotation.x=Math.cos(t*0.6+g.userData.ph)*0.015; } }
 function makeGroundTex(){ if(groundTex) return groundTex; const N=256, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d'); x.fillStyle='#ffffff'; x.fillRect(0,0,N,N);
   const dot=(px,py,r,col)=>{ for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ x.beginPath(); x.arc(px+ox,py+oy,r,0,TAU); x.fillStyle=col; x.fill(); } };
   const blob=(px,py,r,rgb,a)=>{ for(const ox of [-N,0,N]) for(const oy of [-N,0,N]){ const g=x.createRadialGradient(px+ox,py+oy,0,px+ox,py+oy,r); g.addColorStop(0,'rgba('+rgb+','+a+')'); g.addColorStop(1,'rgba('+rgb+',0)'); x.fillStyle=g; x.fillRect(px+ox-r,py+oy-r,r*2,r*2); } };
@@ -1515,7 +1518,7 @@ function scatterGround(L,cA,cB){ flowerSpots=[]; if(OPT.gfx==='low') return; con
 }
 function buildTerrain(L){
   if(terrainGroup){ terrainGroup.traverse(o=>{ if(o.isMesh&&o.userData.own){ o.geometry.dispose(); o.material.dispose(); } }); scene.remove(terrainGroup); }
-  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[]; obstacles=[];
+  terrainGroup=new THREE.Group(); scene.add(terrainGroup); treeList=[]; obstacles=[]; fallingTrees=[];
   TER={ox:L.ter.ox,oz:L.ter.oz,amp:L.ter.amp,flat:L.sites.map(s=>({x:s.x,z:s.z})).concat([{x:L.foe.x,z:L.foe.z,r0:38,r1:78}])};
   curWeather=L.ter.weather||(xmasOn()&&!L.ter.night?'snow':null); curNight=!!L.ter.night; setWeather(curWeather); starField.visible=curNight&&OPT.gfx!=='low';
   scene.background=new THREE.Color(L.ter.sky); scene.fog.color.setHex(L.ter.sky); paintSky(L.ter.sky);
@@ -1558,7 +1561,7 @@ function buildTerrain(L){
       const tr=new THREE.Mesh(G0.trunk,G0.trunkMat); tr.scale.set(1,s*0.5,1); tr.position.y=s*0.25; g.add(tr);
       if(r()<0.4&&L.ter.weather!=='snow'){ const lf=new THREE.Mesh(G0.leaf,G0.leafMat); lf.scale.set(s*0.55,s*0.48,s*0.55); lf.position.y=s*0.5+s*0.35; lf.rotation.y=r()*3; lf.castShadow=true; g.add(lf); const l2=new THREE.Mesh(G0.leaf,G0.leafMat); l2.scale.set(s*0.38,s*0.34,s*0.38); l2.position.set(s*0.22,s*0.5+s*0.68,-s*0.1); l2.castShadow=true; g.add(l2); }
       else { const cn=new THREE.Mesh(G0.pine,G0.pineMat); cn.scale.set(s*0.45,s*1.2,s*0.45); cn.position.y=s*0.5+s*0.6; cn.castShadow=true; g.add(cn); const c2=new THREE.Mesh(G0.pine,G0.pineMat); c2.scale.set(s*0.32,s*0.8,s*0.32); c2.position.y=s*0.5+s*1.25; g.add(c2); }
-      g.position.set(x,H(x,z)-0.1,z); g.userData.ph=r()*6; treeList.push(g); terrainGroup.add(g); obstacles.push({x,z,r:0.5+s*0.18});
+      g.position.set(x,H(x,z)-0.1,z); g.userData.ph=r()*6; treeList.push(g); terrainGroup.add(g); obstacles.push({x,z,r:0.5+s*0.18,g});
     }
   }
   for(const t of L.xtrees||[]){ const g=new THREE.Group(), gm=std(0x1f7a34,{flatShading:true,roughness:0.9}); for(let k=0;k<3;k++){ const c=new THREE.Mesh(new THREE.ConeGeometry(2.6-k*0.7,2.8,8),gm); c.position.y=1.8+k*1.6; c.castShadow=true; g.add(c); } const tr=new THREE.Mesh(G0.trunk,G0.trunkMat); tr.scale.set(2,1.2,2); tr.position.y=0.5; g.add(tr);
@@ -1567,7 +1570,7 @@ function buildTerrain(L){
   if(L.forest||L.rocks){ const rr=mulberry(99+Math.round((L.ter.ox||0)+(L.ter.oz||0)));
     for(const f of L.forest||[]) for(let k=0;k<7;k++){ const x=f.x+(rr()-0.5)*16, z=f.z+(rr()-0.5)*16, s2=1.6+rr()*2.4, g=new THREE.Group(); const tr=new THREE.Mesh(G0.trunk,G0.trunkMat); tr.scale.set(1,s2*0.5,1); tr.position.y=s2*0.25; g.add(tr);
       if(rr()<0.45&&L.ter.weather!=='snow'){ const lf=new THREE.Mesh(G0.leaf,G0.leafMat); lf.scale.set(s2*0.55,s2*0.48,s2*0.55); lf.position.y=s2*0.5+s2*0.35; lf.castShadow=true; g.add(lf); } else { const cn=new THREE.Mesh(G0.pine,G0.pineMat); cn.scale.set(s2*0.45,s2*1.2,s2*0.45); cn.position.y=s2*0.5+s2*0.6; cn.castShadow=true; g.add(cn); }
-      g.position.set(x,H(x,z)-0.1,z); g.userData.ph=rr()*6; treeList.push(g); terrainGroup.add(g); obstacles.push({x,z,r:0.5+s2*0.18}); }
+      g.position.set(x,H(x,z)-0.1,z); g.userData.ph=rr()*6; treeList.push(g); terrainGroup.add(g); obstacles.push({x,z,r:0.5+s2*0.18,g}); }
     for(const f of L.rocks||[]) for(let k=0;k<4;k++){ const x=f.x+(rr()-0.5)*10, z=f.z+(rr()-0.5)*10, s2=1.2+rr()*2.6, m=new THREE.Mesh(G0.rock,G0.rockMat); m.scale.set(s2,s2*(0.5+rr()*0.5),s2*(0.7+rr()*0.6)); m.rotation.set(rr()*3,rr()*3,rr()*3); m.position.set(x,H(x,z)+s2*0.2,z); m.castShadow=true; m.receiveShadow=true; terrainGroup.add(m); if(s2>0.9) obstacles.push({x,z,r:s2*0.8}); } }
   scatterGround(L,cA,cB);
 }
@@ -3132,6 +3135,7 @@ const MEDALS=[
   ['dailymap','Explorer','Win a Map of the day in the Map maker.'],
   ['warmachine','War machine','Fit every Paladin workshop upgrade to level 3.'],
   ['mapmaker','Map maker','Win a battle on a map you built yourself.'],
+  ['lumberjack','Lumberjack','Knock down 20 trees by ramming them at speed.'],
   ['dressup','Dress up','Pick an outfit for your robot dog in the Garage.'],
   ['cartographer','Cartographer','Save five maps in the Map maker.'],
   ['architect','Architect','Save a map in the Map maker.'],
@@ -3229,7 +3233,7 @@ function renderWantedBoard(){ const el=$('wantedBox'); if(!el) return; const L=(
 function renderHof(){ const el=$('hofBox'); if(!el) return; const L=PROG.hof||[];
   el.innerHTML='<h2>Hall of fame</h2>'+(L.length?'<table class="hof"><thead><tr><th>#</th><th>Battle</th><th>Difficulty</th><th>Waves</th><th>Kills</th><th>Score</th><th>Date</th></tr></thead><tbody>'+L.map((e,i)=>'<tr'+(e.won?' class="won"':'')+'><td>'+(i+1)+'</td><td>'+e.m.replace(/</g,'')+(e.won?' ✓':'')+'</td><td>'+e.d[0].toUpperCase()+e.d.slice(1)+'</td><td>'+e.w+'</td><td>'+e.k.toLocaleString('en-AU')+'</td><td><b>'+e.s.toLocaleString('en-AU')+'</b></td><td>'+e.at+'</td></tr>').join('')+'</tbody></table><p class="hofNote">Score: 5 per kill, 80 per wave held, 1,000 for a win, 300 per star, more for Boss Rush. Harder difficulty and each modifier multiply it.</p>':'<p class="hofNote">Finish a battle in the campaign, Endless, a daily op or Boss Rush to get on the board.</p>'); }
 function medalProgress(id){ const lessonsDone=()=>LESSONS.filter(l=>lessonDone(l)).length, chalDone=()=>CHALLENGES.filter(x=>PROG.chal&&PROG.chal[x.id]&&PROG.chal[x.id].won).length;
-  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],biggame:()=>[PROG.bigKills||0,25],testdrive:()=>[Object.keys(PROG.drove||{}).length,5],snowsweep:()=>[PROG.snowKills||0,25],marathon:()=>[Math.floor(((PROG.career||{}).time||0)/60),180],roadwarrior:()=>[PROG.roverKills||0,1000],beepbeep:()=>[PROG.honks||0,50],globetrotter:()=>[Object.values(PROG.endMapBest||{}).filter(v=>v>=5).length,5],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
+  const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],biggame:()=>[PROG.bigKills||0,25],testdrive:()=>[Object.keys(PROG.drove||{}).length,5],lumberjack:()=>[PROG.trees||0,20],snowsweep:()=>[PROG.snowKills||0,25],marathon:()=>[Math.floor(((PROG.career||{}).time||0)/60),180],roadwarrior:()=>[PROG.roverKills||0,1000],beepbeep:()=>[PROG.honks||0,50],globetrotter:()=>[Object.values(PROG.endMapBest||{}).filter(v=>v>=5).length,5],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
     chal5:()=>[chalDone(),5],chal10:()=>[chalDone(),10],challenger:()=>[chalDone(),CHALLENGES.length],holdout:()=>[PROG.endlessBest||0,10],ironwill:()=>[PROG.endlessBest||0,20],general:()=>[rankOf(PROG.xp||0),RANKS.length]};
   if(!M[id]) return null; const [c,m]=M[id](); return [Math.min(c,m),m]; }
 function renderMedals(){ { const n=Object.keys(PROG.medals||{}).filter(k=>MEDALS.some(m=>m[0]===k)).length, el=$('mdTotal'); if(el) el.innerHTML='<b>'+n+' of '+MEDALS.length+' medals</b> · '+Math.round(n/MEDALS.length*100)+'%<i><b style="width:'+(n/MEDALS.length*100).toFixed(1)+'%"></b></i>'; }
@@ -6012,7 +6016,7 @@ function updatePlayer(dt){
   player.x=clamp(player.x+player.vx*dt,-MAP,MAP); player.z=clamp(player.z+player.vz*dt,-MAP,MAP);
   for(const s of structures){ const c=cpoint(s,player.x,player.z); if(c.d<player.radius){ const p=player.radius-c.d; player.x+=c.nx*p; player.z+=c.nz*p; } }
   for(const s of foeStructs){ if(s.dead) continue; const c=cpoint(s,player.x,player.z); if(c.d<player.radius){ const p=player.radius-c.d; player.x+=c.nx*p; player.z+=c.nz*p; } }
-  if(!(player.def&&player.def.fly)) pushObs(player,player.radius);
+  if(!(player.def&&player.def.fly)) pushObs(player,player.radius,Math.hypot(player.vx||0,player.vz||0));
   const sp=Math.hypot(player.vx,player.vz);
   if(sp>1.5) player.yaw=angLerp(player.yaw,yawTo(player.vx,player.vz),dt*8);
   S.odo=(S.odo||0)+sp*dt; if(sp>2&&!(player.def&&player.def.fly)){ S.trackT=(S.trackT||0)-dt; if(S.trackT<=0){ S.trackT=0.11; dropTrack(player.x,player.z,player.yaw); } if(sp>11&&OPT.gfx!=='low'&&curWeather!=='rain'&&curWeather!=='snow'){ S.dustT=(S.dustT||0)-dt; if(S.dustT<=0){ S.dustT=0.09; const bx=player.x+Math.sin(player.yaw)*2.2+rand(-0.8,0.8), bz=player.z+Math.cos(player.yaw)*2.2+rand(-0.8,0.8); smoke(bx,H(bx,bz)+0.4,bz,false); } } }
@@ -7238,7 +7242,7 @@ function updateCtrl(dt){
     const sp=o.def.speed*1.15*((keys.ShiftLeft||keys.ShiftRight||boostHold)?1.35:1);
     o.x=clamp(o.x+(rx*ix+fx*iy)*sp*dt,-MAP,MAP); o.z=clamp(o.z+(rz*ix+fz*iy)*sp*dt,-MAP,MAP);
     if(!o.def.fly){ for(const st of structures){ if(!st.alive) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } }
-    for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } } pushObs(o,o.radius); }
+    for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } } pushObs(o,o.radius,sp); }
     o.yaw=angLerp(o.yaw,aim.y,dt*8); o.head.rotation.y=angLerp(o.head.rotation.y,aim.y-o.yaw,dt*14);
     o.g.position.set(o.x,H(o.x,o.z)+(o.def.fly?FLY_H+1+Math.sin(S.time*2)*0.2:0),o.z); o.g.rotation.y=o.yaw; if(o.g.userData.rotors) for(const r of o.g.userData.rotors) r.rotation.y+=dt*40; o.postX=o.x; o.postZ=o.z;
     o.lastHit+=dt; if(o.spCd>0) o.spCd-=dt; if(o.ocT>0) o.ocT-=dt; if(o.fortT>0) o.fortT-=dt;
