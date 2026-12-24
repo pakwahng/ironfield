@@ -532,6 +532,7 @@ button.go:disabled{opacity:.45;cursor:default}
 #radioBox .rbFace{flex:0 0 38px;height:38px;border-radius:50%;border:2px solid var(--ally);display:grid;place-items:center;font-size:20px}
 #radioBox b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase}#radioBox span{font-size:14px;line-height:1.35}
 #radioBox.rbIn{animation:rbIn .35s ease-out}@keyframes rbIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.stWatch{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--signal);border:1px solid var(--signal);border-radius:5px;padding:2px 8px;cursor:pointer}
 .stCard{position:relative;padding-right:64px!important}.stFace{position:absolute;right:12px;top:12px;width:42px;height:42px;border-radius:50%;border:2px solid;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.05)}
 .stPart{grid-column:1/-1;margin:14px 0 2px;font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal)}
 #gl{filter:saturate(1.14) contrast(1.06)}
@@ -828,6 +829,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="sbRow"><span class="lbl">Hull</span><div class="swatches" id="swHull"></div></div>
       <div class="sbRow"><span class="lbl">Stripes and glow</span><div class="swatches" id="swAcc"></div></div>
       <div class="sbRow"><span class="lbl">Callsign</span><input class="vsin" id="garNick" maxlength="16" autocomplete="off" placeholder="Your name or nickname" style="max-width:220px"><span class="garNote" style="margin:0">Shown with your rank on the title screen, in promotions and when you win. Kept on this device. Versus shows it to your rival.</span></div>
+      <div class="sbRow"><span class="lbl">Rover name</span><input class="vsin" id="garRover" maxlength="16" autocomplete="off" placeholder="Give your rover a name" style="max-width:220px"><span class="garNote" style="margin:0">Shown on your rover hull bar during battles. Kept on this device only.</span></div>
       <div class="sbRow"><span class="lbl">Wingman</span><div class="seg" id="wingSeg"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></div><span class="garNote" id="wingNote" style="margin:0"></span></div>
       <div class="sbRow"><span class="lbl">Second wingman</span><div class="seg" id="wing2Seg"><button type="button" data-v="off">Off</button><button type="button" data-v="on">On</button></div><span class="garNote" id="wing2Note" style="margin:0"></span></div>
       <div class="sbRow"><span class="lbl">Robot dog</span><div class="seg" id="buddySeg"><button type="button" data-v="Sparky">Sparky</button><button type="button" data-v="Bolt">Bolt</button><button type="button" data-v="Rex">Rex</button><button type="button" data-v="Pixel">Pixel</button><button type="button" data-v="off">Off</button></div></div>
@@ -949,6 +951,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Names and lights</b>: name your rover in the Garage and see it on the hull bar; the glowing teal lights on your towers and vehicles shine brighter at night; finished story chapters have a Watch scenes button to replay the talking; and saved maps get a Copy button.</li>
           <li><b>Batch, Christmas Eve</b>: a fifth Paladin upgrade, the Repair drone, that circles your rover fixing nearby towers and squads; a Test drive medal for driving every rover; story chapter cards show who you will meet; and the Map maker gives every map a difficulty rating out of five stars.</li>
           <li><b>Pick your rover</b>: once you have unlocked a rover, the Rover hangar in the Garage lets you drive it on every map, including the Mk V Paladin with all its artillery. Choose Best for each map to go back to the automatic choice. Versus still uses the Mk II.</li>
           <li><b>Map maker extras</b>: a Map of the day that changes every day (win it for the Explorer medal), four example maps to play or remix, and little picture previews on every map card. The Rover hangar now lists the artillery fitted to your Paladin.</li>
@@ -1706,7 +1709,7 @@ function checkRoverTier(quiet){ if(S.vs||S.training) return; const t=roverTier()
   applyRupStats(false); player.hp=Math.round(player.maxHp*Math.max(pct,0.5)); BUILD_R=RT.reach; applySiegeReach();
   const keep=rover; scene.remove(keep.g); rover=modelRover(RT.mk); scene.add(rover.g); rover.g.visible=keep.g.visible; rover.g.position.copy(keep.g.position); rover.g.rotation.y=keep.g.rotation.y;
   try{ buildSiegeLegs(); decorateRover(); decoratePaladin(); decorateFestive(); addHeadlights(); }catch(e){}
-  $('roverName').textContent='Rover hull · Mk '+MK_NAMES[RT.mk-1]; if(!quiet){ banner('Rover upgraded!','You now drive the '+t.name+' (Mk '+MK_NAMES[t.mk-1]+'). '+t.blurb.split('.')[0]+'.','good'); launchFireworks(); } }
+  $('roverName').textContent='Rover hull · Mk '+MK_NAMES[RT.mk-1]+(OPT.roverName?' "'+OPT.roverName+'"':''); if(!quiet){ banner('Rover upgraded!','You now drive the '+t.name+' (Mk '+MK_NAMES[t.mk-1]+'). '+t.blurb.split('.')[0]+'.','good'); launchFireworks(); } }
 function buyRup(id){ const u=RUPS.find(r=>r.id===id); if(!u) return; const lv=rupLv(id); if(lv>=3){ sfx('deny'); return; } const c=rupCost(u,lv);
   if(S.supply<c||!player.alive||!(S.mode==='inter'||S.mode==='wave')){ sfx('deny'); return; }
   S.supply-=c; S.rup=S.rup||{}; S.rup[id]=lv+1; applyRupStats(true); sfx('build'); boom(player.x,H(player.x,player.z)+1.5,player.z,3,COL.ally,0.35); floatText(player.x,H(player.x,player.z)+4,player.z,u.name+' '+['I','II','III'][lv],COL.ally);
@@ -2784,7 +2787,7 @@ const beamGeo=(()=>{ const g=new THREE.ConeGeometry(2.6,16,14,1,true); g.transla
 function addHeadlights(){ if(!rover) return; if(OPT.gfx!=='low') for(const x of [-0.75,0.75]){ const b=new THREE.Mesh(beamGeo,beamMat); b.position.set(x,1.25,-2.1); b.rotation.x=-0.13; b.renderOrder=2; rover.g.add(b); } headLight.intensity=0; headLight.position.set(0,2.2,-1.6); headTarget.position.set(0,0,-16); rover.g.add(headLight); rover.g.add(headTarget); headLight.target=headTarget;
   for(const x of [-0.75,0.75]) part(G.box,lampMat,0.42,0.26,0.12,x,1.25,-2.05,rover.g); }
 function darkness(){ if(curNight) return 1; if(duskShown>0) return clamp((duskShown-0.5)*2,0,1); return 0; }
-function updateHeadlights(){ const d=darkness(), on=player&&player.alive&&d>0.05; const want=on?2.2*d:0; headLight.intensity+=(want-headLight.intensity)*0.1; lampMat.color.setHex(on?0xfff2c0:0x4a4a42); beamMat.opacity=on&&S.ctrl!=='foot'?0.05*d:0; }
+function updateHeadlights(){ M.ally.emissiveIntensity=0.6+darkness()*1.1; const d=darkness(), on=player&&player.alive&&d>0.05; const want=on?2.2*d:0; headLight.intensity+=(want-headLight.intensity)*0.1; lampMat.color.setHex(on?0xfff2c0:0x4a4a42); beamMat.opacity=on&&S.ctrl!=='foot'?0.05*d:0; }
 const S={mode:'menu',lvl:0,supply:0,wave:0,inter:0,queue:[],spawnT:0,spawns:[],nextSpawns:[],kills:0,built:0,time:0,crateT:5,build:null,rot:0,sel:null,paused:false,lost:0};
 let PROG={unlocked:1,stars:{}};
 try{ const raw=localStorage.getItem('ifv-campaign'); if(raw){ const p=JSON.parse(raw); if(p&&p.unlocked) PROG=Object.assign(PROG,p); } }catch(e){}
@@ -2906,8 +2909,9 @@ const storyDone=id=>!!((PROG.story||{})[id]);
 function storyOpen(i){ return i===0||storyDone(STORY[i-1].id); }
 function renderStory(){ const box=$('storyList'); if(!box) return; const nDone=STORY.filter(c=>storyDone(c.id)).length;
   $('storyProg').textContent=nDone+' of '+STORY.length+' chapters complete · '+Object.values(PROG.storyS||{}).reduce((a,b)=>a+b,0)+' of '+STORY.length*3+' stars'+(nDone===STORY.length?'. You saved the valley twice!':'.');
-  box.innerHTML=STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return (i===0?'<h3 class="stPart">Part one: The Iron Baron</h3>':c.part===2&&STORY[i-1].part!==2?'<h3 class="stPart">Part two: The Rust Queen</h3>':'')+'<button class="lvl chalCard stCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="stFace" style="border-color:'+(CAST[c.intro[0][0]]||CAST.mae).col+'">'+(open?(CAST[c.intro[0][0]]||CAST.mae).face:'🔒')+'</span><span class="no">Chapter '+c.ch+(done?' · '+'★'.repeat((PROG.storyS||{})[c.id]||1)+'☆'.repeat(3-((PROG.storyS||{})[c.id]||1))+((PROG.storyT||{})[c.id]?' · best '+fmtTime(PROG.storyT[c.id]):''):open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span></button>'; }).join('');
-  box.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>playChapter(b.dataset.s))); }
+  box.innerHTML=STORY.map((c,i)=>{ const open=storyOpen(i), done=storyDone(c.id); return (i===0?'<h3 class="stPart">Part one: The Iron Baron</h3>':c.part===2&&STORY[i-1].part!==2?'<h3 class="stPart">Part two: The Rust Queen</h3>':'')+'<button class="lvl chalCard stCard" type="button" data-s="'+c.id+'"'+(open?'':' disabled')+'><span class="stFace" style="border-color:'+(CAST[c.intro[0][0]]||CAST.mae).col+'">'+(open?(CAST[c.intro[0][0]]||CAST.mae).face:'🔒')+'</span><span class="no">Chapter '+c.ch+(done?' · '+'★'.repeat((PROG.storyS||{})[c.id]||1)+'☆'.repeat(3-((PROG.storyS||{})[c.id]||1))+((PROG.storyT||{})[c.id]?' · best '+fmtTime(PROG.storyT[c.id]):''):open?' · '+c.waves+' waves':' · Locked')+'</span><span class="nm">'+c.name+'</span><span class="ds">'+(open?c.blurb:'Finish chapter '+(c.ch-1)+' to unlock.')+'</span>'+(done?'<span class="stWatch" data-w="'+c.id+'" role="button" tabindex="0">Watch scenes ▸</span>':'')+'</button>'; }).join('');
+  box.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',e=>{ if(e.target.closest('.stWatch')) return; playChapter(b.dataset.s); }));
+  box.querySelectorAll('.stWatch').forEach(w=>w.addEventListener('click',e=>{ e.stopPropagation(); const c=STORY.find(x=>x.id===w.dataset.w); if(!c) return; playDialogue(c.intro.concat([['mae','... and after the battle:']]).concat(c.outro),()=>{}); })); }
 let dlgQ=null, dlgDone=null, dlgTyping=null;
 function playDialogue(lines,done){ dlgQ=lines.slice(); dlgDone=done; $('dlg').hidden=false; nextDlg(); }
 function nextDlg(){ if(dlgTyping){ clearInterval(dlgTyping.t); $('dlgText').textContent=dlgTyping.full; dlgTyping=null; return; }
@@ -2995,6 +2999,7 @@ function mkCardList(box,list,opts){ box.innerHTML=''; list.forEach((m,i)=>{ cons
     const txt=document.createElement('div'); txt.className='mkTxt'; const nm=document.createElement('span'); nm.className='nm'; nm.textContent=m.name||'My battlefield'; const no=document.createElement('span'); no.className='no'; no.textContent=MK_THEMES[m.theme][0]+' · '+m.waves+' waves · '+mkRating(m)+(best?' · Won ✓':'');
     const row=document.createElement('div'); row.className='mkRow'; const mkB=(t,cls,fn)=>{ const x=document.createElement('button'); x.type='button'; x.className=cls+' mkSmall'; x.textContent=t; x.addEventListener('click',fn); row.appendChild(x); };
     mkB('Play','go',()=>{ MK=mkClean(m); mkPlay(); }); mkB(opts.del?'Edit':'Remix','go alt',()=>{ MK=mkClean(m); if(!opts.del) MK.name=(MK.name+' remix').slice(0,24); mkSync(); mkMsg((opts.del?'Loaded ':'Remixing ')+(m.name||'your map')+'.'); });
+    if(opts.del) mkB('Copy','go alt',()=>{ const L2=mkSavedList(); if(L2.length>=12){ mkMsg('You have 12 saved maps. Delete one first.',true); return; } const c2=mkClean(m); c2.name=(m.name+' copy').slice(0,24); L2.splice(i+1,0,c2); mkStore(L2); mkRenderSaved(); mkMsg('Copied '+(m.name||'your map')+'.'); });
     if(opts.del) mkB('Delete','go alt',()=>{ if(!confirm('Delete '+(m.name||'this map')+'?')) return; const L2=mkSavedList(); L2.splice(i,1); mkStore(L2); mkRenderSaved(); });
     txt.append(no,nm,row); b.append(cv,txt); box.appendChild(b); }); }
 function mkRenderSaved(){ const box=$('mkSaved'); const list=mkSavedList(); if(!list.length) box.innerHTML='<p class="garNote">No saved maps yet. Press Save to keep this one.</p>'; else mkCardList(box,list,{del:true});
@@ -3254,7 +3259,7 @@ function startLevel(i,endless,vs,training){
   if(S.chal&&S.chal.c.duel) S.supply+=400;
   if(rankPerk(2)) S.supply+=50;
   if(S.chal&&S.chal.c.supplyMul) S.supply=Math.round(S.supply*S.chal.c.supplyMul);
-  RT=roverTier(); S.rup={}; applyRupStats(false); if(!S.training&&!S.vs){ PROG.drove=PROG.drove||{}; PROG.drove[RT.mk]=1; if([1,2,3,4,5].every(k=>PROG.drove[k])) award('testdrive'); } BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+MK_NAMES[RT.mk-1];
+  RT=roverTier(); S.rup={}; applyRupStats(false); if(!S.training&&!S.vs){ PROG.drove=PROG.drove||{}; PROG.drove[RT.mk]=1; if([1,2,3,4,5].every(k=>PROG.drove[k])) award('testdrive'); } BUILD_R=RT.reach; if(au('logi')) S.supply=Math.round(S.supply*(1+0.08*au('logi'))); applyRoverPerk(); $('roverName').textContent='Rover hull · Mk '+MK_NAMES[RT.mk-1]+(OPT.roverName?' "'+OPT.roverName+'"':'');
   rover=modelRover(RT.mk); scene.add(rover.g); buildSiegeLegs(); decorateRover(); decoratePaladin(); decorateFestive(); addHeadlights(); for(const p of palShots) scene.remove(p.m); palShots=[]; if(palDroneM){ scene.remove(palDroneM); palDroneM=null; } makeBirds(); makeButterflies(); for(const m of scorches) m.visible=false; S.wrecks=[]; setTimeout(makeFlies,0);
   if(festiveOn()&&!S.festGreet&&!vs&&!training){ S.festGreet=true; setTimeout(()=>{ if(S.mode==='inter') floatText(hq.x,H(hq.x,hq.z)+16,hq.z,'Happy holidays, commander!',0xffe066); },2500); }
   Object.assign(player,{x:hq.x,z:hq.z+14,vx:0,vz:0,yaw:0,hp:player.maxHp,alive:true,respawn:0,cd:0,tgt:null,lastHit:99,kills:0}); S.kcat={}; S.ruins=[]; S.look=null;
@@ -4867,6 +4872,8 @@ function vsNick(){ const v=($('vsNick').value||'').replace(/[^\w .-]/g,'').trim(
 try{ $('vsNick').value=localStorage.getItem('ifv-nick')||''; }catch(e){}
 $('garNick').addEventListener('input',e=>{ const v=e.target.value.replace(/[^\w .-]/g,'').slice(0,16); if(v!==e.target.value) e.target.value=v; try{ localStorage.setItem('ifv-nick',v.trim()); }catch(err){} $('vsNick').value=v.trim(); renderRank(); });
 $('garNick').addEventListener('keydown',e=>e.stopPropagation());
+$('garRover').addEventListener('input',e=>{ const v=e.target.value.replace(/[^\w .'-]/g,'').slice(0,16); if(v!==e.target.value) e.target.value=v; OPT.roverName=v.trim(); saveOpt(); });
+$('garRover').addEventListener('keydown',e=>e.stopPropagation());
 function seedFrom(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
 // Online play needs claude.ai's multiplayer service. Where it is missing, swap the form for a plain explanation instead of dead controls.
 function renderVsPick(){
@@ -7462,7 +7469,7 @@ function buildSiteList(){
     $('wing2Note').textContent=r<WING2_RANK?'Unlocks at commander rank '+WING2_RANK+' ('+RANKS[WING2_RANK-1]+'): a second wingman with a gold flag flies with the first.':OPT.wingman!=='on'?'Switch on your first wingman to bring a second.':'A second wingman with a gold flag joins the first, at the same mark.'; };
   document.querySelectorAll('#wing2Seg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman2=b.dataset.v; saveOpt(); renderWing2(); sfx('order'); }));
   document.querySelectorAll('#wingSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman=b.dataset.v; saveOpt(); renderWing(); renderWing2(); sfx('order'); }));
-  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderHangar(); renderDepot(); renderArmoury(); renderBuddy(); renderWing(); renderWing2(); $('garNick').value=myNick(); $('menu').hidden=true; $('garage').hidden=false; });
+  $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderHangar(); renderDepot(); renderArmoury(); renderBuddy(); renderWing(); renderWing2(); $('garNick').value=myNick(); $('garRover').value=OPT.roverName||''; $('menu').hidden=true; $('garage').hidden=false; });
   $('garageClose').addEventListener('click',()=>{ $('garage').hidden=true; $('menu').hidden=false; });
   $('armReset').addEventListener('click',()=>{ PROG.arm={}; saveProg(); renderArmoury(); sfx('order'); });
   $('palGrid').addEventListener('click',e=>{ const b=e.target.closest('button[data-u]'); if(!b) return; b.blur(); const id=b.dataset.u; PROG.arm=PROG.arm||{}; const t=PROG.arm[id]||0, P=armPoints(); if((PROG.unlocked||1)<11||t>=3||P.earned-P.spent<ARM_COST[t]){ sfx('deny'); return; } PROG.arm[id]=t+1; saveProg(); sfx('build'); if(PALADIN.every(u=>(PROG.arm[u.id]||0)>=3)) award('warmachine'); renderArmoury(); });
