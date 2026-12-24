@@ -250,6 +250,7 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 #speedBtn{background:none;border:1px solid var(--line);border-radius:4px;padding:1px 7px;font-family:var(--display);font-size:10px;letter-spacing:.1em;color:var(--mute)}
 #speedBtn.fast,#autoBtn.fast{color:var(--signal);border-color:var(--signal)}
 #autoBtn{background:none;border:1px solid var(--line);border-radius:4px;padding:1px 7px;font-family:var(--display);font-size:10px;letter-spacing:.1em;color:var(--mute)}
+#rangeBtn{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(152px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 10px;font-family:var(--display);font-size:11px;color:var(--mute)}#rangeBtn.on{color:var(--ally);border-color:var(--ally)}
 #helpBtn{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(118px + env(safe-area-inset-bottom,0px));background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:5px 10px;font-family:var(--display);font-size:11px;letter-spacing:.08em;color:var(--mute)}
 .opts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .mods{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:12px}
@@ -336,7 +337,8 @@ body.photo #hud,body.photo #overlay,body.photo #pause,body.photo #banner,body.ph
 button.go:disabled{opacity:.45;cursor:default}
 .armHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
 .armHead .garNote{margin:4px 0 0}
-#depotGrid,#hangarGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:10px 0 18px}.armCard.locked{opacity:.55}.armCard.picked{border-color:var(--ally);box-shadow:0 0 0 1px var(--ally) inset}#hangarGrid button.on,#hangarGrid button.on:disabled{background:var(--ally);color:#06201c;border-color:var(--ally);opacity:1;cursor:default}.hgStats{font-size:12px;opacity:.85;margin:0}
+#depotGrid,#hangarGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:10px 0 18px}.armCard.locked{opacity:.55}.hgTest{margin-top:4px;background:transparent!important;border:1px dashed var(--line)!important;color:var(--mute)!important}
+.armCard.picked{border-color:var(--ally);box-shadow:0 0 0 1px var(--ally) inset}#hangarGrid button.on,#hangarGrid button.on:disabled{background:var(--ally);color:#06201c;border-color:var(--ally);opacity:1;cursor:default}.hgStats{font-size:12px;opacity:.85;margin:0}
 #palGrid,#armGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:12px}
 .armCard{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:rgba(255,255,255,.03);display:flex;flex-direction:column;gap:6px}
 .armCard h3{margin:0;font-size:14px;font-family:var(--display);display:flex;gap:6px;align-items:center}
@@ -815,6 +817,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <b>P</b> pause for the <b>Field manual</b>
     </div>
     <button id="helpBtn" type="button" hidden>Keys (H)</button>
+    <button id="rangeBtn" type="button" aria-pressed="false">Show ranges</button>
 
     <div id="joy" hidden><div id="joyKnob"></div></div>
     <div id="camBtns" hidden><button id="boostBtn" type="button" aria-label="Boost" style="font-size:11px;font-family:var(--display);letter-spacing:.06em">BOOST</button><button id="camL" type="button" aria-label="Turn view left">&#8634;</button><button id="camR" type="button" aria-label="Turn view right">&#8635;</button></div>
@@ -951,6 +954,7 @@ button.go:disabled{opacity:.45;cursor:default}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Christmas and handy bits</b>: on 24 to 26 December the Map of the day becomes a snowy Christmas map with extra presents; your robot dog wears a Santa hat in the festive season; a Show ranges button draws every tower's reach on the ground; and each rover in the hangar has a Test drive button that drops you into Sandbox to try it.</li>
           <li><b>Names and lights</b>: name your rover in the Garage and see it on the hull bar; the glowing teal lights on your towers and vehicles shine brighter at night; finished story chapters have a Watch scenes button to replay the talking; and saved maps get a Copy button.</li>
           <li><b>Batch, Christmas Eve</b>: a fifth Paladin upgrade, the Repair drone, that circles your rover fixing nearby towers and squads; a Test drive medal for driving every rover; story chapter cards show who you will meet; and the Map maker gives every map a difficulty rating out of five stars.</li>
           <li><b>Pick your rover</b>: once you have unlocked a rover, the Rover hangar in the Garage lets you drive it on every map, including the Mk V Paladin with all its artillery. Choose Best for each map to go back to the automatic choice. Versus still uses the Mk II.</li>
@@ -1718,7 +1722,8 @@ function refreshRup(){ { const tb=document.querySelector('.trayTabs button[data-
   const w=mx?'Max':String(rupCost(u,lv)); if(cost.textContent!==w) cost.textContent=w; const l='Lv '+lv+'/3'; if(cn.textContent!==l) cn.textContent=l; c.classList.toggle('poor',!mx&&S.supply<rupCost(u,lv)); c.classList.toggle('maxed',mx); }); }
 let RT=ROVER_TIERS[0];
 function roverUnlocked(mk){ const t=ROVER_TIERS[mk-1]; return !!t&&(PROG.unlocked||1)>=(+(t.lv.replace(/\D/g,''))||1); }
-function roverPick(){ const m=+OPT.roverPick||0; return m&&roverUnlocked(m)?m:0; }
+let testDriveMk=0;
+function roverPick(){ if(S.sandbox&&testDriveMk) return testDriveMk; const m=+OPT.roverPick||0; return m&&roverUnlocked(m)?m:0; }
 function roverTier(){ if(S.training) return ROVER_TIERS[0]; if(S.vs) return ROVER_TIERS[1]; if(roverPick()) return ROVER_TIERS[roverPick()-1]; if(S.chal&&S.chal.c.story&&S.chal.c.part===2) return ROVER_TIERS[S.chal.c.ch>=13?4:3]; if(S.sandbox) return ROVER_TIERS[4]; if(S.vs) return ROVER_TIERS[1]; if(S.endless) return ROVER_TIERS[(S.wave||0)>=30?4:(S.wave||0)>=15?3:2]; return S.lvl>=10?ROVER_TIERS[4]:S.lvl>=8?ROVER_TIERS[3]:S.lvl>=6?ROVER_TIERS[2]:S.lvl>=3?ROVER_TIERS[1]:ROVER_TIERS[0]; }
 const TANK_UNLOCK={4:'Bulwark Tank (Mk II)',6:'Titan Tank (Mk III)',9:'Mammoth Tank (Mk IV)'};
 function tankTier(){ if(S.sandbox||(S.chal&&S.chal.c.story&&S.chal.c.part===2)) return TANK_TIERS[3]; if(S.endless) return TANK_TIERS[(S.wave||0)>=20?3:2]; return S.lvl>=9?TANK_TIERS[3]:S.lvl>=6?TANK_TIERS[2]:S.lvl>=4?TANK_TIERS[1]:TANK_TIERS[0]; }
@@ -1844,8 +1849,8 @@ const palOn=()=>RT&&RT.mk>=5&&armOn();
 const pl=id=>palOn()?au(id):0;
 const armOn=()=>!S.vs&&!S.training&&!S.sandbox;
 const au=id=>armOn()?((PROG.arm||{})[id]||0):0;
-function renderHangar(){ const el=$('hangarGrid'); if(!el) return; if(!el.dataset.wired){ el.dataset.wired=1; el.addEventListener('click',e=>{ const b=e.target.closest('button[data-rp]'); if(!b) return; b.blur(); const m=+b.dataset.rp; if(m&&!roverUnlocked(m)){ sfx('deny'); return; } OPT.roverPick=m; saveOpt(); sfx('build'); renderHangar(); }); } const un=PROG.unlocked||1;
-  const pick=roverPick(); el.innerHTML='<div class="armCard hgPick"><h3><span>🧭</span>Best for each map</h3><p>The game picks the right rover for every map, getting better as levels get harder.</p><button type="button" data-rp="0"'+(pick?'':' class="on" disabled')+'>'+(pick?'Use this':'In use ✓')+'</button></div>'+ROVER_TIERS.map(t=>{ const need=+(t.lv.replace(/\D/g,''))||1, open=un>=need; return '<div class="armCard'+(open?'':' locked')+(pick===t.mk?' picked':'')+'"><h3><span>'+(open?'🚙':'🔒')+'</span>Mk '+MK_NAMES[t.mk-1]+' '+t.name+'</h3><p>'+(open?t.blurb:'Reach '+t.lv+' to unlock.')+'</p><p class="hgStats">Hull <b>'+t.hp+'</b> · Guns <b>'+t.dmg*(t.twin?2:1)+'</b> · Range <b>'+t.range+' m</b> · Rockets <b>'+(t.rocket?t.rocket.dmg:'none')+'</b> · Build ring <b>'+t.reach+' m</b></p>'+(t.mk===5&&open?'<p class="hgStats">Artillery fitted: <b>'+(PALADIN.filter(u=>(PROG.arm||{})[u.id]).map(u=>u.name+' '+MK_NAMES[(PROG.arm[u.id])-1]).join(', ')||'none yet. Visit the Paladin workshop below')+'</b></p>':'')+'<p class="hgStats">Drive it from '+t.lv+(t.mk>=3?' and in Endless'+(t.mk===4?' from wave 15':t.mk===5?' from wave 30':''):'')+'.</p>'+(open?'<button type="button" data-rp="'+t.mk+'"'+(pick===t.mk?' class="on" disabled':'')+'>'+(pick===t.mk?'Driving it on every map ✓':'Drive it on every map')+'</button>':'')+'</div>'; }).join(''); }
+function renderHangar(){ const el=$('hangarGrid'); if(!el) return; if(!el.dataset.wired){ el.dataset.wired=1; el.addEventListener('click',e=>{ const td=e.target.closest('button[data-td]'); if(td){ const m=+td.dataset.td; if(!roverUnlocked(m)) return; testDriveMk=m; $('garage').hidden=true; startSandbox({map:2,supply:'rich',hq:1,waves:0,keepTD:true}); setTimeout(()=>banner('Test drive: Mk '+MK_NAMES[m-1]+' '+ROVER_TIERS[m-1].name,'Sandbox, no waves. Drive around and try it out. Use the Sandbox tools to spawn raiders.','good'),600); return; } const b=e.target.closest('button[data-rp]'); if(!b) return; b.blur(); const m=+b.dataset.rp; if(m&&!roverUnlocked(m)){ sfx('deny'); return; } OPT.roverPick=m; saveOpt(); sfx('build'); renderHangar(); }); } const un=PROG.unlocked||1;
+  const pick=roverPick(); el.innerHTML='<div class="armCard hgPick"><h3><span>🧭</span>Best for each map</h3><p>The game picks the right rover for every map, getting better as levels get harder.</p><button type="button" data-rp="0"'+(pick?'':' class="on" disabled')+'>'+(pick?'Use this':'In use ✓')+'</button></div>'+ROVER_TIERS.map(t=>{ const need=+(t.lv.replace(/\D/g,''))||1, open=un>=need; return '<div class="armCard'+(open?'':' locked')+(pick===t.mk?' picked':'')+'"><h3><span>'+(open?'🚙':'🔒')+'</span>Mk '+MK_NAMES[t.mk-1]+' '+t.name+'</h3><p>'+(open?t.blurb:'Reach '+t.lv+' to unlock.')+'</p><p class="hgStats">Hull <b>'+t.hp+'</b> · Guns <b>'+t.dmg*(t.twin?2:1)+'</b> · Range <b>'+t.range+' m</b> · Rockets <b>'+(t.rocket?t.rocket.dmg:'none')+'</b> · Build ring <b>'+t.reach+' m</b></p>'+(t.mk===5&&open?'<p class="hgStats">Artillery fitted: <b>'+(PALADIN.filter(u=>(PROG.arm||{})[u.id]).map(u=>u.name+' '+MK_NAMES[(PROG.arm[u.id])-1]).join(', ')||'none yet. Visit the Paladin workshop below')+'</b></p>':'')+'<p class="hgStats">Drive it from '+t.lv+(t.mk>=3?' and in Endless'+(t.mk===4?' from wave 15':t.mk===5?' from wave 30':''):'')+'.</p>'+(open?'<button type="button" data-rp="'+t.mk+'"'+(pick===t.mk?' class="on" disabled':'')+'>'+(pick===t.mk?'Driving it on every map ✓':'Drive it on every map')+'</button><button type="button" class="hgTest" data-td="'+t.mk+'">Test drive in Sandbox</button>':'')+'</div>'; }).join(''); }
 function renderDepot(){ const el=$('depotGrid'); if(!el) return; const un=PROG.unlocked||1, lvOf=[TOWER_LEVEL.tank||3,5,7,10];
   el.innerHTML=TANK_TIERS.map((t,i)=>{ const need=lvOf[i]||1, open=un>=need; return '<div class="armCard'+(open?'':' locked')+'"><h3><span>'+(open?'🛡️':'🔒')+'</span>Mk '+MK_NAMES[t.mk-1]+' '+t.name+'</h3><p>'+(open?t.blurb:'Reach Level '+need+' to unlock.')+'</p><p class="hgStats">Cost <b>'+t.cost+'</b> · Hull <b>'+t.hp+'</b> · Gun <b>'+t.dmg+(t.twin?' ×2':'')+'</b> · Range <b>'+t.range+' m</b>'+(t.coax?' · Machine gun':'')+'</p><p class="hgStats">Deploy it from Level '+need+(i===2?' and in Endless':i===3?' and in Endless from wave 20':'')+'.</p></div>'; }).join(''); }
 function renderArmoury(){ const P=armPoints(), left=P.earned-P.spent; const el=$('armPts'); if(!el) return;
@@ -2518,6 +2523,7 @@ function modelBuddy(){
   const legs=[]; for(const [x,z] of [[-0.2,-0.35],[0.2,-0.35],[-0.2,0.35],[0.2,0.35]]){ const l=part(G.box,dark,0.12,0.45,0.12,x,-0.38,z,body); legs.push(l); }
   const tail=part(G.box,metal,0.08,0.08,0.4,0,0.18,0.62,body); tail.rotation.x=-0.6;
   part(G.box,dark,0.03,0.35,0.03,0.12,0.45,0.3,body);
+  if(festiveOn()){ const hat=new THREE.Mesh(new THREE.ConeGeometry(0.2,0.42,8),std(0xd02a2a,{roughness:0.7})); hat.position.set(0,0.42,0.02); hat.rotation.z=0.25; head.add(hat); const rim=new THREE.Mesh(new THREE.TorusGeometry(0.19,0.05,6,12),std(0xffffff,{roughness:0.9})); rim.rotation.x=Math.PI/2; rim.position.set(0,0.23,0.02); head.add(rim); const pom=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,6),std(0xffffff,{roughness:0.9})); pom.position.set(0.09,0.62,0.02); head.add(pom); }
   g.userData.legs=legs; g.userData.tail=tail; g.userData.head=head; g.scale.setScalar(1.5);
   return {g,head};
 }
@@ -3012,7 +3018,7 @@ function mkPlay(){ MK.name=($('mkName').value||MK.name||'').trim().replace(/[<>]
 function mkGen(rng){ for(let tries=0;tries<300;tries++){ const c=mkDefault(); c.seed={ox:Math.round((rng()*2-1)*8000),oz:Math.round((rng()*2-1)*8000)}; c.theme=Math.floor(rng()*MK_THEMES.length); c.hills=Math.floor(rng()*3); c.waves=[8,10,12][Math.floor(rng()*3)]; c.str=1+Math.floor(rng()*2); const R=()=>Math.round((rng()*2-1)*200); c.hq={x:R(),z:R()}; const fa=rng()*TAU; c.foe={x:Math.round(Math.sin(fa)*215),z:Math.round(-Math.cos(fa)*215)}; c.outs=[]; const no=1+Math.floor(rng()*4); for(let i=0;i<no;i++) c.outs.push({x:R(),z:R()});
     c.items=[]; for(let i=0;i<4;i++) c.items.push({k:'forest',x:R(),z:R()}); for(let i=0;i<2;i++) c.items.push({k:'rocks',x:R(),z:R()}); c.items.push({k:'oil',x:R(),z:R()}); c.items.push({k:'crate',x:R(),z:R()}); if(rng()<0.5) c.items.push({k:'nest',x:Math.round(c.foe.x*0.6),z:Math.round(c.foe.z*0.6)});
     if(!mkCheck(c)) return c; } return null; }
-function mkDaily(){ const d=new Date(), key=dayKey(d); let h=7; for(const ch of key) h=(h*31+ch.charCodeAt(0))>>>0; const m=mkGen(mulberry(h)); if(m) m.name='Map of the day '+d.getDate()+'/'+(d.getMonth()+1); return m; }
+function mkDaily(){ const d=new Date(), key=dayKey(d); let h=7; for(const ch of key) h=(h*31+ch.charCodeAt(0))>>>0; const m=mkGen(mulberry(h)); if(m){ m.name='Map of the day '+d.getDate()+'/'+(d.getMonth()+1); if(xmasOn()){ m.name='Christmas map '+d.getDate()+'/'+(d.getMonth()+1); m.theme=5; m.wx=3; m.time=d.getDate()===24?2:1; m.sup=2; const r2=mulberry(h+5); for(let i=0;i<3&&m.items.length<40;i++){ const c={k:'crate',x:Math.round((r2()*2-1)*180),z:Math.round((r2()*2-1)*180)}; m.items.push(c); if(mkCheck(m)) m.items.pop(); } } } return m; }
 const MK_FEATURED=[
   {name:'Twin forts',theme:0,hills:1,waves:8,str:1,sup:1,boss:1,tow:0,hq:{x:-90,z:120},outs:[{x:90,z:120}],foe:{x:0,z:-215},seed:{ox:1200,oz:-300},items:[{k:'tower',t:'sentry',x:-60,z:95},{k:'tower',t:'sentry',x:60,z:95},{k:'forest',x:0,z:40},{k:'forest',x:-180,z:20},{k:'forest',x:180,z:20},{k:'crate',x:0,z:150},{k:'gate',x:-150,z:-250},{k:'gate',x:150,z:-250}]},
   {name:'The gauntlet',theme:3,hills:0,waves:12,str:2,sup:2,boss:1,tow:1,hq:{x:0,z:200},outs:[{x:-60,z:90},{x:60,z:0}],foe:{x:0,z:-220},seed:{ox:-2400,oz:900},items:[{k:'rocks',x:-130,z:60},{k:'rocks',x:130,z:-40},{k:'nest',x:-120,z:-110},{k:'nest',x:120,z:-130},{k:'oil',x:-150,z:170},{k:'tower',t:'mortar',x:0,z:160},{k:'gate',x:0,z:-260}]},
@@ -3813,7 +3819,7 @@ function winLevel(how){
     $('wLevel').textContent=(c.skirmish?'Skirmish won':c.festive?'Winter siege won':c.duel?'Showdown won':'Challenge cleared')+(OPT.diff!=='regular'?' \u00b7 '+OPT.diff[0].toUpperCase()+OPT.diff.slice(1):'');
     $('bigStars').innerHTML=''; $('wNote').textContent=(myNick()?'Well done, '+rankName()+'! ':'')+(c.skirmish?c.name.replace('Skirmish · ','')+', '+c.waves+' waves held.':c.duel?'The enemy HQ is rubble. You won the showdown in '+fmtTime(S.time)+'.':c.name+(first?' cleared for the first time.':' cleared again.')+' '+CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length+' of '+CHALLENGES.length+' challenges done.');
     $('wReport').innerHTML=reportHtml(); $('wSites').textContent=sites.filter(x=>x.alive).length+' / '+sites.length; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
-    $('nextBtn').textContent='Next level'; $('nextBtn').hidden=true; banner('Challenge cleared',c.name,'good'); if(c.story) storyWin(c); if(c.custom){ PROG.custom=PROG.custom||{}; PROG.custom[c.mkKey]=1; saveProg(); if(/^Map of the day/.test(c.name)) award('dailymap'); else award('mapmaker'); $('wLevel').textContent='Your map won'; $('wNote').textContent=c.name+' is held! Head back to the Map maker to make it harder, or build a new one.'; banner('Map won',c.name,'good'); }
+    $('nextBtn').textContent='Next level'; $('nextBtn').hidden=true; banner('Challenge cleared',c.name,'good'); if(c.story) storyWin(c); if(c.custom){ PROG.custom=PROG.custom||{}; PROG.custom[c.mkKey]=1; saveProg(); if(/^(Map of the day|Christmas map)/.test(c.name)) award('dailymap'); else award('mapmaker'); $('wLevel').textContent='Your map won'; $('wNote').textContent=c.name+' is held! Head back to the Map maker to make it harder, or build a new one.'; banner('Map won',c.name,'good'); }
     setTimeout(()=>{ if(S.mode==='won'){ $('win').hidden=false; $('hud').hidden=true; } },1600); return; }
   if(S.rush){ const t=Math.round(S.time), best=PROG.rushBest; const rec=!best||t<best; if(rec) PROG.rushBest=t; PROG.rushWins=(PROG.rushWins||0)+1;
     gainXP(600+(S.mods||[]).length*60); saveProg(); logRun(true); award('bossrush');
@@ -4874,6 +4880,8 @@ $('garNick').addEventListener('input',e=>{ const v=e.target.value.replace(/[^\w 
 $('garNick').addEventListener('keydown',e=>e.stopPropagation());
 $('garRover').addEventListener('input',e=>{ const v=e.target.value.replace(/[^\w .'-]/g,'').slice(0,16); if(v!==e.target.value) e.target.value=v; OPT.roverName=v.trim(); saveOpt(); });
 $('garRover').addEventListener('keydown',e=>e.stopPropagation());
+function renderRangeBtn(){ const b=$('rangeBtn'); b.classList.toggle('on',!!OPT.showRanges); b.textContent=OPT.showRanges?'Hide ranges':'Show ranges'; b.setAttribute('aria-pressed',String(!!OPT.showRanges)); }
+$('rangeBtn').addEventListener('click',e=>{ e.currentTarget.blur(); OPT.showRanges=!OPT.showRanges; saveOpt(); renderRangeBtn(); }); renderRangeBtn();
 function seedFrom(str){ let h=2166136261; for(const c of str){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
 // Online play needs claude.ai's multiplayer service. Where it is missing, swap the form for a plain explanation instead of dead controls.
 function renderVsPick(){
@@ -6035,6 +6043,10 @@ function updateAmbience(dt){
 function updateTopGun(dt){ if(S.mode!=='inter'||S.vs){ S.tgT=2; return; } S.tgT=(S.tgT||2)-dt; if(S.tgT>0) return; S.tgT=6;
   let best=null; for(const s of structures){ if(!s.dead&&!s.isSite&&(s.kills||0)>=5&&(!best||s.kills>best.kills)) best=s; }
   if(best) floatText(best.x,H(best.x,best.z)+8,best.z,'★ Top gun · '+best.kills+' kills',0xffd24a); }
+const rangePool=[];
+function updateRangeRings(){ const on=!!OPT.showRanges&&(S.mode==='inter'||S.mode==='wave')&&!S.vs; let k=0;
+  if(on) for(const s of structures){ if(s.dead||!s.alive||s.isSite||s.isFoe||!s.def||!s.def.range||s.type==='wall'||s.type==='mine') continue; let r=rangePool[k]; if(!r){ r=makeRing(0x5fd1c1,0.35); scene.add(r); rangePool[k]=r; } let R=s.def.range; try{ R=sRange(s); }catch(e){} setRing(r,s.x,s.z,R); r.visible=true; k++; }
+  for(;k<rangePool.length;k++) rangePool[k].visible=false; }
 function updateAlerts(dt){
   const h=structures.find(x=>x.isHQ&&!x.dead);
   if(h&&S.mode==='wave'&&!S.training&&!S.vs&&!S.lastStand&&(OPT.diff==='cadet'||OPT.diff==='recruit')&&h.hp>0&&h.hp/h.maxHp<0.1){ S.lastStand=true; h.hp=Math.min(h.maxHp,h.hp+h.maxHp*0.35); pulse(h.x,h.z,30,0x7dffa0); floatText(h.x,H(h.x,h.z)+10,h.z,'Emergency repair!',0x7dffa0); banner('Emergency repair!','Engineers patched your HQ. This only happens once per battle.','good'); S.hqAlertT=S.time; S.hqLastHp=h.hp; }
@@ -7508,7 +7520,7 @@ window.addEventListener('pointermove',e=>{ if(!S.photo||!photoDrag) return; cons
   if(S.ctrl&&S.ctrl!=='rover'){ aim.y-=dx*0.005; aim.p=clamp(aim.p-dy*0.005,-1.2,1); } else { camYaw-=dx*0.006; camYawT=camYaw; camPitch=clamp(camPitch+dy*0.004,0.2,1.4); } });
 window.addEventListener('pointerup',e=>{ if(!S.photo||!photoDrag) return; const tap=!photoDrag.moved&&performance.now()-photoDrag.t<300; photoDrag=null; if(tap) exitPhoto(); });
 glCanvas.addEventListener('wheel',e=>{ if(!S.photo) return; e.stopImmediatePropagation(); e.preventDefault(); camDist=camDistT=clamp(camDist*(1+Math.sign(e.deltaY)*0.1),10,140); },{capture:true,passive:false});
-function startSandbox(cfg){ lastSandbox=cfg; sandboxCfg=cfg; $('sandbox').hidden=true; startLevel(cfg.map); }
+function startSandbox(cfg){ if(!cfg.keepTD) testDriveMk=0; lastSandbox=cfg; sandboxCfg=cfg; $('sandbox').hidden=true; startLevel(cfg.map); }
 (function sandboxSetup(){
   const cfg={map:0,supply:'rich',hq:1,waves:0};
   const maps=$('sbMaps'); LEVELS.forEach((L,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=(i+1)+'. '+L.name; if(i===0) b.className='on'; b.addEventListener('click',()=>{ cfg.map=i; maps.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); }); maps.appendChild(b); });
@@ -7819,7 +7831,7 @@ function frame(now){
   const spd=S.vs==='online'?Math.min(2,OPT.speed):OPT.speed;
   if(playing){ for(let i=0;i<spd;i++){ updateGame(dt); if(S.mode!=='inter'&&S.mode!=='wave') break; } }
   else if(S.mode==='over'||S.mode==='won'){ updateEnemies(dt*0.5); if(S.mode==='won'&&!S.vs) updateCelebrate(dt); }
-  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing){ updateAlerts(dt); updateScan(dt); updateTopGun(dt); } updateAmbience(dt); updateSearchlights(dt); updateScorch(dt); updateButterflies(dt); updateSway(dt); if(playing) updateJets(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
+  if(!S.paused){ updateFx(dt*(playing?spd:1)); updateFireworks(dt); if(playing) updateDusk(dt); updateHeadlights(); updateTracks(dt); updatePops(dt); updateBirds(dt); updateRainbow(dt); updateFlies(dt); if(playing){ updateAlerts(dt); updateScan(dt); updateTopGun(dt); } updateRangeRings(); updateAmbience(dt); updateSearchlights(dt); updateScorch(dt); updateButterflies(dt); updateSway(dt); if(playing) updateJets(dt); if(playing) updateSparkles(dt); if(playing) updateShootingStars(dt); if(playing) updateWrecks(dt); }
   updateCamera(S.paused?0:dt);
   starField.position.copy(camera.position); if(!S.paused) updateWeather(dt); updateSpawnMarks();
   placeArrow();
