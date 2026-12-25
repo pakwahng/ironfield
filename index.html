@@ -846,6 +846,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
   <div id="garage" class="screen" hidden>
     <div class="sheet">
       <div class="gtop"><div><div class="eyebrow">Paint shop</div><h1>Gar<span>age</span></h1></div><button class="go" id="garageClose" type="button">Done</button></div>
+      <div class="seg" id="garNav" style="margin:4px 0 10px;flex-wrap:wrap"><button type="button" data-go="swHull">Paint</button><button type="button" data-go="garNick">Names</button><button type="button" data-go="petList">Pets</button><button type="button" data-go="hornPick">Rover</button><button type="button" data-go="hangarGrid">Hangar</button></div>
       <p class="garNote">Pick the paint for your rover, tanks, squads and towers, and name your robot dog. The battlefield behind updates as you choose. Climb the commander ranks to unlock more.</p>
       <div class="sbRow"><span class="lbl">Hull</span><div class="swatches" id="swHull"></div></div>
       <div class="sbRow"><span class="lbl">Stripes and glow</span><div class="swatches" id="swAcc"></div></div>
@@ -967,7 +968,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div id="careerBox"></div>
       <div id="hofBox"></div>
       <div id="wantedBox"></div>
-      <div class="seg" id="medalFilter" style="margin:6px 0 10px"><button type="button" data-v="all" class="on">All</button><button type="button" data-v="got">Earned</button><button type="button" data-v="todo">Not yet</button></div>
+      <div class="seg" id="medalFilter" style="margin:6px 0 10px"><button type="button" data-v="all" class="on">All</button><button type="button" data-v="got">Earned</button><button type="button" data-v="todo">Not yet</button><button type="button" data-v="wild">Wildlife</button></div>
       <div class="mdTotal" id="mdTotal"></div>
       <div id="medalGrid"></div>
     </div>
@@ -980,9 +981,10 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <h1>Ironfield <span>Vanguard</span></h1>
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
       <p class="credit">Made by <b>Lachie</b> and <b>Pak</b></p>
-      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
+      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Easier to find</b>: a new Pets button on the main menu jumps straight to your Pet pals; the Garage has shortcut buttons along the top (Paint, Names, Pets, Rover, Hangar); and the Medal case has a Wildlife filter for all the animal medals.</li>
           <li><b>Daily treat jar</b>: you get one pet treat every day (the jar holds up to three). Give one to a pet in the Garage for friendship progress, half way to the next heart (Spoiled rotten medal for ten treats).</li>
           <li><b>Pet wardrobe</b>: choose a hat for each pet in the Garage (Seasonal, Akubra, Party hat, Pink bow, Crown for five-heart pets, or None). They wear it in every battle, koala riders too (Pet fashion medal).</li>
           <li><b>Pet races</b>: with two or more pets, a Pet race button appears between waves. Your pets line up and dash to a chequered flag (emus are quickest, echidnas are slowpokes, and friendship hearts help). The winner gets a cheer and you get +20 supply (Race day medal).</li>
@@ -3532,6 +3534,7 @@ function medalProgress(id){ const lessonsDone=()=>LESSONS.filter(l=>lessonDone(l
   const M={scholar:()=>[lessonsDone(),LESSONS.length],goodboy:()=>[PROG.fetches||0,10],scavenger:()=>[PROG.crateTotal||0,100],biggame:()=>[PROG.bigKills||0,25],testdrive:()=>[Object.keys(PROG.drove||{}).length,5],lumberjack:()=>[PROG.trees||0,20],snowsweep:()=>[PROG.snowKills||0,25],marathon:()=>[Math.floor(((PROG.career||{}).time||0)/60),180],roadwarrior:()=>[PROG.roverKills||0,1000],beepbeep:()=>[PROG.honks||0,50],globetrotter:()=>[Object.values(PROG.endMapBest||{}).filter(v=>v>=5).length,5],bestfriend:()=>[PROG.pets||0,20],sheriff:()=>[PROG.wanted||0,5],
     chal5:()=>[chalDone(),5],chal10:()=>[chalDone(),10],challenger:()=>[chalDone(),CHALLENGES.length],holdout:()=>[PROG.endlessBest||0,10],ironwill:()=>[PROG.endlessBest||0,20],general:()=>[rankOf(PROG.xp||0),RANKS.length]};
   if(!M[id]) return null; const [c,m]=M[id](); return [Math.min(c,m),m]; }
+const WILD_MEDALS=['roospot','bushbuddies','whisperer','bestmates','fullhouse','collector','luckyfind','rarespecies','bushhero','nightwatch','sanctuary','stampede','raceday','fashion','spoiled','lumberjack'];
 function renderMedals(){ { const n=Object.keys(PROG.medals||{}).filter(k=>MEDALS.some(m=>m[0]===k)).length, el=$('mdTotal'); if(el) el.innerHTML='<b>'+n+' of '+MEDALS.length+' medals</b> · '+Math.round(n/MEDALS.length*100)+'%<i><b style="width:'+(n/MEDALS.length*100).toFixed(1)+'%"></b></i>'; }
   renderCareer(); renderHof(); renderWantedBoard();
   const got=PROG.medals||{}, n=MEDALS.filter(m=>got[m[0]]).length;
@@ -3539,7 +3542,7 @@ function renderMedals(){ { const n=Object.keys(PROG.medals||{}).filter(k=>MEDALS
   const box=$('medalGrid'); box.innerHTML='';
   const mf=renderMedals.f||'all'; document.querySelectorAll('#medalFilter button').forEach(b=>b.classList.toggle('on',b.dataset.v===mf));
   const MLIST=mf==='got'?MEDALS.slice().sort((a,b)=>String(got[b[0]]||'').localeCompare(String(got[a[0]]||''))):MEDALS;
-  for(const [id,name,desc] of MLIST){ if((mf==='got'&&!got[id])||(mf==='todo'&&got[id])) continue; const el=document.createElement('div'); el.className='medal'+(got[id]?' got':'');
+  for(const [id,name,desc] of MLIST){ if((mf==='got'&&!got[id])||(mf==='todo'&&got[id])||(mf==='wild'&&!WILD_MEDALS.includes(id))) continue; const el=document.createElement('div'); el.className='medal'+(got[id]?' got':'');
     el.innerHTML='<div class="medalDisc'+(got[id]?'':' off')+'">&#9733;</div><div><b></b><span></span>'+(got[id]?'<small></small>':'')+'</div>';
     el.querySelector('b').textContent=name; el.querySelector('span').textContent=desc; if(renderMedals.fresh&&renderMedals.fresh.has(id)){ el.classList.add('newM'); const nb=document.createElement('em'); nb.className='newBadge'; nb.textContent='NEW'; el.querySelector('b').appendChild(nb); }
     if(got[id]){ const d=got[id].split('-'); el.querySelector('small').textContent='Earned '+d[2]+'/'+d[1]+'/'+d[0]+(PROG.pinMedal===id?' · Pinned':' · Tap to pin'); el.style.cursor='pointer'; el.tabIndex=0; el.setAttribute('role','button'); if(PROG.pinMedal===id) el.classList.add('pinned');
@@ -7943,6 +7946,8 @@ function buildSiteList(){
   document.querySelectorAll('#wingSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); if(b.disabled) return; OPT.wingman=b.dataset.v; saveOpt(); renderWing(); renderWing2(); sfx('order'); }));
   $('garageBtn').addEventListener('click',()=>{ initAudio(); lockPaint(); renderHangar(); renderDepot(); renderArmoury(); renderBuddy(); renderWing(); renderWing2(); $('garNick').value=myNick(); $('garRover').value=OPT.roverName||''; $('menu').hidden=true; $('garage').hidden=false; });
   $('garageClose').addEventListener('click',()=>{ $('garage').hidden=true; $('menu').hidden=false; });
+  document.querySelectorAll('#garNav button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); const t=document.getElementById(b.dataset.go)||document.querySelector('.armHead'); if(t) t.scrollIntoView({behavior:'smooth',block:'center'}); }));
+  $('petsBtn').addEventListener('click',()=>{ $('garageBtn').click(); setTimeout(()=>{ const t=$('petList'); if(t) t.scrollIntoView({behavior:'smooth',block:'center'}); },60); });
   $('santaBtn').hidden=!santaSeason(); $('santaBtn').addEventListener('click',()=>{ initAudio(); renderSanta(); $('menu').hidden=true; $('santa').hidden=false; });
   $('santaClose').addEventListener('click',()=>{ $('santa').hidden=true; $('menu').hidden=false; });
   $('santaNote').addEventListener('keydown',e=>e.stopPropagation());
