@@ -980,10 +980,11 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="eyebrow">Open-field defence &middot; Sector 7 campaign</div>
       <h1>Ironfield <span>Vanguard</span></h1>
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
-      <p class="credit">Made by <b>Lachie</b> and <b>Pak</b></p>
+      <p class="credit">Game maker: <b>Lachie</b> &middot; with help from Pak</p>
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Credits and pause</b>: the title screen and credits now name Lachie as the game maker; and the pause screen lists the pets with you and their friendship hearts.</li>
           <li><b>Easier to find</b>: a new Pets button on the main menu jumps straight to your Pet pals; the Garage has shortcut buttons along the top (Paint, Names, Pets, Rover, Hangar); and the Medal case has a Wildlife filter for all the animal medals.</li>
           <li><b>Daily treat jar</b>: you get one pet treat every day (the jar holds up to three). Give one to a pet in the Garage for friendship progress, half way to the next heart (Spoiled rotten medal for ten treats).</li>
           <li><b>Pet wardrobe</b>: choose a hat for each pet in the Garage (Seasonal, Akubra, Party hat, Pink bow, Crown for five-heart pets, or None). They wear it in every battle, koala riders too (Pet fashion medal).</li>
@@ -6233,6 +6234,7 @@ function renderPauseRun(){
   if(!S.vs&&!S.training) bits.push(DIFFS[OPT.diff]?OPT.diff[0].toUpperCase()+OPT.diff.slice(1):'');
   if(!S.training){ const ups=RUPS.filter(u=>rupLv(u.id)).map(u=>u.name+' '+MK_NAMES[rupLv(u.id)-1]); bits.push('Rover: Mk '+MK_NAMES[RT.mk-1]+' '+RT.name+(ups.length?' ('+ups.join(', ')+')':'')); }
   if(S.perk) bits.push('Perk: '+perkName(S.perk));
+  { const pets=roos.filter(q=>q.pet).map(q=>q.petName+' '+'\u2665'.repeat(petHearts(q.petName))); if(S.koalaRider&&koalaName) pets.push(koalaName+' '+'\u2665'.repeat(petHearts(koalaName))); if(pets.length) bits.push('Pets: '+pets.join(', ')); }
   if(S.mods&&S.mods.length) bits.push('Modifiers: '+S.mods.map(m=>MODS.find(x=>x[0]===m)[1]).join(', '));
   $('pauseRun').textContent=bits.filter(Boolean).join(' \u00b7 ');
   const tip=PAUSE_TIPS[Math.floor(Math.random()*PAUSE_TIPS.length)]; let te=$('pauseTip'); if(!te){ te=document.createElement('p'); te.id='pauseTip'; te.className='pauseRun'; $('pauseRun').after(te); } te.textContent='Tip: '+tip;
