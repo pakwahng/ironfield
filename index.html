@@ -150,6 +150,16 @@ button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
 /* screens */
 .screen{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,rgba(14,19,25,.55),rgba(14,19,25,.9));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px;overflow:auto}
 .sheet{max-width:620px;width:100%;display:grid;gap:18px}
+.mgGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.mgCard{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px;text-align:left;color:inherit;font:inherit;cursor:pointer;display:grid;gap:3px;align-content:start}
+.mgCard:hover,.mgCard:focus-visible{border-color:#5fd1c1;background:rgba(95,209,193,.1)}
+.mgCard .ic{font-size:34px;line-height:1.1}.mgCard b{font-size:16px}.mgCard small{opacity:.72;font-size:13px}.mgCard .bst{color:#f0b23a;opacity:1}
+#mgPlay{position:fixed;inset:0;z-index:80;background:#070a0e;display:flex;flex-direction:column}
+#mgPlay[hidden]{display:none}
+.mgBar{display:flex;gap:12px;align-items:center;padding:8px max(12px,env(safe-area-inset-left,0px));color:#eef;font-size:16px;flex-wrap:wrap}
+.mgBar button{background:#1d2731;color:#eef;border:1px solid #3a4a58;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer}
+#mgInfo{margin-left:auto;font-variant-numeric:tabular-nums}
+#mgCanvas{flex:1;width:100%;min-height:0;touch-action:none;display:block}
 .eyebrow{font-family:var(--display);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--signal)}
 .sheet h1{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(40px,9vw,76px);line-height:.92;letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
 .sheet h1 span{color:var(--ally)}
@@ -463,7 +473,7 @@ button.go:disabled{opacity:.45;cursor:default}
 .report .split div{display:grid;gap:1px}
 .report .split b{font-family:var(--display);font-size:20px;font-variant-numeric:tabular-nums}
 @media (max-width:720px){ .report .split{grid-template-columns:repeat(2,1fr)} }
-#toast{position:absolute;left:50%;transform:translate(-50%,10px);bottom:calc(232px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;padding:10px 16px 10px 12px;border-color:rgba(240,178,58,.6);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:20}
+#toast{position:absolute;left:50%;transform:translate(-50%,10px);bottom:calc(232px + env(safe-area-inset-bottom,0px));display:flex;gap:12px;align-items:center;padding:10px 16px 10px 12px;border-color:rgba(240,178,58,.6);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;z-index:90}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .medalDisc{flex:0 0 auto;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:19px;color:#1c1406;background:radial-gradient(circle at 35% 30%,#ffe3a0,var(--signal) 60%,#a8741c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
 .medalDisc.off{background:rgba(255,255,255,.06);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
@@ -833,6 +843,14 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
 
   <div id="hurt"></div>
   <div id="toast" class="panel" role="status" aria-live="polite"><div class="medalDisc">&#9733;</div><div><span>Medal earned</span><b id="toastName"></b><span id="toastDesc"></span></div></div>
+  <div id="arcade" class="screen" hidden>
+    <div class="sheet" style="max-width:920px">
+      <div class="gtop"><div><div class="eyebrow">Rest and recreation</div><h1>Mini <span>games</span></h1></div><button class="go" id="arcadeClose" type="button">Done</button></div>
+      <p class="garNote" id="arcadeNote"></p>
+      <div id="arcadeGrid" class="mgGrid"></div>
+    </div>
+  </div>
+  <div id="mgPlay" hidden><div class="mgBar"><button type="button" id="mgBack">&larr; All games</button><b id="mgName"></b><span id="mgInfo"></span><button type="button" id="mgRestart">Restart</button></div><canvas id="mgCanvas" aria-label="Mini game"></canvas></div>
   <div id="santa" class="screen" hidden>
     <div class="sheet">
       <div class="gtop"><div><div class="eyebrow">North Pole mail</div><h1>Dear <span>Santa</span></h1></div><button class="go" id="santaClose" type="button">Done</button></div>
@@ -982,9 +1000,10 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
       <p class="credit">Game maker: <b>Lachie</b> &middot; with help from Pak</p>
       <p id="menuNote" class="credit" style="color:#ffb070;margin-top:2px" hidden></p>
-      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
+      <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>30 mini games</b>: a new Mini games arcade on the main menu with 30 quick games, including Crate Catch, Roo Hop, Whack-a-Raider, Esky Stack, Koala Climb, Flappy Kookaburra, Supply Snake, Brick Buster, Rover Pong, Billabong Fishing, Beat Drop and Tug of War. Each one saves your best score, and there are three new medals (Arcade rookie, Arcade regular and Arcade legend).</li>
           <li><b>Menu greetings</b>: the main menu now counts the sleeps to the New Year's Eve fireworks, and one of your pets (your favourite if you have one) says hello.</li>
           <li><b>Donuts</b>: drive your rover round in a tight circle at speed for a Donut! Your pets do tricks, the career stats count your donuts, and there are two new medals, Donut and Donut king (five in one battle).</li>
           <li><b>Summer eskies and sunnies</b>: in summer some supply drops are blue eskies worth extra supply (Esky raider medal for five); and pets can now wear Sunnies from the Garage wardrobe.</li>
@@ -3445,6 +3464,9 @@ const MEDALS=[
   ['dressup','Dress up','Pick an outfit for your robot dog in the Garage.'],
   ['cartographer','Cartographer','Save five maps in the Map maker.'],
   ['architect','Architect','Save a map in the Map maker.'],
+  ['arcade','Arcade rookie','Play a mini game.'],
+  ['arcade10','Arcade regular','Play 10 different mini games.'],
+  ['arcadeall','Arcade legend','Play all 30 mini games.'],
   ['donut','Donut','Drive your rover round in a full tight circle at speed.'],
   ['donutking','Donut king','Do 5 donuts in one battle.'],
   ['esky','Esky raider','Grab 5 summer eskies full of supplies.'],
@@ -8388,6 +8410,253 @@ function menuDressing(i){
   addStructure('wall',hq.x+24,hq.z+4,Math.PI/2.4);
 }
 menuDressing(Math.min(PROG.unlocked,LEVELS.length)-1);
+// ---------------------------------------------------------------- mini games arcade
+const MG_W=800, MG_H=500;
+const mg={on:false,game:null,idx:0,state:'intro',g:null,raf:0,last:0,keys:{},hits:{},tap:null,px:400,py:250,down:false,s:1,ox:0,oy:0,dpr:1,info:''};
+function mgR(a,b){ return a+Math.random()*(b-a); }
+function mgRI(a,b){ return Math.floor(mgR(a,b+1)); }
+function mgPick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function mgShuf(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function mgE(c,ch,x,y,sz,flip){ c.font=Math.round(sz)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#fff'; if(flip){ c.save(); c.translate(x,y); c.scale(-1,1); c.fillText(ch,0,0); c.restore(); } else c.fillText(ch,x,y); }
+function mgT(c,t,x,y,sz,col,al){ c.font='700 '+Math.round(sz)+'px Inter,system-ui,sans-serif'; c.fillStyle=col||'#fff'; c.textAlign=al||'center'; c.textBaseline='middle'; c.fillText(t,x,y); }
+function mgRect(c,x,y,w,h,col,r){ c.fillStyle=col; c.beginPath(); if(r&&c.roundRect) c.roundRect(x,y,w,h,r); else c.rect(x,y,w,h); c.fill(); }
+function mgCirc(c,x,y,r,col){ c.fillStyle=col; c.beginPath(); c.arc(x,y,Math.max(0,r),0,Math.PI*2); c.fill(); }
+function mgIn(p,x,y,w,h){ return !!p&&p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h; }
+function mgD(a,b,c,d){ return Math.hypot(a-c,b-d); }
+function mgBtn(c,g,x,y,w,h,label,col,fs){ mgRect(c,x,y,w,h,col||'#2a3a48',14); c.strokeStyle='rgba(255,255,255,.25)'; c.lineWidth=2; c.stroke(); mgT(c,label,x+w/2,y+h/2+1,fs||26,'#fff'); return mgIn(g.tap,x,y,w,h); }
+function mgWrap(c,txt,x,y,maxW,lh,sz,col){ c.font='500 '+sz+'px Inter,system-ui,sans-serif'; const words=txt.split(' '); let line='', yy=y; const lines=[]; for(const w of words){ const t=line?line+' '+w:w; if(c.measureText(t).width>maxW&&line){ lines.push(line); line=w; } else line=t; } if(line) lines.push(line); for(const l of lines){ mgT(c,l,x,yy,sz,col); c.font='500 '+sz+'px Inter,system-ui,sans-serif'; yy+=lh; } return yy; }
+function mgRock(c,x,y,r){ c.fillStyle='#8a8f96'; c.beginPath(); c.ellipse(x,y,r*1.15,r*0.85,0,0,Math.PI*2); c.fill(); c.fillStyle='#b4b9c0'; c.beginPath(); c.ellipse(x-r*0.3,y-r*0.3,r*0.45,r*0.3,0,0,Math.PI*2); c.fill(); }
+const MG=[
+{id:'crate',name:'Crate Catch',icon:'📦',blurb:'Catch the supply drops',how:'Move the rover left and right (mouse, finger or arrow keys) to catch crates and stars. Dodge the bombs!',time:30,bg:'#5d8fb8',
+ start(g){ g.rx=400; g.items=[]; g.sp=0.4; },
+ frame(g,c,dt){ if(dt){ if(g.key('ArrowLeft')) g.px=g.rx-60; if(g.key('ArrowRight')) g.px=g.rx+60; g.rx+=(g.px-g.rx)*Math.min(1,dt*12); g.rx=Math.max(40,Math.min(760,g.rx)); g.sp-=dt; if(g.sp<=0){ g.sp=mgR(0.3,0.65); const r=Math.random(); g.items.push({x:mgR(40,760),y:-30,v:mgR(170,260)+g.t*5,k:r<0.16?'bomb':r<0.28?'star':'crate'}); }
+  for(const it of g.items){ it.y+=it.v*dt; if(!it.gone&&it.y>410&&it.y<470&&Math.abs(it.x-g.rx)<55){ it.gone=1; if(it.k==='bomb'){ g.add(-3); g.float(it.x,it.y-30,'-3 Boom!','#ff7a6a'); } else { const n=it.k==='star'?3:1; g.add(n); g.float(it.x,it.y-30,'+'+n,'#ffe07a'); } } } g.items=g.items.filter(i=>!i.gone&&i.y<540); }
+  mgRect(c,0,470,800,30,'#6b4f2e'); for(const it of g.items) mgE(c,it.k==='bomb'?'💣':it.k==='star'?'⭐':'📦',it.x,it.y,42); mgE(c,'🚙',g.rx,440,64,true); }},
+{id:'roohop',name:'Roo Hop',icon:'🦘',blurb:'Jump over the rocks',how:'Tap, click or press Space to jump. Hop over rocks and cactuses for as long as you can!',bg:'#f0c27a',
+ start(g){ g.y=420; g.vy=0; g.obs=[]; g.sp=1.2; },
+ frame(g,c,dt){ const sp=320+g.t*14; if(dt){ if((g.tap||g.hit('Space')||g.hit('ArrowUp'))&&g.y>=420){ g.vy=-640; } g.vy+=1600*dt; g.y+=g.vy*dt; if(g.y>420){ g.y=420; g.vy=0; } g.sp-=dt; if(g.sp<=0){ g.sp=mgR(0.9,1.8)*Math.max(0.55,320/sp); g.obs.push({x:860,k:Math.random()<0.55?'rock':'cactus'}); } for(const o of g.obs){ o.x-=sp*dt; if(Math.abs(o.x-150)<34&&g.y>378){ g.end(); } } g.obs=g.obs.filter(o=>o.x>-60); g.score=Math.floor(g.t*10); }
+  mgCirc(c,680,90,46,'#fff3b0'); mgRect(c,0,450,800,50,'#c9873e'); for(const o of g.obs){ if(o.k==='rock') mgRock(c,o.x,438,24); else mgE(c,'🌵',o.x,420,54); } mgE(c,'🦘',150,g.y,64,true); }},
+{id:'whack',name:'Whack-a-Raider',icon:'👾',blurb:'Bop the raiders',how:'Tap the raiders as they pop out of their holes. Do not bop the koalas, they are friends!',time:30,bg:'#5a8a3e',
+ start(g){ g.m=null; g.sp=0.5; g.holes=[]; for(let i=0;i<9;i++) g.holes.push({x:200+(i%3)*200,y:140+Math.floor(i/3)*130}); },
+ frame(g,c,dt){ if(dt){ g.sp-=dt; if(!g.m&&g.sp<=0) g.m={i:mgRI(0,8),life:Math.max(0.55,1.15-g.t*0.018),pet:Math.random()<0.16,t:0};
+  if(g.m){ g.m.t+=dt; const h=g.holes[g.m.i]; if(g.tap&&mgD(g.tap.x,g.tap.y,h.x,h.y-25)<60){ if(g.m.pet){ g.add(-2); g.float(h.x,h.y-70,'Not the koala!','#ff9a9a'); } else { g.add(1); g.float(h.x,h.y-70,'Bonk! +1','#ffe07a'); } g.m=null; g.sp=mgR(0.12,0.35); } else if(g.m.t>g.m.life){ g.m=null; g.sp=mgR(0.1,0.3); } } }
+  for(const h of g.holes){ c.fillStyle='#2e1e10'; c.beginPath(); c.ellipse(h.x,h.y+18,62,22,0,0,Math.PI*2); c.fill(); }
+  if(g.m){ const h=g.holes[g.m.i], k=Math.min(1,g.m.t*6); mgE(c,g.m.pet?'🐨':'👾',h.x,h.y+18-34*k,56*k+8); } }},
+{id:'stack',name:'Esky Stack',icon:'🧊',blurb:'Stack the eskies high',how:'Tap or press Space to drop the swinging esky. Line it up with the one below. The overhang falls off!',bg:'#2a4a6a',
+ start(g){ g.bl=[{x:300,w:200}]; g.cur={x:0,w:200,dir:1}; g.speed=230; g.cam=0; },
+ frame(g,c,dt){ const cur=g.cur; if(dt){ cur.x+=cur.dir*g.speed*dt; if(cur.x<0){ cur.x=0; cur.dir=1; } if(cur.x+cur.w>800){ cur.x=800-cur.w; cur.dir=-1; }
+  if(g.tap||g.hit('Space')){ const top=g.bl[g.bl.length-1]; if(Math.abs(cur.x-top.x)<8) cur.x=top.x; const l=Math.max(cur.x,top.x), r=Math.min(cur.x+cur.w,top.x+top.w); if(r-l<4){ g.end(); } else { if(cur.x===top.x) g.float(400,120,'Perfect!','#7affc0'); g.bl.push({x:l,w:r-l}); g.add(1); g.cur={x:g.bl.length%2?0:800-(r-l),w:r-l,dir:g.bl.length%2?1:-1}; g.speed+=14; } }
+  g.cam+=(Math.max(0,(g.bl.length-7)*34)-g.cam)*Math.min(1,dt*6); }
+  const yOf=i=>470-i*34+g.cam; const draw=(b,y)=>{ mgRect(c,b.x,y-30,b.w,30,'#2a7ad0',4); mgRect(c,b.x-3,y-34,b.w+6,8,'#f4f4f0',3); };
+  g.bl.forEach((b,i)=>draw(b,yOf(i))); if(!g.over) draw(cur,yOf(g.bl.length)); }},
+{id:'balloon',name:'Balloon Pop',icon:'🎈',blurb:'Pop them before they float away',how:'Tap the balloons to pop them. Gold balloons are worth 3!',time:30,bg:'#8ac4ee',
+ start(g){ g.b=[]; g.sp=0; },
+ frame(g,c,dt){ if(dt){ g.sp-=dt; if(g.sp<=0){ g.sp=Math.max(0.22,0.5-g.t*0.008); g.b.push({x:mgR(60,740),y:540,v:mgR(90,170)+g.t*3,gold:Math.random()<0.12,col:mgPick(['#ff5a6a','#5ab0ff','#7ae07a','#ff9ad0','#b07aff','#ffa040']),w:mgR(0,6)}); }
+  for(const b of g.b){ b.y-=b.v*dt; b.w+=dt; if(!b.pop&&g.tap&&mgD(g.tap.x,g.tap.y,b.x,b.y)<42){ b.pop=1; g.tap=null; const n=b.gold?3:1; g.add(n); g.float(b.x,b.y,'Pop! +'+n,'#fff'); } } g.b=g.b.filter(b=>!b.pop&&b.y>-80); }
+  for(const b of g.b){ const x=b.x+Math.sin(b.w*2)*6; c.strokeStyle='rgba(255,255,255,.7)'; c.lineWidth=2; c.beginPath(); c.moveTo(x,b.y+38); c.lineTo(x+Math.sin(b.w*3)*5,b.y+80); c.stroke(); c.fillStyle=b.gold?'#ffd040':b.col; c.beginPath(); c.ellipse(x,b.y,32,38,0,0,Math.PI*2); c.fill(); mgCirc(c,x-10,b.y-14,7,'rgba(255,255,255,.5)'); } }},
+{id:'dodge',name:'Meteor Dodge',icon:'☄️',blurb:'Survive the meteor shower',how:'Move the rover to dodge the falling meteors. How long can you last?',bg:'#1a1530',
+ start(g){ g.rx=400; g.r=[]; g.sp=0.5; g.st=[]; for(let i=0;i<60;i++) g.st.push([mgR(0,800),mgR(0,440),mgR(1,2.5)]); },
+ frame(g,c,dt){ if(dt){ if(g.key('ArrowLeft')) g.px=g.rx-60; if(g.key('ArrowRight')) g.px=g.rx+60; g.rx+=(g.px-g.rx)*Math.min(1,dt*10); g.rx=Math.max(40,Math.min(760,g.rx)); g.sp-=dt; if(g.sp<=0){ g.sp=Math.max(0.12,0.5-g.t*0.012); g.r.push({x:mgR(20,780),y:-40,v:mgR(220,340)+g.t*8,s:mgR(30,48)}); }
+  for(const m of g.r){ m.y+=m.v*dt; if(mgD(m.x,m.y,g.rx,445)<m.s*0.45+24) g.end(); } g.r=g.r.filter(m=>m.y<560); g.score=Math.floor(g.t*10); }
+  for(const s of g.st) mgCirc(c,s[0],s[1],s[2],'rgba(255,255,255,.6)'); mgRect(c,0,470,800,30,'#3a3040'); for(const m of g.r) mgE(c,'☄️',m.x,m.y,m.s); mgE(c,'🚙',g.rx,445,58,true); }},
+{id:'drones',name:'Drone Blaster',icon:'🛸',blurb:'Zap the enemy drones',how:'Tap or click where you want to fire. Hit as many drones as you can!',time:30,bg:'#203a52',
+ start(g){ g.d=[]; g.b=[]; g.sp=0.3; g.aim=-Math.PI/2; },
+ frame(g,c,dt){ if(dt){ g.sp-=dt; if(g.sp<=0){ g.sp=Math.max(0.45,1-g.t*0.015); const l=Math.random()<0.5; g.d.push({x:l?-40:840,y:mgR(50,330),vx:(l?1:-1)*mgR(100,190)}); }
+  if(g.tap&&g.tap.y<455){ g.aim=Math.atan2(g.tap.y-460,g.tap.x-400); g.b.push({x:400+Math.cos(g.aim)*50,y:460+Math.sin(g.aim)*50,vx:Math.cos(g.aim)*760,vy:Math.sin(g.aim)*760}); }
+  for(const d of g.d){ d.x+=d.vx*dt; d.y+=Math.sin(g.t*3+d.x*0.01)*30*dt; } for(const b of g.b){ b.x+=b.vx*dt; b.y+=b.vy*dt; for(const d of g.d){ if(!d.dead&&!b.dead&&mgD(b.x,b.y,d.x,d.y)<34){ d.dead=b.dead=1; g.add(1); g.float(d.x,d.y,'Zap! +1','#7affc0'); } } }
+  g.d=g.d.filter(d=>!d.dead&&d.x>-80&&d.x<880); g.b=g.b.filter(b=>!b.dead&&b.y>-20&&b.x>-20&&b.x<820); }
+  for(const d of g.d) mgE(c,'🛸',d.x,d.y,48); for(const b of g.b) mgCirc(c,b.x,b.y,6,'#ffe07a'); c.strokeStyle='#9aa8b4'; c.lineWidth=16; c.lineCap='round'; c.beginPath(); c.moveTo(400,460); c.lineTo(400+Math.cos(g.aim)*50,460+Math.sin(g.aim)*50); c.stroke(); c.lineCap='butt'; mgCirc(c,400,470,36,'#5d6a76'); mgRect(c,0,480,800,20,'#33404c'); }},
+{id:'memory',name:'Pet Memory',icon:'🧠',blurb:'Find the matching pairs',how:'Flip two cards at a time to find the matching animal pairs. Be quick for a bigger score!',bg:'#3a2a4a',
+ start(g){ g.cards=mgShuf(['🦘','🐨','🦉','🐢','🐊','🦜','🦘','🐨','🦉','🐢','🐊','🦜']).map(e=>({e,up:false,done:false})); g.sel=[]; g.wait=0; },
+ frame(g,c,dt){ const W=130,Hh=130,gap=20,ox=110,oy=35; if(dt){ if(g.wait>0){ g.wait-=dt; if(g.wait<=0){ g.sel.forEach(k=>k.up=false); g.sel=[]; } } else if(g.tap&&g.sel.length<2){ g.cards.forEach((k,i)=>{ const x=ox+(i%4)*(W+gap), y=oy+Math.floor(i/4)*(Hh+gap); if(!k.up&&!k.done&&mgIn(g.tap,x,y,W,Hh)){ k.up=true; g.sel.push(k); } });
+  if(g.sel.length===2){ if(g.sel[0].e===g.sel[1].e){ g.sel.forEach(k=>k.done=true); g.sel=[]; g.add(10); if(g.cards.every(k=>k.done)){ g.add(Math.max(0,60-Math.floor(g.t))); g.float(400,250,'All matched!','#7affc0'); g.end(); } } else g.wait=0.8; } } }
+  g.cards.forEach((k,i)=>{ const x=ox+(i%4)*(W+gap), y=oy+Math.floor(i/4)*(Hh+gap); if(k.up||k.done){ mgRect(c,x,y,W,Hh,k.done?'#3f8a5a':'#f4efe4',16); mgE(c,k.e,x+W/2,y+Hh/2+4,70); } else { mgRect(c,x,y,W,Hh,'#5fd1c1',16); mgT(c,'?',x+W/2,y+Hh/2+2,60,'#123'); } }); }},
+{id:'simon',name:'Signal Says',icon:'🚦',blurb:'Copy the light pattern',how:'Watch the lights flash, then tap them in the same order. The pattern gets longer each round!',bg:'#14181e',
+ start(g){ g.seq=[mgRI(0,3)]; g.ph='show'; g.idx=0; g.lit=-1; g.tm=0.8; g.inp=0; g.fl=-1; g.ft=0; },
+ frame(g,c,dt){ const P=[[60,40,330,200,'#e0453a'],[410,40,330,200,'#3a8ae0'],[60,260,330,200,'#3ac06a'],[410,260,330,200,'#e0c03a']];
+  if(dt){ g.ft-=dt; if(g.ph==='show'){ g.tm-=dt; if(g.tm<=0){ if(g.lit>=0){ g.lit=-1; g.idx++; g.tm=0.2; } else if(g.idx<g.seq.length){ g.lit=g.seq[g.idx]; g.tm=Math.max(0.28,0.5-g.seq.length*0.015); } else { g.ph='input'; g.inp=0; } } }
+  else if(g.tap){ const k=P.findIndex(p=>mgIn(g.tap,p[0],p[1],p[2],p[3])); if(k>=0){ g.fl=k; g.ft=0.2; if(k===g.seq[g.inp]){ g.inp++; if(g.inp===g.seq.length){ g.add(1); g.float(400,250,'Round '+g.seq.length+' done!','#fff'); g.seq.push(mgRI(0,3)); g.ph='show'; g.idx=0; g.lit=-1; g.tm=0.9; } } else g.end(); } } }
+  P.forEach((p,k)=>{ const on=g.lit===k||(g.fl===k&&g.ft>0); c.globalAlpha=on?1:0.35; mgRect(c,p[0],p[1],p[2],p[3],p[4],20); c.globalAlpha=1; }); mgCirc(c,400,250,56,'#14181e'); mgT(c,g.ph==='show'?'Watch':'Go!',400,252,24,'#fff'); }},
+{id:'react',name:'Quick Draw',icon:'⚡',blurb:'Test your reaction speed',how:'Wait for the screen to turn green, then tap as fast as you can. Five rounds. Tapping too soon does not count!',bg:'#14181e',
+ start(g){ g.round=0; g.st='wait'; g.tw=mgR(1.3,3.5); g.tg=0; g.times=[]; },
+ frame(g,c,dt){ if(dt&&g.st!=='done'){ if(g.st==='wait'){ g.tw-=dt; if(g.tap||g.hit('Space')){ g.float(400,330,'Too soon! Wait for green','#ffb0a0'); g.tw=mgR(1.3,3); } else if(g.tw<=0){ g.st='go'; g.tg=0; } }
+  else { g.tg+=dt; if(g.tap||g.hit('Space')||g.tg>2){ const ms=Math.round(g.tg*1000); g.times.push(ms); g.add(Math.max(0,700-ms)); g.round++; if(g.round>=5){ g.st='done'; g.end(); } else { g.st='wait'; g.tw=mgR(1.3,3.5); } } } }
+  mgRect(c,0,0,800,500,g.st==='go'?'#2ec05a':'#b8342a'); mgT(c,g.st==='go'?'TAP!':g.st==='done'?'Done!':'Wait for green...',400,200,g.st==='go'?110:54,'#fff'); mgT(c,'Round '+Math.min(5,g.round+1)+' of 5',400,300,26,'rgba(255,255,255,.85)'); mgT(c,g.times.map(t=>t+' ms').join('   '),400,380,24,'#fff'); }},
+{id:'koala',name:'Koala Climb',icon:'🐨',blurb:'Climb the gum tree',how:'Tap the left or right side (or use the arrow keys) to climb. Do not bump your head on a branch! Keep climbing before your energy runs out.',bg:'#9ad0f0',
+ start(g){ g.br=['-','-']; while(g.br.length<8) g.br.push(Math.random()<0.4?'-':mgPick(['L','R'])); g.side='L'; g.en=1; },
+ frame(g,c,dt){ if(dt){ g.en-=dt*(0.22+g.t*0.01); if(g.en<=0){ g.float(400,200,'Out of puff!','#fff'); g.end(); } let mv=null; if(g.tap) mv=g.tap.x<400?'L':'R'; if(g.hit('ArrowLeft')) mv='L'; if(g.hit('ArrowRight')) mv='R';
+  if(mv){ g.side=mv; if(g.br[0]===mv){ g.float(400,300,'Bonk!','#ff9a9a'); g.end(); } else { g.br.shift(); const prev=g.br[g.br.length-1]; g.br.push(Math.random()<0.45||prev!=='-'?'-':mgPick(['L','R'])); if(g.br[0]===g.side){ g.float(400,300,'Bonk!','#ff9a9a'); g.end(); } else { g.add(1); g.en=Math.min(1,g.en+0.07); } } } }
+  mgRect(c,365,0,70,500,'#c8b8a0'); for(let i=0;i<g.br.length;i++){ const y=420-i*62, b=g.br[i]; if(b==='L'){ mgRect(c,215,y-10,150,20,'#8a6a4a',8); mgE(c,'🍃',225,y-16,30); } if(b==='R'){ mgRect(c,435,y-10,150,20,'#8a6a4a',8); mgE(c,'🍃',575,y-16,30); } }
+  mgE(c,'🐨',g.side==='L'?325:475,455,60,g.side==='R'); mgRect(c,250,14,300,16,'rgba(0,0,0,.3)',8); mgRect(c,250,14,300*Math.max(0,g.en),16,g.en>0.3?'#7ae07a':'#ff7a5a',8); }},
+{id:'flappy',name:'Flappy Kookaburra',icon:'🐦',blurb:'Fly between the trees',how:'Tap, click or press Space to flap. Fly through the gaps between the trees!',bg:'#8ac8ee',
+ start(g){ g.y=250; g.vy=0; g.p=[]; g.sp=0.6; },
+ frame(g,c,dt){ if(dt){ if(g.tap||g.hit('Space')||g.hit('ArrowUp')) g.vy=-330; g.vy+=950*dt; g.y+=g.vy*dt; g.sp-=dt; if(g.sp<=0){ g.sp=1.55; g.p.push({x:840,gy:mgR(130,370),ok:false}); }
+  for(const p of g.p){ p.x-=200*dt; if(p.x-40<218&&p.x+40>182&&(g.y-16<p.gy-85||g.y+16>p.gy+85)) g.end(); if(!p.ok&&p.x+40<182){ p.ok=true; g.add(1); } } g.p=g.p.filter(p=>p.x>-60); if(g.y>500||g.y<-20) g.end(); }
+  for(const p of g.p){ mgRect(c,p.x-40,0,80,p.gy-85,'#7a5a3a'); mgRect(c,p.x-50,p.gy-115,100,30,'#3f8a3f',10); mgRect(c,p.x-40,p.gy+85,80,500,'#7a5a3a'); mgRect(c,p.x-50,p.gy+85,100,30,'#3f8a3f',10); }
+  c.save(); c.translate(200,g.y); c.rotate(Math.max(-0.5,Math.min(0.8,g.vy/600))); mgE(c,'🐦',0,0,46,true); c.restore(); }},
+{id:'snake',name:'Supply Snake',icon:'🐍',blurb:'Grow the supply convoy',how:'Steer with the arrow keys, or tap where you want to turn. Collect crates to grow. Do not hit the walls or yourself!',bg:'#1f3a24',
+ start(g){ g.body=[{x:5,y:6},{x:4,y:6},{x:3,y:6}]; g.dir={x:1,y:0}; g.nd={x:1,y:0}; g.acc=0; const place=()=>{ let f; do{ f={x:mgRI(0,19),y:mgRI(0,11)}; }while(g.body.some(b=>b.x===f.x&&b.y===f.y)); return f; }; g.place=place; g.food=place(); },
+ frame(g,c,dt){ const C=40, oy=10; if(dt){ const d=g.dir; if(g.hit('ArrowUp')&&d.y===0) g.nd={x:0,y:-1}; if(g.hit('ArrowDown')&&d.y===0) g.nd={x:0,y:1}; if(g.hit('ArrowLeft')&&d.x===0) g.nd={x:-1,y:0}; if(g.hit('ArrowRight')&&d.x===0) g.nd={x:1,y:0};
+  if(g.tap){ const h=g.body[0], hx=h.x*C+C/2, hy=oy+h.y*C+C/2; if(d.x!==0) g.nd={x:0,y:g.tap.y<hy?-1:1}; else g.nd={x:g.tap.x<hx?-1:1,y:0}; }
+  g.acc+=dt; const iv=Math.max(0.07,0.15-g.score*0.003); while(g.acc>=iv&&!g.dead){ g.acc-=iv; g.dir=g.nd; const h={x:g.body[0].x+g.dir.x,y:g.body[0].y+g.dir.y}; if(h.x<0||h.y<0||h.x>19||h.y>11||g.body.some(b=>b.x===h.x&&b.y===h.y)){ g.dead=true; g.end(); break; } g.body.unshift(h); if(h.x===g.food.x&&h.y===g.food.y){ g.add(1); g.food=g.place(); } else g.body.pop(); } }
+  for(let x=0;x<20;x++) for(let y=0;y<12;y++) if((x+y)%2) mgRect(c,x*C,oy+y*C,C,C,'#24442a'); mgE(c,'📦',g.food.x*C+C/2,oy+g.food.y*C+C/2+2,32);
+  g.body.forEach((b,i)=>mgRect(c,b.x*C+3,oy+b.y*C+3,C-6,C-6,i?'#7ad07a':'#f0c93a',10)); }},
+{id:'breakout',name:'Brick Buster',icon:'🧱',blurb:'Smash all the bricks',how:'Move the paddle to bounce the ball and smash the bricks. Tap or press Space to launch. You have 3 balls.',bg:'#1a2030',
+ start(g){ g.pad=400; g.lives=3; g.att=true; g.ball={x:400,y:452,vx:0,vy:0}; g.mk=()=>{ g.br=[]; for(let r=0;r<5;r++) for(let k=0;k<10;k++) g.br.push({x:43+k*72,y:50+r*30,w:66,h:24,on:true,col:['#e8453a','#f0a03a','#f0d03a','#5ac06a','#3a9ae8'][r]}); }; g.mk(); g.sp=330; },
+ frame(g,c,dt){ const b=g.ball; if(dt){ if(g.key('ArrowLeft')) g.px=g.pad-60; if(g.key('ArrowRight')) g.px=g.pad+60; g.pad+=(g.px-g.pad)*Math.min(1,dt*14); g.pad=Math.max(60,Math.min(740,g.pad));
+  if(g.att){ b.x=g.pad; b.y=452; if(g.tap||g.hit('Space')){ g.att=false; b.vx=mgR(-200,200); b.vy=-g.sp; } }
+  else { b.x+=b.vx*dt; b.y+=b.vy*dt; if(b.x<8){ b.x=8; b.vx=Math.abs(b.vx); } if(b.x>792){ b.x=792; b.vx=-Math.abs(b.vx); } if(b.y<8){ b.y=8; b.vy=Math.abs(b.vy); }
+   if(b.vy>0&&b.y+8>=460&&b.y<476&&Math.abs(b.x-g.pad)<68){ b.vy=-Math.abs(b.vy); b.vx=(b.x-g.pad)/60*320; }
+   for(const k of g.br){ if(k.on&&b.x>k.x-8&&b.x<k.x+k.w+8&&b.y>k.y-8&&b.y<k.y+k.h+8){ k.on=false; b.vy=-b.vy; g.add(1); break; } }
+   if(g.br.every(k=>!k.on)){ g.mk(); g.sp+=40; g.att=true; g.float(400,300,'New wall!','#7affc0'); }
+   if(b.y>520){ g.lives--; if(g.lives<=0) g.end(); else { g.att=true; g.float(400,300,g.lives+' ball'+(g.lives>1?'s':'')+' left','#fff'); } } } }
+  for(const k of g.br) if(k.on) mgRect(c,k.x,k.y,k.w,k.h,k.col,5); mgRect(c,g.pad-60,460,120,14,'#5fd1c1',7); mgCirc(c,b.x,b.y,8,'#fff'); for(let i=0;i<g.lives;i++) mgCirc(c,20+i*20,486,6,'#fff'); }},
+{id:'pong',name:'Rover Pong',icon:'🏓',blurb:'Beat the robot at pong',how:'Move your paddle up and down (mouse, finger or arrow keys). First to 5 points wins!',bg:'#10301e',
+ start(g){ g.pp=250; g.lpy=g.py; g.ay=250; g.ps=0; g.as=0; g.res=d=>{ g.ball={x:400,y:250,vx:d*300,vy:mgR(-160,160)}; }; g.res(-1); },
+ frame(g,c,dt){ const b=g.ball; if(dt){ if(g.py!==g.lpy){ g.lpy=g.py; g.fol=true; } if(g.key('ArrowUp')){ g.pp-=420*dt; g.fol=false; } else if(g.key('ArrowDown')){ g.pp+=420*dt; g.fol=false; } else if(g.fol) g.pp+=(g.py-g.pp)*Math.min(1,dt*14); g.pp=Math.max(50,Math.min(450,g.pp));
+  const spd=230+g.ps*25; g.ay+=Math.max(-spd*dt,Math.min(spd*dt,b.y-g.ay)); g.ay=Math.max(50,Math.min(450,g.ay));
+  b.x+=b.vx*dt; b.y+=b.vy*dt; if(b.y<8||b.y>492){ b.vy=-b.vy; b.y=Math.max(8,Math.min(492,b.y)); }
+  if(b.vx<0&&b.x<54&&b.x>30&&Math.abs(b.y-g.pp)<52){ b.vx=Math.abs(b.vx)*1.06; b.vy+=(b.y-g.pp)*5; }
+  if(b.vx>0&&b.x>746&&b.x<770&&Math.abs(b.y-g.ay)<52){ b.vx=-Math.abs(b.vx)*1.04; b.vy+=(b.y-g.ay)*4; }
+  if(b.x<-20){ g.as++; if(g.as>=5) g.end(); else g.res(1); } if(b.x>820){ g.ps++; g.add(1); if(g.ps>=5){ g.add(5); g.float(400,200,'You win!','#7affc0'); g.end(); } else g.res(-1); } }
+  c.setLineDash([12,14]); c.strokeStyle='rgba(255,255,255,.3)'; c.lineWidth=4; c.beginPath(); c.moveTo(400,0); c.lineTo(400,500); c.stroke(); c.setLineDash([]); mgT(c,String(g.ps),330,50,48,'#5fd1c1'); mgT(c,String(g.as),470,50,48,'#ff9a7a');
+  mgRect(c,30,g.pp-48,14,96,'#5fd1c1',6); mgRect(c,756,g.ay-48,14,96,'#ff9a7a',6); mgCirc(c,b.x,b.y,9,'#fff'); }},
+{id:'shell',name:'Find the Gumnut',icon:'🌰',blurb:'Follow the gumnut',how:'Watch which cup hides the gumnut. Follow it while the cups shuffle, then tap the right cup!',bg:'#5a3a2a',
+ start(g){ g.round=0; g.next=()=>{ g.cups=[0,1,2].map(i=>({slot:i,x:200+i*200,yo:0})); g.nut=mgRI(0,2); g.ph='show'; g.tm=1.3; g.left=3+g.round*2; g.sw=null; g.pick=-1; }; g.next(); },
+ frame(g,c,dt){ if(dt){ if(g.ph==='show'){ g.tm-=dt; if(g.tm<=0) g.ph='shuffle'; }
+  else if(g.ph==='shuffle'){ if(!g.sw){ if(g.left<=0){ g.ph='pick'; } else { let a=mgRI(0,2), b=mgRI(0,1); if(b>=a) b++; g.sw={a,b,t:0,d:Math.max(0.2,0.5-g.round*0.05),ax:g.cups[a].x,bx:g.cups[b].x}; g.left--; } }
+   else { const s=g.sw; s.t+=dt; const k=Math.min(1,s.t/s.d), e=k*k*(3-2*k); g.cups[s.a].x=s.ax+(s.bx-s.ax)*e; g.cups[s.b].x=s.bx+(s.ax-s.bx)*e; g.cups[s.a].yo=-Math.sin(Math.PI*k)*40; g.cups[s.b].yo=Math.sin(Math.PI*k)*24; if(k>=1){ g.cups[s.a].yo=g.cups[s.b].yo=0; g.sw=null; } } }
+  else if(g.ph==='pick'&&g.tap){ const i=g.cups.findIndex(u=>Math.abs(g.tap.x-u.x)<80&&g.tap.y>150&&g.tap.y<420); if(i>=0){ g.pick=i; g.ph='reveal'; g.tm=1.1; if(i===g.nut){ g.add(1); g.float(400,120,'Found it!','#7affc0'); } else g.float(400,120,'Not that one!','#ffb0a0'); } }
+  else if(g.ph==='reveal'){ g.tm-=dt; if(g.tm<=0){ if(g.pick===g.nut){ g.round++; g.next(); } else g.end(); } } }
+  mgRect(c,0,360,800,140,'#3e281c'); const lift=g.ph==='show'||g.ph==='reveal'; g.cups.forEach((u,i)=>{ const up=lift&&(g.ph==='show'||i===g.pick||i===g.nut)?-70:0; if(i===g.nut&&up) mgE(c,'🌰',u.x,330,44); c.fillStyle='#c0392b'; c.beginPath(); c.moveTo(u.x-60,350+up+u.yo); c.lineTo(u.x+60,350+up+u.yo); c.lineTo(u.x+40,230+up+u.yo); c.lineTo(u.x-40,230+up+u.yo); c.closePath(); c.fill(); mgRect(c,u.x-46,226+up+u.yo,92,12,'#e05a4a',6); });
+  mgT(c,g.ph==='pick'?'Which cup?':g.ph==='show'?'Watch the gumnut...':'',400,60,30,'#fff'); }},
+{id:'targets',name:'Target Range',icon:'🎯',blurb:'Hit the shrinking targets',how:'Tap the targets before they shrink away. Hitting them while they are big scores more!',time:30,bg:'#3a5a3a',
+ start(g){ g.tg=[]; g.sp=0.2; },
+ frame(g,c,dt){ if(dt){ g.sp-=dt; if(g.sp<=0){ g.sp=Math.max(0.35,0.85-g.t*0.012); g.tg.push({x:mgR(60,740),y:mgR(60,440),t:0,life:Math.max(1.2,1.9-g.t*0.02)}); }
+  for(const t of g.tg){ t.t+=dt; t.r=48*(1-t.t/t.life); if(!t.hit&&g.tap&&mgD(g.tap.x,g.tap.y,t.x,t.y)<t.r+6){ t.hit=1; g.tap=null; const n=t.r>30?2:1; g.add(n); g.float(t.x,t.y,'+'+n,'#ffe07a'); } } g.tg=g.tg.filter(t=>!t.hit&&t.t<t.life); }
+  for(const t of g.tg){ mgCirc(c,t.x,t.y,t.r,'#e8453a'); mgCirc(c,t.x,t.y,t.r*0.7,'#fff'); mgCirc(c,t.x,t.y,t.r*0.4,'#e8453a'); } }},
+{id:'count',name:'Count the Roos',icon:'🔢',blurb:'How many hopped past?',how:'Kangaroos will hop across the screen. Count them, then tap the right number! Six rounds.',bg:'#d8a860',
+ start(g){ g.round=0; g.nr=()=>{ g.n=mgRI(3,6+Math.min(4,g.round)); g.roos=[]; let x=-50; for(let i=0;i<g.n;i++){ g.roos.push({x,y:mgR(150,420),ph:mgR(0,6)}); x-=mgR(110,190); } g.ph='watch'; const o=new Set([g.n]); while(o.size<3) o.add(Math.max(1,g.n+mgPick([-2,-1,1,2]))); g.opts=mgShuf([...o]); g.wait=0; }; g.nr(); },
+ frame(g,c,dt){ if(dt){ if(g.ph==='watch'){ for(const r of g.roos){ r.x+=(250+g.round*15)*dt; r.ph+=dt*9; } if(g.roos.every(r=>r.x>860)) g.ph='ask'; }
+  else if(g.ph==='ask'&&g.tap){ g.opts.forEach((o,i)=>{ if(mgIn(g.tap,130+i*190,230,160,100)){ if(o===g.n){ g.add(1); g.float(400,150,'Yes! '+g.n+' roos','#7affc0'); } else g.float(400,150,'It was '+g.n,'#ffb0a0'); g.round++; g.ph='wait'; g.wait=1; } }); }
+  else if(g.ph==='wait'){ g.wait-=dt; if(g.wait<=0){ if(g.round>=6) g.end(); else g.nr(); } } }
+  mgRect(c,0,440,800,60,'#b88840'); if(g.ph==='watch') for(const r of g.roos) mgE(c,'🦘',r.x,r.y-Math.abs(Math.sin(r.ph))*36,56,true);
+  if(g.ph==='ask'){ mgT(c,'How many roos?',400,150,40,'#3a2410'); g.opts.forEach((o,i)=>mgBtn(c,g,130+i*190,230,160,100,String(o),'#7a4a2a',52)); }
+  mgT(c,'Round '+Math.min(6,g.round+1)+' of 6',400,30,22,'#3a2410'); }},
+{id:'colour',name:'Colour Clash',icon:'🎨',blurb:'Tap the colour, not the word',how:'A colour word appears in a different colour of ink. Tap the button that matches the INK colour, not the word!',time:30,bg:'#1c2026',
+ start(g){ g.C=[['RED','#e8453a'],['BLUE','#3a8ae8'],['GREEN','#3ac06a'],['YELLOW','#f0c93a']]; g.nw=()=>{ g.w=mgRI(0,3); do{ g.ink=mgRI(0,3); }while(g.ink===g.w); }; g.nw(); },
+ frame(g,c,dt){ mgT(c,'Tap the colour of the ink',400,60,26,'rgba(255,255,255,.7)'); mgT(c,g.C[g.w][0],400,200,110,g.C[g.ink][1]);
+  g.C.forEach((k,i)=>{ if(mgBtn(c,g,40+i*185,350,170,100,'',k[1])&&dt){ if(i===g.ink){ g.add(1); g.float(400,300,'Yes!','#7affc0'); } else { g.add(-1); g.float(400,300,'Oops!','#ffb0a0'); } g.nw(); } }); }},
+{id:'maths',name:'Quick Maths',icon:'➕',blurb:'Answer as many as you can',how:'Work out the sum and tap the right answer. Get as many right as you can in 30 seconds!',time:30,bg:'#26324a',
+ start(g){ g.nq=()=>{ const sub=Math.random()<0.4&&g.score>2; let a=mgRI(1,10+g.score), b=mgRI(1,10); if(sub&&b>a) [a,b]=[b,a]; g.q=a+(sub?' − ':' + ')+b; g.ans=sub?a-b:a+b; const o=new Set([g.ans]); while(o.size<3) o.add(Math.max(0,g.ans+mgPick([-3,-2,-1,1,2,3]))); g.opts=mgShuf([...o]); }; g.nq(); },
+ frame(g,c,dt){ mgT(c,g.q+' = ?',400,170,90,'#fff'); g.opts.forEach((o,i)=>{ if(mgBtn(c,g,110+i*200,320,180,110,String(o),'#3a5a8a',56)&&dt){ if(o===g.ans){ g.add(1); g.float(400,270,'Correct!','#7affc0'); } else { g.add(-1); g.float(400,270,'It was '+g.ans,'#ffb0a0'); } g.nq(); } }); }},
+{id:'lanes',name:'Lane Racer',icon:'🏁',blurb:'Weave through the road works',how:'Tap the left or right side of the screen (or use the arrow keys) to change lanes. Dodge the road works and grab the stars!',bg:'#3a7a3a',
+ start(g){ g.lane=1; g.lx=400; g.o=[]; g.sp=0.6; g.acc=0; g.dash=0; },
+ frame(g,c,dt){ const L=[250,400,550], spd=300+g.t*10; if(dt){ if(g.tap) g.lane=Math.max(0,Math.min(2,g.lane+(g.tap.x<400?-1:1))); if(g.hit('ArrowLeft')) g.lane=Math.max(0,g.lane-1); if(g.hit('ArrowRight')) g.lane=Math.min(2,g.lane+1); g.lx+=(L[g.lane]-g.lx)*Math.min(1,dt*14);
+  g.sp-=dt; if(g.sp<=0){ g.sp=Math.max(0.32,0.85-g.t*0.015); g.o.push({l:mgRI(0,2),y:-40,star:Math.random()<0.2}); } g.dash=(g.dash+spd*dt)%80;
+  for(const o of g.o){ o.y+=spd*dt; if(!o.done&&o.y>400&&o.y<470&&Math.abs(L[o.l]-g.lx)<50){ o.done=1; if(o.star){ g.add(3); g.float(L[o.l],o.y-40,'+3','#ffe07a'); } else { g.float(g.lx,380,'Crash!','#ff9a9a'); g.end(); } } } g.o=g.o.filter(o=>!o.done&&o.y<540); g.acc+=dt; if(g.acc>=1){ g.acc-=1; g.add(1); } }
+  mgRect(c,170,0,460,500,'#4a4f56'); c.fillStyle='#e8e8e0'; for(const x of [325,475]) for(let y=-80+g.dash;y<500;y+=80) c.fillRect(x-3,y,6,40); for(const o of g.o) mgE(c,o.star?'⭐':'🚧',L[o.l],o.y,48); mgE(c,'🏎️',g.lx,440,60); }},
+{id:'gumtoss',name:'Gumnut Toss',icon:'🥜',blurb:'Lob gumnuts into the bucket',how:'Tap or press Space to throw when the power bar is just right. Land the gumnut in the bucket! Eight throws.',bg:'#7ab8e0',
+ start(g){ g.th=0; g.pow=0; g.dir=1; g.ph='aim'; g.bx=mgR(420,730); g.pr=null; g.wait=0; },
+ frame(g,c,dt){ if(dt){ if(g.ph==='aim'){ g.pow+=g.dir*dt*(1.1+g.th*0.08); if(g.pow>1){ g.pow=1; g.dir=-1; } if(g.pow<0){ g.pow=0; g.dir=1; } if(g.tap||g.hit('Space')){ g.ph='fly'; g.pr={t:0,x1:130+g.pow*640}; } }
+  else if(g.ph==='fly'){ g.pr.t+=dt/0.9; if(g.pr.t>=1){ const d=Math.abs(g.pr.x1-g.bx); if(d<14){ g.add(3); g.float(g.bx,330,'Bullseye! +3','#7affc0'); } else if(d<38){ g.add(2); g.float(g.bx,330,'In! +2','#7affc0'); } else g.float(g.pr.x1,330,'Miss','#ffb0a0'); g.th++; g.ph='wait'; g.wait=0.7; } }
+  else if(g.ph==='wait'){ g.wait-=dt; if(g.wait<=0){ if(g.th>=8) g.end(); else { g.ph='aim'; g.bx=mgR(420,730); } } } }
+  mgRect(c,0,430,800,70,'#6a9a3a'); c.fillStyle='#8a8f96'; c.beginPath(); c.moveTo(g.bx-36,385); c.lineTo(g.bx+36,385); c.lineTo(g.bx+28,432); c.lineTo(g.bx-28,432); c.closePath(); c.fill(); mgRect(c,g.bx-40,380,80,8,'#b4b9c0',4); mgE(c,'🐨',100,395,64,true);
+  if(g.ph==='fly'){ const k=g.pr.t, x=130+(g.pr.x1-130)*k, y=390-Math.sin(Math.PI*k)*260; mgE(c,'🌰',x,y,30); }
+  mgRect(c,30,30,300,24,'rgba(0,0,0,.3)',12); mgRect(c,30,30,300*g.pow,24,'#f0a03a',12); mgT(c,'Throw '+Math.min(8,g.th+1)+' of 8',600,42,24,'#123'); }},
+{id:'fishing',name:'Billabong Fishing',icon:'🎣',blurb:'Catch fish, not boots',how:'Move along the water and hold down (or hold Space) to lower your hook. Let go to reel it in. Catch fish, but watch out for old boots!',time:30,bg:'#9ad4f4',
+ start(g){ g.hx=400; g.hy=110; g.f=[]; g.cau=null; },
+ frame(g,c,dt){ if(dt){ if(!g.cau){ if(g.key('ArrowLeft')) g.px=g.hx-60; if(g.key('ArrowRight')) g.px=g.hx+60; g.hx+=(g.px-g.hx)*Math.min(1,dt*6); g.hx=Math.max(40,Math.min(760,g.hx)); }
+  const dn=(g.down||g.key('Space')||g.key('ArrowDown'))&&!g.cau; g.hy+=dn?230*dt:-(g.cau?340:260)*dt; g.hy=Math.max(110,Math.min(480,g.hy));
+  while(g.f.length<6){ const l=Math.random()<0.5, r=Math.random(); g.f.push({x:l?-40:840,y:mgR(190,470),v:(l?1:-1)*mgR(60,150),k:r<0.15?'boot':r<0.35?'trop':r<0.45?'puff':'fish'}); }
+  for(const f of g.f){ f.x+=f.v*dt; if(!g.cau&&mgD(f.x,f.y,g.hx,g.hy)<30){ g.cau=f; f.got=1; } } g.f=g.f.filter(f=>!f.got&&f.x>-60&&f.x<860);
+  if(g.cau&&g.hy<=112){ const v={boot:-1,trop:2,puff:3,fish:1}[g.cau.k]; g.add(v); g.float(g.hx,80,v>0?'+'+v:'Old boot! -1',v>0?'#ffe07a':'#ffb0a0'); g.cau=null; } }
+  mgRect(c,0,140,800,360,'#2f78b0'); mgRect(c,0,140,800,10,'#5aa8e0'); const E={boot:'👢',trop:'🐠',puff:'🐡',fish:'🐟'}; for(const f of g.f) mgE(c,E[f.k],f.x,f.y,42,f.v>0);
+  c.strokeStyle='#eee'; c.lineWidth=2; c.beginPath(); c.moveTo(g.hx,100); c.lineTo(g.hx,g.hy); c.stroke(); if(g.cau) mgE(c,E[g.cau.k],g.hx,g.hy+16,42); else { c.strokeStyle='#ccc'; c.lineWidth=3; c.beginPath(); c.arc(g.hx-6,g.hy,7,0,Math.PI); c.stroke(); } mgE(c,'🚣',g.hx,110,60); }},
+{id:'feeder',name:'Pet Feeder',icon:'🥕',blurb:'Give each pet its snack',how:'Each pet shows the snack it wants. Tap the matching snack before it gets grumpy!',time:30,bg:'#f0e0c0',
+ start(g){ g.F=['🍃','🥕','🍎','🐛']; g.nw=()=>{ g.pet=mgPick(['🐨','🦘','🦜','🦔','🐢','🦉']); g.want=mgRI(0,3); g.life=Math.max(1.3,3-g.t*0.05); g.lt=0; }; g.nw(); },
+ frame(g,c,dt){ if(dt){ g.lt+=dt; if(g.lt>g.life){ g.float(400,120,'Too slow!','#c06a4a'); g.nw(); } }
+  mgE(c,g.pet,330,200,120); mgRect(c,440,90,170,130,'#fff',30); c.fillStyle='#fff'; c.beginPath(); c.moveTo(450,190); c.lineTo(410,230); c.lineTo(480,200); c.fill(); mgE(c,g.F[g.want],525,155,80);
+  mgRect(c,300,280,200,12,'rgba(0,0,0,.15)',6); mgRect(c,300,280,200*Math.max(0,1-g.lt/g.life),12,'#e07a3a',6);
+  g.F.forEach((f,i)=>{ if(mgBtn(c,g,60+i*175,340,160,120,'','#c8a878')&&dt){ if(i===g.want){ g.add(1); g.float(400,120,'Yum!','#3a9a4a'); } else { g.add(-1); g.float(400,120,'Yuck!','#c04a3a'); } g.nw(); } mgE(c,f,140+i*175,400,70); }); }},
+{id:'bubbles',name:'Bubble Wrap',icon:'⚪',blurb:'Pop every bubble',how:'Tap or drag across the bubbles to pop them. Pop a whole sheet for a bonus!',time:20,bg:'#c8d8e8',
+ start(g){ g.mk=()=>{ g.b=[]; for(let r=0;r<5;r++) for(let k=0;k<10;k++) g.b.push({x:85+k*70,y:110+r*70,p:false}); }; g.mk(); },
+ frame(g,c,dt){ if(dt){ const pts=[]; if(g.tap) pts.push(g.tap); if(g.down) pts.push({x:g.px,y:g.py}); for(const p of pts) for(const b of g.b) if(!b.p&&mgD(p.x,p.y,b.x,b.y)<32){ b.p=true; g.add(1); } if(g.b.every(b=>b.p)){ g.add(5); g.float(400,250,'Sheet popped! +5','#2a6a9a'); g.mk(); } }
+  mgRect(c,40,65,720,350,'rgba(255,255,255,.35)',16); for(const b of g.b){ if(b.p){ mgCirc(c,b.x,b.y,24,'rgba(150,170,190,.5)'); } else { mgCirc(c,b.x,b.y,28,'rgba(255,255,255,.9)'); mgCirc(c,b.x-9,b.y-9,8,'#fff'); c.strokeStyle='rgba(120,150,180,.6)'; c.lineWidth=2; c.beginPath(); c.arc(b.x,b.y,28,0,Math.PI*2); c.stroke(); } } }},
+{id:'rhythm',name:'Beat Drop',icon:'🥁',blurb:'Tap to the beat',how:'Tap a lane (or press the Left, Down and Right arrows) when a note reaches the line. Perfect timing scores double!',time:30,bg:'#1a1030',
+ start(g){ g.n=[]; g.sp=0.6; g.lf=[0,0,0]; },
+ frame(g,c,dt){ const L=[250,400,550], HY=430; if(dt){ g.sp-=dt; if(g.sp<=0){ g.sp=Math.max(0.3,0.62-g.t*0.01)*mgPick([1,1,1,0.5,1.5]); g.n.push({l:mgRI(0,2),y:-20}); }
+  for(const n of g.n){ n.y+=330*dt; if(n.y>490&&!n.done){ n.done=1; g.float(L[n.l],400,'Miss','#ff8a8a'); } }
+  const pr=[]; if(g.tap) pr.push(g.tap.x<325?0:g.tap.x<475?1:2); if(g.hit('ArrowLeft')||g.hit('KeyA')) pr.push(0); if(g.hit('ArrowDown')||g.hit('KeyS')) pr.push(1); if(g.hit('ArrowRight')||g.hit('KeyD')) pr.push(2);
+  for(const l of pr){ g.lf[l]=0.15; let best=null; for(const n of g.n) if(!n.done&&n.l===l&&Math.abs(n.y-HY)<70&&(!best||Math.abs(n.y-HY)<Math.abs(best.y-HY))) best=n; if(best){ best.done=1; const d=Math.abs(best.y-HY); if(d<25){ g.add(2); g.float(L[l],HY-50,'Perfect!','#7affc0'); } else { g.add(1); g.float(L[l],HY-50,'Good','#ffe07a'); } } }
+  g.n=g.n.filter(n=>!n.done); g.lf=g.lf.map(v=>Math.max(0,v-dt)); }
+  L.forEach((x,i)=>{ mgRect(c,x-60,0,120,500,g.lf[i]>0?'rgba(255,255,255,.18)':'rgba(255,255,255,.06)'); }); mgRect(c,170,HY-4,460,8,'#ff5ab0',4); const col=['#5ab0ff','#7ae07a','#ffb05a']; for(const n of g.n) mgCirc(c,L[n.l],n.y,28,col[n.l]); }},
+{id:'paint',name:'Paint the Field',icon:'🖌️',blurb:'Paint as much as you can',how:'Move the rover around to paint the field. Watch out for the mud blobs, they wipe your paint! Score is how much you painted.',time:20,bg:'#6a5a3a',
+ start(g){ g.cells=new Array(160).fill(0); g.bx=400; g.by=250; g.mud=[0,1].map(()=>({x:mgR(100,700),y:mgR(100,400),vx:mgR(-160,160),vy:mgR(-160,160)})); },
+ frame(g,c,dt){ if(dt){ if(g.key('ArrowLeft')) g.px=g.bx-60; if(g.key('ArrowRight')) g.px=g.bx+60; if(g.key('ArrowUp')) g.py=g.by-60; if(g.key('ArrowDown')) g.py=g.by+60; g.bx+=(g.px-g.bx)*Math.min(1,dt*7); g.by+=(g.py-g.by)*Math.min(1,dt*7);
+  const ci=(x,y)=>{ const cx=Math.floor(x/50), cy=Math.floor(y/50); return cx>=0&&cx<16&&cy>=0&&cy<10?cy*16+cx:-1; }; const i=ci(g.bx,g.by); if(i>=0) g.cells[i]=1;
+  for(const m of g.mud){ m.x+=m.vx*dt; m.y+=m.vy*dt; if(m.x<20||m.x>780) m.vx=-m.vx; if(m.y<20||m.y>480) m.vy=-m.vy; const j=ci(m.x,m.y); if(j>=0) g.cells[j]=0; }
+  g.score=Math.round(g.cells.reduce((a,b)=>a+b,0)/160*100); }
+  g.cells.forEach((v,i)=>{ if(v) mgRect(c,(i%16)*50+1,Math.floor(i/16)*50+1,48,48,'#5fd1c1',6); }); for(const m of g.mud) mgCirc(c,m.x,m.y,26,'#3a2410'); mgE(c,'🚙',g.bx,g.by,48); mgT(c,g.score+'% painted',400,24,22,'#fff'); }},
+{id:'stars',name:'Star Pilot',icon:'🚀',blurb:'Grab stars, dodge space junk',how:'Steer the rocket with your mouse, finger or arrow keys. Collect stars and avoid the space junk!',time:30,bg:'#0a0a20',
+ start(g){ g.x=150; g.y=250; g.s=[]; g.m=[]; g.ss=0; g.ms=1; g.bgs=[]; for(let i=0;i<80;i++) g.bgs.push([mgR(0,800),mgR(0,500),mgR(0.5,2)]); },
+ frame(g,c,dt){ if(dt){ if(g.key('ArrowLeft')) g.px=g.x-60; if(g.key('ArrowRight')) g.px=g.x+60; if(g.key('ArrowUp')) g.py=g.y-60; if(g.key('ArrowDown')) g.py=g.y+60; g.x+=(g.px-g.x)*Math.min(1,dt*6); g.y+=(g.py-g.y)*Math.min(1,dt*6);
+  g.ss-=dt; if(g.ss<=0){ g.ss=0.55; g.s.push({x:840,y:mgR(40,460),v:mgR(120,200)}); } g.ms-=dt; if(g.ms<=0){ g.ms=Math.max(0.45,1.4-g.t*0.03); g.m.push({x:840,y:mgR(30,470),v:mgR(180,300)+g.t*5,r:mgR(0,6)}); }
+  for(const s of g.s){ s.x-=s.v*dt; if(!s.got&&mgD(s.x,s.y,g.x,g.y)<36){ s.got=1; g.add(1); g.float(s.x,s.y,'+1','#ffe07a'); } } for(const m of g.m){ m.x-=m.v*dt; m.r+=dt*2; if(mgD(m.x,m.y,g.x,g.y)<34){ g.float(g.x,g.y-40,'Crunch!','#ff9a9a'); g.end(); } }
+  g.s=g.s.filter(s=>!s.got&&s.x>-40); g.m=g.m.filter(m=>m.x>-40); for(const b of g.bgs){ b[0]-=b[2]*30*dt; if(b[0]<0) b[0]+=800; } }
+  for(const b of g.bgs) mgCirc(c,b[0],b[1],b[2],'rgba(255,255,255,.7)'); for(const s of g.s) mgE(c,'⭐',s.x,s.y,36); for(const m of g.m){ c.save(); c.translate(m.x,m.y); c.rotate(m.r); mgRock(c,0,0,22); c.restore(); } c.save(); c.translate(g.x,g.y); c.rotate(Math.PI/4); mgE(c,'🚀',0,0,52); c.restore(); }},
+{id:'hilo',name:'Higher or Lower',icon:'🃏',blurb:'Guess the next card',how:'Will the next card be higher or lower? Tap your guess. A matching card counts as right. One wrong guess and it is over!',bg:'#1a5a3a',
+ start(g){ g.cur=mgRI(2,12); g.nx=null; g.ph='ask'; g.wait=0; },
+ frame(g,c,dt){ const lab=v=>({1:'A',11:'J',12:'Q',13:'K'}[v]||String(v)); const card=(x,v,hid)=>{ mgRect(c,x,90,170,240,hid?'#3a6aa8':'#fff',16); if(!hid){ mgT(c,lab(v),x+85,190,90,'#c0392b'); mgT(c,'♥',x+85,280,50,'#c0392b'); } else mgT(c,'?',x+85,210,90,'#fff'); };
+  card(200,g.cur,false); card(430,g.nx||0,g.ph==='ask');
+  if(g.ph==='ask'){ let pick=null; if(mgBtn(c,g,170,370,220,90,'Higher ▲','#2a8a4a',32)) pick='hi'; if(mgBtn(c,g,410,370,220,90,'Lower ▼','#a8402a',32)) pick='lo'; if(g.hit('ArrowUp')) pick='hi'; if(g.hit('ArrowDown')) pick='lo';
+   if(pick&&dt){ g.nx=mgRI(1,13); g.ok=pick==='hi'?g.nx>=g.cur:g.nx<=g.cur; g.ph='show'; g.wait=1; if(g.ok){ g.add(1); g.float(400,60,'Right!','#7affc0'); } else g.float(400,60,'Wrong!','#ffb0a0'); } }
+  else if(dt){ g.wait-=dt; if(g.wait<=0){ if(g.ok){ g.cur=g.nx; g.nx=null; g.ph='ask'; } else g.end(); } } }},
+{id:'tug',name:'Tug of War',icon:'💪',blurb:'Out-pull the raiders',how:'Tap, click or press Space as fast as you can to pull the rope to your side before the raiders do!',time:25,bg:'#7ab84a',
+ start(g){ g.p=0; g.won=false; },
+ frame(g,c,dt){ if(dt&&!g.won){ g.p-=(0.13+g.t*0.012)*dt; if(g.tap||g.hit('Space')) g.p+=0.045; if(g.p>=1){ g.won=true; g.score=10+Math.ceil(g.left||0); g.float(400,120,'You win!','#fff'); g.end(); return; } if(g.p<=-1){ g.score=0; g.float(400,120,'The raiders win!','#fff'); g.end(); return; } g.score=Math.max(0,Math.round((g.p+1)*5)); }
+  mgRect(c,0,330,800,170,'#5a9a3a'); mgRect(c,398,300,4,60,'#fff'); const mx=400+g.p*300; c.strokeStyle='#c8a060'; c.lineWidth=10; c.beginPath(); c.moveTo(90,300); c.lineTo(710,300); c.stroke(); mgRect(c,mx-6,290,12,40,'#e8453a',3);
+  mgE(c,'👾',70,290,60); mgE(c,'👾',140,300,52); mgE(c,'🐨',660,300,52,true); mgE(c,'🦘',730,290,60,true); mgT(c,'Raiders',110,380,22,'#fff'); mgT(c,'Your team',690,380,22,'#fff'); }}
+];
+function mgSize(){ const cv=$('mgCanvas'); const r=cv.getBoundingClientRect(); const dpr=Math.min(2,window.devicePixelRatio||1); const w=Math.max(1,Math.round(r.width*dpr)), h=Math.max(1,Math.round(r.height*dpr)); if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; } mg.dpr=dpr; mg.s=Math.max(0.05,Math.min(r.width/MG_W,r.height/MG_H)); mg.ox=(r.width-MG_W*mg.s)/2; mg.oy=(r.height-MG_H*mg.s)/2; mg.rect=r; }
+function mgPos(e){ const r=mg.rect||$('mgCanvas').getBoundingClientRect(); return {x:(e.clientX-r.left-mg.ox)/mg.s, y:(e.clientY-r.top-mg.oy)/mg.s}; }
+function mgRenderGrid(){ const best=PROG.mgBest||{}, played=PROG.mgPlayed||{}; const n=MG.filter(m=>played[m.id]).length; $('arcadeNote').textContent='You have played '+n+' of '+MG.length+' mini games. Pick one to play! Your best score for each game is saved.'; $('arcadeGrid').innerHTML=MG.map((m,i)=>'<button type="button" class="mgCard" data-mg="'+i+'"><span class="ic" aria-hidden="true">'+m.icon+'</span><b>'+m.name+'</b><small>'+m.blurb+'</small><small class="bst">'+(best[m.id]!=null?'Best: '+best[m.id]:'New!')+'</small></button>').join(''); $('arcadeGrid').querySelectorAll('[data-mg]').forEach(b=>b.addEventListener('click',()=>mgStart(+b.dataset.mg))); }
+function mgOpenArcade(){ try{ initAudio(); }catch(e){} mgRenderGrid(); $('menu').hidden=true; $('arcade').hidden=false; }
+function mgStart(i){ try{ document.activeElement&&document.activeElement.blur(); }catch(e){} mg.idx=i; mg.game=MG[i]; $('arcade').hidden=true; $('mgPlay').hidden=false; $('mgName').textContent=MG[i].icon+' '+MG[i].name; mg.on=true; mg.keys={}; mg.hits={}; mg.tap=null; mg.down=false; mgSize(); mg.px=MG_W/2; mg.py=MG_H/2; mgReset(); mg.last=0; cancelAnimationFrame(mg.raf); mg.raf=requestAnimationFrame(mgLoop); }
+function mgReset(){ const G=mg.game; const g={score:0,t:0,left:G.time||0,fx:[],px:mg.px,py:mg.py,down:false,tap:null,
+  add(n){ g.score=Math.max(0,g.score+n); if(n>0){ try{ sfx('pickup'); }catch(e){} } },
+  float(x,y,txt,col){ g.fx.push({x,y,txt,col:col||'#fff',t:0}); },
+  end(){ if(mg.state==='play') mgOver(); },
+  key:k=>!!mg.keys[k], hit:k=>!!mg.hits[k] };
+  mg.g=g; mg.state='intro'; G.start(g); }
+function mgBack(){ mg.on=false; cancelAnimationFrame(mg.raf); $('mgPlay').hidden=true; $('arcade').hidden=false; mgRenderGrid(); }
+function mgOver(){ const G=mg.game, g=mg.g; mg.state='over'; mg.overT=0; PROG.mgBest=PROG.mgBest||{}; PROG.mgPlayed=PROG.mgPlayed||{}; const old=PROG.mgBest[G.id]; g.newBest=old!=null&&g.score>old; if(old==null||g.score>old) PROG.mgBest[G.id]=g.score; g.best=PROG.mgBest[G.id]; PROG.mgPlayed[G.id]=(PROG.mgPlayed[G.id]||0)+1; saveProg(); award('arcade'); const n=MG.filter(m=>PROG.mgPlayed[m.id]).length; if(n>=10) award('arcade10'); if(n>=MG.length) award('arcadeall'); try{ sfx(g.newBest?'clear':'pickup'); }catch(e){} }
+function mgLoop(now){ if(!mg.on) return; mg.raf=requestAnimationFrame(mgLoop); const dt=mg.last?Math.min(0.05,(now-mg.last)/1000):0; mg.last=now; try{ mgFrame(dt); }catch(err){ console.error(err); } mg.tap=null; mg.hits={}; }
+function mgFrame(dt){ mgSize(); const cv=$('mgCanvas'), c=cv.getContext('2d'), G=mg.game, g=mg.g; c.setTransform(1,0,0,1,0,0); c.fillStyle='#070a0e'; c.fillRect(0,0,cv.width,cv.height); c.setTransform(mg.dpr*mg.s,0,0,mg.dpr*mg.s,mg.dpr*mg.ox,mg.dpr*mg.oy); c.save(); c.beginPath(); c.rect(0,0,MG_W,MG_H); c.clip(); c.fillStyle=G.bg||'#1b2a36'; c.fillRect(0,0,MG_W,MG_H);
+  g.px=mg.px; g.py=mg.py; g.down=mg.down; g.tap=null;
+  if(mg.state==='play'){ g.tap=mg.tap; g.t+=dt; if(G.time) g.left=Math.max(0,G.time-g.t); G.frame(g,c,dt); if(mg.state==='play'&&G.time&&g.left<=0) mgOver(); }
+  else G.frame(g,c,0);
+  for(const f of g.fx){ f.t+=dt; c.globalAlpha=Math.max(0,1-f.t); mgT(c,f.txt,f.x,f.y-f.t*40,26,f.col); } c.globalAlpha=1; g.fx=g.fx.filter(f=>f.t<1);
+  if(mg.state==='intro'){ c.fillStyle='rgba(8,12,18,.78)'; c.fillRect(0,0,MG_W,MG_H); mgE(c,G.icon,400,110,80); mgT(c,G.name,400,190,44,'#fff'); mgWrap(c,G.how,400,250,620,32,22,'rgba(255,255,255,.9)'); mgT(c,(G.time?G.time+' seconds  ·  ':'')+'Tap or press Space to start',400,430,24,'#5fd1c1');
+    if(mg.tap||mg.hits.Space||mg.hits.Enter){ mg.state='play'; mg.tap=null; mg.keys={}; } }
+  else if(mg.state==='over'){ mg.overT+=dt; c.fillStyle='rgba(8,12,18,.78)'; c.fillRect(0,0,MG_W,MG_H); mgT(c,G.time&&g.left<=0?'Time\u2019s up!':'Game over',400,110,40,'rgba(255,255,255,.85)'); mgT(c,'Score '+g.score,400,190,72,'#ffe07a'); mgT(c,g.newBest?'New best score!':'Best: '+g.best,400,260,28,g.newBest?'#7affc0':'rgba(255,255,255,.8)');
+    const gt={tap:mg.overT>0.5?mg.tap:null}; const again=mgBtn(c,gt,190,330,200,72,'Play again','#2a8a7a',28), back=mgBtn(c,gt,410,330,200,72,'All games','#3a4a5a',28);
+    if(again||(mg.overT>0.5&&(mg.hits.Space||mg.hits.Enter))){ mgReset(); mg.tap=null; } else if(back) mgBack(); }
+  c.restore();
+  const best=(PROG.mgBest||{})[G.id]; const info='Score '+g.score+(G.time?'  ·  '+Math.ceil(g.left)+' s':'')+'  ·  Best '+(best!=null?best:'-'); if(info!==mg.info){ mg.info=info; $('mgInfo').textContent=info; } }
+(function(){ const cv=$('mgCanvas');
+  cv.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){} const p=mgPos(e); mg.px=p.x; mg.py=p.y; mg.down=true; mg.tap=p; });
+  cv.addEventListener('pointermove',e=>{ const p=mgPos(e); mg.px=p.x; mg.py=p.y; });
+  const up=()=>{ mg.down=false; }; cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up); cv.addEventListener('contextmenu',e=>e.preventDefault());
+  window.addEventListener('keydown',e=>{ if(!mg.on) return; if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; e.stopImmediatePropagation(); if(e.code==='Escape'){ e.preventDefault(); mgBack(); return; } if(/^(Arrow|Space|Enter)/.test(e.code)) e.preventDefault(); if(!e.repeat) mg.hits[e.code]=true; mg.keys[e.code]=true; },true);
+  window.addEventListener('keyup',e=>{ if(!mg.on) return; mg.keys[e.code]=false; e.stopImmediatePropagation(); if(e.code==='Space'||e.code==='Enter') e.preventDefault(); },true);
+  window.addEventListener('blur',()=>{ mg.keys={}; mg.down=false; });
+  $('mgBack').addEventListener('click',e=>{ e.currentTarget.blur(); mgBack(); });
+  $('mgRestart').addEventListener('click',e=>{ e.currentTarget.blur(); mgReset(); });
+  $('arcadeBtn').addEventListener('click',mgOpenArcade);
+  $('arcadeClose').addEventListener('click',()=>{ $('arcade').hidden=true; $('menu').hidden=false; try{ petsBadge(); }catch(e){} });
+})();
+
 renderLevels();
 try{ petsBadge(); }catch(e){}
 })();
