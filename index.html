@@ -1005,6 +1005,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Enemy HQ guards</b>: raiders now stand guard around the enemy HQ. They attack your rover and squads when you come close, chase you a little way, then walk back to their posts and patch themselves up. More and tougher guards appear on later levels. Guards do not count towards clearing a wave.</li>
           <li><b>Pets in the arcade</b>: your favourite pet now pops up on the mini game end screen to cheer you on, every 5 mini game wins adds a treat to the pet treat jar, and wins in a row build a streak (Hot streak medal for 5 in a row).</li>
           <li><b>Mini game sounds and stats</b>: mini games now beep through the countdown, play jump, flap and bounce sounds, and finish with a winning tune or a sad trombone. Career stats now count mini games played, won and gold trophies, and winning 25 different games earns the Arcade champion medal. The gold trophy medal is now called Golden arcade, and the Living legend tower medal no longer gets mixed up with the Legend medal.</li>
           <li><b>Two players</b>: Rover Pong, Tug of War and Quick Draw can now be played by two people on one screen. Pick 2 players on the start screen, then each player uses their own half of the screen (multi-touch works on tablets) or their own keys: W and S against the arrows in Pong, A against L in the others.</li>
@@ -4380,9 +4381,13 @@ function buildFoeBase(i,extra){
     if(i<2&&Math.abs(off-Math.PI*0.62)<0.2) continue; // early levels leave a side breach
     const ang=gate+a; addFoe('wall',cx+Math.sin(ang)*R,cz+Math.cos(ang)*R,ang);
   }
+  try{ spawnGuards(i); }catch(e){ console.warn(e); }
   shieldDome=new THREE.Mesh(new THREE.SphereGeometry(11,28,18),new THREE.MeshBasicMaterial({color:0xff5a3c,transparent:true,opacity:0.14,depthWrite:false,side:THREE.DoubleSide}));
   shieldDome.position.set(cx,H(cx,cz)+2,cz); scene.add(shieldDome);
 }
+function spawnGuards(i){ if(!foeCore||S.vs||S.training) return; const n=Math.min(8,3+Math.floor(i*0.6)), gate=gateAngle();
+  for(let k=0;k<n;k++){ const a=gate+(k-(n-1)/2)*0.32+(k%2?Math.PI:0)*(k>=4?1:0), r=k%3===0?36:26; const x=foeCore.x+Math.sin(a)*r, z=foeCore.z+Math.cos(a)*r;
+    const type=i>=6&&k%4===1?'sharpshooter':i>=3&&k%3===2?'brute':'grunt'; const n0=enemies.length; makeFoe(type,x,z,sites[0]||hq); const e=enemies[n0]; if(e){ e.guard=true; e.post={x,z}; e.yaw=yawTo(-Math.sin(a),-Math.cos(a))+Math.PI; } } }
 function clearFoeBase(){
   foeStructs.forEach(f=>{ scene.remove(f.g); if(f.beam){ scene.remove(f.beam); f.beam.geometry.dispose(); } });
   foeStructs=[]; foeCore=null;
@@ -6555,7 +6560,7 @@ function updateAlerts(dt){
   const h=structures.find(x=>x.isHQ&&!x.dead);
   if(h&&S.mode==='wave'&&!S.training&&!S.vs&&!S.lastStand&&(OPT.diff==='cadet'||OPT.diff==='recruit')&&h.hp>0&&h.hp/h.maxHp<0.1){ S.lastStand=true; h.hp=Math.min(h.maxHp,h.hp+h.maxHp*0.35); pulse(h.x,h.z,30,0x7dffa0); floatText(h.x,H(h.x,h.z)+10,h.z,'Emergency repair!',0x7dffa0); banner('Emergency repair!','Engineers patched your HQ. This only happens once per battle.','good'); S.hqAlertT=S.time; S.hqLastHp=h.hp; }
   if(h&&S.mode==='wave'&&!S.training){ if(S.hqLastHp!=null&&h.hp<S.hqLastHp-0.5&&S.time-(S.hqAlertT||-99)>30){ S.hqAlertT=S.time; banner('HQ under attack!','Get back and defend your Command HQ.','bad'); sfx('alarm'); } S.hqLastHp=h.hp; } else if(h) S.hqLastHp=h.hp;
-  if(S.mode==='wave'&&!S.vs&&!S.queue.length&&enemies.length&&enemies.length<=2){ S.lastT=(S.lastT||0)+dt; if(S.lastT>40){ S.lastT=0; for(const e of enemies.slice()){ if(e.dead||e.def.big||['boss','rival','aicmd','tyrant','colossus','coalking'].includes(e.type)||e.wanted) continue; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'I give up!',0xffffff); hurtEnemy(e,1e7,true); } }
+  if(S.mode==='wave'&&!S.vs&&!S.queue.length&&enemies.some(e=>!e.guard)&&enemies.filter(e=>!e.guard).length<=2){ S.lastT=(S.lastT||0)+dt; if(S.lastT>40){ S.lastT=0; for(const e of enemies.slice()){ if(e.dead||e.def.big||['boss','rival','aicmd','tyrant','colossus','coalking'].includes(e.type)||e.wanted) continue; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'I give up!',0xffffff); hurtEnemy(e,1e7,true); } }
     if(S.lastT>12){ S.lastMarkT=(S.lastMarkT||0)-dt; if(S.lastMarkT<=0){ S.lastMarkT=2.5; for(const e of enemies){ if(!e.dead&&!e.cloaked) floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Last hostile',0xffd24a); } } } }
   else S.lastT=0;
 }
@@ -7215,6 +7220,10 @@ function updateEnemies(dt){
     if(e.raid){ const dk=e.raid; if(dk.owner==='foe'||!derricks.includes(dk)) e.raid=null;
       else { const rx=dk.x-e.x, rz=dk.z-e.z, rl=Math.hypot(rx,rz)||1, sl=e.slowT>0?e.slowMul:1; if(e.slowT>0) e.slowT-=dt; e.px=e.x; e.pz=e.z;
         if(rl>3){ e.x+=rx/rl*d.speed*sl*dt; e.z+=rz/rl*d.speed*sl*dt; e.walking=true; } else e.walking=false; continue; } }
+    if(e.guard){ const P=e.post, near=o=>Math.hypot(o.x-P.x,o.z-P.z)<32; let th=null; if(player.alive&&near(player)) th=player; else { for(const u of units){ if(u.alive&&!u.lifted&&near(u)){ th=u; break; } } }
+      const far=Math.hypot(e.x-P.x,e.z-P.z);
+      if(th&&far<48){ if(!e.alerted){ e.alerted=true; if(!S.guardTip){ S.guardTip=1; floatText(e.x,y0Of(e)+e.def.barY+1,e.z,'Guards! Protect the base!',0xff8a6a); } } e.tgt=th; e.retarget=0.5; }
+      else { e.alerted=false; e.tgt=null; const sl=e.slowT>0?e.slowMul:1; if(e.slowT>0) e.slowT-=dt; e.px=e.x; e.pz=e.z; if(far>1.5){ const dx=P.x-e.x, dz=P.z-e.z; e.x+=dx/far*d.speed*sl*dt; e.z+=dz/far*d.speed*sl*dt; e.walking=true; e.yaw=angLerp(e.yaw,yawTo(dx,dz),dt*6); } else { e.walking=false; e.yaw+=Math.sin(S.time*0.6+e.bob)*dt*0.4; if(e.hp<e.maxHp) e.hp=Math.min(e.maxHp,e.hp+e.maxHp*0.03*dt); } e.bob+=dt*(e.walking?9:3); const gy=H(e.x,e.z); e.g.position.set(e.x,gy+(e.walking?Math.abs(Math.sin(e.bob))*0.25*d.r:0),e.z); e.g.rotation.y=e.yaw; if(e.flash>0){ e.flash-=dt; e.body.scale.setScalar(1.12); } else e.body.scale.setScalar(1); e.body.rotation.z=e.walking?Math.sin(e.bob)*0.06:0; continue; } }
     e.retarget-=dt;
     if(e.retarget<=0||!e.tgt||(e.tgt!==player&&!e.tgt.alive)||(e.tgt===player&&!player.alive)){ e.retarget=0.4+Math.random()*0.4; e.tgt=chooseTarget(e); }
     const t=e.tgt; if(!t) continue;
@@ -7327,7 +7336,7 @@ function updateGame(dt){
   else if(S.mode==='wave'){
     if(S.queue.length){ S.spawnT-=dt; while(S.spawnT<=0&&S.queue.length){ const q=S.queue.shift(); spawnFoe(q.t,q.sp); if(q.wanted) makeWanted(enemies[enemies.length-1]); S.spawnT+=S.spawnInterval; } }
     if(!S.tauntDone&&!S.vs&&!S.training&&enemies.length>=3&&Math.random()<dt*0.5){ S.tauntDone=true; const e=enemies.find(x=>!x.dead&&!x.def.fly&&!x.cloaked); if(e){ const T2=['Charge!','For the Iron Heart!','Get that rover!','Smash their towers!','Nobody stops us!','Forward, raiders!','Their base is ours!']; floatText(e.x,H(e.x,e.z)+e.def.barY+1.5,e.z,T2[Math.floor(Math.random()*T2.length)],0xff8a6a); } }
-    else if(enemies.length===0&&!pods.length) waveCleared();
+    else if(!enemies.some(e=>!e.guard)&&!pods.length) waveCleared();
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*(1.0+(S.chal&&S.chal.c.duel?2:0))*modSup(); // trickle from HQ
@@ -8242,7 +8251,7 @@ function updateHud(){
     const tg=S.nextSpawns.map(sp=>targetName(sp)).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
     if(S.sandbox&&!S.sbWaves) setText('statusTxt','Sandbox: waves are off. Use the tools, or Launch now for a wave.'); else setText('statusTxt','Wave '+(S.wave+1)+' in '+Math.ceil(S.inter)+' s'+(OPT.auto&&S.wave>=1?' (auto in '+Math.max(0,Math.ceil(8-(S.interT||0)))+' s)':'')+'.'+timeLeftTxt()+' Targets: '+tg+'.'+(S.wave>=1?' About +'+Math.round((1.0+pumpIncome+derrickIncome())*S.inter)+' supply before it starts.':'')+(LV().endless?' Best on this map: wave '+((PROG.endMapBest||{})['m'+endlessMapIdx()]||0)+'.':'')); renderWaveChips(); lb.hidden=false; setText('launchBtn','Launch now \u00b7 +'+Math.ceil(S.inter)*2);
   }
-  else if(S.mode==='wave'){ setText('statusTxt','Hostiles remaining: '+(enemies.length+S.queue.length)); lb.hidden=true; renderWaveChips(true); }
+  else if(S.mode==='wave'){ setText('statusTxt','Hostiles remaining: '+(enemies.filter(e=>!e.guard).length+S.queue.length)); lb.hidden=true; renderWaveChips(true); }
   refreshTray(); if(S.sel) refreshSel(false); refreshUnitPanel(false); refreshAbil(); updateTutorial();
 }
 
