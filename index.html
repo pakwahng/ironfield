@@ -984,6 +984,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Summer eskies and sunnies</b>: in summer some supply drops are blue eskies worth extra supply (Esky raider medal for five); and pets can now wear Sunnies from the Garage wardrobe.</li>
           <li><b>Backyard cricket</b>: from 20 December to the end of January there is a cricket pitch with stumps near your HQ. Drive through the stumps for a Howzat! (30 supply the first time each battle, and the Howzat! medal). Your pets cheer, and the stumps are set up again after a while.</li>
           <li><b>Favourite pet</b>: tap the star next to a pet in the Garage to make it your favourite. It moves to the top of your list, gets a star in the battle panel, and cheers you on when your rover's hull runs low (every pet can cheer, but your favourite always does).</li>
           <li><b>Pet treats badge and win count</b>: the Pets button on the main menu shows how many treats are waiting; each pet in the Garage shows how many wins you have had together; and winning 10 battles with the same pet earns the Loyal friend medal.</li>
@@ -1653,14 +1654,15 @@ function modelEmu(){ const g=new THREE.Group(), fur=std(0x5a4a3c,{roughness:0.95
   const legs=[]; for(const sd of [-1,1]){ const lg=new THREE.Group(); lg.position.set(sd*0.18,1.05,0.1); body.add(lg); add(new THREE.CylinderGeometry(0.045,0.04,1.0,6),leg,0,-0.5,0,lg); const ft=add(new THREE.BoxGeometry(0.18,0.05,0.26),leg,0,-1.02,-0.06,lg); legs.push(lg); }
   g.traverse(m=>{ if(m.isMesh) m.castShadow=true; }); g.userData.body=body; g.userData.ears=[]; g.userData.head=head; g.userData.legs=legs; return g; }
 function addSanta(par,x,y,z,sc){ const g=new THREE.Group(); const hat=new THREE.Mesh(new THREE.ConeGeometry(0.17,0.38,8),std(0xd02a2a,{roughness:0.7})); hat.position.y=0.2; hat.rotation.z=0.25; g.add(hat); const rim=new THREE.Mesh(new THREE.TorusGeometry(0.16,0.045,6,12),std(0xffffff,{roughness:0.9})); rim.rotation.x=Math.PI/2; g.add(rim); const pom=new THREE.Mesh(new THREE.SphereGeometry(0.06,8,6),std(0xffffff,{roughness:0.9})); pom.position.set(0.08,0.38,0); g.add(pom); g.position.set(x,y,z); g.scale.setScalar(sc); par.add(g); return g; }
-const PET_HATS=[['auto','Seasonal'],['akubra','Akubra'],['party','Party hat'],['bow','Pink bow'],['crown','Crown'],['none','None']];
+const PET_HATS=[['auto','Seasonal'],['akubra','Akubra'],['sunnies','Sunnies'],['party','Party hat'],['bow','Pink bow'],['crown','Crown'],['none','None']];
 function hatOn(par,hat,x,y,z,sc){ const g=new THREE.Group(); if(hat==='akubra'){ const br=std(0x7a5432,{roughness:0.9}); const brim=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.04,14),br); g.add(brim); const top=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.2,0.2,12),br); top.position.y=0.11; g.add(top); const band=new THREE.Mesh(new THREE.CylinderGeometry(0.205,0.205,0.05,12),std(0x3a2a1a)); band.position.y=0.04; g.add(band); }
   else if(hat==='party'){ const c=new THREE.Mesh(new THREE.ConeGeometry(0.14,0.38,10),std([0x5ab0ff,0xff7eb6,0xffd84a,0x7ae07a][Math.floor(Math.random()*4)],{roughness:0.6})); c.position.y=0.19; g.add(c); const pom=new THREE.Mesh(new THREE.SphereGeometry(0.05,8,6),std(0xffffff)); pom.position.y=0.4; g.add(pom); }
   else if(hat==='bow'){ const pk=std(0xff6aa8,{roughness:0.5}); for(const sd of [-1,1]){ const w=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.16,6),pk); w.rotation.z=sd*Math.PI/2; w.position.x=sd*0.09; g.add(w); } const k=new THREE.Mesh(new THREE.SphereGeometry(0.05,8,6),pk); g.add(k); g.position.x+=0.12; }
   else if(hat==='crown'){ addCrown(par,x,y,z,sc); return; }
   g.position.add(new THREE.Vector3(x,y,z)); g.scale.setScalar(sc); par.add(g); }
+function addSunnies(hd){ const eyes=hd.children.filter(c=>c.isMesh&&c.geometry&&c.geometry.type==='SphereGeometry'&&c.material&&c.material.color&&c.material.color.getHex()<0x303030&&c.geometry.parameters.radius>0.04); if(eyes.length<2) return; eyes.sort((a,b)=>a.position.x-b.position.x); const pair=[eyes[0],eyes[eyes.length-1]]; const bk=std(0x101010,{roughness:0.15,metalness:0.5}); const pts=[]; for(const e of pair){ const r=e.geometry.parameters.radius*(e.scale.x||1); const dir=e.position.clone(); dir.y=0; if(dir.lengthSq()<1e-6) dir.set(0,0,-1); dir.normalize(); const l=new THREE.Mesh(new THREE.CylinderGeometry(r*1.45,r*1.45,r*0.35,14),bk); const pos=e.position.clone().addScaledVector(dir,r*0.75); l.position.copy(pos); l.lookAt(pos.clone().add(dir)); l.rotateX(Math.PI/2); hd.add(l); pts.push(pos); } const mid=pts[0].clone().add(pts[1]).multiplyScalar(0.5); const br=new THREE.Mesh(new THREE.BoxGeometry(pts[0].distanceTo(pts[1]),0.02,0.02),bk); br.position.copy(mid); br.lookAt(pts[1]); br.rotateY(Math.PI/2); hd.add(br); }
 function petHatFor(g,kind,sp){ const hearts=Math.min(5,1+Math.floor(((sp&&sp.xp)||0)/2)); let hat=(sp&&sp.hat)||'auto'; if(hat==='crown'&&hearts<5) hat='auto'; const hd=g.userData.head; const o=kind==='roo'?[0,0.3,0.03,1.2]:kind==='wombat'?[0,0.28,0,1.3]:kind==='emu'?[0,0.12,0,0.9]:[0,0.18,0,1.0];
-  if(hat==='auto'){ if(hearts>=5){ if(hd) addCrown(hd,o[0],o[1],o[2],o[3]); } else santaFor(g,kind); return; } if(hat==='none'||!hd) return; hatOn(hd,hat,o[0],o[1],o[2],o[3]); }
+  if(hat==='auto'){ if(hearts>=5){ if(hd) addCrown(hd,o[0],o[1],o[2],o[3]); } else santaFor(g,kind); return; } if(hat==='none'||!hd) return; if(hat==='sunnies'){ addSunnies(hd); return; } hatOn(hd,hat,o[0],o[1],o[2],o[3]); }
 function santaFor(g,kind){ if(!festiveOn()) return; const hd=g.userData.head; if(!hd) return; if(kind==='roo') addSanta(hd,0,0.3,0.03,1.2); else if(kind==='wombat') addSanta(hd,0,0.28,0,1.3); else if(kind==='emu') addSanta(hd,0,0.12,0,0.9); else addSanta(hd,0,0.18,0,1.0); }
 function modelPlatypus(){ const g=new THREE.Group(), fur=std(0x6a4a30,{roughness:0.9}), bill=std(0x3a3a40,{roughness:0.5}), dk=std(0x140c08,{roughness:0.3}), wh=std(0xffffff,{emissive:0xffffff,emissiveIntensity:0.6});
   const body=new THREE.Group(); g.add(body); const add=(geo,mat,x,y,z)=>{ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); body.add(m); return m; };
@@ -3440,6 +3442,7 @@ const MEDALS=[
   ['dressup','Dress up','Pick an outfit for your robot dog in the Garage.'],
   ['cartographer','Cartographer','Save five maps in the Map maker.'],
   ['architect','Architect','Save a map in the Map maker.'],
+  ['esky','Esky raider','Grab 5 summer eskies full of supplies.'],
   ['howzat','Howzat!','Drive through the backyard cricket stumps near your HQ in summer.'],
   ['loyal','Loyal friend','Win 10 battles with the same pet by your side.'],
   ['paparazzi','Pet paparazzi','Use Pet cam between waves to get a close look at your pets.'],
@@ -3954,6 +3957,7 @@ function decorateRover(){ if(!festiveOn()||!rover) return; const h=new THREE.Gro
 function twinkle(){ if(!festLights.length) return; const t=S.time||0; for(const L of festLights){ const on=L.star?0.6+0.4*Math.sin(t*3):(Math.sin(t*2.2+L.ph*1.3)>-0.2); if(L.star) L.m.scale.setScalar(0.5+0.12*on); else L.m.material.color.setHex(on?L.c:0x222222); } }
 function crateBonus(cr){
   if(!S.training&&!S.vs){ PROG.crateTotal=(PROG.crateTotal||0)+1; if(PROG.crateTotal>=100) award('scavenger'); if(PROG.crateTotal%10===0) saveProg(); }
+  if(cr.esky){ const L=['Esky! Cold drinks for the crew','Esky! Icy poles all round','Esky! Snags and sauce','Esky! Watermelon for everyone']; setTimeout(()=>{ try{ floatText(cr.x,H(cr.x,cr.z)+4.5,cr.z,L[Math.floor(Math.random()*L.length)],0x8fd0ff); }catch(e){} },350); if(!S.training&&!S.vs){ PROG.eskies=(PROG.eskies||0)+1; if(PROG.eskies>=5) award('esky'); } }
   if(cr.kind==='gold') S.goldCrates=(S.goldCrates||0)+1;
   if(cr.kind==='gold'){ floatText(cr.x,H(cr.x,cr.z)+4.5,cr.z,'Gold crate!',0xffd040); if(!S.training) award('goldrush'); }
   else if(cr.kind==='repair'){ const R=25; let n=0;
@@ -3967,12 +3971,13 @@ function spawnCrate(minR,maxR,fx,fz,val){
   const a=Math.random()*TAU, r=rand(minR||45,maxR||MAP-15);
   const x=fx!==undefined?fx:clamp(Math.sin(a)*r,-MAP+10,MAP-10), z=fz!==undefined?fz:clamp(-Math.cos(a)*r,-MAP+10,MAP-10);
   const g=new THREE.Group(); g.position.set(x,H(x,z),z);
-  let box;
-  if(festiveOn()){ const wrap=[0xd02a2a,0x2a8a4a,0x2a5ad0,0x9a3ad0][Math.floor(Math.random()*4)]; box=part(G.box,std(wrap,{roughness:0.6}),1.6,1.2,1.6,0,1,0,g); const rib=std(0xffd040,{roughness:0.4,metalness:0.3});
+  let box; const esky=summerOn()&&fx===undefined&&!S.vs&&!S.training&&Math.random()<0.25;
+  if(esky){ box=part(G.box,std(0x2a7ad0,{roughness:0.5}),1.7,1.0,1.15,0,0.85,0,g); part(G.box,std(0xf4f4f0,{roughness:0.5}),1.8,0.24,1.25,0,1.45,0,g); part(G.box,std(0xf4f4f0,{roughness:0.5}),0.9,0.1,0.14,0,1.62,0,g); }
+  else if(festiveOn()){ const wrap=[0xd02a2a,0x2a8a4a,0x2a5ad0,0x9a3ad0][Math.floor(Math.random()*4)]; box=part(G.box,std(wrap,{roughness:0.6}),1.6,1.2,1.6,0,1,0,g); const rib=std(0xffd040,{roughness:0.4,metalness:0.3});
     part(G.box,rib,1.66,1.26,0.25,0,1,0,g); part(G.box,rib,0.25,1.26,1.66,0,1,0,g); for(const sx of [-1,1]){ const bw=part(G.ico,rib,0.32,0.22,0.42,sx*0.28,1.7,0,g); bw.rotation.z=sx*0.5; } }
   let kind='supply';
-  if(!festiveOn()&&fx===undefined&&!S.training&&!S.vs){ const r2=Math.random(); kind=r2<0.08?'gold':r2<0.18?'repair':'supply'; }
-  if(festiveOn()){}
+  if(!esky&&!festiveOn()&&fx===undefined&&!S.training&&!S.vs){ const r2=Math.random(); kind=r2<0.08?'gold':r2<0.18?'repair':'supply'; }
+  if(esky||festiveOn()){}
   else if(kind==='gold'){ box=part(G.box,std(0xffcf3a,{metalness:0.6,roughness:0.35,emissive:0x6a4a00,emissiveIntensity:0.5}),1.6,1.2,1.6,0,1,0,g); part(G.box,std(0xfff2b0,{emissive:0xffd040,emissiveIntensity:0.6}),0.5,0.5,0.06,0,1.1,0.82,g); }
   else if(kind==='repair'){ box=part(G.box,std(0x3fbf6a,{roughness:0.6}),1.6,1.2,1.6,0,1,0,g); const w=std(0xffffff,{emissive:0xffffff,emissiveIntensity:0.4}); for(const zz of [0.82,-0.82]){ part(G.box,w,0.9,0.28,0.06,0,1,zz,g); part(G.box,w,0.28,0.9,0.06,0,1,zz,g); } }
   else box=part(G.box,M.amber,1.6,1.2,1.6,0,1,0,g);
@@ -3981,7 +3986,7 @@ function spawnCrate(minR,maxR,fx,fz,val){
   scene.add(g); let chute=null, fall=0;
   if((fx===undefined||S.bigDrop)&&!S.training&&OPT.gfx!=='low'){ fall=2.4; chute=new THREE.Group(); const dome=new THREE.Mesh(new THREE.SphereGeometry(2.2,10,5,0,TAU,0,Math.PI/2),new THREE.MeshStandardMaterial({color:[0xf0b23a,0xffffff,0x5fd1c1,0xe3623f][Math.floor(Math.random()*4)],flatShading:true,side:THREE.DoubleSide,roughness:0.8})); dome.scale.y=0.7; dome.position.y=6.2; chute.add(dome);
     for(const [lx,lz] of [[-1.7,0],[1.7,0],[0,-1.7],[0,1.7]]){ const ln=new THREE.Mesh(G.box,M.steel); const h=4.6, len=Math.hypot(lx||lz,h); ln.scale.set(0.05,len,0.05); ln.position.set(lx/2,1.6+h/2,lz/2); ln.rotation.z=-Math.atan2(lx,h); ln.rotation.x=Math.atan2(lz,h); chute.add(ln); } g.add(chute); g.position.y+=28; }
-  const v0=val||Math.round(30+r*0.28); crates.push({fall,chute,g,box,x,z,kind,value:kind==='gold'?v0*3:kind==='repair'?Math.round(v0*0.5):v0});
+  const v0=val||Math.round(30+r*0.28); crates.push({fall,chute,g,box,x,z,kind,esky,value:esky?Math.round(v0*1.3):kind==='gold'?v0*3:kind==='repair'?Math.round(v0*0.5):v0});
 }
 
 // ---------------------------------------------------------------- geometry helpers
