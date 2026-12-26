@@ -1005,6 +1005,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Tougher raiders</b>: every raider now hits 35% harder, and the ones that shoot (plus the enemy gun nests) fire from 30% further away and spot you sooner. Keep your rover moving and your defences topped up!</li>
           <li><b>Guard captains</b>: each enemy HQ now has a guard captain, bigger and tougher with a gold flag, worth 60 bonus supply (Captain down medal). Defeat every guard to get the Base exposed bonus of 100 supply (Gatecrasher medal).</li>
           <li><b>Enemy HQ guards</b>: raiders now stand guard around the enemy HQ. They attack your rover and squads when you come close, chase you a little way, then walk back to their posts and patch themselves up. More and tougher guards appear on later levels. Guards do not count towards clearing a wave.</li>
           <li><b>Pets in the arcade</b>: your favourite pet now pops up on the mini game end screen to cheer you on, every 5 mini game wins adds a treat to the pet treat jar, and wins in a row build a streak (Hot streak medal for 5 in a row).</li>
@@ -2381,6 +2382,9 @@ const FOES={
 };
 FOES.coalking=Object.assign({},FOES.colossus,{hp:Math.round(FOES.colossus.hp*0.75),reward:600});
 FOES.aicmd=Object.assign({},FOES.rival,{hp:1500,sniper:true,aggro:46,reward:250});
+// Tougher raiders: every enemy hits 35% harder, and ranged ones shoot 30% further (and notice you from further away).
+const FOE_DMG_MUL=1.35, FOE_RANGE_MUL=1.3;
+for(const k in FOES){ const d=FOES[k]; if(d.dmg) d.dmg=Math.round(d.dmg*FOE_DMG_MUL*10)/10; if(d.range>4){ d.range=Math.round(d.range*FOE_RANGE_MUL*10)/10; if(d.aggro) d.aggro=Math.round(Math.max(d.aggro*FOE_RANGE_MUL,d.range+4)); } }
 
 // ---------------------------------------------------------------- models
 function modelSentry(){
@@ -4316,6 +4320,7 @@ const FOEDEF={
   turret:{name:'Gun Nest',r:2,barY:4.4,hp:540,reward:40,range:30,dmg:11,rate:0.6},
   wall:{name:'Rampart',r:0.9,barY:3.6,hp:950,reward:8},
 };
+FOEDEF.turret.range=Math.round(FOEDEF.turret.range*FOE_RANGE_MUL); FOEDEF.turret.dmg=Math.round(FOEDEF.turret.dmg*FOE_DMG_MUL);
 const FOE_PRI={turret:0,pylon:1,core:2,wall:3};
 const FOE_INFO={core:'Enemy command. Destroy it to win the level at once.',pylon:'Powers the shield dome. Destroy every pylon to expose the HQ.',turret:'Gun nest. Reaches 30 m, further than your sentries. Use mortars.',wall:'Rampart. Blocks the rover. Mortars can knock it down.'};
 const ARMOUR=0.6;
@@ -5175,7 +5180,7 @@ function refreshSel(force){
     if(s.dead){ select(null); return; }
     const lines=['Hull <b>'+Math.ceil(s.hp)+' / '+s.maxHp+'</b>'];
     if(s.kind==='core') lines.push(shielded()?'<b>Shielded</b>: takes no damage':'Armour soaks <b>40%</b> of each hit');
-    if(s.kind==='turret') lines.push('Range <b>30 m</b> &middot; Damage <b>'+Math.round(s.def.dmg*(1+0.15*S.lvl))+'</b>');
+    if(s.kind==='turret') lines.push('Range <b>'+FOEDEF.turret.range+' m</b> &middot; Damage <b>'+Math.round(s.def.dmg*(1+0.15*S.lvl))+'</b>');
     lines.push(FOE_INFO[s.kind]);
     const key='foe|'+s.kind+'|'+Math.ceil(s.hp)+'|'+shielded();
     if(!force&&key===selCache) return; selCache=key;
