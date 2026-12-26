@@ -1005,6 +1005,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Super honk</b>: honking the horn with raiders close to your rover now stuns them and blasts them back. It recharges in 20 seconds. Stun 10 raiders to earn the Honk honk medal.</li>
           <li><b>See the danger</b>: long-range raiders now show a flickering red aim line when they are targeting your rover, Show ranges also draws red rings around enemy shooters, and repair crates (green) drop much more often when your rover's hull is low.</li>
           <li><b>Tougher raiders</b>: every raider now hits 35% harder, and the ones that shoot (plus the enemy gun nests) fire from 30% further away and spot you sooner. Keep your rover moving and your defences topped up!</li>
           <li><b>Guard captains</b>: each enemy HQ now has a guard captain, bigger and tougher with a gold flag, worth 60 bonus supply (Captain down medal). Defeat every guard to get the Base exposed bonus of 100 supply (Gatecrasher medal).</li>
@@ -3481,6 +3482,7 @@ const MEDALS=[
   ['dressup','Dress up','Pick an outfit for your robot dog in the Garage.'],
   ['cartographer','Cartographer','Save five maps in the Map maker.'],
   ['architect','Architect','Save a map in the Map maker.'],
+  ['honkhonk','Honk honk','Stun 10 raiders with super honks.'],
   ['captain','Captain down','Defeat a guard captain at the enemy HQ.'],
   ['gatecrasher','Gatecrasher','Defeat every guard at an enemy HQ.'],
   ['hotstreak','Hot streak','Win 5 mini games in a row.'],
@@ -8372,6 +8374,9 @@ function honk(){ if(S.ctrl&&S.ctrl!=='rover') return; if(!player.alive||S.time-(
   try{ if(OPT.sound!=='off'&&!muted) playHorn(OPT.horn||'classic'); }catch(e){}
   floatText(player.x,H(player.x,player.z)+4,player.z,festiveOn()?'Ho ho ho!':'Beep beep!',0xffffff); startleBirds(player.x,player.z); for(const r of roos){ if(r.pet){ r.trick=0.9; } else if(Math.hypot(r.x-player.x,r.z-player.z)<45){ r.flee=3; r.rest=0; r.tyaw=Math.atan2(r.x-player.x,r.z-player.z); } }
   if(festiveOn()){ const t=nearestHostile(player.x,player.z,35,0,0); if(t) palFire(2.4,t,0.7,4,14,0,0xffffff,0.32); }
+  if(!S.vs&&S.time>=(S.superHonkT||0)){ let n=0; for(const e of enemies){ if(e.dead||e.cloaked||e.def.big||e.def.fly) continue; const dx=e.x-player.x, dz=e.z-player.z, dd=Math.hypot(dx,dz); if(dd>12) continue; e.stunT=Math.max(e.stunT||0,1.6); const k=(12-dd)/12*5+1.5; e.x+=dx/(dd||1)*k; e.z+=dz/(dd||1)*k; n++; }
+    if(n){ S.superHonkT=S.time+20; pulse(player.x,player.z,12,0xffe07a); floatText(player.x,H(player.x,player.z)+6,player.z,'SUPER HONK! '+n+' stunned',0xffe07a); try{ shakeAmt=Math.max(shakeAmt,0.5); }catch(e){} PROG.honkStuns=(PROG.honkStuns||0)+n; if(PROG.honkStuns>=10&&!S.training) award('honkhonk'); if(!S.honkTip){ S.honkTip=1; setTimeout(()=>banner('Super honk!','Honking with raiders close by stuns them and blasts them back. It recharges in 20 seconds.','good'),400); } } }
+  else if(!S.vs&&enemies.some(e=>!e.dead&&Math.hypot(e.x-player.x,e.z-player.z)<12)) floatText(player.x,H(player.x,player.z)+6,player.z,'Super honk recharging: '+Math.ceil(S.superHonkT-S.time)+' s',0xaaaaaa);
   for(const e of enemies){ if(!e.dead&&!e.def.big&&e.type!=='boss'&&Math.hypot(e.x-player.x,e.z-player.z)<18&&S.time-(e.honked||-99)>8){ e.honked=S.time; e.stunT=Math.max(e.stunT||0,0.5); } }
   const b=units.find(u=>u.type==='buddy'&&u.alive); if(b&&Math.hypot(b.x-player.x,b.z-player.z)<40) setTimeout(()=>{ if(b.alive) floatText(b.x,H(b.x,b.z)+2.6,b.z,'Woof woof!',0xffb36a); },500);
   if(!S.training&&!S.vs){ PROG.honks=(PROG.honks||0)+1; if(PROG.honks>=50) award('beepbeep'); } }
