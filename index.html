@@ -324,6 +324,8 @@ body.fps #tray,body.fps #abilBar,body.fps #unitPanel,body.fps #sel,body.fps #hel
 body.scoped #scope{display:block}
 #weapBtn,#quadBtn{display:none}
 body.fps #siegeBtn,body.fps #hornBtn{display:none}
+#hornBtn.honkReady{border-color:#ffe07a;color:#ffe07a;box-shadow:0 0 14px rgba(255,224,122,.55);animation:honkGlow .8s ease-in-out infinite alternate}
+@keyframes honkGlow{from{box-shadow:0 0 6px rgba(255,224,122,.35)}to{box-shadow:0 0 18px rgba(255,224,122,.8)}}
 #siegeBtn.on{background:var(--ally);color:#06201c}
 body.fps.touch #weapBtn,body.fps.touch #quadBtn{display:block}
 @media (max-width:720px){ #weapBar{bottom:auto;top:calc(250px + env(safe-area-inset-top,0px));left:auto;right:calc(12px + env(safe-area-inset-right,0px));transform:none;flex-direction:column;gap:3px} .wslot{min-width:0;padding:4px 8px} .wslot b{font-size:10.5px} .wslot span{font-size:10px} }
@@ -1005,6 +1007,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Honk and guard info</b>: the Horn button now glows gold when a super honk is ready with raiders close by, and counts down while it recharges. The enemy HQ line in the battle panel shows how many guards are left, and guards appear on the sector map as squares (the captain in gold).</li>
           <li><b>Super honk</b>: honking the horn with raiders close to your rover now stuns them and blasts them back. It recharges in 20 seconds. Stun 10 raiders to earn the Honk honk medal.</li>
           <li><b>See the danger</b>: long-range raiders now show a flickering red aim line when they are targeting your rover, Show ranges also draws red rings around enemy shooters, and repair crates (green) drop much more often when your rover's hull is low.</li>
           <li><b>Tougher raiders</b>: every raider now hits 35% harder, and the ones that shoot (plus the enemy gun nests) fire from 30% further away and spot you sooner. Keep your rover moving and your defences topped up!</li>
@@ -7943,6 +7946,7 @@ function drawMinimap(){
   for(const d of derricks){ c.fillStyle=d.owner==='us'?'#5fd1c1':d.owner==='foe'?'#e3623f':'#9aa4ab'; c.save(); c.translate(X(d.x),Z(d.z)); c.rotate(Math.PI/4); c.fillRect(-3.5,-3.5,7,7); c.restore(); }
   c.fillStyle='#ffb040'; for(const m of foeMines){ if(!m.g.visible) continue; c.fillRect(X(m.x)-1.5,Z(m.z)-1.5,3,3); }
   for(const e of enemies){ if(e.cloaked) continue; const r=e.type==='tyrant'?10:e.type==='aegis'?4:(e.type==='colossus'||e.type==='coalking')?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; if(e.lrT>0){ c.strokeStyle='#ff4a2a'; c.lineWidth=1.5; c.beginPath(); c.arc(X(e.x),Z(e.z),7+Math.sin(S.time*8)*1.5,0,TAU); c.stroke(); } c.fillStyle=e.type==='convoy'?'#f0b23a':e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='herald'?'#ff4a2a':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
+  for(const e of enemies){ if(!e.guard||e.dead||e.cloaked) continue; const x=X(e.x), z=Z(e.z); c.strokeStyle=e.captain?'#ffc030':'#ff7a5a'; c.lineWidth=e.captain?2.5:1.6; c.strokeRect(x-4.5,z-4.5,9,9); if(e.captain){ c.fillStyle='#ffc030'; c.fillRect(x-2,z-2,4,4); } }
   for(const e of enemies){ if(!e.wanted||e.dead||e.cloaked) continue; const x=X(e.x), z=Z(e.z), R=13; c.strokeStyle='rgba(240,192,58,.8)'; c.lineWidth=2; c.beginPath(); c.arc(x,z,18+((S.time*10)%8),0,TAU); c.stroke(); c.fillStyle='#f0c03a'; c.strokeStyle='rgba(10,14,18,.9)'; c.lineWidth=1.5; c.beginPath();
     for(let k=0;k<10;k++){ const a=-Math.PI/2+k*Math.PI/5, rr=k%2?R*0.45:R; c.lineTo(x+Math.cos(a)*rr,z+Math.sin(a)*rr); } c.closePath(); c.fill(); c.stroke(); }
   for(const u of units){ const hit=u.lastHit<1.5&&Math.sin(S.time*14)>0; c.fillStyle=hit?'#e3623f':selUnits.includes(u)?'#ffffff':'#5fd1c1'; c.beginPath(); c.arc(X(u.x),Z(u.z),u.type==='tank'?4.5:3.5,0,TAU); c.fill(); if(u.lastHit<1.5){ c.strokeStyle='rgba(227,98,63,.7)'; c.lineWidth=1.2; c.beginPath(); c.arc(X(u.x),Z(u.z),6+((S.time*8)%4),0,TAU); c.stroke(); } }
@@ -8245,8 +8249,9 @@ function updateHud(){
   if(foeCore){
     const ff=foeCore.dead?0:foeCore.hp/foeCore.maxHp; $('foeBar').style.width=(ff*100).toFixed(1)+'%';
     const np=foeStructs.filter(o=>o.kind==='pylon'&&!o.dead).length;
-    setText('foeTxt',foeCore.dead?'Destroyed':np?'Shielded · '+np+' pylon'+(np>1?'s':''):Math.ceil(ff*100)+'%');
+    const ng=enemies.filter(e=>e.guard&&!e.dead).length; setText('foeTxt',(foeCore.dead?'Destroyed':np?'Shielded · '+np+' pylon'+(np>1?'s':''):Math.ceil(ff*100)+'%')+(ng&&!foeCore.dead?' · '+ng+' guard'+(ng>1?'s':''):''));
   }
+  { const hb=$('hornBtn'); if(hb){ const left=Math.ceil((S.superHonkT||0)-S.time); const t=left>0?'Horn '+left+'s':'Horn'; if(hb.textContent!==t) hb.textContent=t; const rdy=left<=0&&enemies.some(e=>!e.dead&&!e.def.fly&&Math.hypot(e.x-player.x,e.z-player.z)<12); hb.classList.toggle('honkReady',rdy); } }
   const pF=player.alive?player.hp/player.maxHp:0; $('pBar').style.width=(pF*100).toFixed(1)+'%'; setText('pTxt',player.alive?Math.ceil(pF*100)+'%':'Down');
   { const tg=Math.floor(S.supply); if(S.supShow==null||Math.abs(tg-S.supShow)>2000) S.supShow=tg; const d=tg-S.supShow; S.supShow=Math.abs(d)<1?tg:S.supShow+d*0.18; setText('supply',String(Math.round(S.supShow)));
     if(S.supPrev!=null&&Math.abs(tg-S.supPrev)>=5){ const el=$('supply'); el.classList.remove('gain','spend'); void el.offsetWidth; el.classList.add(tg>S.supPrev?'gain':'spend'); } S.supPrev=tg; }
