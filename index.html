@@ -847,12 +847,12 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
   <div id="toast" class="panel" role="status" aria-live="polite"><div class="medalDisc">&#9733;</div><div><span>Medal earned</span><b id="toastName"></b><span id="toastDesc"></span></div></div>
   <div id="arcade" class="screen" hidden>
     <div class="sheet" style="max-width:920px">
-      <div class="gtop"><div><div class="eyebrow">Rest and recreation</div><h1>Mini <span>games</span></h1></div><button class="go" id="arcadeClose" type="button">Done</button></div>
+      <div class="gtop"><div><div class="eyebrow">Rest and recreation</div><h1>Mini <span>games</span></h1></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="go alt" id="arcadeRandom" type="button">&#x1F3B2; Random game</button><button class="go" id="arcadeClose" type="button">Done</button></div></div>
       <p class="garNote" id="arcadeNote"></p>
       <div id="arcadeGrid" class="mgGrid"></div>
     </div>
   </div>
-  <div id="mgPlay" hidden><div class="mgBar"><button type="button" id="mgBack">&larr; All games</button><b id="mgName"></b><span id="mgInfo"></span><button type="button" id="mgRestart">Restart</button></div><canvas id="mgCanvas" aria-label="Mini game"></canvas></div>
+  <div id="mgPlay" hidden><div class="mgBar"><button type="button" id="mgBack">&larr; All games</button><b id="mgName"></b><span id="mgInfo"></span><button type="button" id="mgPause">Pause</button><button type="button" id="mgRestart">Restart</button></div><canvas id="mgCanvas" aria-label="Mini game"></canvas></div>
   <div id="santa" class="screen" hidden>
     <div class="sheet">
       <div class="gtop"><div><div class="eyebrow">North Pole mail</div><h1>Dear <span>Santa</span></h1></div><button class="go" id="santaClose" type="button">Done</button></div>
@@ -1005,6 +1005,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Arcade polish</b>: mini games now start with a 3, 2, 1, Go! countdown, can be paused with the Pause button or the P key (and pause by themselves if you switch away), and the arcade has a Random game button that picks one you have not played yet.</li>
           <li><b>Trophies and game of the day</b>: mini games now give bronze, silver and gold trophies (win, 1.5 times and double the target score), shown on each card. A different game is the game of the day each day, with a bonus Armoury point for your first win. Earn 5 golds for the Gold rush medal.</li>
           <li><b>Mini games get the real look</b>: the mini games now use the game's own 3D models for the rover, kangaroos, koalas, wombats, echidnas, ducks, kookaburras, raiders, wasp drones, mines, crates, trees and gunship, on the same battlefield ground as the main game.</li>
           <li><b>Points for mini game wins</b>: every mini game now has a target score. Reach it to win Armoury points to spend on upgrades in the Garage: 2 points the first time you win each game, then 1 point for every win after that (up to 10 a day).</li>
@@ -8665,7 +8666,7 @@ function mgPos(e){ const r=mg.rect||$('mgCanvas').getBoundingClientRect(); retur
 function mgRenderGrid(){ const best=PROG.mgBest||{}, played=PROG.mgPlayed||{}; const n=MG.filter(m=>played[m.id]).length; const won=PROG.mgWon||{}; $('arcadeNote').innerHTML='You have played '+n+' of '+MG.length+' mini games. Win a game (reach its target score) to earn <b style="color:#f0b23a">Armoury points</b> to spend on upgrades in the Garage: 2 points the first time you win each game, then 1 point a win (up to '+MG_DAY_CAP+' a day, <b>'+mgDayLeft()+' left today</b>). Mini game points earned: <b>'+(PROG.mgPts||0)+'</b>. Trophies: '+[3,2,1].map(t=>MG_TROPHY[t]+' '+Object.values(PROG.mgTier||{}).filter(v=>v===t).length).join('  ')+'. Bronze for a win, silver for 1.5 times the target, gold for double. The \u2B50 game of the day gives a bonus point on your first win today.'; $('arcadeGrid').innerHTML=MG.map((m,i)=>'<button type="button" class="mgCard'+(m.id===mgFeatured()?' feat':'')+'" data-mg="'+i+'">'+(m.id===mgFeatured()?'<small class="bst">\u2B50 Game of the day</small>':'')+'<span class="ic" aria-hidden="true">'+(MG_EMO[m.icon]&&MG_SPR[MG_EMO[m.icon]]?'<img src="'+(MG_SPR[MG_EMO[m.icon]]._url||(MG_SPR[MG_EMO[m.icon]]._url=MG_SPR[MG_EMO[m.icon]].toDataURL()))+'" alt="" style="width:48px;height:48px;object-fit:contain;transform:scaleX(-1)">':m.icon)+'</span><b>'+m.name+'</b><small>'+m.blurb+'</small><small>Win: score '+(MG_WIN[m.id]||1)+(won[m.id]?' \u2705':' \u00b7 first win +2')+'</small><small class="bst">'+(best[m.id]!=null?'Best: '+best[m.id]+' '+MG_TROPHY[(PROG.mgTier||{})[m.id]||0]:'New!')+'</small></button>').join(''); $('arcadeGrid').querySelectorAll('[data-mg]').forEach(b=>b.addEventListener('click',()=>mgStart(+b.dataset.mg))); }
 function mgOpenArcade(){ try{ initAudio(); }catch(e){} try{ mgBake(); }catch(e){} mgRenderGrid(); $('menu').hidden=true; $('arcade').hidden=false; }
 function mgStart(i){ try{ document.activeElement&&document.activeElement.blur(); }catch(e){} mg.idx=i; mg.game=MG[i]; document.body.classList.add('mgOn'); $('arcade').hidden=true; $('mgPlay').hidden=false; $('mgName').textContent=MG[i].icon+' '+MG[i].name; mg.on=true; mg.keys={}; mg.hits={}; mg.tap=null; mg.down=false; mgSize(); mg.px=MG_W/2; mg.py=MG_H/2; mgReset(); mg.last=0; cancelAnimationFrame(mg.raf); mg.raf=requestAnimationFrame(mgLoop); }
-function mgReset(){ const G=mg.game; const g={score:0,t:0,left:G.time||0,fx:[],px:mg.px,py:mg.py,down:false,tap:null,
+function mgReset(){ mg.paused=false; const G=mg.game; const g={score:0,t:0,left:G.time||0,fx:[],px:mg.px,py:mg.py,down:false,tap:null,
   add(n){ g.score=Math.max(0,g.score+n); if(n>0){ try{ sfx('pickup'); }catch(e){} } },
   float(x,y,txt,col){ g.fx.push({x,y,txt,col:col||'#fff',t:0}); },
   end(){ if(mg.state==='play') mgOver(); },
@@ -8679,16 +8680,20 @@ function mgOver(){ const G=mg.game, g=mg.g; mg.state='over'; mg.overT=0; PROG.mg
 function mgLoop(now){ if(!mg.on) return; mg.raf=requestAnimationFrame(mgLoop); const dt=mg.last?Math.min(0.05,(now-mg.last)/1000):0; mg.last=now; try{ mgFrame(dt); }catch(err){ console.error(err); } mg.tap=null; mg.hits={}; }
 function mgFrame(dt){ mgSize(); const cv=$('mgCanvas'), c=cv.getContext('2d'), G=mg.game, g=mg.g; c.setTransform(1,0,0,1,0,0); c.fillStyle='#070a0e'; c.fillRect(0,0,cv.width,cv.height); c.setTransform(mg.dpr*mg.s,0,0,mg.dpr*mg.s,mg.dpr*mg.ox,mg.dpr*mg.oy); c.save(); c.beginPath(); c.rect(0,0,MG_W,MG_H); c.clip(); c.fillStyle=G.bg||'#1b2a36'; c.fillRect(0,0,MG_W,MG_H);
   g.px=mg.px; g.py=mg.py; g.down=mg.down; g.tap=null;
-  if(mg.state==='play'){ g.tap=mg.tap; g.t+=dt; if(G.time) g.left=Math.max(0,G.time-g.t); G.frame(g,c,dt); if(mg.state==='play'&&G.time&&g.left<=0) mgOver(); }
+  if(mg.state==='play'&&mg.paused){ G.frame(g,c,0); if(mg.tap||mg.hits.Space||mg.hits.KeyP){ mg.paused=false; mg.tap=null; mg.keys={}; } }
+  else if(mg.state==='count'){ mg.cd-=dt; G.frame(g,c,0); if(mg.cd<=0){ mg.state='play'; mg.tap=null; mg.keys={}; } }
+  else if(mg.state==='play'){ if(mg.hits.KeyP){ mg.paused=true; } g.tap=mg.tap; g.t+=dt; if(G.time) g.left=Math.max(0,G.time-g.t); G.frame(g,c,dt); if(mg.state==='play'&&G.time&&g.left<=0) mgOver(); }
   else G.frame(g,c,0);
   mgVignette(c); for(const f of g.fx){ f.t+=dt; c.globalAlpha=Math.max(0,1-f.t); mgT(c,f.txt,f.x,f.y-f.t*40,26,f.col); } c.globalAlpha=1; g.fx=g.fx.filter(f=>f.t<1);
   if(mg.state==='intro'){ c.fillStyle='rgba(8,12,18,.78)'; c.fillRect(0,0,MG_W,MG_H); mgE(c,G.icon,400,110,80); mgT(c,G.name,400,190,44,'#fff'); mgWrap(c,G.how,400,250,620,32,22,'rgba(255,255,255,.9)'); mgT(c,'Score '+(MG_WIN[G.id]||1)+' or more to win Armoury points'+(G.id===mgFeatured()?'  \u00b7  \u2B50 Game of the day: +1 bonus':''),400,395,22,'#f0b23a'); mgT(c,(G.time?G.time+' seconds  ·  ':'')+'Tap or press Space to start',400,440,24,'#5fd1c1');
-    if(mg.tap||mg.hits.Space||mg.hits.Enter){ mg.state='play'; mg.tap=null; mg.keys={}; } }
+    if(mg.tap||mg.hits.Space||mg.hits.Enter){ mg.state='count'; mg.cd=2.4; mg.tap=null; mg.keys={}; } }
+  else if(mg.state==='count'){ const n=Math.ceil((mg.cd-0.6)/0.6); c.fillStyle='rgba(8,12,18,.45)'; c.fillRect(0,0,MG_W,MG_H); const k=(mg.cd%0.6)/0.6; mgT(c,n>0?String(n):'Go!',400,250,90+k*50,'#ffe07a'); }
+  else if(mg.state==='play'&&mg.paused){ c.fillStyle='rgba(8,12,18,.7)'; c.fillRect(0,0,MG_W,MG_H); mgT(c,'Paused',400,210,64,'#fff'); mgT(c,'Tap or press Space to carry on',400,290,26,'#5fd1c1'); }
   else if(mg.state==='over'){ mg.overT+=dt; c.fillStyle='rgba(8,12,18,.78)'; c.fillRect(0,0,MG_W,MG_H); mgT(c,g.won?'You won! \u{1F389}':G.time&&g.left<=0?'Time\u2019s up!':'Game over',400,100,44,g.won?'#7affc0':'rgba(255,255,255,.85)'); mgT(c,'Score '+g.score+(g.tier?' '+MG_TROPHY[g.tier]:''),400,175,68,'#ffe07a'); if(g.tier) mgT(c,(g.newTier?'New ':'')+['','bronze','silver','gold'][g.tier]+' trophy'+(g.tier<3?'  \u00b7  '+['','silver','gold'][g.tier]+' at '+Math.ceil((MG_WIN[G.id]||1)*(g.tier===1?1.5:2)):''),400,318,20,'rgba(255,255,255,.75)'); mgT(c,g.newBest?'New best score!':'Best: '+g.best,400,238,26,g.newBest?'#7affc0':'rgba(255,255,255,.8)'); mgT(c,g.won?(g.pts?'+'+g.pts+' Armoury point'+(g.pts>1?'s':'')+((g.first||g.feat)?' ('+[g.first?'first win':'',g.feat?'game of the day':''].filter(Boolean).join(' + ')+' bonus)':''):'Today\u2019s 10 mini game points are used up. Come back tomorrow!'):'Score '+(MG_WIN[G.id]||1)+' to win Armoury points',400,282,24,g.won?'#f0b23a':'rgba(255,255,255,.75)');
     const gt={tap:mg.overT>0.5?mg.tap:null}; const again=mgBtn(c,gt,190,350,200,72,'Play again','#2a8a7a',28), back=mgBtn(c,gt,410,350,200,72,'All games','#3a4a5a',28);
     if(again||(mg.overT>0.5&&(mg.hits.Space||mg.hits.Enter))){ mgReset(); mg.tap=null; } else if(back) mgBack(); }
   c.restore();
-  const best=(PROG.mgBest||{})[G.id]; const info='Score '+g.score+(G.time?'  ·  '+Math.ceil(g.left)+' s':'')+'  ·  Best '+(best!=null?best:'-'); if(info!==mg.info){ mg.info=info; $('mgInfo').textContent=info; } }
+  const best=(PROG.mgBest||{})[G.id]; const info='Score '+g.score+(G.time?'  ·  '+Math.ceil(g.left)+' s':'')+'  ·  Best '+(best!=null?best:'-'); if(info!==mg.info){ mg.info=info; $('mgInfo').textContent=info; } const pl=mg.paused?'Resume':'Pause'; const pb=$('mgPause'); if(pb.textContent!==pl) pb.textContent=pl; pb.disabled=mg.state!=='play'; }
 (function(){ const cv=$('mgCanvas');
   cv.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ cv.setPointerCapture(e.pointerId); }catch(_){} const p=mgPos(e); mg.px=p.x; mg.py=p.y; mg.down=true; mg.tap=p; });
   cv.addEventListener('pointermove',e=>{ const p=mgPos(e); mg.px=p.x; mg.py=p.y; });
@@ -8698,7 +8703,10 @@ function mgFrame(dt){ mgSize(); const cv=$('mgCanvas'), c=cv.getContext('2d'), G
   window.addEventListener('blur',()=>{ mg.keys={}; mg.down=false; });
   $('mgBack').addEventListener('click',e=>{ e.currentTarget.blur(); mgBack(); });
   $('mgRestart').addEventListener('click',e=>{ e.currentTarget.blur(); mgReset(); });
+  $('mgPause').addEventListener('click',e=>{ e.currentTarget.blur(); if(mg.state==='play') mg.paused=!mg.paused; });
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden&&mg.on&&mg.state==='play') mg.paused=true; });
   $('arcadeBtn').addEventListener('click',mgOpenArcade);
+  $('arcadeRandom').addEventListener('click',()=>{ const pl=PROG.mgPlayed||{}; const fresh=MG.map((m,i)=>i).filter(i=>!pl[MG[i].id]); const pool=fresh.length?fresh:MG.map((m,i)=>i); mgStart(pool[Math.floor(Math.random()*pool.length)]); });
   $('arcadeClose').addEventListener('click',()=>{ $('arcade').hidden=true; $('menu').hidden=false; try{ petsBadge(); }catch(e){} });
 })();
 
