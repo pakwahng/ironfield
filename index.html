@@ -1005,6 +1005,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>See the danger</b>: long-range raiders now show a flickering red aim line when they are targeting your rover, Show ranges also draws red rings around enemy shooters, and repair crates (green) drop much more often when your rover's hull is low.</li>
           <li><b>Tougher raiders</b>: every raider now hits 35% harder, and the ones that shoot (plus the enemy gun nests) fire from 30% further away and spot you sooner. Keep your rover moving and your defences topped up!</li>
           <li><b>Guard captains</b>: each enemy HQ now has a guard captain, bigger and tougher with a gold flag, worth 60 bonus supply (Captain down medal). Defeat every guard to get the Base exposed bonus of 100 supply (Gatecrasher medal).</li>
           <li><b>Enemy HQ guards</b>: raiders now stand guard around the enemy HQ. They attack your rover and squads when you come close, chase you a little way, then walk back to their posts and patch themselves up. More and tougher guards appear on later levels. Guards do not count towards clearing a wave.</li>
@@ -4024,7 +4025,7 @@ function spawnCrate(minR,maxR,fx,fz,val){
   else if(festiveOn()){ const wrap=[0xd02a2a,0x2a8a4a,0x2a5ad0,0x9a3ad0][Math.floor(Math.random()*4)]; box=part(G.box,std(wrap,{roughness:0.6}),1.6,1.2,1.6,0,1,0,g); const rib=std(0xffd040,{roughness:0.4,metalness:0.3});
     part(G.box,rib,1.66,1.26,0.25,0,1,0,g); part(G.box,rib,0.25,1.26,1.66,0,1,0,g); for(const sx of [-1,1]){ const bw=part(G.ico,rib,0.32,0.22,0.42,sx*0.28,1.7,0,g); bw.rotation.z=sx*0.5; } }
   let kind='supply';
-  if(!esky&&!festiveOn()&&fx===undefined&&!S.training&&!S.vs){ const r2=Math.random(); kind=r2<0.08?'gold':r2<0.18?'repair':'supply'; }
+  if(!esky&&!festiveOn()&&fx===undefined&&!S.training&&!S.vs){ const r2=Math.random(); const low=player&&player.alive&&player.hp<player.maxHp*0.4; kind=r2<0.08?'gold':r2<(low?0.45:0.18)?'repair':'supply'; }
   if(esky||festiveOn()){}
   else if(kind==='gold'){ box=part(G.box,std(0xffcf3a,{metalness:0.6,roughness:0.35,emissive:0x6a4a00,emissiveIntensity:0.5}),1.6,1.2,1.6,0,1,0,g); part(G.box,std(0xfff2b0,{emissive:0xffd040,emissiveIntensity:0.6}),0.5,0.5,0.06,0,1.1,0.82,g); }
   else if(kind==='repair'){ box=part(G.box,std(0x3fbf6a,{roughness:0.6}),1.6,1.2,1.6,0,1,0,g); const w=std(0xffffff,{emissive:0xffffff,emissiveIntensity:0.4}); for(const zz of [0.82,-0.82]){ part(G.box,w,0.9,0.28,0.06,0,1,zz,g); part(G.box,w,0.28,0.9,0.06,0,1,zz,g); } }
@@ -6563,9 +6564,16 @@ function updateTopGun(dt){ if(S.mode!=='inter'||S.vs){ S.tgT=2; return; } S.tgT=
   let best=null; for(const s of structures){ if(!s.dead&&!s.isSite&&(s.kills||0)>=5&&(!best||s.kills>best.kills)) best=s; }
   if(best) floatText(best.x,H(best.x,best.z)+8,best.z,'★ Top gun · '+best.kills+' kills',0xffd24a); }
 const rangePool=[];
-function updateRangeRings(){ const on=!!OPT.showRanges&&(S.mode==='inter'||S.mode==='wave')&&!S.vs; let k=0;
+function updateRangeRings(){ try{ updateAimLines(); }catch(e){} const on=!!OPT.showRanges&&(S.mode==='inter'||S.mode==='wave')&&!S.vs; let k=0;
   if(on) for(const s of structures){ if(s.dead||!s.alive||s.isSite||s.isFoe||!s.def||!s.def.range||s.type==='wall'||s.type==='mine') continue; let r=rangePool[k]; if(!r){ r=makeRing(0x5fd1c1,0.35); scene.add(r); rangePool[k]=r; } let R=s.def.range; try{ R=sRange(s); }catch(e){} setRing(r,s.x,s.z,R); r.visible=true; k++; }
-  for(;k<rangePool.length;k++) rangePool[k].visible=false; }
+  for(;k<rangePool.length;k++) rangePool[k].visible=false;
+  let q=0; if(on&&player.alive) for(const e of enemies){ if(e.dead||e.cloaked||!e.def.range||e.def.range<=6||q>=24) continue; if(Math.hypot(e.x-player.x,e.z-player.z)>e.def.range+60) continue; let r=foeRangePool[q]; if(!r){ r=makeRing(0xff5a3c,0.28); scene.add(r); foeRangePool[q]=r; } setRing(r,e.x,e.z,e.def.range); r.visible=true; q++; }
+  for(;q<foeRangePool.length;q++) foeRangePool[q].visible=false; }
+const foeRangePool=[], aimPool=[];
+function updateAimLines(){ let k=0; if(player.alive&&(S.mode==='wave'||S.mode==='inter')&&!S.vs) for(const e of enemies){ if(k>=8) break; if(e.dead||e.cloaked||e.tgt!==player||!e.def.range||e.def.range<25) continue; const dd=Math.hypot(e.x-player.x,e.z-player.z); if(dd>e.def.range+2) continue;
+    let L=aimPool[k]; if(!L){ const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3)); L=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xff3a2a,transparent:true,opacity:0.6,depthWrite:false})); L.frustumCulled=false; scene.add(L); aimPool[k]=L; }
+    const a=L.geometry.attributes.position.array, y0=y0Of(e)+e.def.barY*0.45; a[0]=e.x; a[1]=y0; a[2]=e.z; a[3]=player.x; a[4]=H(player.x,player.z)+1.2; a[5]=player.z; L.geometry.attributes.position.needsUpdate=true; L.material.opacity=0.35+0.3*Math.abs(Math.sin(S.time*8+e.bob)); L.visible=true; k++; }
+  for(;k<aimPool.length;k++) aimPool[k].visible=false; }
 function updateAlerts(dt){
   const h=structures.find(x=>x.isHQ&&!x.dead);
   if(h&&S.mode==='wave'&&!S.training&&!S.vs&&!S.lastStand&&(OPT.diff==='cadet'||OPT.diff==='recruit')&&h.hp>0&&h.hp/h.maxHp<0.1){ S.lastStand=true; h.hp=Math.min(h.maxHp,h.hp+h.maxHp*0.35); pulse(h.x,h.z,30,0x7dffa0); floatText(h.x,H(h.x,h.z)+10,h.z,'Emergency repair!',0x7dffa0); banner('Emergency repair!','Engineers patched your HQ. This only happens once per battle.','good'); S.hqAlertT=S.time; S.hqLastHp=h.hp; }
