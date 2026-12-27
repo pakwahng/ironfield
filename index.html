@@ -1015,6 +1015,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Nitro ram</b>: while nitro is burning your rover leaves a bigger flame trail, the rover hull line shows a lightning countdown, and driving into raiders at speed rams them aside and stuns them (Nitro ram medal).</li>
           <li><b>Nitro canisters</b>: glowing blue nitro canisters now turn up around the battlefield every so often (blue dots on the sector map). Drive over one for 6 seconds of 50% extra speed with a flame trail, perfect for big ramp jumps. Nitro! medal for your first.</li>
           <li><b>Arcade tabs</b>: the arcade now has tabs to show just Action, Brain, Timing or 2-player games, plus a Not won yet tab for the games you still need to beat.</li>
           <li><b>Five new mini games</b>: the arcade now has 35 games. New are Ramp Jumper (time your jumps), Gem Grab (collect gems before they fade), Honk Hero (honk raiders away from both sides), Backyard Cricket (swing for sixes) and Sticker Snap (match the sticker fast).</li>
@@ -3527,6 +3528,7 @@ const MEDALS=[
   ['cartographer','Cartographer','Save five maps in the Map maker.'],
   ['architect','Architect','Save a map in the Map maker.'],
   ['nitro','Nitro!','Pick up a nitro canister for a burst of speed.'],
+  ['nitroram','Nitro ram','Ram a raider while your nitro is burning.'],
   ['squash','Squash!','Land a ramp jump on top of raiders.'],
   ['airspin','Air spin','Turn your rover right around while flying off a ramp.'],
   ['bigair','Big air','Launch your rover off a jump ramp.'],
@@ -8322,7 +8324,7 @@ function updateHud(){
     const ng=enemies.filter(e=>e.guard&&!e.dead).length; setText('foeTxt',foeCore.dead?'Destroyed':(np?(ng?np+' pylon'+(np>1?'s':''):'Shielded · '+np+' pylon'+(np>1?'s':'')):Math.ceil(ff*100)+'%')+(ng?' · '+ng+' guard'+(ng>1?'s':''):''));
   }
   { const hb=$('hornBtn'); if(hb){ const left=Math.ceil((S.superHonkT||0)-S.time); const t=left>0?'Horn '+left+'s':'Horn'; if(hb.textContent!==t) hb.textContent=t; const rdy=left<=0&&enemies.some(e=>!e.dead&&!e.def.fly&&Math.hypot(e.x-player.x,e.z-player.z)<12); hb.classList.toggle('honkReady',rdy); } }
-  const pF=player.alive?player.hp/player.maxHp:0; $('pBar').style.width=(pF*100).toFixed(1)+'%'; setText('pTxt',player.alive?Math.ceil(pF*100)+'%':'Down');
+  const pF=player.alive?player.hp/player.maxHp:0; $('pBar').style.width=(pF*100).toFixed(1)+'%'; setText('pTxt',player.alive?Math.ceil(pF*100)+'%'+(S.nitroT>0?' \u00b7 \u26A1'+Math.ceil(S.nitroT)+'s':''):'Down');
   { const tg=Math.floor(S.supply); if(S.supShow==null||Math.abs(tg-S.supShow)>2000) S.supShow=tg; const d=tg-S.supShow; S.supShow=Math.abs(d)<1?tg:S.supShow+d*0.18; setText('supply',String(Math.round(S.supShow)));
     if(S.supPrev!=null&&Math.abs(tg-S.supPrev)>=5){ const el=$('supply'); el.classList.remove('gain','spend'); void el.offsetWidth; el.classList.add(tg>S.supPrev?'gain':'spend'); } S.supPrev=tg; }
   setText('income','+'+(1.0+pumpIncome+derrickIncome()).toFixed(1)+'/s');
@@ -8461,7 +8463,8 @@ function spawnNitro(){ if(!terrainGroup||!player||nitros.length>=3) return; let 
   const g=new THREE.Group(); const body=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.45,1.3,12),std(0x2a8aff,{emissive:0x1a4aaa,emissiveIntensity:0.8,metalness:0.5,roughness:0.3})); g.add(body); const cap=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.3,0.3,10),std(0xdddddd,{metalness:0.7,roughness:0.3})); cap.position.y=0.8; g.add(cap); const band=new THREE.Mesh(new THREE.CylinderGeometry(0.47,0.47,0.25,12),std(0xffd040,{emissive:0x6a5000,emissiveIntensity:0.5})); g.add(band);
   g.position.set(x,H(x,z)+1.1,z); terrainGroup.add(g); nitros.push({g,x,z,t:0}); }
 function updateNitro(dt){ if(nitroTG!==terrainGroup){ nitroTG=terrainGroup; nitros=[]; S.nitroSpawn=rand(20,35); } if(S.paused) return;
-  if(S.nitroT>0){ S.nitroT-=dt; if(player&&player.alive&&Math.random()<0.7){ const bx=player.x+Math.sin(player.yaw)*2.2, bz=player.z+Math.cos(player.yaw)*2.2; boom(bx,H(bx,bz)+0.8+(S.airY||0),bz,0.9,Math.random()<0.5?0x5ab0ff:0xffa040,0.12); } if(S.nitroT<=0) floatText(player.x,H(player.x,player.z)+4,player.z,'Nitro empty',0xaaaaaa); }
+  if(S.nitroT>0){ S.nitroT-=dt; if(player&&player.alive){ for(let k=0;k<2;k++){ const bx=player.x+Math.sin(player.yaw)*(2.2+k*1.2)+rand(-0.4,0.4), bz=player.z+Math.cos(player.yaw)*(2.2+k*1.2)+rand(-0.4,0.4); boom(bx,H(bx,bz)+0.8+(S.airY||0),bz,1.6-k*0.4,k?0x5ab0ff:0xffa040,0.18); }
+      const sp=Math.hypot(player.vx||0,player.vz||0); if(sp>12&&S.ctrl==='rover') for(const e of enemies){ if(e.dead||e.def.fly||e.def.big) continue; if(Math.hypot(e.x-player.x,e.z-player.z)<3.2&&S.time-(e.nramT||-9)>0.8){ e.nramT=S.time; hurtEnemy(e,45,true); const dx=e.x-player.x, dz=e.z-player.z, dd=Math.hypot(dx,dz)||1; e.x+=dx/dd*3; e.z+=dz/dd*3; e.stunT=Math.max(e.stunT||0,0.6); floatText(e.x,y0Of(e)+e.def.barY+1,e.z,'Nitro ram!',0x5ab0ff); if(!S.training&&!S.vs) award('nitroram'); } } } if(S.nitroT<=0) floatText(player.x,H(player.x,player.z)+4,player.z,'Nitro empty',0xaaaaaa); }
   if(S.vs||S.training||!(S.mode==='wave'||S.mode==='inter')) return;
   S.nitroSpawn=(S.nitroSpawn===undefined?rand(20,35):S.nitroSpawn)-dt; if(S.nitroSpawn<=0){ S.nitroSpawn=rand(35,60); spawnNitro(); }
   for(let i=nitros.length-1;i>=0;i--){ const n=nitros[i]; n.t+=dt; n.g.rotation.y+=dt*2; n.g.position.y=H(n.x,n.z)+1.1+Math.sin(n.t*3)*0.2;
