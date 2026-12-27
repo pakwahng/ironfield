@@ -727,11 +727,12 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
 }
 @media (prefers-reduced-motion:reduce){#banner{transition:none}}
 /* ===== phones: one layout for upright, one for sideways ===== */
-#menuNav,#moreBtn,#statsTgl{display:none}
+#menuNav,#moreBtn,#statsTgl,#pauseBtn,#placeBar,.abil .sh,.abil .ic{display:none}
 #installBtn[hidden]{display:none}
 #app:has(#menu:not([hidden])) #banner{visibility:hidden}
 @media (max-width:720px), (max-height:500px) and (orientation:landscape){
   body{overscroll-behavior:none}
+  #hud{isolation:isolate}
   #hud button{touch-action:manipulation}
   /* menu */
   #menu{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
@@ -755,112 +756,137 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
   .screen .sheet{grid-template-columns:minmax(0,1fr)}
   .screen .sheet>*{min-width:0;max-width:100%}
   .sbRow{flex-wrap:wrap}
-  /* battle: shared */
-  #app #stats{gap:5px;cursor:pointer;box-sizing:border-box}
   #app #banner h2{font-size:22px}
-  #statsTgl{display:block;position:absolute;right:4px;top:2px;width:34px;height:30px;border:0;background:none;color:var(--ally);font-size:15px}
+  #app #banner p{font-size:13px}
+  /* battle: shared. --tb is the height of the build bar along the bottom */
+  #app{--tb:56px;--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px)}
+  #app #stats{box-sizing:border-box;cursor:pointer;top:calc(8px + var(--st));left:calc(8px + var(--sl));padding:8px 10px;gap:5px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-height:none;overflow:visible}
+  #app #stats>*{grid-column:1/-1}
+  #statsTgl{display:block;position:absolute;right:0;top:0;width:36px;height:36px;border:0;background:none;color:var(--ally);font-size:15px;z-index:1}
+  #lvlTitle .lbl,#app #income{display:none}
   #lvlTitle{padding-right:26px}
-  #lvlTitle .lbl{display:none}
-  #app #stats:not(.open) .meter:has(#foeBar),#app #stats:not(.open) #petBar,#app #stats:not(.open) #waveChips,#app #stats:not(.open) #waveAdvice,#app #stats:not(.open) #perkTag{display:none!important}
+  #app #stats:not(.open) #lvlTitle,#app #stats:not(.open) .waveProg,#app #stats:not(.open) .meter:has(#foeBar),#app #stats:not(.open) #petBar,#app #stats:not(.open) #waveChips,#app #stats:not(.open) #waveAdvice,#app #stats:not(.open) #perkTag,#app #stats:not(.open) #unitCount{display:none!important}
+  #app #stats:not(.open) .wave{grid-column:1;order:1;justify-content:flex-start;gap:6px}
+  #app #stats:not(.open) .wave b,#app #stats:not(.open) #supply{font-size:18px}
+  #app #stats:not(.open) #supplyRow{grid-column:2;order:2;padding:0;gap:4px}
+  #app #stats:not(.open) .meter{gap:2px}
+  #app #stats:not(.open) .meter:has(#sites){display:grid!important;grid-column:1;order:3}
+  #app #stats:not(.open) #sites{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(8px,1fr));gap:3px}
+  #app #stats:not(.open) .site{grid-template-columns:1fr;gap:0}
+  #app #stats:not(.open) .site span{display:none}
+  #app #stats:not(.open) #supplyRow .lbl{display:none}
+  #app #stats:not(.open) #supply::before{content:'\2B22';font-size:13px;margin-right:5px;vertical-align:1px}
+  #app #stats:not(.open) .meter:has(#pBar){grid-column:2;order:4}
+  #app #stats:not(.open) .meter .lbl{font-size:10px;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+  #app #stats:not(.open) .meter .lbl{gap:6px;text-transform:none}
+  #app #stats:not(.open) .meter .lbl span:first-child{font-size:0;flex:0 0 auto}
+  #app #stats:not(.open) .meter .lbl span:first-child::after{content:'Sites';font-size:11px}
+  #app #stats:not(.open) .meter .lbl #roverName::after{content:'Hull'!important}
+  #app #stats:not(.open) .meter .lbl span:last-child{overflow:hidden;text-overflow:ellipsis;font-size:11px}
+  #app #stats:not(.open)>#eventTag,#app #stats:not(.open)>#opTag{order:5}
+  #app #stats:not(.open) #status{order:6;border-top:0;padding-top:0;gap:4px}
+  #app #stats:not(.open) #statusTxt{display:block!important;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
   #app #stats.open{z-index:12;overflow:auto;background:var(--panel-solid)}
-  #app #launchBtn{min-height:42px;font-size:12px}
-  #app #tray{left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:none;width:auto;max-width:none;padding:4px;gap:4px;justify-content:flex-start;scrollbar-width:none}
-  #app #tray .card{flex:0 0 68px;width:68px;padding:6px 5px}
+  #app #launchBtn{min-height:38px;font-size:12px;padding:4px 8px}
+  #app #mmWrap{top:calc(8px + var(--st));right:calc(8px + var(--sr));padding:4px;gap:0}
+  #app #mmWrap .lbl{display:none}
+  #pauseBtn{display:block;position:absolute;right:calc(8px + var(--sr));top:calc(122px + var(--st));width:110px;height:38px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);font-family:var(--display);font-size:12.5px;font-weight:600;z-index:3}
+  /* build bar: tabs always there, cards fold away */
+  #hud>.trayTabs{position:absolute;margin:0;padding:0;background:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;z-index:2}
+  #hud>.trayTabs button{min-height:44px;padding:0 2px;font-size:11px;letter-spacing:0;text-transform:none;color:var(--fg);background-color:var(--panel-solid)}
+  body.trayShut #hud>.trayTabs button.on{border-color:var(--line);color:var(--fg);background:var(--panel-solid)}
+  body.trayShut #app #tray{display:none}
+  body.fps #hud>.trayTabs,body.fps #hud #rangeBtn,body.fps #placeBar{display:none!important}
+  #app #tray{transform:none;width:auto;max-width:none;padding:4px;gap:4px;justify-content:flex-start;scrollbar-width:none;background:var(--panel-solid)}
+  #app #tray .card{flex:0 0 68px;width:68px;padding:6px 5px;min-height:70px}
   #app #tray .card kbd{display:none}
-  #hud>.trayTabs{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));margin:0;padding:0;background:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;z-index:2}
-  #hud>.trayTabs button{min-height:40px;padding:0 2px;font-size:10.5px;letter-spacing:.01em;background-color:var(--panel-solid)}
-  body.fps #hud>.trayTabs{display:none}
-  body.fps #hud #rangeBtn{display:none}
-  #app #mmWrap{gap:5px;padding:6px}
-  #app #mmWrap .lbl>span:first-child{display:none}
-  #app #mmWrap .lbl>span:last-child{flex:1}
-  #app #mmWrap .lbl button{flex:1 1 0;min-width:0;min-height:36px;padding:0;font-size:12px;letter-spacing:0}
-  #muteBtn{font-size:0!important}
-  #muteBtn::before{content:'\1F50A';font-size:15px}
-  #muteBtn[data-s="off"]::before{content:'\1F507'}
-  #muteBtn[data-s="fx"]::before{content:'\1F509'}
-  body:not(.fps) #app #ctrlDock{display:grid;grid-template-columns:1fr 1fr;gap:5px;z-index:9;bottom:auto}
-  #app #ctrlDock button{padding:4px 6px;min-height:40px}
-  body:not(.fps) #ctrlDock #ctrlBtn{order:1} body:not(.fps) #ctrlDock #hornBtn{order:2} body:not(.fps) #ctrlDock #moreBtn{order:3;display:block;grid-column:1/-1}
-  body:not(.fps) #ctrlDock .dkx,body:not(.fps) #ctrlDock #rangeBtn{order:4}
-  body:not(.fps) #ctrlDock:not(.open) .dkx,body:not(.fps) #ctrlDock:not(.open) #rangeBtn{display:none}
-  #ctrlDock #rangeBtn{position:static;font-size:12px;border-radius:6px;background:var(--panel);font-weight:600}
-  #app #abilBar{transform:none;display:flex;flex-flow:row nowrap;gap:4px;padding:4px}
-  #app #abilBar .abil{flex:1 1 0;width:auto;min-width:0;min-height:42px;padding:4px 6px;align-content:center}
-  #app #abilBar .an{font-size:10.5px;white-space:nowrap;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
+  #placeBar:not([hidden]){display:flex;position:absolute;left:50%;transform:translateX(-50%);z-index:7;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:5px 5px 5px 14px;border:1px solid var(--ally);border-radius:24px;background:var(--panel-solid);font-size:13px;white-space:nowrap}
+  #placeBar span{overflow:hidden;text-overflow:ellipsis}
+  #placeBar button{min-height:38px;padding:0 14px;border:0;border-radius:20px;background:var(--hostile);color:#1c0c06;font-family:var(--display);font-weight:700;font-size:12.5px}
+  /* small buttons by the joystick */
+  body:not(.fps) #app #ctrlDock{display:grid;grid-template-columns:repeat(3,66px);gap:5px;z-index:9;top:auto;right:auto;left:calc(12px + var(--sl))}
+  #app #ctrlDock button{padding:3px 4px;min-height:40px;font-size:12px;letter-spacing:.01em}
+  body:not(.fps) #ctrlDock #ctrlBtn{order:5;grid-column:1} body:not(.fps) #ctrlDock #hornBtn{order:6} body:not(.fps) #ctrlDock #moreBtn{order:7;display:block}
+  body:not(.fps) #ctrlDock:not(.open) .dkx,body:not(.fps) #ctrlDock:not(.open) .dkm,body.fps #ctrlDock .dkm{display:none}
+  #ctrlDock.open button{background:var(--panel-solid)}
+  #ctrlDock .dkm{position:static;border:1px solid var(--ally);border-radius:6px;background:var(--panel);color:var(--ally);font-weight:600}
+  #ctrlDock .dkm.on,#ctrlDock .dkm.fast{border-color:var(--signal);color:var(--signal)}
+  #ctrlDock #speedBtn::before{content:'Speed '}
+  /* abilities: icon tiles */
+  #app #abilBar{transform:none;display:flex;gap:5px;padding:0;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;width:auto}
+  #app #abilBar .abil{flex:0 0 auto;width:54px;min-width:0;height:50px;padding:3px;justify-items:center;align-content:center;gap:1px;background:var(--panel);text-align:center}
+  #app #abilBar .an{display:none}
+  .abil .ic{display:block;width:21px;height:21px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .abil.ready .ic{stroke:var(--signal)}
+  .abil .sh{display:block;font-family:var(--display);font-size:10.5px;font-weight:600}
+  .abil.ready .ak,#app .abil:not(.ready) .sh{display:none}
+  #app #abilBar .abil.aim{background:rgba(240,178,58,.35)}
   body:not(.fps) #app #boostBtn{font-size:12px!important;letter-spacing:.02em!important;border-color:var(--ally);color:var(--ally)}
   #app #selBtns button,#app #unitBtns button,#app #sel .fixAll,#app #tmRow button,#app #specRow button{min-height:38px}
   #helpBtn{display:none}
-  #app:has(#sel:not([hidden])) #ctrlDock,#app:has(#unitPanel:not([hidden])) #ctrlDock{display:none!important}
+  #app #train .trBtns button{min-height:34px;padding:0 6px}
+  #app:has(#sel:not([hidden])) #ctrlDock,#app:has(#unitPanel:not([hidden])) #ctrlDock,#app:has(#sel:not([hidden])) #abilBar,#app:has(#unitPanel:not([hidden])) #abilBar{display:none!important}
 }
 @media (max-width:720px) and (orientation:portrait){
-  #app #tray .card{min-height:74px}
-  #hud>.trayTabs{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
-  #app #stats{width:calc(100vw - 24px - 154px - 8px);max-width:200px}
-  #app #stats.open{max-height:calc(100vh - 170px)}
-  #app #minimap{width:140px;height:140px}
-  body:not(.fps) #app #ctrlDock{width:154px;top:calc(218px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
-  #app #joy{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));width:124px;height:124px}
-  #app #camBtns{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(152px + env(safe-area-inset-bottom,0px));align-items:flex-end}
+  body:not(.trayShut):not(.fps) #app{--tb:140px}
+  #app #stats{width:calc(100vw - 134px - var(--sl) - var(--sr));max-width:300px}
+  #app #stats.open{max-height:calc(100vh - 190px)}
+  #app #minimap{width:100px;height:100px}
+  #hud>.trayTabs{left:calc(8px + var(--sl));right:calc(8px + var(--sr));bottom:calc(var(--tb) - 48px + var(--sb))}
+  #app #tray{left:calc(8px + var(--sl));right:calc(8px + var(--sr));bottom:calc(6px + var(--sb))}
+  #placeBar:not([hidden]){bottom:calc(var(--tb) + 184px + var(--sb))}
+  #app #joy{left:calc(14px + var(--sl));bottom:calc(var(--tb) + 8px + var(--sb));width:124px;height:124px}
+  body:not(.fps) #app #ctrlDock{bottom:calc(var(--tb) + 138px + var(--sb))}
+  #app #camBtns{right:calc(12px + var(--sr));bottom:calc(var(--tb) + 10px + var(--sb));align-items:flex-end}
   body:not(.fps) #app #boostBtn{width:68px;height:68px;order:3}
-  #app #abilBar{left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));width:auto;bottom:calc(284px + env(safe-area-inset-bottom,0px))}
-  #app #sel,#app #unitPanel{width:178px;bottom:calc(230px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 230px - 40px);overflow:auto;z-index:8;background:var(--panel-solid)}
-  #app #bossBar{bottom:calc(344px + env(safe-area-inset-bottom,0px));width:calc(100vw - 32px)}
-  #app #waveReport,#app #undoBtn{bottom:calc(346px + env(safe-area-inset-bottom,0px));top:auto}
-  body:not(.mgOn) #app #toast{bottom:calc(346px + env(safe-area-inset-bottom,0px));width:calc(100vw - 48px)}
-  #app #tip{top:calc(312px + env(safe-area-inset-top,0px))}
-  #app #raidPanel{top:calc(312px + env(safe-area-inset-top,0px))}
-  #app #sbBtn{bottom:calc(338px + env(safe-area-inset-bottom,0px));left:calc(12px + env(safe-area-inset-left,0px));right:auto;top:auto;min-height:40px}
+  #app #abilBar{left:auto;right:calc(8px + var(--sr));top:calc(168px + var(--st));bottom:auto;flex-flow:column nowrap}
+  #app #sel,#app #unitPanel{width:178px;right:calc(8px + var(--sr));bottom:calc(var(--tb) + 86px + var(--sb));max-height:calc(100vh - 86px - var(--tb) - 40px);overflow:auto;z-index:8;background:var(--panel-solid)}
+  #app #bossBar{top:auto;left:calc(8px + var(--sl));transform:none;bottom:calc(var(--tb) + 188px + var(--sb));width:calc(100vw - 104px)}
+  #app #waveReport,#app #undoBtn{bottom:calc(var(--tb) + 236px + var(--sb));top:auto}
+  #app #undoBtn{left:calc(12px + var(--sl));transform:none;max-width:calc(100vw - 206px)}
+  body:not(.mgOn) #app #toast{bottom:calc(var(--tb) + 188px + var(--sb));width:calc(100vw - 48px)}
   body.mgOn #app #toast{width:calc(100vw - 48px)}
-  body.fps #app #joy{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
-  #app #weapBar{top:auto;left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:none;flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:none}
+  #app #tip{left:calc(8px + var(--sl));right:auto;width:calc(100vw - 160px);top:calc(172px + var(--st))}
+  #app #raidPanel{left:calc(8px + var(--sl));right:auto;top:calc(172px + var(--st))}
+  #app #sbBtn{bottom:calc(var(--tb) + 188px + var(--sb));left:calc(12px + var(--sl));right:auto;top:auto;min-height:40px}
+  body.fps #app #joy{bottom:calc(72px + var(--sb))}
+  #app #weapBar{top:auto;left:calc(8px + var(--sl));right:calc(8px + var(--sr));bottom:calc(8px + var(--sb));transform:none;flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:none}
   #app #weapBar .wslot{flex:0 0 auto;min-height:44px;padding:5px 10px;align-content:center}
-  #app #ctrlHint{top:calc(222px + env(safe-area-inset-top,0px))}
+  #app #ctrlHint{top:calc(168px + var(--st))}
 }
 @media (max-height:500px) and (orientation:landscape){
-  #app #stats{top:calc(8px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));width:190px;padding:7px 9px;max-height:none;grid-template-columns:minmax(0,1fr)}
-  #app #income{display:none}
-  #app #lvlName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:104px}
-  #app #ctrlHint{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;left:50%;right:auto;transform:translateX(-50%);flex-direction:row;max-width:none}
-  #app:has(#sel:not([hidden])) #abilBar,#app:has(#unitPanel:not([hidden])) #abilBar{display:none}
-  #app #stats:not(.open) .wave .lbl{display:none}
-  #app #stats:not(.open) .wave{position:absolute;right:38px;top:8px}
-  #app #stats:not(.open) .wave b{font-size:15px}
-  #app #stats:not(.open) .waveProg{display:none}
-  #app #stats.open{width:230px;max-height:calc(100vh - 32px)}
+  #app #stats{width:230px}
+  #app #stats.open{max-height:calc(100vh - 24px)}
   #app #stats.open .meter{display:grid!important}
   #app #stats.open #sites{display:grid!important}
   #app #stats.open #statusTxt{display:block!important}
   #app #stats.open #waveChips{display:flex!important}
-  #app #status{padding-top:5px}
-  #app #mmWrap{top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));grid-template-columns:auto 44px}
-  #app #minimap{width:112px;height:112px}
-  #app #mmWrap .lbl{display:flex}
-  #app #mmWrap .lbl>span:last-child{flex-direction:column}
-  #app #tray{left:calc(142px + env(safe-area-inset-left,0px));right:calc(124px + env(safe-area-inset-right,0px))}
-  #app #tray .card{padding:4px 5px;gap:1px;min-height:60px}
+  #app #minimap{width:100px;height:100px}
+  #hud>.trayTabs{left:calc(222px + var(--sl));right:calc(124px + var(--sr));bottom:calc(8px + var(--sb))}
+  #app #tray{left:calc(222px + var(--sl));right:calc(124px + var(--sr));bottom:calc(56px + var(--sb))}
+  #app #tray .card{padding:4px 5px;gap:1px;min-height:62px}
   #app #tray .card svg{width:17px;height:17px}
-  #hud>.trayTabs{left:calc(142px + env(safe-area-inset-left,0px));right:calc(124px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-  #hud>.trayTabs button{min-height:34px}
-  #app #joy{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:116px;height:116px}
-  body:not(.fps) #app #camBtns:not([hidden]){display:grid;grid-template-columns:48px 48px;gap:6px;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  #placeBar:not([hidden]){bottom:calc(60px + var(--sb))}
+  #app #joy{left:calc(14px + var(--sl));bottom:calc(12px + var(--sb));width:116px;height:116px}
+  body:not(.fps) #app #ctrlDock{grid-template-columns:repeat(3,64px);bottom:calc(134px + var(--sb))}
+  body:not(.fps) #app #ctrlDock.open{grid-template-columns:repeat(5,64px)}
+  body:not(.fps) #app #camBtns:not([hidden]){display:grid;grid-template-columns:48px 48px;gap:6px;right:calc(10px + var(--sr));bottom:calc(10px + var(--sb))}
   body:not(.fps) #app #boostBtn{order:3;grid-column:1/-1;width:100%;border-radius:24px}
-  body:not(.fps) #app #ctrlDock{top:calc(140px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));width:auto;grid-template-columns:repeat(3,auto)}
-  body.fps #app #ctrlDock{top:auto;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
-  body.fps #app #camBtns{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
-  body:not(.fps) #app #ctrlDock.open{grid-template-columns:repeat(4,auto)}
-  body:not(.fps) #ctrlDock #moreBtn{grid-column:auto}
-  #app #abilBar{left:calc(206px + env(safe-area-inset-left,0px));right:calc(190px + env(safe-area-inset-right,0px));width:auto;max-width:460px;margin:0 auto;bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}
-  #app #sel,#app #unitPanel{top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));bottom:auto;width:214px;max-height:calc(100vh - 134px);overflow:auto;z-index:8;padding:8px 10px;gap:6px;background:var(--panel-solid)}
-  #app #bossBar{top:calc(66px + env(safe-area-inset-top,0px));bottom:auto;width:calc(100vw - 420px)}
-  #app #waveReport,#app #undoBtn,#app #lookChip{top:calc(66px + env(safe-area-inset-top,0px));bottom:auto}
-  #app #weapBar{left:calc(146px + env(safe-area-inset-left,0px));right:calc(300px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:none;flex-flow:row wrap-reverse;gap:4px}
+  body.fps #app #ctrlDock{top:auto;bottom:calc(24px + var(--sb))}
+  body.fps #app #camBtns{bottom:calc(112px + var(--sb))}
+  #app #abilBar{left:calc(246px + var(--sl));right:calc(126px + var(--sr));justify-content:center;top:calc(8px + var(--st));bottom:auto}
+  #app #sel,#app #unitPanel{top:calc(8px + var(--st));right:calc(8px + var(--sr));bottom:auto;width:214px;max-height:calc(100vh - 134px);overflow:auto;z-index:8;padding:8px 10px;gap:6px;background:var(--panel-solid)}
+  #app #bossBar{top:calc(64px + var(--st));bottom:auto;width:calc(100vw - 420px)}
+  #app #waveReport,#app #undoBtn,#app #lookChip{top:calc(64px + var(--st));bottom:auto}
+  body:not(.mgOn) #app #toast{bottom:calc(128px + var(--sb))}
+  #app #tip{left:calc(246px + var(--sl));right:auto;transform:none;top:calc(64px + var(--st));width:240px}
+  #app #raidPanel{left:calc(246px + var(--sl));right:auto;top:calc(64px + var(--st));max-height:calc(100vh - 130px)}
+  #app #train{left:calc(246px + var(--sl));right:calc(126px + var(--sr));top:calc(64px + var(--st));transform:none;width:auto;min-width:0;padding:8px 12px}
+  #app #sbBtn{top:auto;bottom:calc(136px + var(--sb));left:calc(222px + var(--sl));right:auto;min-height:40px}
+  #app #sbPanel{top:calc(8px + var(--st));right:calc(8px + var(--sr));left:auto;max-height:calc(100vh - 44px)}
+  #app #weapBar{left:calc(146px + var(--sl));right:calc(300px + var(--sr));bottom:calc(12px + var(--sb));transform:none;flex-flow:row wrap-reverse;gap:4px}
   #app #weapBar .wslot{min-width:0;padding:4px 8px}
-  body:not(.mgOn) #app #toast{bottom:calc(128px + env(safe-area-inset-bottom,0px))}
-  #app #tip{left:calc(206px + env(safe-area-inset-left,0px));right:auto;transform:none;top:calc(66px + env(safe-area-inset-top,0px));width:260px}
-  #app #raidPanel{top:calc(188px + env(safe-area-inset-top,0px));max-height:calc(100vh - 200px)}
-  #app #sbBtn{top:calc(178px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));right:auto;bottom:auto;min-height:36px}
-  #app #sbPanel{top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));left:auto;max-height:calc(100vh - 44px)}
+  #app #ctrlHint{top:calc(8px + var(--st));bottom:auto;left:50%;right:auto;transform:translateX(-50%);flex-direction:row;max-width:none}
 }
 </style>
 
@@ -946,12 +972,14 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
     <div id="tArrow" hidden></div>
     <div id="tip" class="panel" hidden><div class="lbl"><span id="tipStep">Tip 1 of 6</span><button id="tipSkip" type="button">Skip tips</button></div><p id="tipText"></p></div>
     <div id="abilBar" class="panel">
-      <button class="abil" type="button" data-a="strike"><span class="an">Airstrike</span><span class="ak">Z</span><i class="cdv"></i></button>
-      <button class="abil" type="button" data-a="pulse"><span class="an">Repair pulse</span><span class="ak">C</span><i class="cdv"></i></button>
-      <button class="abil" type="button" data-a="emp"><span class="an">EMP burst</span><span class="ak">V</span><i class="cdv"></i></button>
-      <button class="abil" type="button" data-a="drop"><span class="an">Paradrop</span><span class="ak">⇧Z</span><i class="cdv"></i></button>
+      <button class="abil" type="button" data-a="strike" aria-label="Airstrike"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11M8 10l4 4 4-4M4 20h16M7 17l-2 3M17 17l2 3"/></svg><span class="sh">Strike</span><span class="an">Airstrike</span><span class="ak">Z</span><i class="cdv"></i></button>
+      <button class="abil" type="button" data-a="pulse" aria-label="Repair pulse"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="10"/></svg><span class="sh">Repair</span><span class="an">Repair pulse</span><span class="ak">C</span><i class="cdv"></i></button>
+      <button class="abil" type="button" data-a="emp" aria-label="EMP burst"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L5 14h6l-1 8 9-13h-6z"/></svg><span class="sh">EMP</span><span class="an">EMP burst</span><span class="ak">V</span><i class="cdv"></i></button>
+      <button class="abil" type="button" data-a="drop" aria-label="Paradrop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 8 0 0118 0zM3 11l9 9 9-9M9 11l3 9 3-9"/></svg><span class="sh">Drop</span><span class="an">Paradrop</span><span class="ak">⇧Z</span><i class="cdv"></i></button>
     </div>
     <div id="tray" class="panel"></div>
+    <button id="pauseBtn" type="button">&#10074;&#10074; Pause</button>
+    <div id="placeBar" hidden><span id="placeTxt"></span><button id="placeX" type="button">Cancel</button></div>
 
     <div id="sel" class="panel" hidden>
       <h3><span id="selName">Sentry Gun</span><span class="pips" id="selPips"></span></h3>
@@ -1157,7 +1185,9 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
-          <li><b>Easier on phones</b>: a quick menu along the bottom of the main menu, bigger battle buttons that no longer overlap, build tabs in their own row, and spare buttons tucked under More. Tap the battle panel to see all its details. Held sideways, the joystick, tray and map each have their own space.</li>
+          <li><b>Much more battlefield on phones</b>: a slim battle panel, a smaller map, picture buttons for abilities, and build cards that fold away until you tap Defence, Support, Infantry, Vehicles or Rover. There is now a Pause button, pinch to zoom, and a Cancel button while you are placing something.</li>
+          <li><b>Build card fix</b>: build cards no longer flicker red when you have plenty of supply.</li>
+          <li><b>Easier on phones</b>: a quick menu along the bottom of the main menu, bigger battle buttons that no longer overlap, and spare buttons tucked under More. Tap the battle panel to see all its details.</li>
           <li><b>Install it</b>: on games.pak.id.au you can now install the game on your phone like an app. Tap Install the game on the main menu.</li>
           <li><b>Nitro ram</b>: while nitro is burning your rover leaves a bigger flame trail, the rover hull line shows a lightning countdown, and driving into raiders at speed rams them aside and stuns them (Nitro ram medal).</li>
           <li><b>Nitro canisters</b>: glowing blue nitro canisters now turn up around the battlefield every so often (blue dots on the sector map). Drive over one for 6 seconds of 50% extra speed with a flame trail, perfect for big ramp jumps. Nitro! medal for your first.</li>
@@ -5268,7 +5298,7 @@ function setBuild(type){
   if(type&&S.ctrl&&S.ctrl!=='rover'){ sfx('deny'); floatText(cmd.x||player.x,H(player.x,player.z)+3,cmd.z||player.z,'Get back in the rover to build',COL.signal); type=null; }
   if(type) S.aiming=false;
   if(type&&!unlocked(type)){ sfx('deny'); banner(BUILD[type].name+' is locked','It unlocks in Level '+TOWER_LEVEL[type]+'.',''); type=null; }
-  S.build=type; for(const k in ghosts) ghosts[k].visible=false;
+  S.build=type; if(type) trayShut(true); for(const k in ghosts) ghosts[k].visible=false;
   if(type){ select(null); if(selUnits.length) setUnitSel([]); }
   document.querySelectorAll('.card:not(.rcard)').forEach(c=>c.classList.toggle('active',c.dataset.type===type));
   if(type&&BUILD[type]) setTrayTab(tabOf(type));
@@ -5482,7 +5512,7 @@ function setTrayTab(tab){ const tray=$('tray'); tray.dataset.tab=tab; document.q
   const tray=$('tray');
   const tabs=document.createElement('div'); tabs.className='trayTabs';
   tabs.innerHTML='<button type="button" data-tab="build">Defence</button><button type="button" data-tab="support">Support</button><button type="button" data-tab="infantry">Infantry</button><button type="button" data-tab="vehicles">Vehicles</button><button type="button" data-tab="rover">Rover</button>';
-  tabs.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); setTrayTab(b.dataset.tab); }));
+  tabs.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); const same=$('tray').dataset.tab===b.dataset.tab, open=!document.body.classList.contains('trayShut'); setTrayTab(b.dataset.tab); trayShut(same&&open); }));
   tray.appendChild(tabs);
   ORDER.forEach(t=>{
     const d=BUILD[t];
@@ -5503,13 +5533,24 @@ function setTrayTab(tab){ const tray=$('tray'); tray.dataset.tab=tab; document.q
 })();
 /* phones: tabs get their own row above the tray, spare buttons fold into More */
 const phoneMQ=window.matchMedia('(max-width:720px), (max-height:500px) and (orientation:landscape)');
-function layoutPhone(){ const ph=phoneMQ.matches, tabs=document.querySelector('.trayTabs'), hud=$('hud'), tray=$('tray'), rb=$('rangeBtn'), dock=$('ctrlDock');
-  if(ph){ if(tabs.parentNode!==hud) hud.insertBefore(tabs,tray); if(rb.parentNode!==dock) dock.appendChild(rb); }
-  else { if(tabs.parentNode!==tray) tray.insertBefore(tabs,tray.firstChild); if(rb.parentNode===dock) hud.insertBefore(rb,$('joy')); dockOpen(false); statsOpen(false); } }
+const DKM=['rangeBtn','speedBtn','autoBtn','muteBtn'];
+function trayShut(on){ document.body.classList.toggle('trayShut',!!on&&phoneMQ.matches); }
+function layoutPhone(){ const ph=phoneMQ.matches, tabs=document.querySelector('.trayTabs'), hud=$('hud'), tray=$('tray'), dock=$('ctrlDock'), mmRow=document.querySelector('#mmWrap .lbl>span:last-child');
+  if(ph){ if(tabs.parentNode!==hud){ hud.insertBefore(tabs,tray); trayShut(true); } DKM.forEach(id=>{ const b=$(id); b.classList.add('dkm'); if(b.parentNode!==dock) dock.insertBefore(b,$('ctrlBtn')); }); }
+  else { if(tabs.parentNode!==tray) tray.insertBefore(tabs,tray.firstChild); DKM.forEach(id=>{ const b=$(id); b.classList.remove('dkm'); if(b.parentNode===dock){ if(id==='rangeBtn') hud.insertBefore(b,$('joy')); else mmRow.appendChild(b); } }); trayShut(false); dockOpen(false); statsOpen(false); } }
+/* while placing or aiming on a phone: say what to do, and offer a way out */
+function refreshPlaceBar(){ const pb=$('placeBar'), t=!phoneMQ.matches?'':S.build?'Tap inside the ring: '+BUILD[S.build].name:S.aiming?'Tap the target: '+({strike:'Airstrike',drop:'Paradrop',lift:'Airlift'}[S.aimK||'strike']||'ability'):''; if(pb.hidden!==!t) pb.hidden=!t; if(t) setText('placeTxt',t); }
+$('placeX').addEventListener('click',()=>{ $('placeX').blur(); S.aiming=false; setBuild(null); refreshPlaceBar(); });
+$('pauseBtn').addEventListener('click',()=>{ $('pauseBtn').blur(); togglePause(); });
+/* pinch to zoom */
+{ const tp=new Map(); let pin=null; const gap=()=>{ const [a,b]=[...tp.values()]; return Math.max(20,Math.hypot(a.x-b.x,a.y-b.y)); };
+  glCanvas.addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') return; tp.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(tp.size===2&&S.ctrl==='rover'){ drag=null; boxSel=null; pin={g:gap(),d:camDistT}; } });
+  glCanvas.addEventListener('pointermove',e=>{ if(!tp.has(e.pointerId)) return; tp.set(e.pointerId,{x:e.clientX,y:e.clientY}); if(pin&&tp.size>=2) camDistT=clamp(pin.d*pin.g/gap(),22,110); });
+  const off=e=>{ tp.delete(e.pointerId); if(tp.size<2) pin=null; }; ['pointerup','pointercancel','lostpointercapture'].forEach(n=>glCanvas.addEventListener(n,off)); }
 function dockOpen(on){ $('ctrlDock').classList.toggle('open',on); $('moreBtn').textContent=on?'Less':'More'; $('moreBtn').setAttribute('aria-expanded',String(on)); }
 function statsOpen(on){ $('stats').classList.toggle('open',on); $('statsTgl').innerHTML=on?'&#9652;':'&#9662;'; $('statsTgl').setAttribute('aria-expanded',String(on)); }
 $('moreBtn').addEventListener('click',e=>{ e.currentTarget.blur(); dockOpen(!$('ctrlDock').classList.contains('open')); });
-$('ctrlDock').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&b.id!=='moreBtn') dockOpen(false); });
+$('ctrlDock').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&b.id!=='moreBtn'&&!b.classList.contains('dkm')) dockOpen(false); });
 $('stats').addEventListener('click',e=>{ if(!phoneMQ.matches||e.target.closest('#launchBtn')) return; $('statsTgl').blur(); statsOpen(!$('stats').classList.contains('open')); });
 if(phoneMQ.addEventListener) phoneMQ.addEventListener('change',layoutPhone); else phoneMQ.addListener(layoutPhone);
 layoutPhone();
@@ -5528,7 +5569,7 @@ function refreshTray(){
   document.querySelectorAll('.card:not(.rcard)').forEach(c=>{
     { const n=cnt[c.dataset.type]||0, el=c.querySelector('.cnt'), w=n?'×'+n:''; if(el&&el.textContent!==w) el.textContent=w; }
     const t=c.dataset.type, lock=!unlocked(t);
-    c.classList.toggle('locked',lock); c.classList.toggle('poor',!lock&&(S.supply<BUILD[t].cost||(BUILD[t].unit&&armyCount()>=cap)));
+    c.classList.toggle('locked',lock); c.classList.toggle('poor',!lock&&(S.supply<BUILD[t].cost||(!!BUILD[t].unit&&armyCount()>=cap)));
     const cost=c.querySelector('.cost'), want=lock?'Level '+TOWER_LEVEL[t]:String(BUILD[t].cost);
     if(cost.textContent!==want) cost.textContent=want;
   });
@@ -5783,9 +5824,9 @@ function startVersus(kind){
   Object.assign(S,{vsT:30,vsClock:0,vsInc:0,incoming:[],spawnInterval:0.35,mode:'wave',vsSync:0,vsRng:mulberry(seed),vsSent:0,vsRecv:0,
     ai:kind==='ai'?{hp:1,sup:90,def:0.2,nextIn:40,sent:0}:null});
   if(kind==='online'){ MATCH.seen=new Set(); MATCH.raids=[]; MATCH.goneT=0; MATCH.room.presence({lost:null,raids:[],hp:1,inMatch:true}).catch(()=>{}); }
-  $('raidPanel').hidden=false; $('raidPanel').classList.toggle('collapsed',window.innerWidth<=720);
+  $('raidPanel').hidden=false; $('raidPanel').classList.toggle('collapsed',phoneMQ.matches);
   buildRaidList();
-  banner(kind==='ai'?'Versus: AI commander':'Versus: '+String(MATCH.opp&&MATCH.opp.presence.nick||'Rival').slice(0,16),'First neutral wave in 30 s. Build up, then send raids from the panel on the right.','');
+  banner(kind==='ai'?'Versus: AI commander':'Versus: '+String(MATCH.opp&&MATCH.opp.presence.nick||'Rival').slice(0,16),'First neutral wave in 30 s. Build up, then tap Send raid.','');
 }
 function buildRaidList(){
   const box=$('raidList'); box.innerHTML='';
@@ -6192,7 +6233,7 @@ function lessonById(id){ return LESSONS.find(l=>l.id===id)||LESSONS[0]; }
 let curLesson=LESSONS[0], curList=TSTEPS;
 function setBeacon(x,z,r,build){ trBeacon={x,z,r,build}; trRing.visible=true; setRing(trRing,x,z,r); trCol.visible=true; trCol.position.set(x,H(x,z)+15,z); trCol.scale.set(build?0.25:0.6,30,build?0.25:0.6); }
 function clearBeacon(){ trBeacon=null; trRing.visible=false; trCol.visible=false; }
-function setHL(sel){ if(trHL===sel) return; document.querySelectorAll('.tHL').forEach(e=>e.classList.remove('tHL')); trHL=sel; if(sel){ const el=document.querySelector(sel); if(el){ if(el.classList.contains('card')&&BUILD[el.dataset.type]) setTrayTab(tabOf(el.dataset.type)); el.classList.add('tHL'); if(el.closest('#tray')) el.scrollIntoView({block:'nearest',inline:'center'}); } } }
+function setHL(sel){ if(trHL===sel) return; document.querySelectorAll('.tHL').forEach(e=>e.classList.remove('tHL')); trHL=sel; if(sel){ const el=document.querySelector(sel); if(el){ if(el.classList.contains('card')&&BUILD[el.dataset.type]) { setTrayTab(tabOf(el.dataset.type)); trayShut(false); } if(phoneMQ.matches&&(el.classList.contains('dkx')||el.classList.contains('dkm'))) dockOpen(true); el.classList.add('tHL'); if(el.closest('#tray')) el.scrollIntoView({block:'nearest',inline:'center'}); } } }
 function clearCue(){ clearBeacon(); setHL(null); }
 function focusOn(p){ /* nudge the view toward a far target so it shows on screen */ camYawT=Math.atan2(player.x-p.x,player.z-p.z); }
 function startTraining(id){
@@ -8483,7 +8524,7 @@ function updateHud(){
     const st=!s.alive?'lost':s.lastHit<3?'hit':'';
     if(st!==r.state){ r.state=st; r.row.className='site'+(st?' '+st:''); }
   }
-  setText('sitesTxt',held+' / '+sites.length+(L.allow&&!S.sandbox?' \u00b7 may lose '+Math.max(0,L.allow-S.lost):''));
+  setText('sitesTxt',held+' / '+sites.length+(L.allow&&!S.sandbox&&!(phoneMQ.matches&&!$('stats').classList.contains('open'))?' \u00b7 may lose '+Math.max(0,L.allow-S.lost):''));
   if(foeCore){
     const ff=foeCore.dead?0:foeCore.hp/foeCore.maxHp; $('foeBar').style.width=(ff*100).toFixed(1)+'%';
     const np=foeStructs.filter(o=>o.kind==='pylon'&&!o.dead).length;
@@ -8515,7 +8556,7 @@ function updateHud(){
     if(S.sandbox&&!S.sbWaves) setText('statusTxt','Sandbox: waves are off. Use the tools, or Launch now for a wave.'); else setText('statusTxt','Wave '+(S.wave+1)+' in '+Math.ceil(S.inter)+' s'+(OPT.auto&&S.wave>=1?' (auto in '+Math.max(0,Math.ceil(8-(S.interT||0)))+' s)':'')+'.'+timeLeftTxt()+' Targets: '+tg+'.'+(S.wave>=1?' About +'+Math.round((1.0+pumpIncome+derrickIncome())*S.inter)+' supply before it starts.':'')+(LV().endless?' Best on this map: wave '+((PROG.endMapBest||{})['m'+endlessMapIdx()]||0)+'.':'')); renderWaveChips(); lb.hidden=false; setText('launchBtn','Launch now \u00b7 +'+Math.ceil(S.inter)*2);
   }
   else if(S.mode==='wave'){ setText('statusTxt','Hostiles remaining: '+(enemies.filter(e=>!e.guard).length+S.queue.length)); lb.hidden=true; renderWaveChips(true); }
-  refreshTray(); if(S.sel) refreshSel(false); refreshUnitPanel(false); refreshAbil(); updateTutorial();
+  refreshTray(); if(S.sel) refreshSel(false); refreshUnitPanel(false); refreshAbil(); refreshPlaceBar(); updateTutorial();
 }
 
 // ---------------------------------------------------------------- loop
