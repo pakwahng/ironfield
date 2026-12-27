@@ -15,7 +15,11 @@
 <meta property="og:image:alt" content="Ironfield Vanguard: towers and squads defend a base against raiders">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="Lachie">
-<link rel="icon" href="art/icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ironfield">
 <meta name="theme-color" content="#141a21">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23141a21'/%3E%3Cpath d='M6 22h20M9 22v-6h14v6M16 16l7-7' stroke='%235fd1c1' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -722,6 +726,142 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
   .statsGrid{grid-template-columns:repeat(2,1fr)}
 }
 @media (prefers-reduced-motion:reduce){#banner{transition:none}}
+/* ===== phones: one layout for upright, one for sideways ===== */
+#menuNav,#moreBtn,#statsTgl{display:none}
+#installBtn[hidden]{display:none}
+#app:has(#menu:not([hidden])) #banner{visibility:hidden}
+@media (max-width:720px), (max-height:500px) and (orientation:landscape){
+  body{overscroll-behavior:none}
+  #hud button{touch-action:manipulation}
+  /* menu */
+  #menu{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  #menu .intro{display:none}
+  #menu .sheet{gap:14px}
+  #menu h1{font-size:34px}
+  #menu .btnRow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+  #menu .btnRow .go{width:100%;min-height:48px;padding:8px 6px;font-size:13.5px;letter-spacing:.05em}
+  #menu .btnRow .go[hidden]{display:none}
+  #menuNav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:4px;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--panel-solid);border-top:1px solid var(--line)}
+  #menuNav button{flex:1 1 0;min-width:0;min-height:52px;display:grid;justify-items:center;align-content:center;gap:2px;border:0;border-radius:8px;background:transparent;color:var(--fg);font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.02em}
+  #menuNav button i{font-style:normal;font-size:19px;line-height:1.1}
+  #menuNav button:first-child{background:var(--ally);color:#0c1a18}
+  /* every screen: the way out stays in the top corner while you scroll */
+  .screen .seg{flex-wrap:wrap}
+  .screen .seg button{min-height:40px}
+  #arcadeClose,#santaClose,#garageClose,#skBack,#storyBack,#mkBack,#chalBack,#sbClose,#medalsClose,#vsBack,#guideClose,#lessonsClose{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:30;min-height:44px;padding:8px 18px;font-size:14px;background:var(--panel-solid);box-shadow:0 2px 12px rgba(0,0,0,.5)}
+  #arcadeClose[hidden]{display:none}
+  #skBack,#storyBack,#mkBack,#chalBack,#sbClose,#medalsClose,#vsBack,#guideClose,#lessonsClose,#arcadeClose,#santaClose,#garageClose{color:var(--fg);border:1px solid var(--ally)}
+  .gtop h1{padding-right:84px}
+  .screen .sheet{grid-template-columns:minmax(0,1fr)}
+  .screen .sheet>*{min-width:0;max-width:100%}
+  .sbRow{flex-wrap:wrap}
+  /* battle: shared */
+  #app #stats{gap:5px;cursor:pointer;box-sizing:border-box}
+  #app #banner h2{font-size:22px}
+  #statsTgl{display:block;position:absolute;right:4px;top:2px;width:34px;height:30px;border:0;background:none;color:var(--ally);font-size:15px}
+  #lvlTitle{padding-right:26px}
+  #lvlTitle .lbl{display:none}
+  #app #stats:not(.open) .meter:has(#foeBar),#app #stats:not(.open) #petBar,#app #stats:not(.open) #waveChips,#app #stats:not(.open) #waveAdvice,#app #stats:not(.open) #perkTag{display:none!important}
+  #app #stats.open{z-index:12;overflow:auto;background:var(--panel-solid)}
+  #app #launchBtn{min-height:42px;font-size:12px}
+  #app #tray{left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:none;width:auto;max-width:none;padding:4px;gap:4px;justify-content:flex-start;scrollbar-width:none}
+  #app #tray .card{flex:0 0 68px;width:68px;padding:6px 5px}
+  #app #tray .card kbd{display:none}
+  #hud>.trayTabs{position:absolute;left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));margin:0;padding:0;background:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;z-index:2}
+  #hud>.trayTabs button{min-height:40px;padding:0 2px;font-size:10.5px;letter-spacing:.01em;background-color:var(--panel-solid)}
+  body.fps #hud>.trayTabs{display:none}
+  body.fps #hud #rangeBtn{display:none}
+  #app #mmWrap{gap:5px;padding:6px}
+  #app #mmWrap .lbl>span:first-child{display:none}
+  #app #mmWrap .lbl>span:last-child{flex:1}
+  #app #mmWrap .lbl button{flex:1 1 0;min-width:0;min-height:36px;padding:0;font-size:12px;letter-spacing:0}
+  #muteBtn{font-size:0!important}
+  #muteBtn::before{content:'\1F50A';font-size:15px}
+  #muteBtn[data-s="off"]::before{content:'\1F507'}
+  #muteBtn[data-s="fx"]::before{content:'\1F509'}
+  body:not(.fps) #app #ctrlDock{display:grid;grid-template-columns:1fr 1fr;gap:5px;z-index:9;bottom:auto}
+  #app #ctrlDock button{padding:4px 6px;min-height:40px}
+  body:not(.fps) #ctrlDock #ctrlBtn{order:1} body:not(.fps) #ctrlDock #hornBtn{order:2} body:not(.fps) #ctrlDock #moreBtn{order:3;display:block;grid-column:1/-1}
+  body:not(.fps) #ctrlDock .dkx,body:not(.fps) #ctrlDock #rangeBtn{order:4}
+  body:not(.fps) #ctrlDock:not(.open) .dkx,body:not(.fps) #ctrlDock:not(.open) #rangeBtn{display:none}
+  #ctrlDock #rangeBtn{position:static;font-size:12px;border-radius:6px;background:var(--panel);font-weight:600}
+  #app #abilBar{transform:none;display:flex;flex-flow:row nowrap;gap:4px;padding:4px}
+  #app #abilBar .abil{flex:1 1 0;width:auto;min-width:0;min-height:42px;padding:4px 6px;align-content:center}
+  #app #abilBar .an{font-size:10.5px;white-space:nowrap;letter-spacing:0;overflow:hidden;text-overflow:ellipsis}
+  body:not(.fps) #app #boostBtn{font-size:12px!important;letter-spacing:.02em!important;border-color:var(--ally);color:var(--ally)}
+  #app #selBtns button,#app #unitBtns button,#app #sel .fixAll,#app #tmRow button,#app #specRow button{min-height:38px}
+  #helpBtn{display:none}
+  #app:has(#sel:not([hidden])) #ctrlDock,#app:has(#unitPanel:not([hidden])) #ctrlDock{display:none!important}
+}
+@media (max-width:720px) and (orientation:portrait){
+  #app #tray .card{min-height:74px}
+  #hud>.trayTabs{bottom:calc(98px + env(safe-area-inset-bottom,0px))}
+  #app #stats{width:calc(100vw - 24px - 154px - 8px);max-width:200px}
+  #app #stats.open{max-height:calc(100vh - 170px)}
+  #app #minimap{width:140px;height:140px}
+  body:not(.fps) #app #ctrlDock{width:154px;top:calc(218px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px))}
+  #app #joy{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));width:124px;height:124px}
+  #app #camBtns{right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(152px + env(safe-area-inset-bottom,0px));align-items:flex-end}
+  body:not(.fps) #app #boostBtn{width:68px;height:68px;order:3}
+  #app #abilBar{left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));width:auto;bottom:calc(284px + env(safe-area-inset-bottom,0px))}
+  #app #sel,#app #unitPanel{width:178px;bottom:calc(230px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 230px - 40px);overflow:auto;z-index:8;background:var(--panel-solid)}
+  #app #bossBar{bottom:calc(344px + env(safe-area-inset-bottom,0px));width:calc(100vw - 32px)}
+  #app #waveReport,#app #undoBtn{bottom:calc(346px + env(safe-area-inset-bottom,0px));top:auto}
+  body:not(.mgOn) #app #toast{bottom:calc(346px + env(safe-area-inset-bottom,0px));width:calc(100vw - 48px)}
+  #app #tip{top:calc(312px + env(safe-area-inset-top,0px))}
+  #app #raidPanel{top:calc(312px + env(safe-area-inset-top,0px))}
+  #app #sbBtn{bottom:calc(338px + env(safe-area-inset-bottom,0px));left:calc(12px + env(safe-area-inset-left,0px));right:auto;top:auto;min-height:40px}
+  body.mgOn #app #toast{width:calc(100vw - 48px)}
+  body.fps #app #joy{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  #app #weapBar{top:auto;left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:none;flex-direction:row;gap:4px;overflow-x:auto;scrollbar-width:none}
+  #app #weapBar .wslot{flex:0 0 auto;min-height:44px;padding:5px 10px;align-content:center}
+  #app #ctrlHint{top:calc(222px + env(safe-area-inset-top,0px))}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #app #stats{top:calc(8px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));width:190px;padding:7px 9px;max-height:none;grid-template-columns:minmax(0,1fr)}
+  #app #income{display:none}
+  #app #lvlName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:104px}
+  #app #ctrlHint{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;left:50%;right:auto;transform:translateX(-50%);flex-direction:row;max-width:none}
+  #app:has(#sel:not([hidden])) #abilBar,#app:has(#unitPanel:not([hidden])) #abilBar{display:none}
+  #app #stats:not(.open) .wave .lbl{display:none}
+  #app #stats:not(.open) .wave{position:absolute;right:38px;top:8px}
+  #app #stats:not(.open) .wave b{font-size:15px}
+  #app #stats:not(.open) .waveProg{display:none}
+  #app #stats.open{width:230px;max-height:calc(100vh - 32px)}
+  #app #stats.open .meter{display:grid!important}
+  #app #stats.open #sites{display:grid!important}
+  #app #stats.open #statusTxt{display:block!important}
+  #app #stats.open #waveChips{display:flex!important}
+  #app #status{padding-top:5px}
+  #app #mmWrap{top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));grid-template-columns:auto 44px}
+  #app #minimap{width:112px;height:112px}
+  #app #mmWrap .lbl{display:flex}
+  #app #mmWrap .lbl>span:last-child{flex-direction:column}
+  #app #tray{left:calc(142px + env(safe-area-inset-left,0px));right:calc(124px + env(safe-area-inset-right,0px))}
+  #app #tray .card{padding:4px 5px;gap:1px;min-height:60px}
+  #app #tray .card svg{width:17px;height:17px}
+  #hud>.trayTabs{left:calc(142px + env(safe-area-inset-left,0px));right:calc(124px + env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  #hud>.trayTabs button{min-height:34px}
+  #app #joy{left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:116px;height:116px}
+  body:not(.fps) #app #camBtns:not([hidden]){display:grid;grid-template-columns:48px 48px;gap:6px;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+  body:not(.fps) #app #boostBtn{order:3;grid-column:1/-1;width:100%;border-radius:24px}
+  body:not(.fps) #app #ctrlDock{top:calc(140px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));width:auto;grid-template-columns:repeat(3,auto)}
+  body.fps #app #ctrlDock{top:auto;bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  body.fps #app #camBtns{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+  body:not(.fps) #app #ctrlDock.open{grid-template-columns:repeat(4,auto)}
+  body:not(.fps) #ctrlDock #moreBtn{grid-column:auto}
+  #app #abilBar{left:calc(206px + env(safe-area-inset-left,0px));right:calc(190px + env(safe-area-inset-right,0px));width:auto;max-width:460px;margin:0 auto;bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}
+  #app #sel,#app #unitPanel{top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));bottom:auto;width:214px;max-height:calc(100vh - 134px);overflow:auto;z-index:8;padding:8px 10px;gap:6px;background:var(--panel-solid)}
+  #app #bossBar{top:calc(66px + env(safe-area-inset-top,0px));bottom:auto;width:calc(100vw - 420px)}
+  #app #waveReport,#app #undoBtn,#app #lookChip{top:calc(66px + env(safe-area-inset-top,0px));bottom:auto}
+  #app #weapBar{left:calc(146px + env(safe-area-inset-left,0px));right:calc(300px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:none;flex-flow:row wrap-reverse;gap:4px}
+  #app #weapBar .wslot{min-width:0;padding:4px 8px}
+  body:not(.mgOn) #app #toast{bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+  #app #tip{left:calc(206px + env(safe-area-inset-left,0px));right:auto;transform:none;top:calc(66px + env(safe-area-inset-top,0px));width:260px}
+  #app #raidPanel{top:calc(188px + env(safe-area-inset-top,0px));max-height:calc(100vh - 200px)}
+  #app #sbBtn{top:calc(178px + env(safe-area-inset-top,0px));left:calc(8px + env(safe-area-inset-left,0px));right:auto;bottom:auto;min-height:36px}
+  #app #sbPanel{top:calc(8px + env(safe-area-inset-top,0px));right:calc(8px + env(safe-area-inset-right,0px));left:auto;max-height:calc(100vh - 44px)}
+}
 </style>
 
 </head>
@@ -764,11 +904,12 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
     <div id="weapBar" hidden></div>
     <div id="scope" aria-hidden="true"></div>
     <button id="undoBtn" type="button" hidden>Undo</button>
-    <div id="ctrlDock"><button id="weapBtn" type="button">Weapon</button><button id="quadBtn" type="button">Bike</button><button id="siegeBtn" type="button" title="Siege mode (Shift+O)">Siege</button><button id="hornBtn" type="button" title="Honk the horn">Horn</button><button id="raceBtn" type="button" title="Race your pets to a finish flag" hidden>Pet race</button><button id="petCamBtn" type="button" title="Point the camera at your pets" hidden>Pet cam</button><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button></div>
+    <div id="ctrlDock"><button id="weapBtn" type="button">Weapon</button><button id="quadBtn" type="button">Bike</button><button id="siegeBtn" class="dkx" type="button" title="Siege mode (Shift+O)">Siege</button><button id="hornBtn" type="button" title="Honk the horn">Horn</button><button id="raceBtn" class="dkx" type="button" title="Race your pets to a finish flag" hidden>Pet race</button><button id="petCamBtn" class="dkx" type="button" title="Point the camera at your pets" hidden>Pet cam</button><button id="ctrlBtn" type="button">Get out</button><button id="fireBtn" type="button" aria-label="Fire">FIRE</button><button id="moreBtn" type="button" aria-expanded="false">More</button></div>
     <div id="waveReport" class="panel" hidden></div>
     <div id="bossBar" hidden><div class="bbTop"><b id="bossName">Boss</b><span id="bossPhase"></span></div><div class="bbBar"><i id="bossFill"></i></div></div>
     <div id="perkPick" hidden><div class="eyebrow">Choose a commander perk</div><div class="pkCards"></div><div class="pkNote">The countdown waits while you choose. The perk lasts for this run.</div></div>
     <div id="stats" class="panel">
+      <button id="statsTgl" type="button" aria-label="Show or hide battle details" aria-expanded="false">&#9662;</button>
       <div id="lvlTitle"><span id="lvlName">Dry Creek</span><span class="lbl" id="lvlNo">Level 1</span></div>
       <div class="wave"><span class="lbl" id="waveLbl">Wave</span><b id="waveNum">0 / 5</b></div>
       <div id="waveProg" class="waveProg" hidden><i></i></div>
@@ -1009,12 +1150,15 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
     <div class="sheet">
       <div class="eyebrow">Open-field defence &middot; Sector 7 campaign</div>
       <h1>Ironfield <span>Vanguard</span></h1>
-      <p>There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
+      <p class="intro">There are no roads out here. Hostiles cross open ground from every bearing, each column marching on a different site. You drive the only rover in the sector: haul supply, deploy defences where you stand, and race between outposts before the next wave breaks.</p>
       <p class="credit">Game maker: <b>Lachie</b> &middot; with help from Pak</p>
       <p id="menuNote" class="credit" style="color:#ffb070;margin-top:2px" hidden></p>
+      <button class="go" id="installBtn" type="button" hidden>&#x2B07;&#xFE0F; Install the game</button>
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Easier on phones</b>: a quick menu along the bottom of the main menu, bigger battle buttons that no longer overlap, build tabs in their own row, and spare buttons tucked under More. Tap the battle panel to see all its details. Held sideways, the joystick, tray and map each have their own space.</li>
+          <li><b>Install it</b>: on games.pak.id.au you can now install the game on your phone like an app. Tap Install the game on the main menu.</li>
           <li><b>Nitro ram</b>: while nitro is burning your rover leaves a bigger flame trail, the rover hull line shows a lightning countdown, and driving into raiders at speed rams them aside and stuns them (Nitro ram medal).</li>
           <li><b>Nitro canisters</b>: glowing blue nitro canisters now turn up around the battlefield every so often (blue dots on the sector map). Drive over one for 6 seconds of 50% extra speed with a flame trail, perfect for big ramp jumps. Nitro! medal for your first.</li>
           <li><b>Arcade tabs</b>: the arcade now has tabs to show just Action, Brain, Timing or 2-player games, plus a Not won yet tab for the games you still need to beat.</li>
@@ -1261,6 +1405,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       </div>
       <div id="menuMsg"></div>
     </div>
+    <nav id="menuNav" aria-label="Quick menu"><button type="button" data-go="play"><i>&#9654;</i><span id="navPlay">Play</span></button><button type="button" data-go="levels"><i>&#9733;</i>Levels</button><button type="button" data-go="arcadeBtn"><i>&#x1F579;&#xFE0F;</i>Mini games</button><button type="button" data-go="petsBtn"><i>&#x1F998;</i>Pets</button><button type="button" data-go="garageBtn"><i>&#x1F527;</i>Garage</button></nav>
   </div>
 
   <div id="pause" class="screen" hidden>
@@ -3760,7 +3905,7 @@ function startLevel(i,endless,vs,training){
   if(!S.training&&!S.vs&&!S.sandbox&&!restoring&&Math.random()<0.1){ S.supply+=100; setTimeout(()=>{ if(S.mode==='inter') banner('Lucky day!','A supply convoy got through: +100 supply to start.','good'); },6500); }
   if(xmasOn()&&!S.training&&!S.vs&&!restoring) setTimeout(()=>{ if(S.mode!=='inter') return; const h=structures.find(x=>x.isHQ&&!x.dead)||player; S.bigDrop=true; spawnCrate(0,0,clamp(h.x+22,-MAP+8,MAP-8),clamp(h.z-22,-MAP+8,MAP-8),200); S.bigDrop=false; banner('Merry Christmas, '+(myNick()||'Commander')+'!','A gift crate worth 200 supply is waiting near your HQ. Go and grab it!','good'); award('festive'); },4200);
   if(newYearOn()&&!S.training&&!S.vs) setTimeout(()=>banner('Happy New Year, '+(myNick()||'Commander')+'!','Every wave you hold lights up the sky tonight.','good'),4200);
-  if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools (top right) to spawn hostiles, change the sky and more.','good');
+  if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools to spawn hostiles, change the sky and more.','good');
   else if(S.chal&&S.chal.c.custom) banner('Your map: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.chal&&S.chal.c.story) banner((S.chal.c.holiday?'Holiday special':'Chapter '+S.chal.c.ch)+': '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.chal) banner('Challenge: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
@@ -5332,7 +5477,7 @@ function showCardTip(b){
 function hideCardTip(){ if(tipEl) tipEl.hidden=true; }
 const SUPPORT_T=['pump','shield','repair','radar','decoy','bunker','barracks','post'];
 function tabOf(t){ const d=BUILD[t]; return !d.unit?(SUPPORT_T.includes(t)?'support':'build'):d.veh?'vehicles':'infantry'; }
-function setTrayTab(tab){ const tray=$('tray'); tray.dataset.tab=tab; tray.querySelectorAll('.trayTabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab)); }
+function setTrayTab(tab){ const tray=$('tray'); tray.dataset.tab=tab; document.querySelectorAll('.trayTabs button').forEach(b=>{ const on=b.dataset.tab===tab; b.classList.toggle('on',on); }); tray.scrollLeft=0; }
 (function buildTray(){
   const tray=$('tray');
   const tabs=document.createElement('div'); tabs.className='trayTabs';
@@ -5356,6 +5501,27 @@ function setTrayTab(tab){ const tray=$('tray'); tray.dataset.tab=tab; tray.query
     b.addEventListener('click',()=>{ initAudio(); b.blur(); buyRup(u.id); }); tray.appendChild(b); });
   setTrayTab('build');
 })();
+/* phones: tabs get their own row above the tray, spare buttons fold into More */
+const phoneMQ=window.matchMedia('(max-width:720px), (max-height:500px) and (orientation:landscape)');
+function layoutPhone(){ const ph=phoneMQ.matches, tabs=document.querySelector('.trayTabs'), hud=$('hud'), tray=$('tray'), rb=$('rangeBtn'), dock=$('ctrlDock');
+  if(ph){ if(tabs.parentNode!==hud) hud.insertBefore(tabs,tray); if(rb.parentNode!==dock) dock.appendChild(rb); }
+  else { if(tabs.parentNode!==tray) tray.insertBefore(tabs,tray.firstChild); if(rb.parentNode===dock) hud.insertBefore(rb,$('joy')); dockOpen(false); statsOpen(false); } }
+function dockOpen(on){ $('ctrlDock').classList.toggle('open',on); $('moreBtn').textContent=on?'Less':'More'; $('moreBtn').setAttribute('aria-expanded',String(on)); }
+function statsOpen(on){ $('stats').classList.toggle('open',on); $('statsTgl').innerHTML=on?'&#9652;':'&#9662;'; $('statsTgl').setAttribute('aria-expanded',String(on)); }
+$('moreBtn').addEventListener('click',e=>{ e.currentTarget.blur(); dockOpen(!$('ctrlDock').classList.contains('open')); });
+$('ctrlDock').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&b.id!=='moreBtn') dockOpen(false); });
+$('stats').addEventListener('click',e=>{ if(!phoneMQ.matches||e.target.closest('#launchBtn')) return; $('statsTgl').blur(); statsOpen(!$('stats').classList.contains('open')); });
+if(phoneMQ.addEventListener) phoneMQ.addEventListener('change',layoutPhone); else phoneMQ.addListener(layoutPhone);
+layoutPhone();
+$('menuNav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; b.blur(); const go=b.dataset.go;
+  if(go==='levels'){ $('levels').scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  if(go==='play'){ if(!$('contBtn').hidden){ $('contBtn').click(); return; } const c=[...document.querySelectorAll('#levels .lvl')].filter(x=>!x.disabled); const n=c[Math.min(c.length,PROG.unlocked||1)-1]||c[0]; if(n) n.click(); return; }
+  $(go).click(); });
+/* install as an app: Chrome tells us when it is allowed */
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; $('installBtn').hidden=false; });
+window.addEventListener('appinstalled',()=>{ installEvt=null; $('installBtn').hidden=true; });
+$('installBtn').addEventListener('click',async()=>{ if(!installEvt) return; const ev=installEvt; installEvt=null; $('installBtn').hidden=true; try{ ev.prompt(); await ev.userChoice; }catch(_){} });
 function refreshTray(){
   const cap=unitCap(), cnt={}; for(const u of units) if(u.alive) cnt[u.type]=(cnt[u.type]||0)+1; for(const o of structures) if(o.alive&&!o.dead&&!o.isSite&&!o.popup) cnt[o.type]=(cnt[o.type]||0)+1;
   refreshRup();
@@ -6446,7 +6612,7 @@ $('pauseSpeed').addEventListener('click',e=>{ e.currentTarget.blur(); toggleSpee
 renderSpeed(); renderHelp(); renderOpts(); applyGfx(); setTimeout(()=>{ try{ renderContinue(); }catch(e){} },0);
 const SOUND_NEXT={all:'fx',fx:'off',off:'all'}, SOUND_LABEL={all:'Sound: all',fx:'Effects only',off:'Muted'};
 function toggleMute(){ OPT.sound=SOUND_NEXT[OPT.sound]||'all'; saveOpt(); renderSound(); }
-function renderSound(){ $('muteBtn').textContent=SOUND_LABEL[OPT.sound]||'Sound: all'; }
+function renderSound(){ const m=$('muteBtn'); m.textContent=SOUND_LABEL[OPT.sound]||'Sound: all'; m.setAttribute('aria-label',m.textContent); m.dataset.s=OPT.sound==='all'||!OPT.sound?'all':/off|mute|none/.test(OPT.sound)?'off':'fx'; }
 $('muteBtn').addEventListener('click',e=>{e.currentTarget.blur(); initAudio(); toggleMute();});
 renderSound();
 $('resumeBtn').addEventListener('click',togglePause);
@@ -8939,5 +9105,6 @@ try{ petsBadge(); }catch(e){}
 })();
 </script>
 
+<script>if('serviceWorker' in navigator&&location.protocol!=='file:') navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
