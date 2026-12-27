@@ -1014,6 +1014,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Enemy HQ finale</b>: blowing up the enemy HQ now sends fireworks into the sky above the wreckage, scatters a shower of supply gems (including two big pink ones) around the ruins, and any guards still standing throw up their hands and surrender.</li>
           <li><b>Gem rush and gem-hunting pets</b>: now and then a wave becomes a Gem rush where every raider drops a gem, your pets grab gems they walk past, and gems show on the sector map as small green or pink dots.</li>
           <li><b>Supply gems</b>: defeated raiders sometimes drop a glowing green gem worth bonus supply (elites drop them more often, and bosses always drop a big pink one). Drive over a gem to grab it before it fades after 20 seconds. Collect 50 for the Gem collector medal.</li>
           <li><b>Raider range back to normal</b>: raiders and enemy gun nests shoot from their old distances again, because the longer range made battles too hard. They still hit 35% harder.</li>
@@ -4479,8 +4480,11 @@ function killFoe(f){
     if(S.sel&&S.sel.isFoe) select(null);
     for(const o of foeStructs) if(!o.dead&&o!==f){ o.dead=true; scene.remove(o.g); boom(o.x,H(o.x,o.z)+1.5,o.z,5,0xffa050,0.8); if(o.beam){scene.remove(o.beam);} }
     award('breaker');
+    try{ for(let i=0;i<10;i++){ const a=i/10*TAU+rand(-0.2,0.2), r=rand(6,16); spawnGem(f.x+Math.cos(a)*r,f.z+Math.sin(a)*r,i<2?50:Math.round(rand(12,20))); } }catch(_){}
+    try{ for(const e of enemies){ if(!e.guard||e.dead) continue; floatText(e.x,y0Of(e)+e.def.barY+1.5,e.z,mgPickG(['We give up!','We surrender!','Run away!','Not fair!']),0xffffff); S.supply+=e.def.reward; e.dead=true; scene.remove(e.g); boom(e.x,y0Of(e),e.z,1.5,0xffffff,0.2); } }catch(_){}
+    try{ const n=OPT.gfx==='low'?6:12; for(let i=0;i<n;i++){ const x=f.x+rand(-18,18), z=f.z+rand(-18,18); fireworks.push({kind:'rocket',x,z,y:H(x,z)+1,vy:rand(20,25),t:0.6-i*rand(0.14,0.26),fuse:rand(0.75,0.95),col:FW_COLS[Math.floor(Math.random()*FW_COLS.length)]}); } }catch(_){}
     if(S.endless){ S.rebuildAt=S.wave+3; S.supply+=250; banner('Enemy HQ destroyed','+250 supply. They will rebuild it in 3 waves.','good'); }
-    else { banner('Enemy HQ destroyed','Their command is gone. The sector is yours.','good'); S.winT=2; }
+    else { banner('Enemy HQ destroyed','Their command is gone. The sector is yours. Grab some gems!','good'); S.winT=5; }
   }
 }
 let palShots=[], palDroneM=null;
