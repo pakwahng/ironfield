@@ -729,8 +729,12 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
 #app .pClose{position:absolute;right:4px;top:4px;width:30px;height:30px;min-height:0;padding:0;border:0;border-radius:6px;background:none;color:var(--mute);font-size:22px;line-height:1;cursor:pointer;z-index:2}
 #app .pClose:hover{color:var(--fg)}
 #app #sel h3,#app #unitPanel h3{padding-right:30px}
-#relicGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:8px}
-#relicGrid div{border:1px solid var(--signal);border-radius:6px;padding:8px 4px;text-align:center;font-size:11.5px;line-height:1.25;color:var(--fg)}
+#relicGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin-top:8px}
+#relicGrid button{min-height:0;background:none;font-family:inherit;letter-spacing:0;text-transform:none;cursor:pointer}
+#relicGrid b,#relicGrid span{display:block}
+#relicGrid span{color:var(--mute);font-size:11px;margin-top:3px}
+#relicGrid button.on{background:rgba(240,178,58,.18);box-shadow:inset 0 0 0 1px var(--signal)}
+#relicGrid div,#relicGrid button{border:1px solid var(--signal);border-radius:6px;padding:8px 4px;text-align:center;font-size:11.5px;line-height:1.25;color:var(--fg)}
 #relicGrid i{display:block;font-style:normal;font-size:26px;line-height:1.3}
 #relicGrid .no{border-color:var(--line);color:var(--mute)}
 #relicGrid .no i{opacity:.35}
@@ -898,6 +902,26 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
   #app #weapBar .wslot{min-width:0;padding:4px 8px}
   #app #ctrlHint{top:calc(8px + var(--st));bottom:auto;left:50%;right:auto;transform:translateX(-50%);flex-direction:row;max-width:none}
 }
+/* joystick on the right: mirror the thumb controls */
+body.lefty #app #joy{left:auto;right:calc(14px + var(--sr,0px))}
+@media (max-width:720px), (max-height:500px) and (orientation:landscape){
+  body.lefty:not(.fps) #app #ctrlDock{left:auto;right:calc(12px + var(--sr))}
+  body.lefty.fps #app #ctrlDock{left:calc(12px + var(--sl));right:auto;flex-direction:row-reverse}
+  body.lefty #app #camBtns,body.lefty:not(.fps) #app #camBtns:not([hidden]){right:auto;left:calc(12px + var(--sl))}
+}
+@media (max-width:720px) and (orientation:portrait){
+  body.lefty #app #sel,body.lefty #app #unitPanel{right:auto;left:calc(8px + var(--sl))}
+  body.lefty #app #undoBtn{left:auto;right:calc(12px + var(--sr))}
+  body.lefty:not(.fps) #app #camBtns{align-items:flex-end;flex-direction:row-reverse}
+  body.lefty:not(.fps) #app #camR{order:1}
+  body.lefty:not(.fps) #app #camL{order:2}
+}
+@media (max-height:500px) and (orientation:landscape){
+  body.lefty #hud>.trayTabs,body.lefty #app #tray{left:calc(124px + var(--sl));right:calc(222px + var(--sr))}
+  body.lefty #app #sbBtn{left:calc(126px + var(--sl))}
+  body.lefty #app #weapBar{left:calc(300px + var(--sl));right:calc(146px + var(--sr))}
+}
+@media (min-width:721px) and (min-height:501px){ body.lefty #app #camBtns{right:auto;left:16px} }
 </style>
 
 </head>
@@ -1198,6 +1222,9 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Lucky charms</b>: tap a relic on your Treasure shelf to carry it into battle. All 12 do something different, such as finding two treasures, making coins worth double or slowly mending your rover.</li>
+          <li><b>Willy-willy rides</b>: those spinning dust devils are now real. Drive in and your rover whirls into the air. They also toss raiders about, so try to lead them in.</li>
+          <li><b>Joystick on the right</b>: left-handed, or just like it better? Change Joystick side in the settings on your phone.</li>
           <li><b>Relics to collect</b>: every treasure chest now has a relic inside, from a Golden boomerang to a Pirate flag. There are 12 to find for your new Treasure shelf in the Garage. Fill it for 3 Armoury points and the Museum piece medal.</li>
           <li><b>Loot bandits</b>: from wave 2, watch for a bandit running off with a sack of supply. Chase it, grab the coins it drops, and bump it to win the sack. Two new medals: Gotcha! and Outback sheriff.</li>
           <li><b>Treasure-sniffing dog</b>: if your robot dog smells treasure nearby, it leaves a trail of golden paw prints pointing the way.</li>
@@ -1442,7 +1469,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
       <div id="missionCard"></div>
       <p id="tipDay" class="lsIntro" style="margin:8px 0 0;font-size:13px"></p>
       <div class="levels" id="levels"></div>
-      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="cadet">Cadet</button><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button><button type="button" data-d="commander">Commander</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl" title="After each wave, spend up to half your supply repairing damage">Auto-repair</span><span class="seg fixSeg"><button type="button" data-f="0">Off</button><button type="button" data-f="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl" title="Presents, lights and a Santa hat. Auto turns it on from 15 December to 6 January.">Festive</span><span class="seg" id="festSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span><span class="lbl">Effects</span><span class="seg" id="calmSeg"><button type="button" data-v="full">Full</button><button type="button" data-v="calm" title="Less screen shake and softer flashes">Calm</button></span><span class="lbl" id="buzzLbl">Phone rumble</span><span class="seg" id="buzzSeg"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span><span class="lbl">Wildlife</span><span class="seg" id="wildSeg"><button type="button" data-v="all">All</button><button type="button" data-v="pets" title="Only your own pets">Pets only</button><button type="button" data-v="off">Off</button></span><span class="lbl">Damage numbers</span><span class="seg" id="dnSeg"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></span><span class="lbl">Battle clock</span><span class="seg" id="clkSeg"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></span><span class="lbl">UI size</span><span class="seg" id="uiSeg"><button type="button" data-v="0">Normal</button><button type="button" data-v="1">Large</button><button type="button" data-v="2">Extra large</button></span></div>
+      <div class="opts"><span class="lbl">Difficulty</span><span class="seg" id="diffSeg"><button type="button" data-d="cadet">Cadet</button><button type="button" data-d="recruit">Recruit</button><button type="button" data-d="regular">Regular</button><button type="button" data-d="veteran">Veteran</button><button type="button" data-d="commander">Commander</button></span><span id="diffNote"></span><span class="lbl">Aim speed</span><span class="seg sensSeg"><button type="button" data-s="slow">Slow</button><button type="button" data-s="normal">Normal</button><button type="button" data-s="fast">Fast</button></span><span class="lbl">Invert look</span><span class="seg invSeg"><button type="button" data-i="0">Off</button><button type="button" data-i="1">On</button></span><span class="lbl" title="After each wave, spend up to half your supply repairing damage">Auto-repair</span><span class="seg fixSeg"><button type="button" data-f="0">Off</button><button type="button" data-f="1">On</button></span><span class="lbl">HUD size</span><span class="seg" id="hudSeg"><button type="button" data-h="s">Small</button><button type="button" data-h="m">Normal</button><button type="button" data-h="l">Large</button></span><span class="lbl" title="Presents, lights and a Santa hat. Auto turns it on from 15 December to 6 January.">Festive</span><span class="seg" id="festSeg"><button type="button" data-v="auto">Auto</button><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span><span class="lbl">Graphics</span><span class="seg" id="gfxSeg"><button type="button" data-g="high">High</button><button type="button" data-g="medium">Medium</button><button type="button" data-g="low">Low</button></span><span class="lbl">Effects</span><span class="seg" id="calmSeg"><button type="button" data-v="full">Full</button><button type="button" data-v="calm" title="Less screen shake and softer flashes">Calm</button></span><span class="lbl touchOnly">Joystick side</span><span class="seg touchOnly" id="handSeg"><button type="button" data-v="left">Left</button><button type="button" data-v="right">Right</button></span><span class="lbl" id="buzzLbl">Phone rumble</span><span class="seg" id="buzzSeg"><button type="button" data-v="on">On</button><button type="button" data-v="off">Off</button></span><span class="lbl">Wildlife</span><span class="seg" id="wildSeg"><button type="button" data-v="all">All</button><button type="button" data-v="pets" title="Only your own pets">Pets only</button><button type="button" data-v="off">Off</button></span><span class="lbl">Damage numbers</span><span class="seg" id="dnSeg"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></span><span class="lbl">Battle clock</span><span class="seg" id="clkSeg"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></span><span class="lbl">UI size</span><span class="seg" id="uiSeg"><button type="button" data-v="0">Normal</button><button type="button" data-v="1">Large</button><button type="button" data-v="2">Extra large</button></span></div>
       <div class="mods"><span class="lbl">Modifiers</span><span class="chips" id="modChips"></span><span id="modNote"></span></div>
       <div class="brief">
         <div><b>Deploy close</b>You can only build inside the rover's ring, 22 m at first and wider as your rover improves. Drive to each site you need to hold.</div>
@@ -1838,6 +1865,10 @@ function koalaGumnuts(dt){ if(!S.koalaRider||S.mode!=='wave'||!player.alive) ret
   const m=new THREE.Mesh(new THREE.SphereGeometry(0.22,7,5),std(0x6a4a2a,{roughness:0.8})); const y0=H(player.x,player.z)+3.4; m.position.set(player.x,y0,player.z); scene.add(m); gumnuts.push({m,x0:player.x,z0:player.z,y0,e:best,t:0}); }
 function updateGumnuts(dt){ for(let i=gumnuts.length-1;i>=0;i--){ const g=gumnuts[i]; g.t+=dt/0.6; const e=g.e, k=Math.min(1,g.t); const ex=e.x, ez=e.z, ey=H(ex,ez)+1; g.m.position.set(g.x0+(ex-g.x0)*k, g.y0+(ey-g.y0)*k+Math.sin(k*Math.PI)*3, g.z0+(ez-g.z0)*k); g.m.rotation.x+=dt*10;
     if(k>=1){ scene.remove(g.m); gumnuts.splice(i,1); if(!e.dead){ hurtEnemy(e,30+(S.wave||1)*4); floatText(ex,ey+2,ez,'Gumnut!',0xc89a5a); } } } }
+function willyFling(w){ if(S.paused||S.training||(S.mode!=='inter'&&S.mode!=='wave')||w.t<2||w.t>30) return;
+  if(!w.said&&player.alive&&Math.hypot(player.x-w.x,player.z-w.z)<45){ w.said=true; floatText(w.x,H(w.x,w.z)+9,w.z,'Willy-willy! Drive in for a ride!',0xffe07a); }
+  if(S.ctrl==='rover'&&player.alive&&!S.siege&&!(S.airY>0)&&S.time>(w.next||0)&&Math.hypot(player.x-w.x,player.z-w.z)<4){ w.next=S.time+5; S.airY=0.05; S.airV=19; S.airT=0; S.twirl=1.5; floatText(player.x,H(player.x,player.z)+6,player.z,'WHEEEE!',0xffe07a); buzz([30,30,30,30,60],0); try{ sfx('pickup'); }catch(e){} if(!S.sandbox) award('willy'); }
+  for(const e of enemies){ if(e.dead||e.proxy||e.guard||e.burrowed||e.def.fly||e.def.big||e.type==='boss'||S.time<(e.willyT||0)) continue; const dx=e.x-w.x, dz=e.z-w.z, d=Math.hypot(dx,dz); if(d>4.5) continue; e.willyT=S.time+4; const a=Math.random()*TAU; e.x=clamp(e.x+Math.sin(a)*8,-MAP+5,MAP-5); e.z=clamp(e.z+Math.cos(a)*8,-MAP+5,MAP-5); e.stunT=Math.max(e.stunT||0,3); floatText(e.x,H(e.x,e.z)+5,e.z,'Whoa!',0xffffff); hurtEnemy(e,Math.max(15,e.maxHp*0.2),true); } }
 function updateOutback(dt){ try{ updateCricket(dt); }catch(e){} if(S.mode==='wave'&&!S.paused&&(S.wave||0)>=2&&!S.stampDone&&OPT.wild!=='off'){ S.stampT=(S.stampT===undefined?rand(20,45):S.stampT)-dt; if(S.stampT<=0){ S.stampDone=true; if(Math.random()<0.35) startStampede(); } } if(!S.paused){ try{ updateStampede(dt); koalaGumnuts(dt); updateGumnuts(dt); }catch(e){} } if(S.barbie){ const b=S.barbie; b.t-=dt; if(b.t<=0){ b.t=0.5; smoke(b.x+rand(-0.5,0.5),H(b.x,b.z)+1.6,b.z+rand(-0.3,0.3),false); } if(!b.said&&Math.hypot(player.x-b.x,player.z-b.z)<20){ b.said=true; floatText(b.x,H(b.x,b.z)+3.5,b.z,'Prawns and snags on the barbie! Merry Christmas!',0xffb070); } } if(S.fire){ const f=S.fire, t=S.time; f.flames.forEach((m,i)=>{ m.scale.set(1+Math.sin(t*13+i)*0.12,1+Math.sin(t*9+i*2)*0.22,1+Math.cos(t*11+i)*0.12); m.rotation.y=t*(1+i); }); f.light.intensity=0.8+Math.sin(t*17)*0.15+Math.sin(t*7.3)*0.12; }
   if(curNight&&OPT.gfx!=='low'){ S.owlT=(S.owlT===undefined?rand(15,30):S.owlT)-dt; if(S.owlT<=0){ S.owlT=rand(25,50); const t=treeList[Math.floor(Math.random()*treeList.length)]; if(t&&Math.hypot(t.position.x-player.x,t.position.z-player.z)<120){ floatText(t.position.x,t.position.y+7,t.position.z,'Hoo hoo!',0xc8d0ff); try{ if(OPT.sound!=='off'&&!muted){ tone(380,0.35,'sine',0.05,340); tone(360,0.5,'sine',0.05,320,0.5); } }catch(e){} } } }
   for(const p of possums){ p.t-=dt; if(p.t<=0){ p.t=rand(2,6); p.blink=0.15; } if(p.blink>0){ p.blink-=dt; p.e.visible=false; } else p.e.visible=true; }
@@ -1845,7 +1876,7 @@ function updateOutback(dt){ try{ updateCricket(dt); }catch(e){} if(S.mode==='wav
   if(curWeather==='rain'&&OPT.gfx!=='low'&&!calmOn()){ S.boltT-=dt; if(S.boltT<=0){ S.boltT=rand(8,18); S.flash=0.35; setTimeout(()=>{ try{ if(OPT.sound!=='off'&&!muted){ tone(55,1.2,'sawtooth',0.05,30); tone(70,0.9,'triangle',0.04,40,0.15); } }catch(e){} },rand(400,1500)); } }
   if(S.flash>0){ S.flash-=dt; const k=Math.max(0,S.flash/0.35); hemi.intensity=(S.hemiBase||(S.hemiBase=hemi.intensity))+k*1.6*(Math.random()<0.7?1:0.3); if(S.flash<=0) hemi.intensity=S.hemiBase; } else S.hemiBase=hemi.intensity;
   const dry=!curWeather||curWeather==='ash'; if(dry&&OPT.gfx!=='low'&&S.mode!=='menu'){ S.willyT-=dt; if(S.willyT<=0&&willies.length<1){ S.willyT=rand(45,80); const a=Math.random()*TAU, R=MAP-30; const g=new THREE.Group(); const mat=new THREE.MeshBasicMaterial({color:0xc8a878,transparent:true,opacity:0.5,depthWrite:false}); const bits=[]; for(let i=0;i<44;i++){ const m=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.8),mat); const h=i/44; m.userData={h,ph:Math.random()*TAU}; g.add(m); bits.push(m); } scene.add(g); willies.push({g,bits,x:Math.sin(a)*R,z:Math.cos(a)*R,dx:-Math.sin(a+rand(-0.4,0.4)),dz:-Math.cos(a+rand(-0.4,0.4)),t:0}); } }
-  for(let i=willies.length-1;i>=0;i--){ const w=willies[i]; w.t+=dt; w.x+=w.dx*7*dt; w.z+=w.dz*7*dt; w.g.position.set(w.x,H(w.x,w.z),w.z); const fade=Math.min(1,w.t/3,Math.max(0,(32-w.t)/3)); for(const m of w.bits){ const u=m.userData, r=0.6+u.h*4.5, ang=u.ph+S.time*(6-u.h*3); m.position.set(Math.cos(ang)*r,u.h*14,Math.sin(ang)*r); m.rotation.set(ang,ang*0.5,0); } w.bits[0].material.opacity=0.5*fade; if(w.t>32||Math.abs(w.x)>MAP+20||Math.abs(w.z)>MAP+20){ scene.remove(w.g); willies.splice(i,1); } } }
+  for(let i=willies.length-1;i>=0;i--){ const w=willies[i]; w.t+=dt; w.x+=w.dx*7*dt; w.z+=w.dz*7*dt; w.g.position.set(w.x,H(w.x,w.z),w.z); try{ willyFling(w); }catch(e){} const fade=Math.min(1,w.t/3,Math.max(0,(32-w.t)/3)); for(const m of w.bits){ const u=m.userData, r=0.6+u.h*4.5, ang=u.ph+S.time*(6-u.h*3); m.position.set(Math.cos(ang)*r,u.h*14,Math.sin(ang)*r); m.rotation.set(ang,ang*0.5,0); } w.bits[0].material.opacity=0.5*fade; if(w.t>32||Math.abs(w.x)>MAP+20||Math.abs(w.z)>MAP+20){ scene.remove(w.g); willies.splice(i,1); } } }
 function modelDuck(){ const g=new THREE.Group(), br=std(0x8a6a4a,{roughness:0.8}), gr=std(0x2a7a4a,{roughness:0.5}), wh=std(0xf0f0e8), ob=std(0xffa030), dk=std(0x101010);
   const b=new THREE.Mesh(new THREE.SphereGeometry(0.35,9,7),br); b.scale.set(0.8,0.6,1.2); g.add(b); const t=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.3,6),br); t.rotation.x=-1.9; t.position.set(0,0.12,0.42); g.add(t);
   const n=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.06,0.16,6),wh); n.position.set(0,0.25,-0.3); g.add(n); const h=new THREE.Mesh(new THREE.SphereGeometry(0.15,8,6),gr); h.position.set(0,0.38,-0.36); g.add(h);
@@ -3722,6 +3753,8 @@ const MEDALS=[
   ['cartographer','Cartographer','Save five maps in the Map maker.'],
   ['architect','Architect','Save a map in the Map maker.'],
   ['treasure','X marks the spot','Dig up buried treasure.'],
+  ['charmed','Lucky charm','Carry a relic as your lucky charm.'],
+  ['willy','Willy-willy ride','Drive into a willy-willy and take off.'],
   ['museum','Museum piece','Find all 12 relics for the treasure shelf.'],
   ['bandit','Gotcha!','Catch a loot bandit.'],
   ['sheriff','Outback sheriff','Catch 10 loot bandits.'],
@@ -4362,7 +4395,7 @@ function tyrantPhase(e){
     if(e.body&&e.body.userData.core) e.body.userData.core.scale.setScalar(1.5); }
 }
 function hurtEnemy(e,dmg,pierce,small){
-  if(e.dead) return;
+  if(e.dead) return; if(curSrc===player&&charm('boomerang')) dmg*=1.1;
   if(e.proxy){ if(duel&&S.vs==='duel'&&S.mode==='wave') duelHit(e,dmg); return; }
   if(e.def.shieldFront&&curSrc){ const sp=curSrc===player&&S.ctrl==='foot'?cmd:curSrc; if(sp&&sp.x!==undefined){ let a=yawTo(sp.x-e.x,sp.z-e.z)-(e.yaw||0); a=((a+Math.PI)%TAU+TAU)%TAU-Math.PI; if(Math.abs(a)<1.15){ dmg*=0.2; if(!(e.blkT>S.time)){ e.blkT=S.time+0.6; floatText(e.x,H(e.x,e.z)+3.6,e.z,'Blocked',0x6fc4ff); } } } }
   if(e.shieldOn){ e.flash=0.05; if(!(e.msgT>0)){ e.msgT=1.2; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Shielded: destroy the Aegis drones',COL.hostile); } return; } if(e.burrowed) surface(e); if(small&&e.def.armour) dmg*=e.def.armour; if(e.def.cloak) e.revealT=2.5; if(!pierce&&e.warded>0) dmg*=0.5; e.hp-=dmg; e.flash=0.08; if(e.type==='tyrant'&&e.hp>0) tyrantPhase(e);
@@ -4370,7 +4403,7 @@ function hurtEnemy(e,dmg,pierce,small){
   if(e.hp<=0){
     if(!S.training&&!S.vs&&!S.sandbox&&!e.proxy){ PROG.kt=PROG.kt||{}; PROG.kt[e.type]=(PROG.kt[e.type]||0)+1; if(e.def.big||e.type==='boss'){ PROG.bigKills=(PROG.bigKills||0)+1; if(PROG.bigKills>=25) award('biggame'); } }
     if(!S.training&&!S.vs&&!S.sandbox){ const tot=career().kills+S.kills+1; if([100,250,500,1000,2500,5000,10000,25000].includes(tot)) setTimeout(()=>{ banner(tot.toLocaleString('en-AU')+' hostiles!','That is your career total. Keep it up, '+rankName()+'.','good'); launchFireworks&&launchFireworks(); },200); }
-    e.dead=true; S.kills++; S.supply+=e.def.reward*(S.event==='bounty'?1.5:1)*(S.nightShift?1.25:1); gainXP(e.def.big?60:e.elite?4:1); if(e.guard){ try{ guardDown(e); }catch(_){} } if(!S.vs&&!S.training&&(S.gemRush||Math.random()<(e.def.big?1:e.elite?0.5:0.12))){ try{ spawnGem(e.x,e.z,e.def.big?60:e.elite?25:Math.round(rand(10,18))); }catch(_){} }
+    e.dead=true; S.kills++; S.supply+=e.def.reward*(S.event==='bounty'?1.5:1)*(S.nightShift?1.25:1)*(charm('crown')?1.1:1); gainXP(e.def.big?60:e.elite?4:1); if(e.guard){ try{ guardDown(e); }catch(_){} } if(!S.vs&&!S.training&&(S.gemRush||Math.random()<(e.def.big?1:e.elite?0.5:0.12))){ try{ spawnGem(e.x,e.z,e.def.big?60:e.elite?25:Math.round(rand(10,18))); }catch(_){} }
     if(S.ctrl&&S.ctrl!=='rover'&&(curSrc===player||(curSrc&&curSrc===S.ctrlObj))) noteStreak();
     if(e.type==='convoy'&&S.op&&S.op.kind==='convoy') opEnd(true);
     if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
@@ -5084,7 +5117,7 @@ const ABIL={
   lift:{name:'Airlift',cd:75,radius:7},
 };
 const aimRing=makeRing(COL.signal,0.85); aimRing.visible=false;
-function abilCd(k){ return ABIL[k].cd*(pk('air')?0.65:1)*(1-0.06*au('support'))*Math.pow(0.85,bn('reserve'))*(rankPerk(8)?0.9:1); }
+function abilCd(k){ return ABIL[k].cd*(pk('air')?0.65:1)*(1-0.06*au('support'))*Math.pow(0.85,bn('reserve'))*(rankPerk(8)?0.9:1)*(charm('meteor')?0.9:1); }
 function useAbility(k,x,z){
   if(!(S.mode==='inter'||S.mode==='wave')||S.paused) return;
   if(S.ctrl!=='rover'){ sfx('deny'); banner('Call it from the rover','Abilities are radioed from the command vehicle. Get back in first.',''); return; }
@@ -5973,7 +6006,7 @@ function trSpawn(type,n,cx,cz,spread,home){ for(let i=0;i<n;i++){ const x=cx+ran
 const trClear=()=>trSpawned.every(e=>e.dead);
 const firstOf=t=>structures.find(st=>st.type===t);
 const TSTEPS=[
-  {say:'Drive to the beacon',keys:()=>dev(K('W','A','S','D')+' drive &nbsp;'+K('Shift')+' boost','Use the joystick, bottom left'),
+  {say:'Drive to the beacon',keys:()=>dev(K('W','A','S','D')+' drive &nbsp;'+K('Shift')+' boost','Use the joystick, bottom '+(OPT.joySide==='right'?'right':'left')),
    enter(){ trData.p=hqP(32,-38); setBeacon(trData.p.x,trData.p.z,5); },
    done:()=>Math.hypot(player.x-trData.p.x,player.z-trData.p.z)<6},
   {say:'Turn the camera',keys:()=>dev(K('Q')+' '+K('E')+' or right-drag &nbsp; wheel to zoom','Tap the round arrows, or drag with one finger'),
@@ -6389,7 +6422,7 @@ const GUIDE=[
         <li>${kb('P')} pause, ${kb('M')} sound, ${kb('H')} keys panel, ${kb('Esc')} cancel</li>
       </ul></div>
       <div class="gcard"><h4>Touch</h4><ul>
-        <li>Joystick (bottom left) drives the rover. Hold <b>Boost</b> to go faster</li>
+        <li>Joystick (bottom left, or bottom right if you change <b>Joystick side</b> in the settings) drives the rover. Hold <b>Boost</b> to go faster</li>
         <li>The two round arrows turn the view. Drag with one finger to turn it too</li>
         <li>Tap a card in the build tray, then tap the ground to deploy</li>
         <li>Tap a structure or unit to select it</li>
@@ -6669,6 +6702,9 @@ function buzz(pat,gap){ if(!canBuzz||OPT.buzz==='off') return; const n=performan
 function renderBuzz(){ $('buzzLbl').hidden=$('buzzSeg').hidden=!canBuzz; const v=OPT.buzz==='off'?'off':'on'; document.querySelectorAll('#buzzSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); }
 document.querySelectorAll('#buzzSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.buzz=b.dataset.v; saveOpt(); renderBuzz(); buzzAt=0; buzz(60); }));
 renderBuzz();
+function renderHand(){ const r=OPT.joySide==='right'; document.body.classList.toggle('lefty',r); document.querySelectorAll('#handSeg button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='right')===r)); }
+document.querySelectorAll('#handSeg button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); OPT.joySide=b.dataset.v; saveOpt(); renderHand(); }));
+document.querySelectorAll('.touchOnly').forEach(e=>e.hidden=!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)); renderHand();
 let awake=null, awakeBusy=false;
 async function keepAwake(){ const want=!document.hidden&&!S.paused&&(S.mode==='inter'||S.mode==='wave');
   if(!navigator.wakeLock||awakeBusy) return; if(want===!!awake) return; awakeBusy=true;
@@ -6789,7 +6825,7 @@ function updatePlayer(dt){
   S.odo=(S.odo||0)+sp*dt; if(sp>2&&!(player.def&&player.def.fly)){ S.trackT=(S.trackT||0)-dt; if(S.trackT<=0){ S.trackT=0.11; dropTrack(player.x,player.z,player.yaw); } if(sp>11&&OPT.gfx!=='low'&&curWeather!=='rain'&&curWeather!=='snow'){ S.dustT=(S.dustT||0)-dt; if(S.dustT<=0){ S.dustT=0.09; const bx=player.x+Math.sin(player.yaw)*2.2+rand(-0.8,0.8), bz=player.z+Math.cos(player.yaw)*2.2+rand(-0.8,0.8); smoke(bx,H(bx,bz)+0.4,bz,false); } } }
   const y=H(player.x,player.z);
   rover.g.position.set(player.x,y+0.55+(S.airY||0)+(S.siege?-0.25*S.siegeT:(S.airY?0:Math.sin(S.time*3)*0.12)),player.z); if(rover.g.rotation.order!=='YXZ') rover.g.rotation.order='YXZ'; rover.g.rotation.x=S.airY?Math.max(-0.35,Math.min(0.35,-(S.airV||0)*0.03)):0;
-  rover.g.rotation.y=player.yaw;
+  if(S.twirl>0) S.twirl=Math.max(0,S.twirl-dt); rover.g.rotation.y=player.yaw+(S.twirl>0?(1.5-S.twirl)/1.5*TAU*2:0);
   // tilt to slope
   const e=1.5, sx=(H(player.x+e,player.z)-H(player.x-e,player.z))/(2*e), sz=(H(player.x,player.z+e)-H(player.x,player.z-e))/(2*e);
   const c=Math.cos(player.yaw), s=Math.sin(player.yaw);
@@ -8258,6 +8294,7 @@ function drawMinimap(){
   c.fillStyle='#ffb040'; for(const m of foeMines){ if(!m.g.visible) continue; c.fillRect(X(m.x)-1.5,Z(m.z)-1.5,3,3); }
   for(const e of enemies){ if(e.cloaked) continue; const r=e.type==='tyrant'?10:e.type==='aegis'?4:(e.type==='colossus'||e.type==='coalking')?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; if(e.lrT>0){ c.strokeStyle='#ff4a2a'; c.lineWidth=1.5; c.beginPath(); c.arc(X(e.x),Z(e.z),7+Math.sin(S.time*8)*1.5,0,TAU); c.stroke(); } c.fillStyle=e.type==='convoy'?'#f0b23a':e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='herald'?'#ff4a2a':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
   for(const q of coins){ c.fillStyle='#ffd040'; c.fillRect(X(q.x)-1.5,Z(q.z)-1.5,3,3); }
+  for(const w of willies){ if(w.t>30) continue; c.strokeStyle='#e8c890'; c.lineWidth=1.6; c.beginPath(); for(let k=0;k<=22;k++){ const a=k*0.6+S.time*4, r=k*0.28; c.lineTo(X(w.x)+Math.cos(a)*r,Z(w.z)+Math.sin(a)*r); } c.stroke(); }
   if(bandit){ c.fillStyle=Math.sin(S.time*10)>0?'#ffd040':'#fff'; c.beginPath(); c.arc(X(bandit.x),Z(bandit.z),5,0,TAU); c.fill(); }
   if(digX&&!digX.chest){ const x=X(digX.x), z=Z(digX.z); c.strokeStyle='#ff4a3a'; c.lineWidth=3.4; c.beginPath(); c.moveTo(x-6,z-6); c.lineTo(x+6,z+6); c.moveTo(x+6,z-6); c.lineTo(x-6,z+6); c.stroke(); }
   for(const nn of nitros){ c.fillStyle='#5ab0ff'; c.strokeStyle='#fff'; c.lineWidth=1; c.beginPath(); c.arc(X(nn.x),Z(nn.z),3.4,0,TAU); c.fill(); c.stroke(); }
@@ -8707,9 +8744,13 @@ function updateRamps(dt){ if(rampsTG!==terrainGroup) buildRamps(); if(S.paused) 
   for(const r of ramps){ const dx=player.x-r.x, dz=player.z-r.z; if(dx*dx+dz*dz>30) continue; const sn=Math.sin(r.yaw), cs=Math.cos(r.yaw); const lz=dx*sn+dz*cs, lx=dx*cs-dz*sn; if(Math.abs(lx)<2.4&&lz>0.5&&lz<3.4){ const dot=((player.vx||0)*sn+(player.vz||0)*cs)/sp; if(dot>0.55){ S.airV=7+sp*0.28; S.airY=0.05; S.airT=0; break; } } } }
 /* relics: one new one in every chest until the shelf is full */
 const RELICS=[['boomerang','\u{1FA83}','Golden boomerang'],['opal','\u{1F48E}','Outback opal'],['compass','\u{1F9ED}','Old compass'],['tooth','\u{1F9B7}','Dinosaur tooth'],['meteor','\u2604\uFE0F','Space rock'],['vase','\u{1F3FA}','Ancient vase'],['key','\u{1F5DD}\uFE0F','Rusty key'],['crown','\u{1F451}','Lost crown'],['bell','\u{1F514}','Ship\u2019s bell'],['scroll','\u{1F4DC}','Secret map'],['shell','\u{1F41A}','Giant shell'],['flag','\u{1F3F4}\u200D\u2620\uFE0F','Pirate flag']];
-function renderRelics(){ const el=$('relicGrid'); if(!el) return; const R=PROG.relics||{}, n=RELICS.filter(r=>R[r[0]]).length;
-  $('relicNote').textContent=n>=RELICS.length?'All '+n+' relics found. What a collection!':n+' of '+RELICS.length+' relics found. Every treasure chest has a new one. Fill the shelf for 3 Armoury points.';
-  el.innerHTML=RELICS.map(r=>R[r[0]]?'<div><i>'+r[1]+'</i>'+r[2]+'</div>':'<div class="no"><i>?</i>Not found yet</div>').join(''); }
+const CHARMS={boomerang:'Rover guns hit 10% harder',opal:'50% more supply from chests and sacks',compass:'Two treasures in every battle',tooth:'Nitro lasts 4 seconds longer',meteor:'Abilities recharge 10% faster',vase:'Start with 60 extra supply',key:'Loot bandits run slower',crown:'10% more supply for raiders you beat',bell:'Super honk reaches further and stuns longer',scroll:'Golden chests turn up twice as often',shell:'Your rover slowly mends itself',flag:'Coins are worth double'};
+/* the equipped relic. Off in Versus and training, so those stay fair. */
+function charm(id){ return PROG.charm===id&&!!(PROG.relics||{})[id]&&!S.vs&&!S.training; }
+function renderRelics(){ const el=$('relicGrid'); if(!el) return; const R=PROG.relics||{}, n=RELICS.filter(r=>R[r[0]]).length, cur=RELICS.find(r=>r[0]===PROG.charm&&R[r[0]]);
+  $('relicNote').innerHTML=(n>=RELICS.length?'All '+n+' relics found. What a collection!':n+' of '+RELICS.length+' relics found. Every treasure chest has a new one. Fill the shelf for 3 Armoury points.')+(n?'<br>Tap a relic to carry it as your <b>lucky charm</b>. '+(cur?'Carrying: <b>'+cur[2]+'</b>. '+CHARMS[cur[0]]+'.':'You aren\u2019t carrying one yet.'):'');
+  el.innerHTML=RELICS.map(r=>R[r[0]]?'<button type="button" data-r="'+r[0]+'" class="'+(cur===r?'on':'')+'" aria-pressed="'+(cur===r)+'"><i>'+r[1]+'</i><b>'+r[2]+'</b><span>'+CHARMS[r[0]]+'</span></button>':'<div class="no"><i>?</i>Not found yet</div>').join('');
+  el.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ const id=b.dataset.r; PROG.charm=PROG.charm===id?null:id; saveProg(); try{ sfx('order'); }catch(e){} if(PROG.charm) award('charmed'); renderRelics(); const q=el.querySelector('[data-r="'+id+'"]'); if(q) q.focus({preventScroll:true}); })); }
 function findRelic(){ const R=PROG.relics=PROG.relics||{}, L=RELICS.filter(r=>!R[r[0]]); if(!L.length) return null; const r=L[Math.floor(Math.random()*L.length)]; R[r[0]]=1; const full=L.length===1; if(full) PROG.misPts=(PROG.misPts||0)+3; saveProg(); if(full) setTimeout(()=>{ banner('Treasure shelf full!','All 12 relics found: +3 Armoury points.','good'); award('museum'); },4200); return r; }
 /* the dog smells treasure and leaves a paw trail towards it */
 let paws=[];
@@ -8728,15 +8769,15 @@ function dropCoin(x,z,v){ if(coins.length>=24) return; const m=new THREE.Mesh(co
 const coinGeo=new THREE.CylinderGeometry(0.55,0.55,0.16,14);
 function updateBandit(dt){ if(banditTG!==terrainGroup){ banditTG=terrainGroup; bandit=null; coins=[]; paws=[]; S.banditDone=false; S.banditT=rand(12,30); S.sniffT=undefined; } if(S.paused||S.vs||S.training||(S.mode!=='inter'&&S.mode!=='wave')) return; sniffDig(dt);
   const foot=S.ctrl==='foot'&&cmd.alive, me=foot?cmd:player, live=foot||player.alive;
-  for(let i=coins.length-1;i>=0;i--){ const c=coins[i]; c.t-=dt; c.m.rotation.y+=dt*4; const got=live&&Math.hypot(me.x-c.x,me.z-c.z)<3; if(got){ S.supply+=c.v; floatText(c.x,H(c.x,c.z)+2.6,c.z,'+'+c.v,0xffd040); try{ tone(1040,0.07,'sine',0.05); }catch(e){} } if(got||c.t<=0){ terrainGroup.remove(c.m); c.m.material.dispose(); coins.splice(i,1); } }
+  for(let i=coins.length-1;i>=0;i--){ const c=coins[i]; c.t-=dt; c.m.rotation.y+=dt*4; const got=live&&Math.hypot(me.x-c.x,me.z-c.z)<3; if(got){ const v=c.v*(charm('flag')?2:1); S.supply+=v; floatText(c.x,H(c.x,c.z)+2.6,c.z,'+'+v,0xffd040); try{ tone(1040,0.07,'sine',0.05); }catch(e){} } if(got||c.t<=0){ terrainGroup.remove(c.m); c.m.material.dispose(); coins.splice(i,1); } }
   if(!bandit){ if(S.banditDone||S.mode!=='wave'||S.wave<2||S.ctrl!=='rover'||!player.alive) return; S.banditT-=dt; if(S.banditT<=0){ if(spawnBandit()) S.banditDone=true; else S.banditT=4; } return; }
   const b=bandit; b.t+=dt; const dx=b.x-me.x, dz=b.z-me.z, dist=Math.hypot(dx,dz);
   let want=yawTo(dx,dz)+Math.sin(b.t*1.7)*0.9; if(Math.abs(b.x)>MAP-28||Math.abs(b.z)>MAP-28) want=yawTo(-b.x,-b.z)+Math.sin(b.t)*0.4;
   for(const q of structures){ const r=(q.radius||3)+3, ex=b.x-q.x, ez=b.z-q.z; if(q.alive&&ex*ex+ez*ez<r*r){ want=yawTo(ex,ez); break; } }
-  let da=((want-b.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI; b.yaw+=Math.max(-2.4*dt,Math.min(2.4*dt,da)); const sp=dist<26?15.5:8; b.x-=Math.sin(b.yaw)*sp*dt; b.z-=Math.cos(b.yaw)*sp*dt;
+  let da=((want-b.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI; b.yaw+=Math.max(-2.4*dt,Math.min(2.4*dt,da)); const sp=(dist<26?15.5:8)*(charm('key')?0.75:1); b.x-=Math.sin(b.yaw)*sp*dt; b.z-=Math.cos(b.yaw)*sp*dt;
   b.g.position.set(b.x,H(b.x,b.z)+Math.abs(Math.sin(b.t*11))*0.35,b.z); b.g.rotation.y=b.yaw; b.sack.rotation.z=Math.sin(b.t*11)*0.2;
   b.drop-=dt; if(b.drop<=0){ b.drop=1.5; dropCoin(b.x,b.z,5); }
-  if(live&&dist<3.6){ const amt=80+Math.min(120,(S.wave||0)*8); S.supply+=amt; for(let k=0;k<8;k++) dropCoin(b.x+rand(-5,5),b.z+rand(-5,5),5); boom(b.x,H(b.x,b.z)+1.2,b.z,3,0xffd040,0.6); terrainGroup.remove(b.g); bandit=null; banner('Bandit caught!','You got the sack back: +'+amt+' supply. Grab the coins too!','good'); try{ sfx('clear'); }catch(e){} buzz([40,40,80],0); if(!S.sandbox){ PROG.bandits=(PROG.bandits||0)+1; saveProg(); award('bandit'); if(PROG.bandits>=10) award('sheriff'); } return; }
+  if(live&&dist<3.6){ const amt=Math.round((80+Math.min(120,(S.wave||0)*8))*(charm('opal')?1.5:1)); S.supply+=amt; for(let k=0;k<8;k++) dropCoin(b.x+rand(-5,5),b.z+rand(-5,5),5); boom(b.x,H(b.x,b.z)+1.2,b.z,3,0xffd040,0.6); terrainGroup.remove(b.g); bandit=null; banner('Bandit caught!','You got the sack back: +'+amt+' supply. Grab the coins too!','good'); try{ sfx('clear'); }catch(e){} buzz([40,40,80],0); if(!S.sandbox){ PROG.bandits=(PROG.bandits||0)+1; saveProg(); award('bandit'); if(PROG.bandits>=10) award('sheriff'); } return; }
   if(b.t>45){ floatText(b.x,H(b.x,b.z)+4,b.z,'Too slow! Bye!',0xffd040); boom(b.x,H(b.x,b.z)+1,b.z,2,0xb0a080,0.6); terrainGroup.remove(b.g); bandit=null; } }
 /* buried treasure: one red X a battle. Park on it to dig. */
 let digX=null, digTG=null;
@@ -8751,13 +8792,14 @@ function digChest(d,gold){ const g=new THREE.Group(), wood=std(gold?0xd9a520:0x8
   for(const x of [-0.75,0.75]){ const t=new THREE.Mesh(new THREE.BoxGeometry(0.2,1.14,1.46),trim); t.position.set(x,0.55,0); g.add(t); }
   for(let i=0;i<9;i++){ const c=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.07,10),std(0xffd040,{emissive:0x8a6400,emissiveIntensity:0.7,metalness:0.6,roughness:0.3})); c.position.set(rand(-0.8,0.8),1.12,rand(-0.45,0.45)); c.rotation.set(rand(-0.5,0.5),0,rand(-0.5,0.5)); g.add(c); }
   g.position.set(d.x,H(d.x,d.z)-1.2,d.z); terrainGroup.add(g); return g; }
-function digOpen(d){ const day=new Date().toDateString(), gold=!S.sandbox&&PROG.goldDay!==day&&Math.random()<0.34, amt=Math.round((60+Math.min(140,(S.wave||0)*10))*(gold?2:1)); S.supply+=amt;
+function digOpen(d){ const day=new Date().toDateString(), gold=!S.sandbox&&PROG.goldDay!==day&&Math.random()<(charm('scroll')?0.68:0.34), amt=Math.round((60+Math.min(140,(S.wave||0)*10))*(gold?2:1)*(charm('opal')?1.5:1)); S.supply+=amt;
   d.chest=digChest(d,gold); d.open=0; d.g.visible=false; floatText(d.x,H(d.x,d.z)+4,d.z,'+'+amt+' supply',0xffd040); try{ sfx('clear'); }catch(e){} buzz([30,40,30,40,90],0);
   if(!S.sandbox){ PROG.digs=(PROG.digs||0)+1; if(gold){ PROG.goldDay=day; PROG.misPts=(PROG.misPts||0)+1; } saveProg(); award('treasure'); if(PROG.digs>=10) award('pirate'); }
   const rl=S.sandbox?null:findRelic(); banner(gold?'Golden chest!':'Treasure!',(rl?'New relic: '+rl[1]+' '+rl[2]+'! ':'')+'+'+amt+' supply'+(gold?' and +1 Armoury point.':'.'),'good'); }
-function updateDig(dt){ if(digTG!==terrainGroup){ digTG=terrainGroup; digX=null; S.digWait=8; S.digDone=false; } if(S.paused||S.vs||S.training||(S.mode!=='inter'&&S.mode!=='wave')) return;
+function updateDig(dt){ if(digTG!==terrainGroup){ digTG=terrainGroup; digX=null; S.digWait=8; S.digDone=false; S.dig2=false; if(charm('vase')&&!S.wave&&!S.sandbox){ S.supply+=60; floatText(player.x,H(player.x,player.z)+5,player.z,'Lucky vase: +60 supply',0xffd040); } } if(S.paused||S.vs||S.training||(S.mode!=='inter'&&S.mode!=='wave')) return;
+  if(charm('shell')&&player.alive&&player.hp<player.maxHp) player.hp=Math.min(player.maxHp,player.hp+player.maxHp*0.006*dt);
   if(!digX){ if(S.digDone) return; S.digWait-=dt; if(S.digWait<=0){ placeDig(); if(digX) S.digDone=true; else S.digWait=5; } return; }
-  const d=digX; if(d.chest){ d.open+=dt; d.chest.position.y=H(d.x,d.z)-1.2+Math.min(1,d.open/0.5)*1.3; d.chest.userData.lid.rotation.x=-Math.min(1,Math.max(0,d.open-0.5)/0.4)*1.7; if(d.open>7){ terrainGroup.remove(d.chest); digX=null; } return; }
+  const d=digX; if(d.chest){ d.open+=dt; d.chest.position.y=H(d.x,d.z)-1.2+Math.min(1,d.open/0.5)*1.3; d.chest.userData.lid.rotation.x=-Math.min(1,Math.max(0,d.open-0.5)/0.4)*1.7; if(d.open>7){ terrainGroup.remove(d.chest); digX=null; if(charm('compass')&&!S.dig2){ S.dig2=true; S.digDone=false; S.digWait=20; } } return; }
   const dist=Math.hypot(player.x-d.x,player.z-d.z), on=player.alive&&S.ctrl==='rover'&&dist<4, sp=Math.hypot(player.vx||0,player.vz||0);
   if(!d.said&&dist<34){ d.said=true; floatText(d.x,H(d.x,d.z)+4,d.z,'X marks the spot!',0xffd040); }
   if(on&&sp<3){ d.p+=dt/2.5; d.puff-=dt; if(d.puff<=0){ d.puff=0.3; boom(d.x+rand(-1.2,1.2),H(d.x,d.z)+0.6,d.z+rand(-1.2,1.2),1.6,0x8a6a40,0.45); buzz(20,250); floatText(d.x,H(d.x,d.z)+4,d.z,'Digging '+Math.min(100,Math.round(d.p*100))+'%',0xffd040); } d.mound.scale.y=1+d.p*2.2; if(d.p>=1) digOpen(d); }
@@ -8772,7 +8814,7 @@ function updateNitro(dt){ if(nitroTG!==terrainGroup){ nitroTG=terrainGroup; nitr
   if(S.vs||S.training||!(S.mode==='wave'||S.mode==='inter')) return;
   S.nitroSpawn=(S.nitroSpawn===undefined?rand(20,35):S.nitroSpawn)-dt; if(S.nitroSpawn<=0){ S.nitroSpawn=rand(35,60); spawnNitro(); }
   for(let i=nitros.length-1;i>=0;i--){ const n=nitros[i]; n.t+=dt; n.g.rotation.y+=dt*2; n.g.position.y=H(n.x,n.z)+1.1+Math.sin(n.t*3)*0.2;
-    if(player&&player.alive&&S.ctrl==='rover'&&Math.hypot(player.x-n.x,player.z-n.z)<3.2){ S.nitroT=6; floatText(n.x,H(n.x,n.z)+3,n.z,'NITRO! 6 s of speed',0x5ab0ff); try{ sfx('pickup'); }catch(e){} if(!S.training) award('nitro'); PROG.nitros=(PROG.nitros||0)+1; terrainGroup.remove(n.g); nitros.splice(i,1); continue; }
+    if(player&&player.alive&&S.ctrl==='rover'&&Math.hypot(player.x-n.x,player.z-n.z)<3.2){ S.nitroT=charm('tooth')?10:6; floatText(n.x,H(n.x,n.z)+3,n.z,'NITRO! '+S.nitroT+' s of speed',0x5ab0ff); try{ sfx('pickup'); }catch(e){} if(!S.training) award('nitro'); PROG.nitros=(PROG.nitros||0)+1; terrainGroup.remove(n.g); nitros.splice(i,1); continue; }
     if(n.t>45){ terrainGroup.remove(n.g); nitros.splice(i,1); } } }
 function updateDonut(dt){ if(S.paused||!player||!player.alive||S.ctrl==='foot'||!(S.mode==='inter'||S.mode==='wave')){ S.dn=null; return; } const d0=S.dn||(S.dn={acc:0,t:0,y:player.yaw}); let d=player.yaw-d0.y; while(d>Math.PI) d-=TAU; while(d<-Math.PI) d+=TAU; d0.y=player.yaw; const sp=Math.hypot(player.vx||0,player.vz||0); if(sp<4){ d0.acc=0; d0.t=0; return; } d0.acc+=d; d0.t+=dt; if(d0.t>4){ d0.acc*=0.5; d0.t=2; } if(Math.abs(d0.acc)>=TAU){ d0.acc=0; d0.t=0; S.donuts=(S.donuts||0)+1; const L=['Donut!','Sick donut!','Round and round!','Dizzy yet?','Spin cycle!']; floatText(player.x,H(player.x,player.z)+3.5,player.z,L[Math.floor(Math.random()*L.length)]+(S.donuts>1?' x'+S.donuts:''),0xffc04a); try{ sfx('pickup'); }catch(e){} if(!S.training&&!S.vs){ PROG.donuts=(PROG.donuts||0)+1; award('donut'); if(S.donuts>=5) award('donutking'); } try{ for(const q of roos){ if(q.pet) q.trick=1; } }catch(e){} } }
 function updateTrail(dt){ for(let i=trailParts.length-1;i>=0;i--){ const q=trailParts[i]; q.t+=dt; const k=q.t/q.life; q.m.material.opacity=Math.max(0,0.9*(1-k)); q.m.position.y+=q.vy*dt; q.m.scale.setScalar(q.s*(OPT.trail==='bubbles'?1+k*0.8:1-k*0.5)); if(k>=1){ scene.remove(q.m); q.m.material.dispose(); trailParts.splice(i,1); } }
@@ -8790,8 +8832,8 @@ function honk(){ if(S.ctrl&&S.ctrl!=='rover') return; if(!player.alive||S.time-(
   try{ if(OPT.sound!=='off'&&!muted) playHorn(OPT.horn||'classic'); }catch(e){}
   floatText(player.x,H(player.x,player.z)+4,player.z,festiveOn()?'Ho ho ho!':'Beep beep!',0xffffff); startleBirds(player.x,player.z); for(const r of roos){ if(r.pet){ r.trick=0.9; } else if(Math.hypot(r.x-player.x,r.z-player.z)<45){ r.flee=3; r.rest=0; r.tyaw=Math.atan2(r.x-player.x,r.z-player.z); } }
   if(festiveOn()){ const t=nearestHostile(player.x,player.z,35,0,0); if(t) palFire(2.4,t,0.7,4,14,0,0xffffff,0.32); }
-  if(!S.vs&&S.time>=(S.superHonkT||0)){ let n=0; for(const e of enemies){ if(e.dead||e.cloaked||e.def.big||e.def.fly) continue; const dx=e.x-player.x, dz=e.z-player.z, dd=Math.hypot(dx,dz); if(dd>12) continue; e.stunT=Math.max(e.stunT||0,1.6); const k=(12-dd)/12*5+1.5; e.x+=dx/(dd||1)*k; e.z+=dz/(dd||1)*k; n++; }
-    if(n){ S.superHonkT=S.time+20; pulse(player.x,player.z,12,0xffe07a); floatText(player.x,H(player.x,player.z)+6,player.z,'SUPER HONK! '+n+' stunned',0xffe07a); try{ shakeAmt=Math.max(shakeAmt,0.5); }catch(e){} PROG.honkStuns=(PROG.honkStuns||0)+n; if(PROG.honkStuns>=10&&!S.training) award('honkhonk'); if(!S.honkTip){ S.honkTip=1; setTimeout(()=>banner('Super honk!','Honking with raiders close by stuns them and blasts them back. It recharges in 20 seconds.','good'),400); } } }
+  if(!S.vs&&S.time>=(S.superHonkT||0)){ let n=0; const hR=charm('bell')?20:12; for(const e of enemies){ if(e.dead||e.cloaked||e.def.big||e.def.fly) continue; const dx=e.x-player.x, dz=e.z-player.z, dd=Math.hypot(dx,dz); if(dd>hR) continue; e.stunT=Math.max(e.stunT||0,hR>12?3:1.6); const k=(hR-dd)/hR*5+1.5; e.x+=dx/(dd||1)*k; e.z+=dz/(dd||1)*k; n++; }
+    if(n){ S.superHonkT=S.time+20; pulse(player.x,player.z,hR,0xffe07a); floatText(player.x,H(player.x,player.z)+6,player.z,'SUPER HONK! '+n+' stunned',0xffe07a); try{ shakeAmt=Math.max(shakeAmt,0.5); }catch(e){} PROG.honkStuns=(PROG.honkStuns||0)+n; if(PROG.honkStuns>=10&&!S.training) award('honkhonk'); if(!S.honkTip){ S.honkTip=1; setTimeout(()=>banner('Super honk!','Honking with raiders close by stuns them and blasts them back. It recharges in 20 seconds.','good'),400); } } }
   else if(!S.vs&&enemies.some(e=>!e.dead&&Math.hypot(e.x-player.x,e.z-player.z)<12)) floatText(player.x,H(player.x,player.z)+6,player.z,'Super honk recharging: '+Math.ceil(S.superHonkT-S.time)+' s',0xaaaaaa);
   for(const e of enemies){ if(!e.dead&&!e.def.big&&e.type!=='boss'&&Math.hypot(e.x-player.x,e.z-player.z)<18&&S.time-(e.honked||-99)>8){ e.honked=S.time; e.stunT=Math.max(e.stunT||0,0.5); } }
   const b=units.find(u=>u.type==='buddy'&&u.alive); if(b&&Math.hypot(b.x-player.x,b.z-player.z)<40) setTimeout(()=>{ if(b.alive) floatText(b.x,H(b.x,b.z)+2.6,b.z,'Woof woof!',0xffb36a); },500);
