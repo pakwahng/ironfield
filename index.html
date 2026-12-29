@@ -420,6 +420,11 @@ button.go:disabled{opacity:.45;cursor:default}
 @media (max-width:720px){ #waveReport{top:auto;bottom:calc(170px + env(safe-area-inset-bottom,0px));font-size:11px} }
 #bossBar{position:absolute;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(520px,calc(100vw - 460px));z-index:6;padding:8px 12px;background:var(--panel);border:1px solid var(--hostile);border-radius:6px;zoom:var(--hudZ,1)}
 #bossBar[hidden]{display:none}
+.titanCard{border-color:#b0402a!important;background:linear-gradient(135deg,rgba(150,40,20,.38),rgba(20,16,18,.6))!important}
+.titanCard .tHearts{color:#ff5a5a;letter-spacing:.12em}
+body.titan #tray,body.titan #ctrlBtn,body.titan #quadBtn,body.titan #waveChips,body.titan #waveAdvice,body.titan #raceBtn,body.titan #petCamBtn,body.titan #rangeBtn,body.titan .trayTabs,body.titan .siteM,body.titan #app #stats:not(.open) .meter.siteM:has(#sites),body.titan #moreBtn,body.titan #placeBar{display:none!important}
+body.titan #waveNum{color:#ff5a5a;font-size:24px;letter-spacing:.08em}
+@media (min-width:721px){ body.titan #bossBar{width:min(520px,calc(100vw - 580px));min-width:260px} }
 .bbTop{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:5px}
 #bossName{font-family:var(--display);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--hostile)}
 #bossPhase{font-size:11.5px;color:var(--mute)}
@@ -880,6 +885,7 @@ body.ui-l #hud{zoom:1.15}body.ui-xl #hud{zoom:1.27}body.ui-l #tray{max-width:cal
   #hud>.trayTabs{left:calc(8px + var(--sl));right:calc(8px + var(--sr));bottom:calc(var(--tb) - 48px + var(--sb))}
   #app #tray{left:calc(8px + var(--sl));right:calc(8px + var(--sr));bottom:calc(6px + var(--sb))}
   #placeBar:not([hidden]){bottom:calc(var(--tb) + 184px + var(--sb))}
+  body.titan #app #bossBar{bottom:calc(var(--tb) + 236px + var(--sb))}
   #app #joy{left:calc(14px + var(--sl));bottom:calc(var(--tb) + 8px + var(--sb));width:124px;height:124px}
   body:not(.fps) #app #ctrlDock{bottom:calc(var(--tb) + 138px + var(--sb))}
   #app #camBtns{right:calc(12px + var(--sr));bottom:calc(var(--tb) + 10px + var(--sb));align-items:flex-end}
@@ -1005,7 +1011,7 @@ body.lefty #app #joy{left:auto;right:calc(14px + var(--sr,0px))}
       <div id="lvlTitle"><span id="lvlName">Dry Creek</span><span class="lbl" id="lvlNo">Level 1</span></div>
       <div class="wave"><span class="lbl" id="waveLbl">Wave</span><b id="waveNum">0 / 5</b></div>
       <div id="waveProg" class="waveProg" hidden><i></i></div>
-      <div class="meter"><div class="lbl"><span>Sites held</span><span id="sitesTxt">2 / 2</span></div><div id="sites"></div></div>
+      <div class="meter siteM"><div class="lbl"><span>Sites held</span><span id="sitesTxt">2 / 2</span></div><div id="sites"></div></div>
       <div class="meter"><div class="lbl"><span>Enemy HQ</span><span id="foeTxt">Shielded</span></div><div class="bar"><i id="foeBar" style="background:var(--hostile)"></i></div></div>
       <div class="meter"><div class="lbl"><span id="roverName">Rover hull</span><span id="pTxt">100%</span></div><div class="bar"><i id="pBar"></i></div></div>
       <div id="perkTag" hidden></div>
@@ -1257,6 +1263,7 @@ body.lefty #app #joy{left:auto;right:calc(14px + var(--sr,0px))}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Level 13: The Iron Titan</b>: a giant boss fight with no bases to protect! Dodge the red zones, hit the core when it opens and grab repair boxes. Your rover has three lives a day. Lose them all and you can try again tomorrow. Clear Level 12 to unlock it.</li>
           <li><b>New story chapter: The greatest show on Earth</b>: part three of story mode begins! Raidini&rsquo;s circus rolls into Dry Creek and the Big Pineapple vanishes. Beat every act, then find the real Raidini among his copies. Win a top hat for your pets. Everyone can play it straight away.</li>
           <li><b>A caravan to tow, beehives and a giant snail</b>: hook on to a broken-down caravan and tow Nan and Pop back to your HQ. Drive up to a beehive when raiders are near to send the bees after them. And watch out for the giant snail, which hides in its shell when you hurt it.</li>
           <li><b>Big Things, hay bales and the Great Raidini</b>: every campaign map now has a giant landmark, like the Big Pineapple. Drive up to each one to stamp your road trip passport. Ram hay bales to bowl raiders over. And meet a raider magician who vanishes in a puff of smoke.</li>
@@ -1546,7 +1553,7 @@ body.lefty #app #joy{left:auto;right:calc(14px + var(--sr,0px))}
   <div id="over" class="screen" hidden>
     <div class="sheet">
       <div class="eyebrow" style="color:var(--hostile)" id="oWhy">Command HQ lost</div>
-      <h1>The line <span>broke</span></h1>
+      <h1 id="overH1">The line <span>broke</span></h1>
       <div class="statsGrid">
         <div><span class="lbl">Waves held</span><b id="oWave">0</b></div>
         <div><span class="lbl">Hostiles down</span><b id="oKills">0</b></div>
@@ -2392,7 +2399,7 @@ function barracksBonus(){ let b=0; for(const s of structures) if(s.alive&&s.type
 function unitCap(){ if(S.sandbox) return 60+barracksBonus(); return Math.min(UNIT_CAP_MAX, UNIT_CAP+2*sites.filter(s=>s.alive&&!s.isHQ).length)+Math.min(BARRACKS_MAX,barracksBonus()); }
 const HQDEF={name:'Command HQ',hp:4000,radius:6.2,barY:12};
 const OUTDEF={name:'Outpost',hp:2200,radius:4.4,barY:9};
-const FOE_NAMES={hopper:['hopper','hoppers'],coalking:['King Coal','King Coals'],aicmd:['enemy commander','enemy commanders'],rival:['rival commander','rival commanders'],herald:['herald','heralds'],disruptor:['disruptor','disruptors'],minelayer:['minelayer','minelayers'],grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],dropship:['dropship','dropships'],infiltrator:['infiltrator','infiltrators'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
+const FOE_NAMES={titan:['The Iron Titan','Iron Titans'],hopper:['hopper','hoppers'],coalking:['King Coal','King Coals'],aicmd:['enemy commander','enemy commanders'],rival:['rival commander','rival commanders'],herald:['herald','heralds'],disruptor:['disruptor','disruptors'],minelayer:['minelayer','minelayers'],grunt:['grunt','grunts'],runner:['runner','runners'],brute:['brute','brutes'],siege:['siege crawler','siege crawlers'],sapper:['sapper','sappers'],warden:['warden','wardens'],mender:['mender','menders'],stalker:['stalker','stalkers'],wasp:['wasp drone','wasp drones'],brood:['brood','broods'],juggernaut:['juggernaut','juggernauts'],burrower:['burrower','burrowers'],carrier:['carrier','carriers'],phantom:['phantom','phantoms'],colossus:['Colossus','Colossi'],tyrant:['Iron Tyrant','Iron Tyrants'],aegis:['Aegis drone','Aegis drones'],convoy:['supply convoy','supply convoys'],shieldbearer:['shieldbearer','shieldbearers'],sharpshooter:['sharpshooter','sharpshooters'],dropship:['dropship','dropships'],infiltrator:['infiltrator','infiltrators'],howitzer:['howitzer','howitzers'],longbow:['longbow','longbows'],rocketeer:['rocket trooper','rocket troopers'],bomber:['bomber','bombers'],boss:['boss','bosses']};
 const FOE_TIPS={
   sapper:['Sappers sighted','They sprint at your structures and blow up. Kill them before they arrive.'],
   warden:['Wardens sighted','Their purple field halves damage to every hostile inside it. Kill the Warden first, or use Tesla Coils.'],
@@ -2435,10 +2442,10 @@ const MODS=[
   ['glass','Glass rover','Your rover has half its hull.'],
 ];
 // Garage: paint for your rover, vehicles, towers and squads.
-const PAINT_HULL={sand:['Desert sand',0xd2c9ab],grey:['Battle grey',0x9aa3a8],olive:['Olive drab',0x8f9868],navy:['Navy',0x6a7f9e],snow:['Arctic white',0xe8ecee],rust:['Rust',0xb07a55],black:['Night black',0x3a3f46,4],teal:['Deep teal',0x3f7f7a,7],gold:['Gold plate',0xd9b44a,10],chrome:['Chrome',0xdfe6ee,15],candy:['Candy cane',0xd8484a,'fest'],baron:['Baron red',0x8a2a26,'st1'],queen:['Rust Queen',0xc4702e,'st2']};
+const PAINT_HULL={sand:['Desert sand',0xd2c9ab],grey:['Battle grey',0x9aa3a8],olive:['Olive drab',0x8f9868],navy:['Navy',0x6a7f9e],snow:['Arctic white',0xe8ecee],rust:['Rust',0xb07a55],black:['Night black',0x3a3f46,4],teal:['Deep teal',0x3f7f7a,7],gold:['Gold plate',0xd9b44a,10],chrome:['Chrome',0xdfe6ee,15],candy:['Candy cane',0xd8484a,'fest'],baron:['Baron red',0x8a2a26,'st1'],queen:['Rust Queen',0xc4702e,'st2'],titan:['Titan steel',0x5a626c,'ti']};
 const PAINT_ACC={teal:['Teal',0x5fd1c1],blue:['Sky blue',0x5fa8ff],lime:['Lime',0x9be35a],gold:['Gold',0xf0c03a],pink:['Pink',0xff8ad8],purple:['Purple',0xb58cff],white:['Bright white',0xffffff,3],ice:['Ice',0xbff4ff,6],royal:['Royal violet',0x7a5cff,9],ember:['Ember',0xff9a3c,12],tinsel:['Tinsel gold',0xffe680,'fest']};
 OPT.paint=Object.assign({hull:'sand',acc:'teal'},OPT.paint||{}); if(!PAINT_HULL[OPT.paint.hull]) OPT.paint.hull='sand'; if(!PAINT_ACC[OPT.paint.acc]) OPT.paint.acc='teal';
-function paintOK(q){ if(q==='fest') return !!PROG.festPaint; if(q==='st1') return storyDone('st8'); if(q==='st2') return storyDone('st16'); return rankOf(PROG.xp||0)>=(+q||1); }
+function paintOK(q){ if(q==='fest') return !!PROG.festPaint; if(q==='ti') return !!PROG.titanS; if(q==='st1') return storyDone('st8'); if(q==='st2') return storyDone('st16'); return rankOf(PROG.xp||0)>=(+q||1); }
 function applyPaint(){ if(typeof M==='undefined') return; M.hull.color.setHex(PAINT_HULL[OPT.paint.hull][1]); const a=PAINT_ACC[OPT.paint.acc][1]; M.ally.color.setHex(a); M.ally.emissive.setHex(a); }
 if(!Array.isArray(OPT.mods)) OPT.mods=[]; OPT.mods=OPT.mods.filter(m=>MODS.some(x=>x[0]===m));
 const hasMod=m=>!!(S.mods&&S.mods.includes(m));
@@ -2506,7 +2513,7 @@ function renderArmoury(){ const P=armPoints(), left=P.earned-P.spent; const el=$
   { const pg=$('palGrid'), open=(PROG.unlocked||1)>=11; $('palNote').textContent=open?'Fit your Mk V Paladin with extra artillery. These use the same points as the Armoury below, and work whenever you drive the Mk V. Pick it in the Rover hangar above to drive it on every map.':'Reach Level 11 to unlock the Mk V Paladin Rover, then fit it with extra artillery here.';
     pg.innerHTML=PALADIN.map(u=>{ const t=(PROG.arm||{})[u.id]||0, c=ARM_COST[t]; return '<div class="armCard'+(open?'':' locked')+'"><h3><span>'+(open?u.icon:'🔒')+'</span>'+u.name+'</h3><p>'+u.per+' Now: <b>'+t+' / 3</b></p><div class="armPips">'+[0,1,2].map(i=>'<i class="'+(i<t?'on':'')+'"></i>').join('')+'</div><button type="button" data-u="'+u.id+'" '+(!open||t>=3||left<c?'disabled':'')+'>'+(!open?'Locked':t>=3?'Maxed':'Fit · '+c+' point'+(c>1?'s':''))+'</button></div>'; }).join(''); }
   $('armGrid').innerHTML=ARMOURY.map(u=>{ const t=(PROG.arm||{})[u.id]||0, c=ARM_COST[t]; return '<div class="armCard"><h3><span>'+u.icon+'</span>'+u.name+'</h3><p>'+u.per+' per level. Now: <b>'+t+' / 3</b></p><div class="armPips">'+[0,1,2].map(i=>'<i class="'+(i<t?'on':'')+'"></i>').join('')+'</div><button type="button" data-u="'+u.id+'" '+(t>=3||left<c?'disabled':'')+'>'+(t>=3?'Maxed':'Upgrade · '+c+' point'+(c>1?'s':''))+'</button></div>'; }).join(''); }
-function armPoints(){ const stars=LEVELS.reduce((a,L,i)=>a+(PROG.stars[i]||0),0), rank=rankOf(PROG.xp||0), bonus=Object.keys(PROG.streakPts||{}).length, mgp=(PROG.mgPts||0)+(PROG.misPts||0); return {earned:stars+rank+bonus+mgp, stars, rank, bonus, mgp, spent:ARMOURY.concat(PALADIN).reduce((a,u)=>{ const t=(PROG.arm||{})[u.id]||0; let c=0; for(let i=0;i<t;i++) c+=ARM_COST[i]; return a+c; },0)}; }
+function armPoints(){ const stars=LEVELS.reduce((a,L,i)=>a+(PROG.stars[i]||0),0)+(PROG.titanS||0), rank=rankOf(PROG.xp||0), bonus=Object.keys(PROG.streakPts||{}).length, mgp=(PROG.mgPts||0)+(PROG.misPts||0); return {earned:stars+rank+bonus+mgp, stars, rank, bonus, mgp, spent:ARMOURY.concat(PALADIN).reduce((a,u)=>{ const t=(PROG.arm||{})[u.id]||0; let c=0; for(let i=0;i<t;i++) c+=ARM_COST[i]; return a+c; },0)}; }
 let restorePerk=null, restoreBoons=null;
 // Squad specials: one active power per squad, on its own cooldown. Fired from the unit panel or the ` key.
 const SPECIALS={
@@ -3724,12 +3731,83 @@ const MK_FEATURED=[
 function mkCode(){ return 'IFV1:'+btoa(unescape(encodeURIComponent(JSON.stringify(mkClean(MK))))); }
 function mkFromCode(t){ try{ t=String(t||'').trim(); if(!t.startsWith('IFV1:')) return null; return mkClean(JSON.parse(decodeURIComponent(escape(atob(t.slice(5)))))); }catch(e){ return null; } }
 function openMaker(){ if(!MK) MK=mkDefault(); $('menu').hidden=true; $('makerScreen').hidden=false; mkSync(); }
+// ---------------------------------------------------------------- campaign level 13: the Iron Titan. One boss, no bases, three rover lives a day.
+const TITAN={id:'titan',titan:true,req:0,map:11,waves:1,mul:1,name:'The Iron Titan',towers:[],freeRup:{guns:1,armour:1,engine:1},blurb:'One giant boss. No bases to protect. Three lives. Can your rover bring down the Iron Titan?',
+  lv:{off:0,supply:300,allow:0,foe:{x:0,z:-10},foeHp:1,mix:undefined,k0:1,kStep:9,ter:{ox:-6100,oz:-5200,amp:0.3,cA:0x3a2c2a,cB:0x5c4034,sky:0x4a2420,weather:'embers'},sites:[{name:'Landing pad',x:0,z:112}],spawns:[{a:0,to:0}]}};
+let TT=null;
+const titanOn=()=>!!(S.chal&&S.chal.c.titan&&!S.vs&&!S.training&&S.mode!=='menu');
+const titanOpen=()=>(PROG.stars[LEVELS.length-1]||0)>0;
+function titanLives(){ const t=PROG.titan; return t&&t.d===dayKey()?t.n:3; }
+function titanWait(){ const d=new Date(), m=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1), q=Math.max(1,Math.ceil((m-d)/60000)), h=Math.floor(q/60); return (h?h+' h ':'')+(q%60)+' min'; }
+const hearts=n=>'\u2764'.repeat(Math.max(0,n))+'\u2661'.repeat(Math.max(0,3-n));
+function titanCard(box){ const open=titanOpen(), n=titanLives(), lock=open&&n<=0, st=PROG.titanS||0, b=document.createElement('button'); b.type='button'; b.className='lvl titanCard'; b.id='titanCard'; b.disabled=!open||lock;
+  b.innerHTML='<span class="no">Level 13 \u00b7 Giant boss fight</span><span class="nm">'+TITAN.name+'</span><span class="ds">'+(!open?'Clear Level 12 to unlock.':lock?'The Titan won today. Your three lives come back tomorrow, in '+titanWait()+'.':TITAN.blurb)+'</span>'+(open?'<span class="nw">Lives today: <b class="tHearts">'+hearts(n)+'</b></span>':'')+(st?'<span class="st">'+starsHtml(st)+'</span>':'')+(PROG.titanT?'<span class="bt">Best '+fmtTime(PROG.titanT)+'</span>':'');
+  b.addEventListener('click',startTitan); box.appendChild(b); }
+function startTitan(){ if(!titanOpen()||titanLives()<=0) return; startChal.force=true; startChal('titan'); startChal.force=false; }
+setInterval(()=>{ const c=$('titanCard'); if(c&&S.mode==='menu'&&titanOpen()&&(c.disabled||titanLives()===3)&&c.dataset.d!==dayKey()+titanWait()){ const k=dayKey()+titanWait(); const was=c.disabled; if(was){ renderLevels(); const q=$('titanCard'); if(q) q.dataset.d=k; } } },30000);
+function titanSetup(){ TT={st:'wait',t:0,cd:3,n:0,ph:1,marks:[],drops:[],dropT:12,addT:0,day:dayKey(),lives:titanLives(),safe:0}; S.inter=8; hq.maxHp=hq.hp=1e9; hq.scan=1e12; hq.tgt=null; hq.g.visible=false; hq.radius=0.1; document.body.classList.add('titan');
+  const g=new THREE.Group(), dk=std(0x3a4048), y=std(0xf0b429,{emissive:0x8a5a00,emissiveIntensity:0.5}), c=new THREE.Mesh(new THREE.CylinderGeometry(8,8.8,0.7,24),dk); c.position.y=0.3; c.receiveShadow=true; g.add(c); for(let i=0;i<12;i++){ const a=i/12*TAU; blob(g,i%2?y:std(0x5fd1c1,{emissive:0x5fd1c1,emissiveIntensity:0.8}),Math.sin(a)*7.6,0.85,Math.cos(a)*7.6,0.28,0.28,0.28); } part(G.box,y,1.1,0.08,7,-2.2,0.7,0,g); part(G.box,y,1.1,0.08,7,2.2,0.7,0,g); part(G.box,y,3.6,0.08,1.1,0,0.7,0,g); g.position.set(hq.x,H(hq.x,hq.z),hq.z); terrainGroup.add(g);
+  const lava=new THREE.MeshBasicMaterial({color:0xff6a20}), rim=std(0x1c1614); for(let i=0;i<16;i++){ const a=i/16*TAU+rand(-0.1,0.1), r=rand(128,165), x=Math.sin(a)*r, z=Math.cos(a)*r-10; if(Math.hypot(x-hq.x,z-hq.z)<26) continue; const R=rand(4,9), m=new THREE.Mesh(new THREE.CircleGeometry(R,14),lava), k=new THREE.Mesh(new THREE.CircleGeometry(R*1.25,14),rim); m.rotation.x=k.rotation.x=-Math.PI/2; k.position.set(x,H(x,z)+0.3,z); m.position.set(x,H(x,z)+0.4,z); terrainGroup.add(k,m); const hgt=rand(8,20), p=new THREE.Mesh(new THREE.CylinderGeometry(1.2,3.4,hgt,6),rim); p.position.set(x*1.09,H(x*1.09,z*1.09)+hgt/2-1,z*1.09); p.rotation.set(rand(-0.15,0.15),0,rand(-0.15,0.15)); terrainGroup.add(p); }
+  camYaw=camYawT=0; camDistT=92; camPitch=0.56; player.z=hq.z-12; player.yaw=0; focus.set(player.x,0,player.z);
+  if($('perkPick')) $('perkPick').hidden=true; }
+function modelTitan(){ const g=new THREE.Group(), body=new THREE.Group(); g.add(body); const st=std(0x5a626c,{metalness:0.35,roughness:0.55}), dk=std(0x2a2e34,{metalness:0.3,roughness:0.6}), rd=std(0xb02a26,{roughness:0.5}), gd=std(0xe0a62a,{metalness:0.4,roughness:0.4}), gl=std(0xff7a20,{emissive:0xff6a10,emissiveIntensity:1.3}), ey=std(0xff3020,{emissive:0xff2010,emissiveIntensity:1.6}); const U={mats:[st,dk,rd,gd],core:null}; const grp=(x,y,z,p)=>{ const q=new THREE.Group(); q.position.set(x,y,z); p.add(q); return q; };
+  U.legs=[-1,1].map(sd=>{ const L=grp(sd*2.1,6.6,0,body); blob(L,dk,0,0,0,1.15,1.15,1.15); part(G.box,st,1.7,3.0,1.8,0,-1.7,0,L); part(G.box,rd,1.9,0.9,0.5,0,-3.1,-1.0,L); part(G.box,dk,1.4,2.6,1.5,0,-4.2,0.1,L); part(G.box,st,2.5,1.2,3.9,0,-6.0,-0.4,L); for(const k of [-1,0,1]) part(G.box,gd,0.55,0.6,0.6,k*0.8,-6.2,-2.5,L); return L; });
+  const up=grp(0,6.6,0,body); U.up=up; part(G.box,dk,4.6,1.5,2.8,0,0.5,0,up); part(G.box,gd,5.0,0.45,3.1,0,1.3,0,up); part(G.box,st,6.6,4.6,4.2,0,3.9,0,up); part(G.box,rd,2.1,3.6,0.5,-2.25,4.1,-2.25,up); part(G.box,rd,2.1,3.6,0.5,2.25,4.1,-2.25,up); part(G.box,dk,2.4,2.8,0.4,0,3.7,-2.2,up);
+  U.core=blob(up,gl,0,3.7,-2.3,0.95,0.95,0.6); U.doors=[-1,1].map(sd=>part(G.box,st,1.15,2.4,0.4,sd*0.58,3.7,-2.95,up)); for(const sd of [-1,1]){ const c=part(G.cyl,dk,0.9,3.4,0.9,sd*1.8,7.0,2.0,up); part(G.cyl,gl,0.6,0.2,0.6,sd*1.8,8.75,2.0,up); }
+  U.arms=[-1,1].map(sd=>{ const A=grp(sd*4.3,5.4,0,up); blob(A,rd,sd*0.3,0.3,0,1.7,1.5,1.7); const sp=part(G.cone6,gd,0.6,1.8,0.6,sd*0.6,2.2,0,A); sp.rotation.z=-sd*0.35; part(G.box,dk,1.2,2.8,1.3,sd*0.6,-1.9,0,A); blob(A,gd,sd*0.6,-3.4,0,0.85,0.85,0.85); if(sd<0){ const c=part(G.box,st,1.9,1.9,4.2,sd*0.6,-3.9,-1.5,A); part(G.box,dk,1.4,1.4,1.4,sd*0.6,-3.9,-4.0,A); part(G.box,gl,0.9,0.9,0.15,sd*0.6,-3.9,-4.75,A); part(G.box,rd,2.1,0.5,2.4,sd*0.6,-2.8,-1.4,A); } else { part(G.box,st,1.6,2.0,1.7,sd*0.6,-4.6,0,A); part(G.box,rd,2.5,2.1,2.5,sd*0.6,-6.2,-0.2,A); for(const k of [-1,0,1]) part(G.box,gd,0.5,0.7,0.5,sd*0.6+k*0.75,-6.2,-1.6,A); } return A; });
+  const hd=grp(0,6.7,-0.4,up); U.head=hd; part(G.box,st,2.6,2.1,2.4,0,0.9,0,hd); part(G.box,dk,2.3,0.75,0.4,0,1.05,-1.2,hd); U.eye=part(G.box,ey,1.7,0.34,0.2,0,1.08,-1.42,hd); U.jaw=part(G.box,rd,2.0,0.6,1.5,0,-0.25,-0.6,hd); for(let i=0;i<4;i++) part(G.box,gd,0.26,0.36,0.2,-0.68+i*0.45,0.1,-1.3,hd); for(const sd of [-1,1]){ const h=part(G.cone6,gd,0.5,2.6,0.5,sd*1.55,2.4,0,hd); h.rotation.z=-sd*0.5; } part(G.box,rd,0.4,1.3,2.0,0,2.4,0.1,hd);
+  body.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); g.scale.setScalar(1.75); body.userData=U; return {g,body}; }
+function titanStart(){ S.wave=1; S.mode='wave'; S.queue=[]; S.spawns=[]; S.waveT0=null; S.ws={kills:0,dmg:0,lost:0,t0:S.time,by:new Map()}; makeFoe('tyrant',0,-6,hq); const e=enemies[enemies.length-1]; scene.remove(e.g); const m=modelTitan(); e.g=m.g; e.body=m.body; scene.add(e.g); e.type='titan'; e.titan=true; e.dropping=true; e.burrowed=e.cloaked=false; e.def=Object.assign({},e.def,{speed:7,r:6.5,barY:30,reward:0,armour:0,barrage:0,range:5});
+  e.hp=e.maxHp=Math.round(30000*Math.max(0.7,Math.min(1.5,DF().hp))); TT.e=e; TT.st='drop'; TT.t=0; e.g.position.set(e.x,190,e.z); banner('THE IRON TITAN','Watch for the red zones and drive out of them. When its core opens, hit it with everything!','hostile'); try{ if(sndOn()) for(let i=0;i<6;i++) tone(90-i*6,0.5,'sawtooth',0.06,40,i*0.28); }catch(e2){} }
+const titanDmg=()=>[0,1,1.1,1.2][TT.ph]*Math.max(0.65,Math.min(1.35,DF().dmg));
+function titanHurt(f){ if(!TT||!player.alive||S.time<TT.safe) return; hurtTarget(player,player.maxHp*f*titanDmg()/(siegeOn()?1:1)); }
+function titanScale(e,dmg){ if(e.dropping||TT&&TT.roar>0) return 0; return dmg*(TT&&TT.open>0?1.8:0.6); }
+function titanLifeLost(){ if(!TT||TT.over) return; TT.lives--; PROG.titan={d:TT.day,n:TT.lives}; saveProg(); TT.marks.forEach(m=>m.kill()); TT.marks=[]; if(TT.e) floatText(TT.e.x,H(TT.e.x,TT.e.z)+32,TT.e.z,['HA HA HA!','PUNY ROVER!','SQUASHED!'][Math.floor(Math.random()*3)],0xff8a5a);
+  if(TT.lives<=0){ TT.over=true; player.respawn=1e9; banner('Out of lives','The Iron Titan wins today.','hostile'); const T0=TT; setTimeout(()=>{ if(TT===T0&&S.mode==='wave') gameOver('The Iron Titan wins today'); },2200); }
+  else { player.respawn=4; banner('Life lost! '+hearts(TT.lives),(TT.lives===1?'Last life! ':TT.lives+' lives left. ')+'The Titan keeps the damage you did. Back in 4 seconds.','hostile'); } }
+function titanOver(){ const p=Math.ceil(TT&&TT.e?TT.e.hp/TT.e.maxHp*100:100); $('oWhy').textContent='The Iron Titan wins today \u00b7 it had '+p+'% health left'; $('againBtn').style.display='none'; $('practiseBtn').hidden=true; const n=$('practiseNote'); n.hidden=false; n.textContent='All three lives are used up. Your lives come back tomorrow, in '+titanWait()+'. Rest up, tune your rover in the Garage and try again!'; }
+function titanWin(){ const n=TT?Math.max(1,TT.lives):1, t=Math.round(S.time), first=!PROG.titanS; PROG.titanS=Math.max(PROG.titanS||0,n); if(!PROG.titanT||t<PROG.titanT) PROG.titanT=t; PROG.titan={d:TT?TT.day:dayKey(),n:3}; gainXP(600); award('titan'); if(n>=3) award('titan3'); saveProg(); $('wLevel').textContent='Level 13 complete \u00b7 The Iron Titan is scrap'; $('bigStars').innerHTML=starsHtml(n); $('wNote').textContent='You did it, '+rankName()+'! '+(n===3?'You never lost a life. Unbelievable!':'You won with '+n+' '+(n===1?'life':'lives')+' left. Lose no lives for three stars.')+(first?' Titan steel paint is now in the Garage.':''); banner('TITAN DEFEATED!','The biggest machine in the valley is scrap.','good'); launchFireworks(); setTimeout(()=>{ if(!$('win').hidden&&first) showCredits(); },4200); }
+function titanMark(x,z,r,dur,done,o){ o=o||{}; const g=new THREE.Group(), red=o.color||0xff2a1a, geo=o.w?new THREE.PlaneGeometry(o.w,o.len):new THREE.CircleGeometry(r,36); if(o.w) geo.translate(0,o.len/2,0); const mk=(op)=>{ const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:red,transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide})); m.rotation.x=-Math.PI/2; return m; }; const a=mk(0.22), b=mk(0.34); b.position.y=0.06; const h=new THREE.Group(); h.add(a,b); g.add(h); if(!o.w){ const e=new THREE.Mesh(new THREE.RingGeometry(r*0.95,r,40),new THREE.MeshBasicMaterial({color:0xffb080,transparent:true,opacity:0.9,depthWrite:false,side:THREE.DoubleSide})); e.rotation.x=-Math.PI/2; e.position.y=0.1; g.add(e); } else h.rotation.y=o.yaw; g.position.set(x,H(x,z)+0.55,z); terrainGroup.add(g); const m={x,z,r,t:0,dur,wait:o.wait||0,g,b,w:o.w,shell:null,done,kill(){ if(g.parent) g.parent.remove(g); if(m.shell&&m.shell.parent) m.shell.parent.remove(m.shell); }}; g.visible=!m.wait; if(o.shell){ m.shell=new THREE.Mesh(new THREE.SphereGeometry(1.3,10,8),new THREE.MeshBasicMaterial({color:0xff8a30})); m.shell.visible=false; terrainGroup.add(m.shell); m.from=o.shell; } TT.marks.push(m); return m; }
+function titanGun(){ const e=TT.e, a=e.yaw; return {x:e.x-Math.sin(a)*7-Math.cos(a)*8,y:H(e.x,e.z)+15,z:e.z-Math.cos(a)*7+Math.sin(a)*8}; }
+function titanAttack(){ const T=TT, e=T.e, dx=player.x-e.x, dz=player.z-e.z, d=Math.hypot(dx,dz), W=[0,1,0.88,0.78][T.ph]; T.n++; let k; if(d<25) k=T.last==='stomp'&&Math.random()<0.6?(Math.random()<0.5?'laser':'shells'):'stomp'; else { const o=['shells','laser']; if(T.ph>=2) o.push('charge'); k=o.filter(q=>q!==T.last)[Math.floor(Math.random()*o.filter(q=>q!==T.last).length)]; } T.last=k; T.t=0;
+  if(k==='stomp'){ T.st='stomp'; T.dur=1.45*W; titanMark(e.x,e.z,25,T.dur,()=>{ boom(e.x,H(e.x,e.z)+1,e.z,13,0xffa050,0.6); pulse(e.x,e.z,27,0xffc080); addShake(1.1,e.x,e.z); sfx('boom'); for(let i=0;i<8;i++){ const a=i/8*TAU; smoke(e.x+Math.sin(a)*18,H(e.x,e.z)+1,e.z+Math.cos(a)*18,false); } if(Math.hypot(player.x-e.x,player.z-e.z)<25) titanHurt(0.36); }); }
+  else if(k==='shells'){ T.st='shells'; const n=[0,4,6,8][T.ph]; T.dur=0.6+n*0.22; for(let i=0;i<n;i++){ const lead=0.5+i*0.18, r=i===0?0:rand(2,13), a=Math.random()*TAU; const x=clamp(player.x+player.vx*lead*0.7+Math.sin(a)*r,-MAP+4,MAP-4), z=clamp(player.z+player.vz*lead*0.7+Math.cos(a)*r,-MAP+4,MAP-4); titanMark(x,z,6.5,1.45*W,()=>{ boom(x,H(x,z)+1,z,6,0xff8a3a,0.45); sfx('boom',x,z); if(Math.hypot(player.x-x,player.z-z)<7) titanHurt(0.2); },{wait:i*0.22,shell:1}); } }
+  else if(k==='laser'){ T.st='aim'; T.dur=1.2*W; T.la=yawTo(dx,dz); }
+  else { T.st='wind'; T.dur=1.15*W; T.la=yawTo(dx,dz); T.len=Math.min(95,d+22); T.hit=false; titanMark(e.x,e.z,1,T.dur,()=>{ T.st='dash'; T.t=0; T.sx=e.x; T.sz=e.z; sfx('thump',e.x,e.z); },{w:15,len:T.len,yaw:T.la}); } }
+function titanBeam(show,a,hot){ const e=TT.e; let b=TT.beam; if(!b||b.parent!==terrainGroup){ b=TT.beam=new THREE.Group(); const mk=(w,c,o)=>{ const g=new THREE.BoxGeometry(w,w,1); g.translate(0,0,-0.5); const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false})); b.add(m); return m; }; b.in=mk(0.9,0xfff0c0,1); b.out=mk(2.6,0xff3a1a,0.45); b.thin=mk(0.35,0xff2a1a,0.75); const s=new THREE.Mesh(new THREE.PlaneGeometry(5,1),new THREE.MeshBasicMaterial({color:0xff3a1a,transparent:true,opacity:0.4,depthWrite:false,side:THREE.DoubleSide})); s.geometry.translate(0,0.5,0); s.rotation.x=-Math.PI/2; b.gnd=new THREE.Group(); b.gnd.add(s); terrainGroup.add(b,b.gnd); } b.visible=b.gnd.visible=show; if(!show) return; const y0=H(e.x,e.z)+25.5, L=70, ex=e.x-Math.sin(a)*L, ez=e.z-Math.cos(a)*L, gy=H(ex,ez)+0.6; b.position.set(e.x-Math.sin(a)*3.4,y0,e.z-Math.cos(a)*3.4); b.lookAt(ex,gy,ez); b.rotateY(Math.PI); const len=Math.hypot(L-3.4,y0-gy); b.children.forEach(c=>c.scale.z=len); b.in.visible=b.out.visible=!!hot; b.thin.visible=!hot; b.gnd.position.set(e.x,H(e.x,e.z)+0.6,e.z); b.gnd.rotation.y=a; b.gnd.children[0].scale.set(1,L,1); b.gnd.children[0].material.opacity=hot?0.5:0.22; }
+function titanDrop(){ let x,z; for(let i=0;i<30;i++){ const a=Math.random()*TAU, r=rand(24,46); x=player.x+Math.sin(a)*r; z=player.z+Math.cos(a)*r; if(Math.hypot(x,z+10)<112&&(!TT.e||Math.hypot(x-TT.e.x,z-TT.e.z)>24)) break; } const g=new THREE.Group(), w=std(0xf4f8f8), gr=std(0x3ad07a,{emissive:0x20c060,emissiveIntensity:0.9}); part(G.box,w,2.6,2.6,2.6,0,1.9,0,g); for(const [a,b] of [[2.75,0],[0,2.75]]){ part(G.box,gr,a||0.6,1.9,b||0.6,0,1.9,0,g); part(G.box,gr,a?2.75:1.9,0.6,a?1.9:2.75,0,1.9,0,g); } const bm=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.5,30,8),new THREE.MeshBasicMaterial({color:0x5affa0,transparent:true,opacity:0.3,depthWrite:false})); bm.position.y=16; g.add(bm); g.position.set(x,H(x,z),z); terrainGroup.add(g); TT.drops.push({x,z,g}); }
+function titanDown(e){ if(!TT) return; TT.marks.forEach(m=>m.kill()); TT.marks=[]; titanBeam(false); TT.dead=true; for(const o of enemies.slice()) if(!o.dead&&o!==e) hurtEnemy(o,1e8,true); const x=e.x, z=e.z, y=H(x,z); shatter(x,y+14,z,30,M.boss,5); for(let i=0;i<16;i++) setTimeout(()=>{ try{ boom(x+rand(-9,9),y+rand(2,26),z+rand(-9,9),rand(5,11),i%2?0xffd070:0xff7a30,0.6); if(i%3===0) sfx('boom'); }catch(q){} },i*130); pulse(x,z,60,0xffd070); }
+function updateTitan(dt){ if(!TT||!titanOn()) return; const T=TT, e=T.e; hq.hp=hq.maxHp; if(hq.g.visible) hq.g.visible=false; S.magDone=S.drumDone=S.balloonDone=S.clownDone=S.snailDone=S.tedDone=S.stampDone=S.vanDone=S.towDone=S.sheepDone=S.docDone=S.banditDone=S.sleighDone=true; S.crateT=99;
+  for(const p of T.drops.slice()){ p.g.rotation.y+=dt*1.6; if(player.alive&&Math.hypot(player.x-p.x,player.z-p.z)<4.2){ player.hp=Math.min(player.maxHp,player.hp+player.maxHp*0.4); floatText(player.x,H(player.x,player.z)+5,player.z,'+40% hull!',0x5affa0); pulse(p.x,p.z,7,0x5affa0); sfx('order'); p.g.parent.remove(p.g); T.drops.splice(T.drops.indexOf(p),1); } }
+  if(S.mode!=='wave'||!e||e.dead) return; T.dropT-=dt; if(T.dropT<=0){ T.dropT=20; if(T.drops.length<2&&player.alive) titanDrop(); }
+  for(let i=T.marks.length-1;i>=0;i--){ const m=T.marks[i]; if(m.wait>0){ m.wait-=dt; if(m.wait<=0){ m.g.visible=true; m.p0=titanGun(); boom(m.p0.x,m.p0.y,m.p0.z,2.4,0xffc060,0.2); sfx('thump',e.x,e.z); } continue; } if(m.shell&&!m.p0) m.p0=titanGun(); m.t+=dt; const k=Math.min(1,m.t/m.dur); if(m.w) m.b.scale.set(1,k,1); else m.b.scale.set(k,k,1); if(m.shell){ m.shell.visible=true; m.shell.position.set(m.p0.x+(m.x-m.p0.x)*k,m.p0.y+(H(m.x,m.z)-m.p0.y)*k+Math.sin(k*Math.PI)*20,m.p0.z+(m.z-m.p0.z)*k); } if(k>=1){ T.marks.splice(i,1); m.kill(); m.done(); } }
+  const U=e.body.userData, hf=e.hp/e.maxHp; e.px=e.x; e.pz=e.z; e.stunT=0; e.slowT=0; T.t+=dt; T.clk=(T.clk||0)+dt; let walk=0; const st0=T.st;
+  if(T.st==='drop'){ const k=Math.min(1,T.t/2.4), y=H(e.x,e.z); e.g.position.set(e.x,y+190*(1-k*k),e.z); if(k>=1){ e.dropping=false; T.st='roar'; T.t=0; T.roar=1.4; boom(e.x,y+1,e.z,16,0xffb060,0.7); pulse(e.x,e.z,45,0xffc080); addShake(1.6,e.x,e.z); sfx('boom'); } return; }
+  const np=hf<=0.33?3:hf<=0.66?2:1; if(np>T.ph){ T.ph=np; T.st='roar'; T.t=0; T.roar=1.6; T.open=0; T.marks.forEach(m=>m.kill()); T.marks=[]; titanBeam(false); banner(np===2?'Phase 2: the Titan is angry':'Phase 3: FULL RAGE',np===2?'It can charge now, and it is calling raiders to help.':'Faster, angrier and nearly beaten. Do not give up!','hostile'); U.eye.material.emissiveIntensity=2.4; if(np===3){ U.mats[0].emissive.setHex(0x5a1408); e.enraged=true; } titanDrop(); try{ if(sndOn()) tone(110,1.1,'sawtooth',0.09,45); }catch(q){} }
+  if(T.beam&&T.beam.visible&&st0!=='aim'&&st0!=='beam') titanBeam(false);
+  if(T.roar>0) T.roar-=dt; if(T.open>0){ T.open-=dt; if(T.open<=0){ T.st='walk'; T.t=0; T.cd=0.8; } }
+  if(T.ph>=2){ T.addT-=dt; if(T.addT<=0){ T.addT=T.ph===2?20:16; if(enemies.filter(q=>!q.dead&&!q.titan).length<3) for(let i=0;i<3;i++){ const a=e.yaw+Math.PI+(i-1)*0.7; makeFoe(i===1?'runner':'grunt',clamp(e.x-Math.sin(a)*15,-MAP+6,MAP-6),clamp(e.z-Math.cos(a)*15,-MAP+6,MAP-6),hq); } } }
+  const dx=player.x-e.x, dz=player.z-e.z, d=Math.hypot(dx,dz)||1; const turn=(rate)=>{ let q=yawTo(dx,dz)-e.yaw; q=((q+Math.PI)%TAU+TAU)%TAU-Math.PI; e.yaw+=clamp(q,-rate*dt,rate*dt); return Math.abs(q); };
+  if(!player.alive){ titanBeam(false); if(T.st!=='roar'&&T.st!=='open') { T.st='walk'; T.cd=2.2; } }
+  else if(T.st==='roar'){ if(T.roar<=0){ T.st='walk'; T.cd=0.9; } }
+  else if(T.st==='walk'){ turn(1.6); const sp=[0,7,9,11.5][T.ph]; if(d>17){ e.x+=-Math.sin(e.yaw)*sp*dt; e.z+=-Math.cos(e.yaw)*sp*dt; walk=sp; } T.cd-=dt; if(T.cd<=0){ if(T.n>=3){ T.n=0; T.st='open'; T.open=5.5; T.t=0; floatText(e.x,H(e.x,e.z)+31,e.z,'CORE OPEN! HIT IT NOW!',0xffe070); try{ if(sndOn()) [660,880,1100].forEach((f,i)=>tone(f,0.12,'square',0.05,null,i*0.1)); }catch(q){} } else titanAttack(); } }
+  else if(T.st==='stomp'||T.st==='shells'){ if(T.st==='shells') turn(1.4); if(T.t>=T.dur+0.35){ T.st='walk'; T.cd=[0,2.4,1.9,1.4][T.ph]; } }
+  else if(T.st==='aim'){ let q=yawTo(dx,dz)-T.la; q=((q+Math.PI)%TAU+TAU)%TAU-Math.PI; T.la+=clamp(q,-1.6*dt,1.6*dt); e.yaw=T.la; titanBeam(true,T.la,false); if(T.t>=T.dur){ T.st='beam'; T.t=0; try{ if(sndOn()) tone(320,2,'sawtooth',0.05,180); }catch(q2){} } }
+  else if(T.st==='beam'){ let q=yawTo(dx,dz)-T.la; q=((q+Math.PI)%TAU+TAU)%TAU-Math.PI; const r=[0,0.42,0.5,0.6][T.ph]; T.la+=clamp(q,-r*dt,r*dt); e.yaw=T.la; titanBeam(true,T.la,true); const f=-dx*Math.sin(T.la)-dz*Math.cos(T.la), sd=Math.abs(-dx*Math.cos(T.la)+dz*Math.sin(T.la)); T.lt=(T.lt||0)-dt; if(f>0&&f<72&&sd<3.4&&T.lt<=0){ T.lt=0.2; titanHurt(0.08); } if(T.t>=2.4){ titanBeam(false); T.st='walk'; T.cd=[0,2.2,1.8,1.3][T.ph]; } }
+  else if(T.st==='wind'){ e.yaw=T.la; }
+  else if(T.st==='dash'){ const sp=62, k=sp*dt; e.x=clamp(e.x-Math.sin(T.la)*k,-MAP+10,MAP-10); e.z=clamp(e.z-Math.cos(T.la)*k,-MAP+10,MAP-10); walk=30; if(Math.random()<dt*14) smoke(e.x,H(e.x,e.z)+1,e.z,false); if(!T.hit&&d<9.5){ T.hit=true; titanHurt(0.4); const q=Math.hypot(dx,dz)||1; player.vx+=dx/q*40; player.vz+=dz/q*40; addShake(1.2,e.x,e.z); } if(T.t*sp>=T.len-8){ T.n=0; T.st='open'; T.open=4.5; T.t=0; addShake(0.8,e.x,e.z); floatText(e.x,H(e.x,e.z)+31,e.z,'Dizzy! CORE OPEN!',0xffe070); } }
+  if(d<8.5&&player.alive&&T.st!=='dash'){ const q=(8.5-d); player.x+=dx/d*q; player.z+=dz/d*q; }
+  T.wk=(T.wk||0)+walk*dt*0.32; const sw=walk?Math.sin(T.wk)*0.5:0, lp=Math.min(1,dt*8), to=(o,ax,v)=>{ o.rotation[ax]+=(v-o.rotation[ax])*lp; }; const s0=Math.sign(Math.sin(T.wk)); if(walk&&s0!==T.ss){ T.ss=s0; addShake(0.22,e.x,e.z); try{ if(sndOn()) tone(58,0.16,'sine',0.09,34); }catch(q){} }
+  const st=T.st, sk=st==='stomp'?Math.min(1,T.t/T.dur):0, open=T.open>0; to(U.legs[0],'x',st==='stomp'?-(sk<0.86?1.15:0):sw); to(U.legs[1],'x',-sw); to(U.arms[0],'x',st==='shells'?1.35:st==='roar'?2.4:open?-0.25:-sw*0.7+0.25); to(U.arms[1],'x',st==='stomp'?2.6:st==='roar'?2.4:st==='wind'||st==='dash'?1.5:open?-0.25:sw*0.7+0.1); to(U.up,'x',open?-0.34:st==='wind'||st==='dash'?-0.4:st==='roar'?0.22:0); to(U.head,'x',st==='roar'?0.4:open?-0.3:0); U.jaw.position.y=-0.25-(st==='roar'||!player.alive?0.35+Math.sin(T.clk*18)*0.15:0);
+  U.doors.forEach((q,i)=>{ const w=(i?1:-1)*(open?1.75:0.58); q.position.x+=(w-q.position.x)*lp; }); const pu=open?1.3+Math.sin(T.clk*14)*0.2:0.8+Math.sin(T.clk*3)*0.06; U.core.scale.setScalar(pu); U.core.material.emissiveIntensity=open?2.6:1.1; const fl=e.flash>0; if(e.flash>0) e.flash-=dt; U.mats[2].emissive.setHex(fl?0x702010:0x000000);
+  e.g.position.set(e.x,H(e.x,e.z),e.z); e.g.rotation.y=e.yaw; e.body.position.y=open?-0.6:Math.abs(sw)*0.5; e.body.rotation.y=0; }
 function chalDef(c){ const dd=c.duel?{name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{}; return Object.assign({},LEVELS[c.map],c.festive?{ter:Object.assign({},LEVELS[c.map].ter,{night:true,weather:'snow'}),bosses:[]}:c.duel?{sites:[LEVELS[c.map].sites[0]],off:LEVELS[4].off,name:'Showdown vs AI · '+SHOW_MAPS[showMapIdx(OPT.showMap)].name}:{},(c.ter?{ter:Object.assign({},LEVELS[c.map].ter,c.ter)}:{}),{name:dd.name||c.name,waves:c.waves,towers:(c.towers||LEVELS[c.map].towers).slice(),bosses:(c.bosses||[]).slice(),colossus:c.colossus||0,tyrant:c.tyrant||0,chal:c.id,blurb:c.blurb},c.lv||{}); }
-function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).concat([Object.assign(HOLIDAY,{story:true,req:0}),Object.assign(SANCT,{story:true,req:0})]).concat(STORY.map(x=>Object.assign(x,{story:true,req:0}))).concat(customChal?[customChal]:[]).find(x=>x.id===id); if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
+function startChal(id){ if(id==='skirmish') skirmishSet(); const c=CHALLENGES.concat([DUEL_AI,WINTER,SKIRMISH]).concat([Object.assign(HOLIDAY,{story:true,req:0}),Object.assign(SANCT,{story:true,req:0})]).concat(STORY.map(x=>Object.assign(x,{story:true,req:0}))).concat(customChal?[customChal]:[]).concat([TITAN]).find(x=>x.id===id); if(c&&c.titan&&(!titanOpen()||titanLives()<=0)){ showMenu(); return; } if(!c||((PROG.unlocked||1)<c.req&&!startChal.force)) return; chalPending=c; $('chalScreen').hidden=true; startLevel(c.map);
   if(c.wingman){ S.wing=newWing(Math.max(1,wingTier()),0); S.wing2=null; }
   if(c.custom&&c.lv){ for(const n of c.lv.nests||[]) addFoe('turret',n.x,n.z,0); if(c.lv.start){ player.x=c.lv.start.x; player.z=c.lv.start.z; } }
   if(c.custom&&c.lv&&c.lv.items){ for(const it of c.lv.items){ if(it.k==='tower'){ const h=c.lv.sites[0], rot=it.t==='wall'?Math.atan2(c.lv.foe.x-it.x,c.lv.foe.z-it.z):0; const st=addStructure(it.t,it.x,it.z,rot); if(st) st.spent=Math.round((BUILD[it.t]||{cost:0}).cost*0.5); } else if(it.k==='squad') addUnit('trooper',it.x,it.z); else if(it.k==='crate'){ S.bigDrop=true; spawnCrate(0,0,it.x,it.z,80); S.bigDrop=false; } } }
   if(c.freeRup){ S.rup=Object.assign({},c.freeRup); applyRupStats(true); player.hp=player.maxHp; refreshRup(); ensurePodVis(); }
+  if(c.titan) titanSetup();
   if(c.duel||c.aiCmd){ S.rivalName=c.rival||['Commander Krag','Major Vex','Colonel Rusk','Captain Sable'][Math.floor(Math.random()*4)]; S.aiCmd={sup:60,buildT:20,think:0,lives:0,respawnT:12,e:null}; } }
 function renderChal(){ const box=$('chalList'); if(!box) return; PROG.chal=PROG.chal||{};
   const un=PROG.unlocked||1;
@@ -3770,7 +3848,7 @@ function setupLevel(i,endless){
   S.endless=!!endless; S.lvl=S.training?0:(S.vs||endless)?4:i; const L=LV();
   clearWorld(); buildTerrain(L);
   L.sites.forEach((d,k)=>{ const s=addStructure(k===0?'hq':'outpost',d.x,d.z,k===0?0:Math.atan2(d.x,d.z),d.name); if(k===0){ hq=s; if(rankPerk(14)){ s.maxHp=s.hp=Math.round(s.maxHp*1.15); } } s.idx=k; });
-  if(!S.vs&&!S.training&&!(S.sandbox&&!S.sbCfg.hq)) { if(S.chal&&S.chal.c.duel) buildFoeBase(1,0.8); else buildFoeBase(S.lvl); }
+  if(!S.vs&&!S.training&&!(S.sandbox&&!S.sbCfg.hq)) { if(S.chal&&S.chal.c.duel) buildFoeBase(1,0.8); else if(!(S.chal&&S.chal.c.titan)) buildFoeBase(S.lvl); }
   focus.set(hq.x,0,hq.z);
 }
 const MEDALS=[
@@ -3876,6 +3954,8 @@ const MEDALS=[
   ['holidayhero','Holiday hero','Save Christmas in the festive story special.'],
   ['storystar','Story star','Earn 30 stars in story mode. Keep every outpost and your HQ healthy for three.'],
   ['storyhero','Hero of the valley','Finish part one of story mode.'],
+  ['titan','Titan slayer','Beat the Iron Titan on Level 13.'],
+  ['titan3','Untouchable','Beat the Iron Titan without losing a life.'],
   ['encore','Encore!','Finish the Great Raidini chapter in story mode.'],
   ['storylegend','Legend of Sector 7','Finish part two of story mode.'],
   ['paladin','Top of the line','Win a battle driving the Mk V Paladin Rover.'],
@@ -3914,7 +3994,7 @@ const MEDALS=[
   ['siegebreaker','Siege breaker','Win Showdown vs AI.'],
   ['holdout','Holdout','Reach wave 10 in Endless.'],
   ['ironwill','Iron will','Reach wave 20 in Endless.'],
-  ['campaign','Sector secured','Clear all twelve campaign levels.'],
+  ['campaign','Sector secured','Clear campaign levels 1 to 12.'],
   ['giantslayer','Giant slayer','Bring down the Colossus.'],
   ['kingcoal','Coal crusher','Beat King Coal in the Winter siege.'],
   ['rival','Rivalry settled','Destroy a rival commander’s rover.'],
@@ -3943,7 +4023,7 @@ function award(id){
   const t=$('toast'); t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),4200); sfx('pickup'); buzz([40,40,40],0);
 }
 function career(){ PROG.career=PROG.career||{kills:0,wins:0,losses:0,time:0,built:0,waves:0,dep:{}}; return PROG.career; }
-function runMode(){ return S.chal?'Challenge: '+S.chal.c.name:S.rush?'Boss Rush':S.daily?'Daily op':S.endless?'Endless':'Level '+(S.lvl+1)+': '+LV().name; }
+function runMode(){ return S.chal&&S.chal.c.titan?'Level 13: The Iron Titan':S.chal?'Challenge: '+S.chal.c.name:S.rush?'Boss Rush':S.daily?'Daily op':S.endless?'Endless':'Level '+(S.lvl+1)+': '+LV().name; }
 function recordHof(won){ const stars=won&&!S.rush&&!S.endless?Math.max(1,3-S.lost-(hq&&hq.hp<hq.maxHp*0.5?1:0)):0;
   const dm={cadet:0.6,recruit:0.8,regular:1,veteran:1.3,commander:1.6}[OPT.diff]||1, mm=1+0.15*(S.mods||[]).length, waves=Math.max(0,won?S.wave:S.wave-1);
   const score=Math.round(((S.kills||0)*5+waves*80+(won?1000:0)+stars*300+(won&&S.rush?2000:0))*dm*mm);
@@ -4036,7 +4116,7 @@ function continueGame(){
   banner('Welcome back',(S.endless?'Endless':'Level '+(S.lvl+1))+', wave '+(S.wave+1)+' is up next. Your sector is as you left it.','good');
 }
 function startLevel(i,endless,vs,training){
-  clearFireworks(); S.wantedDone=false;
+  clearFireworks(); S.wantedDone=false; TT=null; document.body.classList.remove('titan'); $('againBtn').style.display='';
   initAudio();
   S.vs=vs||null; S.training=!!training; trainStop(); S.rush=!!(rushPending&&!vs&&!training); rushPending=false; S.chal=(chalPending&&!vs&&!training)?{c:chalPending,def:chalDef(chalPending)}:null; chalPending=null;
   S.sandbox=!!(sandboxCfg&&!vs&&!training); S.sbCfg=S.sandbox?sandboxCfg:null; sandboxCfg=null;
@@ -4080,6 +4160,7 @@ function startLevel(i,endless,vs,training){
   if(S.sandbox) banner(L.name,'Everything is unlocked. Open Sandbox tools to spawn hostiles, change the sky and more.','good');
   else if(S.chal&&S.chal.c.custom) banner('Your map: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.chal&&S.chal.c.story) banner((S.chal.c.holiday?'Holiday special':'Chapter '+S.chal.c.ch)+': '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
+  else if(S.chal&&S.chal.c.titan) banner('Level 13: The Iron Titan','You have '+titanLives()+' '+(titanLives()===1?'life':'lives')+' today. Get ready, something huge is falling from the sky!','hostile');
   else if(S.chal) banner('Challenge: '+S.chal.c.name,S.chal.c.blurb+' First contact in 40 s.','hostile');
   else if(S.rush) banner('Boss Rush','Six waves of bosses back to back, ending with the Iron Tyrant. Extra supply between waves. First contact in 40 s.','hostile');
   else if(!S.training) banner((S.daily?'Daily op: ':S.endless?'Endless: ':'Level '+(i+1)+': ')+L.name,(fresh.length?'New: '+fresh.join(', ')+'. ':'')+'First contact in 40 s. Enemy HQ lies '+compass(Math.atan2(L.foe.x-hq.x,-(L.foe.z-hq.z)))+'. '+(L.allow?'You can lose '+L.allow+' outpost'+(L.allow>1?'s':'')+'.':'Hold every site.'),'');
@@ -4163,6 +4244,7 @@ function makeWanted(e){ if(!e||e.dead) return; e.wanted=true; e.wantedName=WANTE
 function wantedDown(e){ S.caught=(S.caught||[]).concat([e.wantedName]); S.supply+=e.bounty; floatText(e.x,H(e.x,e.z)+5,e.z,'Bounty! +'+e.bounty+' supply',COL.signal); banner(e.wantedName+' is scrap','Bounty paid: +'+e.bounty+' supply.','good'); sfx('pickup');
   if(!S.training){ PROG.wanted=(PROG.wanted||0)+1; const d=new Date(), p2=n=>String(n).padStart(2,'0'); PROG.wantedLog=(PROG.wantedLog||[]).concat([{n:e.wantedName,t:e.type,d:p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+d.getFullYear(),b:e.bounty}]).slice(-24); saveProg(); award('bountyhunter'); if(PROG.wanted>=5) award('sheriff'); } }
 function startWave(early){
+  if(titanOn()&&TT){ titanStart(); return; }
   if(early&&S.inter>0){const bonus=Math.ceil(S.inter)*2; S.supply+=bonus; floatText(player.x,3,player.z,'+'+bonus+' early launch',COL.signal);}
   const L=LV();
   S.tauntDone=false; S.waveT0=S.time;
@@ -4480,7 +4562,7 @@ function tyrantPhase(e){
     if(e.body&&e.body.userData.core) e.body.userData.core.scale.setScalar(1.5); }
 }
 function hurtEnemy(e,dmg,pierce,small){
-  if(e.dead) return; if(curSrc===player&&charm('boomerang')) dmg*=1.1;
+  if(e.dead) return; if(curSrc===player&&charm('boomerang')) dmg*=1.1; if(e.titan){ dmg=titanScale(e,dmg); if(dmg<=0) return; }
   if(e.proxy){ if(duel&&S.vs==='duel'&&S.mode==='wave') duelHit(e,dmg); return; }
   if(e.def.shieldFront&&curSrc){ const sp=curSrc===player&&S.ctrl==='foot'?cmd:curSrc; if(sp&&sp.x!==undefined){ let a=yawTo(sp.x-e.x,sp.z-e.z)-(e.yaw||0); a=((a+Math.PI)%TAU+TAU)%TAU-Math.PI; if(Math.abs(a)<1.15){ dmg*=0.2; if(!(e.blkT>S.time)){ e.blkT=S.time+0.6; floatText(e.x,H(e.x,e.z)+3.6,e.z,'Blocked',0x6fc4ff); } } } }
   if(e.shieldOn){ e.flash=0.05; if(!(e.msgT>0)){ e.msgT=1.2; floatText(e.x,H(e.x,e.z)+e.def.barY+2,e.z,'Shielded: destroy the Aegis drones',COL.hostile); } return; } if(e.burrowed) surface(e); if(small&&e.def.armour) dmg*=e.def.armour; if(e.def.cloak) e.revealT=2.5; if(!pierce&&e.warded>0) dmg*=0.5; if(e.tin) dmg*=0.5; if(e.hide) dmg*=0.12; e.hp-=dmg; e.flash=0.08; if(e.type==='tyrant'&&e.hp>0) tyrantPhase(e);
@@ -4488,7 +4570,7 @@ function hurtEnemy(e,dmg,pierce,small){
   if(e.hp<=0){
     if(!S.training&&!S.vs&&!S.sandbox&&!e.proxy){ PROG.kt=PROG.kt||{}; PROG.kt[e.type]=(PROG.kt[e.type]||0)+1; if(e.def.big||e.type==='boss'){ PROG.bigKills=(PROG.bigKills||0)+1; if(PROG.bigKills>=25) award('biggame'); } }
     if(!S.training&&!S.vs&&!S.sandbox){ const tot=career().kills+S.kills+1; if([100,250,500,1000,2500,5000,10000,25000].includes(tot)) setTimeout(()=>{ banner(tot.toLocaleString('en-AU')+' hostiles!','That is your career total. Keep it up, '+rankName()+'.','good'); launchFireworks&&launchFireworks(); },200); }
-    e.dead=true; S.kills++; S.supply+=e.def.reward*(S.event==='bounty'?1.5:1)*(S.nightShift?1.25:1)*(charm('crown')?1.1:1); gainXP(e.def.big?60:e.elite?4:1); if(e.guard){ try{ guardDown(e); }catch(_){} } if(e.ted){ try{ tedDown(); }catch(_){} } if(e.balloon){ try{ balloonPop(e); }catch(_){} } if(e.drum){ try{ drumDown(e); }catch(_){} } if(e.fake){ try{ fakeDown(e); }catch(_){} } if(e.snail&&!S.sandbox) award('snail'); if(e.magic!==undefined){ try{ magiDown(e); }catch(_){} } if(e.clownCar){ try{ clownsOut(e); }catch(_){} } if(e.clown){ try{ clownDown(e); }catch(_){} } if(!S.vs&&!S.training&&(S.gemRush||Math.random()<(e.def.big?1:e.elite?0.5:0.12))){ try{ spawnGem(e.x,e.z,e.def.big?60:e.elite?25:Math.round(rand(10,18))); }catch(_){} }
+    e.dead=true; S.kills++; S.supply+=e.def.reward*(S.event==='bounty'?1.5:1)*(S.nightShift?1.25:1)*(charm('crown')?1.1:1); gainXP(e.def.big?60:e.elite?4:1); if(e.guard){ try{ guardDown(e); }catch(_){} } if(e.ted){ try{ tedDown(); }catch(_){} } if(e.balloon){ try{ balloonPop(e); }catch(_){} } if(e.drum){ try{ drumDown(e); }catch(_){} } if(e.titan){ try{ titanDown(e); }catch(_){} } if(e.fake){ try{ fakeDown(e); }catch(_){} } if(e.snail&&!S.sandbox) award('snail'); if(e.magic!==undefined){ try{ magiDown(e); }catch(_){} } if(e.clownCar){ try{ clownsOut(e); }catch(_){} } if(e.clown){ try{ clownDown(e); }catch(_){} } if(!S.vs&&!S.training&&(S.gemRush||Math.random()<(e.def.big?1:e.elite?0.5:0.12))){ try{ spawnGem(e.x,e.z,e.def.big?60:e.elite?25:Math.round(rand(10,18))); }catch(_){} }
     if(S.ctrl&&S.ctrl!=='rover'&&(curSrc===player||(curSrc&&curSrc===S.ctrlObj))) noteStreak();
     if(e.type==='convoy'&&S.op&&S.op.kind==='convoy') opEnd(true);
     if(e.elite==='volatile'){ fireShell(e.x,H(e.x,e.z)+1,e.z,e.x,e.z,0.05,0,'foe',{dmg:55*DF().dmg,splash:5.5}); boom(e.x,H(e.x,e.z)+1.5,e.z,5,0xff7a2a,0.5); }
@@ -4516,7 +4598,7 @@ function hurtEnemy(e,dmg,pierce,small){
 function hurtTarget(t,dmg){
   if(t===S.ctrlObj&&S.ctrl!=='rover'){ showDamageDir(); hurtFlash=Math.min(1,hurtFlash+dmg/120); }
   if(t===cmd){ if(!cmd.alive||S.ctrl!=='foot') return; cmd.hp-=dmg; cmd.lastHit=0; showDamageDir(); hurtFlash=Math.min(1,hurtFlash+dmg/25); sfx('hit',cmd.x,cmd.z); if(cmd.hp<=0) cmdDown(); return; }
-  if(t===player){ if(!player.alive) return; if(siegeOn()) dmg*=0.6; if(player.hp>player.maxHp*0.25&&player.hp-dmg<=player.maxHp*0.25&&S.time>=(S.lowWarnT||0)){ S.lowWarnT=S.time+20; banner('Rover hull low','Pull back to the HQ or a Repair Bay, or press C for a repair pulse.','hostile'); try{ const pp=roos.filter(q=>q.pet); if(pp.length){ const fv=(PROG.petPals||[]).find(x=>x.fav); const q=pp.find(x=>fv&&x.petName===fv.name)||pp[Math.floor(Math.random()*pp.length)]; const lines=['Hang in there!','You can do it!','Back to base, quick!','I believe in you!']; setTimeout(()=>{ try{ floatText(player.x,H(player.x,player.z)+5,player.z,q.petName+': '+lines[Math.floor(Math.random()*lines.length)]+' \u2665',0xff9ac0); }catch(e){} },900); } }catch(e){} try{ if(OPT.sound!=='off'){ tone(440,0.12,'square',0.05); tone(330,0.18,'square',0.05,0,0.16); } }catch(e){} } player.hp-=dmg; player.lastHit=0; if(player.hp<=0) buzz([90,50,180],600); else if(dmg>=3) buzz(Math.min(70,18+dmg*2),350); hurtFlash=Math.min(1,hurtFlash+dmg/35); sfx('hit',player.x,player.z); if(player.hp<=0) killPlayer(); return; }
+  if(t===player){ if(!player.alive) return; if(TT&&titanOn()&&(S.time<TT.safe||TT.dead)) return; if(siegeOn()) dmg*=0.6; if(player.hp>player.maxHp*0.25&&player.hp-dmg<=player.maxHp*0.25&&S.time>=(S.lowWarnT||0)){ S.lowWarnT=S.time+20; banner('Rover hull low',titanOn()?'Grab a green repair box or use your repair pulse!':'Pull back to the HQ or a Repair Bay, or press C for a repair pulse.','hostile'); try{ const pp=roos.filter(q=>q.pet); if(pp.length){ const fv=(PROG.petPals||[]).find(x=>x.fav); const q=pp.find(x=>fv&&x.petName===fv.name)||pp[Math.floor(Math.random()*pp.length)]; const lines=['Hang in there!','You can do it!','Back to base, quick!','I believe in you!']; setTimeout(()=>{ try{ floatText(player.x,H(player.x,player.z)+5,player.z,q.petName+': '+lines[Math.floor(Math.random()*lines.length)]+' \u2665',0xff9ac0); }catch(e){} },900); } }catch(e){} try{ if(OPT.sound!=='off'){ tone(440,0.12,'square',0.05); tone(330,0.18,'square',0.05,0,0.16); } }catch(e){} } player.hp-=dmg; player.lastHit=0; if(player.hp<=0) buzz([90,50,180],600); else if(dmg>=3) buzz(Math.min(70,18+dmg*2),350); hurtFlash=Math.min(1,hurtFlash+dmg/35); sfx('hit',player.x,player.z); if(player.hp<=0) killPlayer(); return; }
   if(!t.alive) return;
   if(t.isUnit&&t.lifted) return;
   if(t.isUnit&&t.inB&&t.inB.alive){ hurtTarget(t.inB,dmg*0.5); return; }
@@ -4581,7 +4663,7 @@ function killPlayer(){
   player.alive=false; player.respawn=RT.respawn; rover.g.visible=false; S.siege=false; S.siegeT=0; applySiegeReach(); updateSiegeBtn();
   boom(player.x,H(player.x,player.z)+1,player.z,5,0xffb060,0.6); sfx('boom');
   setBuild(null);
-  banner('Rover destroyed','Redeploying at HQ in 7 s.','hostile');
+  if(titanOn()&&TT) titanLifeLost(); else banner('Rover destroyed','Redeploying at HQ in 7 s.','hostile');
 }
 function gameOver(why){
   if(S.vs){ vsEnd(false,why); return; }
@@ -4592,6 +4674,7 @@ function gameOver(why){
   $('oReport').innerHTML=reportHtml();
   { const pick=(S.waveFoes||[]).slice().sort((a,b)=>(FOE_TIPS[b]?1:0)-(FOE_TIPS[a]?1:0)).map(lessonForFoe).find(l=>l&&!lessonDone(l))||(!lessonDone(LESSONS[0])?LESSONS[0]:null), pb=$('practiseBtn'), pn=$('practiseNote');
     pb.hidden=pn.hidden=!pick||!!S.vs; if(pick){ pb.textContent='Practise: '+pick.name; pb.dataset.l=pick.id; pn.textContent='Tip: the '+pick.name+' lesson in How to play teaches how to handle what beat you, on a safe training field.'; } }
+  $('againBtn').style.display=''; const tl=!!(S.chal&&S.chal.c.titan); $('overH1').innerHTML=tl?'The Titan <span>wins</span>':'The line <span>broke</span>'; if(tl) titanOver();
   $('oWave').textContent=Math.max(0,S.wave-1); $('oKills').textContent=S.kills; $('oBuilt').textContent=S.built; $('oTime').textContent=fmtTime(S.time);
   setTimeout(()=>{ if(S.mode==='over'){ $('over').hidden=false; $('hud').hidden=true; } },1400);
 }
@@ -4667,7 +4750,7 @@ function winLevel(how){
     $('wLevel').textContent=(c.skirmish?'Skirmish won':c.festive?'Winter siege won':c.duel?'Showdown won':'Challenge cleared')+(OPT.diff!=='regular'?' \u00b7 '+OPT.diff[0].toUpperCase()+OPT.diff.slice(1):'');
     $('bigStars').innerHTML=''; $('wNote').textContent=(myNick()?'Well done, '+rankName()+'! ':'')+(c.skirmish?c.name.replace('Skirmish · ','')+', '+c.waves+' waves held.':c.duel?'The enemy HQ is rubble. You won the showdown in '+fmtTime(S.time)+'.':c.name+(first?' cleared for the first time.':' cleared again.')+' '+CHALLENGES.filter(x=>PROG.chal[x.id]&&PROG.chal[x.id].won).length+' of '+CHALLENGES.length+' challenges done.');
     $('wReport').innerHTML=reportHtml(); $('wSites').textContent=sites.filter(x=>x.alive).length+' / '+sites.length; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
-    $('nextBtn').textContent='Next level'; $('nextBtn').hidden=true; banner('Challenge cleared',c.name,'good'); if(c.story) storyWin(c); if(c.custom){ PROG.custom=PROG.custom||{}; PROG.custom[c.mkKey]=1; saveProg(); if(/^(Map of the day|Christmas map)/.test(c.name)) award('dailymap'); else award('mapmaker'); $('wLevel').textContent='Your map won'; $('wNote').textContent=c.name+' is held! Head back to the Map maker to make it harder, or build a new one.'; banner('Map won',c.name,'good'); }
+    $('nextBtn').textContent='Next level'; $('nextBtn').hidden=true; banner('Challenge cleared',c.name,'good'); if(c.story) storyWin(c); if(c.titan) titanWin(); if(c.custom){ PROG.custom=PROG.custom||{}; PROG.custom[c.mkKey]=1; saveProg(); if(/^(Map of the day|Christmas map)/.test(c.name)) award('dailymap'); else award('mapmaker'); $('wLevel').textContent='Your map won'; $('wNote').textContent=c.name+' is held! Head back to the Map maker to make it harder, or build a new one.'; banner('Map won',c.name,'good'); }
     setTimeout(()=>{ if(S.mode==='won'){ $('win').hidden=false; $('hud').hidden=true; } },1600); return; }
   if(S.rush){ const t=Math.round(S.time), best=PROG.rushBest; const rec=!best||t<best; if(rec) PROG.rushBest=t; PROG.rushWins=(PROG.rushWins||0)+1;
     gainXP(600+(S.mods||[]).length*60); saveProg(); logRun(true); award('bossrush');
@@ -4683,15 +4766,14 @@ function winLevel(how){
   if(S.lvl+2>PROG.unlocked) PROG.unlocked=Math.min(LEVELS.length,S.lvl+2);
   saveProg();
   const last=S.lvl===LEVELS.length-1, next=LEVELS[S.lvl+1];
-  if(last&&!S.daily&&!S.chal&&!S.rush&&!L.endless&&!S.training&&!S.sandbox) setTimeout(()=>{ if(!$('win').hidden) showCredits(); },2600);
   $('wLevel').textContent=DIFFS[OPT.diff]&&(OPT.diff!=='regular'?(OPT.diff[0].toUpperCase()+OPT.diff.slice(1)+' \u00b7 '):'')+(how==='base'?'Enemy HQ destroyed':'All '+L.waves+' waves held')+' \u00b7 Level '+(S.lvl+1)+', '+L.name+((S.mods||[]).length?' \u00b7 '+S.mods.map(m=>MODS.find(x=>x[0]===m)[1]).join(', '):'');
   $('bigStars').innerHTML=starsHtml(stars);
   const newT=next?next.towers.filter(t=>!L.towers.includes(t)).map(t=>BUILD[t].name):[];
-  $('wNote').textContent=(myNick()?'Well done, '+rankName()+'! ':'')+(last?'The campaign is won. Every site in Sector 7 is in friendly hands. Replay any level to chase three stars.':
+  $('wNote').textContent=(myNick()?'Well done, '+rankName()+'! ':'')+(last?'Every site in Sector 7 is in friendly hands. But the ground is shaking... Level 13 is open: the Iron Titan is awake!':
     'Next up: '+next.name+'. '+(()=>{ const w=Object.keys(FOE_FIRST).filter(k=>FOE_FIRST[k]==='Level '+(S.lvl+2)&&FOE_NAMES[k]).map(k=>FOE_NAMES[k][1]); return w.length?'Watch out for '+w.join(', ')+'. ':''; })()+(newT.length?'Unlocked: '+newT.join(', ')+'.':'')+' Three stars means no sites lost and the HQ above half.');
   $('wReport').innerHTML=reportHtml();
   $('wSites').textContent=held+' / '+total; $('wKills').textContent=S.kills; $('wBuilt').textContent=S.built; $('wTime').textContent=fmtTime(S.time);
-  $('nextBtn').hidden=last||!!S.daily;
+  $('nextBtn').hidden=!!S.daily||(last&&titanLives()<=0); if(last) $('nextBtn').textContent='Fight the Titan';
   banner(S.daily?'Daily op complete':'Sector secured','','good');
   setTimeout(()=>{ if(S.mode==='won'){ $('win').hidden=false; $('hud').hidden=true; } },1600);
 }
@@ -6622,7 +6704,7 @@ const GUIDE=[
       <li><b>Careful</b>: on foot you have 150 health. If you go down, medics drag you back to the rover and you must wait 10 s to get out again. If your ride is destroyed, you bail out.</li></ul>`},
   {id:'modes',name:'Modes and perks',html:()=>`
     <h2>Ways to play</h2>
-    <ul><li><b>Campaign</b>: twelve levels. Each one unlocks the next and adds new structures, squads, tank and rover marks.</li>
+    <ul><li><b>Campaign</b>: thirteen levels. Each one unlocks the next and adds new structures, squads, tank and rover marks. Level 13 is a giant boss fight with no bases: your rover has three lives a day to beat the Iron Titan.</li>
       <li><b>Endless</b>: opens after Level 3. Waves never stop and the enemy HQ rebuilds stronger.</li>
       <li><b>Daily op</b>: the card above the level list. One level a day from the ones you have unlocked, with two modifiers and a set perk. Win days in a row to build a streak.</li>
       <li><b>Sandbox</b>: free play on any map with everything unlocked. Spawn any hostile, including the bosses and elites, add supply, start waves when you like, and save up to three base layouts. No medals.</li>
@@ -6825,7 +6907,7 @@ $('restartBtn').addEventListener('click',e=>{ const b=e.currentTarget; b.blur();
 $('winPhoto').addEventListener('click',e=>{ e.currentTarget.blur(); const w=$('win'), h=$('hud'); w.style.visibility='hidden'; const hv=h.hidden; h.hidden=true; requestAnimationFrame(()=>{ savePhoto(); w.style.visibility=''; h.hidden=hv; }); });
 document.querySelectorAll('#medalFilter button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); renderMedals.f=b.dataset.v; renderMedals(); }));
 $('againBtn').addEventListener('click',()=>{ if(S.chal) startChal(S.chal.c.id); else if(S.rush) startRush(); else if(S.vs) vsRematch(); else if(S.sandbox&&lastSandbox) startSandbox(lastSandbox); else if(S.daily) startDaily(); else startLevel(S.lvl,S.endless); });
-$('nextBtn').addEventListener('click',()=>{ if(S.chal&&S.chal.c.story){ const i=STORY.indexOf(S.chal.c); if(STORY[i+1]) playChapter(STORY[i+1].id); return; } if(S.training){ if(trNextLesson) startTraining(trNextLesson.id); else startLevel(0); return; } if(S.vs) vsRematch(); else startLevel(Math.min(S.lvl+1,LEVELS.length-1)); });
+$('nextBtn').addEventListener('click',()=>{ if(S.chal&&S.chal.c.story){ const i=STORY.indexOf(S.chal.c); if(STORY[i+1]) playChapter(STORY[i+1].id); return; } if(S.training){ if(trNextLesson) startTraining(trNextLesson.id); else startLevel(0); return; } if(S.vs) vsRematch(); else if(S.lvl>=LEVELS.length-1&&titanOpen()) startTitan(); else startLevel(Math.min(S.lvl+1,LEVELS.length-1)); });
 ['overLvls','winLvls','quitBtn'].forEach(id=>$(id).addEventListener('click',()=>{ const wasVs=S.vs; showMenu(); if(wasVs==='online') vsLeave(); }));
 function menuNote(){ const el=$('menuNote'); if(!el) return; const d=new Date(), m=d.getMonth(), day=d.getDate(); const bits=[]; if(m===11&&day>=26&&day<=30){ const n=31-day; bits.push('\u{1F386} '+n+' sleep'+(n===1?'':'s')+' until the New Year\u2019s Eve fireworks'); } else if(m===11&&day===31) bits.push('\u{1F386} Fireworks tonight! Every wave you hold lights up the sky'); else if(m===0&&day===1) bits.push('\u{1F386} Happy New Year!'); const L=PROG.petPals||[]; if(L.length){ const fv=L.find(x=>x.fav)||L[Math.floor(Math.random()*L.length)]; const G=['is happy to see you!','wants to go on an adventure!','is waiting by the rover.','did a little happy dance!','missed you!','is ready for battle!']; bits.push((PET_ICON[fv.kind]||'')+' '+fv.name+' '+G[Math.floor(Math.random()*G.length)]); } el.textContent=bits.join('  \u00b7  '); el.hidden=!bits.length; }
 function petsBadge(){ try{ menuNote(); }catch(e){} try{ renderMissions(); }catch(e){} const b=$('petsBtn'); if(!b) return; const n=(PROG.petPals||[]).length?treatsTick():0; b.innerHTML='&#x1F998; Pets'+(n?' <span style="background:#ff8ab0;color:#1a1a1a;border-radius:9px;padding:0 7px;margin-left:4px;font-size:.85em">\u{1F36A} '+n+'</span>':''); b.title=n?n+' pet treat'+(n===1?'':'s')+' waiting in the treat jar':'Your pets'; }
@@ -6841,7 +6923,7 @@ function showMenu(){ try{ petsBadge(); }catch(e){}
 function renderLevels(){ try{ renderQuick(); }catch(e){} { const cb=$('chalBtn'); if(cb){ const ok=(PROG.unlocked||1)>=2, done=CHALLENGES.filter(x=>PROG.chal&&PROG.chal[x.id]&&PROG.chal[x.id].won).length; cb.disabled=!ok; cb.textContent=ok?'Challenges'+(done?' · '+done+'/'+CHALLENGES.length:''):'Challenges · Level 2'; cb.title=ok?'Special missions with their own rules':'Reach Level 2 in the campaign to unlock'; } }
   { const rb=$('rushBtn'); if(rb){ const ok=(PROG.unlocked||1)>=8; rb.disabled=!ok; rb.title=ok?'Six boss waves back to back'+(PROG.rushBest?'. Best time '+fmtTime(PROG.rushBest):''):'Reach Level 8 in the campaign to unlock'; rb.textContent=ok?'Boss rush':'Boss rush · Level 8'; } }
   const box=$('levels'); box.innerHTML='';
-  const tot=LEVELS.reduce((a,L,i)=>a+(PROG.stars[i]||0),0), hd=document.createElement('div'); hd.className='lvlHead'; hd.innerHTML='<span class="eyebrow">Campaign</span><span><b style="color:var(--signal)">\u2605</b> '+tot+' of '+LEVELS.length*3+' stars &middot; '+Math.min(PROG.unlocked,LEVELS.length)+' of '+LEVELS.length+' levels open</span>'; box.appendChild(hd);
+  const tot=LEVELS.reduce((a,L,i)=>a+(PROG.stars[i]||0),0)+(PROG.titanS||0), hd=document.createElement('div'); hd.className='lvlHead'; hd.innerHTML='<span class="eyebrow">Campaign</span><span><b style="color:var(--signal)">\u2605</b> '+tot+' of '+(LEVELS.length+1)*3+' stars &middot; '+(Math.min(PROG.unlocked,LEVELS.length)+(titanOpen()?1:0))+' of '+(LEVELS.length+1)+' levels open</span>'; box.appendChild(hd);
   LEVELS.forEach((L,i)=>{
     const open=i<PROG.unlocked, b=document.createElement('button'); b.type='button'; b.className='lvl'; b.disabled=!open;
     const st=PROG.stars[i]||0;
@@ -6851,6 +6933,7 @@ function renderLevels(){ try{ renderQuick(); }catch(e){} { const cb=$('chalBtn')
     b.addEventListener('click',()=>{ if(open) startLevel(i); });
     box.appendChild(b);
   });
+  titanCard(box);
   const open=PROG.unlocked>=4, e=document.createElement('button'); e.type='button'; e.className='lvl endless'; e.disabled=!open;
   const mi=endlessMapIdx(), mName=mi<0?'Last Stand':LEVELS[mi].name;
   e.innerHTML='<span class="no">Endless \u00b7 no wave limit</span><span class="nm">'+ENDLESS_BASE.name+'</span><span class="ds">'+(open?ENDLESS_BASE.blurb:'Clear Level 3 to unlock.')+'</span>'+(open?'<span class="nw">Best: '+(PROG.endlessBest||0)+' waves'+((PROG.endMapBest&&PROG.endMapBest['m'+mi])?' · on this map: '+PROG.endMapBest['m'+mi]:'')+'</span><span class="emap"><i data-d="-1" role="button" aria-label="Previous map">\u25C0</i><span>Map: <b>'+mName+'</b></span><i data-d="1" role="button" aria-label="Next map">\u25B6</i></span>':'');
@@ -6885,7 +6968,7 @@ function updateSiegeBtn(){ const b=$('siegeBtn'); if(!b) return; b.textContent=S
 function updatePlayer(dt){
   if(!player.alive){
     player.respawn-=dt;
-    if(player.respawn<=0){ Object.assign(player,{x:hq.x,z:hq.z+11,vx:0,vz:0,hp:player.maxHp,alive:true,lastHit:99}); rover.g.visible=true; boom(player.x,H(player.x,player.z)+1,player.z,4,COL.ally,0.4); }
+    if(player.respawn<=0){ Object.assign(player,{x:hq.x,z:hq.z+11,vx:0,vz:0,hp:player.maxHp,alive:true,lastHit:99}); if(TT&&titanOn()){ TT.safe=S.time+4; player.z=hq.z; floatText(player.x,H(player.x,player.z)+6,player.z,'Shielded for 4 seconds!',0x7fe0ff); } rover.g.visible=true; boom(player.x,H(player.x,player.z)+1,player.z,4,COL.ally,0.4); }
     return;
   }
   const fx_=-Math.sin(camYaw), fz=-Math.cos(camYaw), rx=Math.cos(camYaw), rz=-Math.sin(camYaw);
@@ -7639,7 +7722,7 @@ function updateEnemies(dt){
     for(const o of enemies){ if(o.dead||o===m||o.hp>=o.maxHp) continue; const dx=o.x-m.x,dz=o.z-m.z; if(dx*dx+dz*dz<R2){ o.hp=Math.min(o.maxHp,o.hp+Math.min(o.maxHp*0.04,22)*dt); if(Math.random()<dt*1.5) floatText(o.x,y0Of(o)+o.def.barY*0.6,o.z,'+',0x7dffa0); } } }
   for(const e of enemies){
     if(e.dead) continue;
-    if(e.proxy) continue;
+    if(e.proxy||e.titan) continue;
     const d=e.def;
     if(d.hop){ if(e.leap){ const Lp=e.leap; Lp.t+=dt; const k=Math.min(1,Lp.t/Lp.dur); e.x=Lp.x0+(Lp.x1-Lp.x0)*k; e.z=Lp.z0+(Lp.z1-Lp.z0)*k; e.g.position.set(e.x,H(e.x,e.z)+Math.sin(k*Math.PI)*5,e.z); e.g.rotation.y=yawTo(Lp.x1-Lp.x0,Lp.z1-Lp.z0);
         if(k>=1){ e.leap=null; boom(e.x,H(e.x,e.z)+0.3,e.z,1.6,0xd8c8a0,0.2); } continue; }
@@ -7797,7 +7880,7 @@ function updateGame(dt){
   }
   if(!S.training){ S.crateT-=dt; if(S.crateT<=0){ S.crateT=rand(9,15); spawnCrate(); } }
   S.supply+=dt*(1.0+(S.chal&&S.chal.c.duel?2:0))*modSup(); // trickle from HQ
-  updateAbilities(dt); updatePlayer(dt); updatePaladin(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); updateWingman(dt); twinkle(); updateSleigh(dt); if(S.aiCmd) updateAICmd(dt); updateStorm(dt); updateMeteors(dt); updateGunship(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
+  updateAbilities(dt); updatePlayer(dt); updatePaladin(dt); updateCtrl(dt); updateOps(dt); updatePods(dt); updateStructures(dt); updateUnits(dt); updateFoeBase(dt); updateTitan(dt); updateEnemies(dt); updateMines(dt); updateDerricks(dt); updateBuddy(dt); updateWingman(dt); twinkle(); updateSleigh(dt); if(S.aiCmd) updateAICmd(dt); updateStorm(dt); updateMeteors(dt); updateGunship(dt); updateWorm(dt); tickCharge(dt); updateAllyDrones(dt); updateLifts(dt); updateProjectiles(dt);
   if(pendingSpawns.length){ const ps=pendingSpawns; pendingSpawns=[]; ps.forEach(q=>makeFoe(q.t,q.x,q.z,q.home)); }
 }
 
@@ -7836,6 +7919,7 @@ function resetWeapons(){ cmd.desCd=0; cmd.turCd=0; cmd.weap='rifle'; cmd.ammo={r
 function leaveRover(){
   if(S.training&&!curLesson.foot){ banner('Stay in the rover','This lesson keeps you in the rover. The On foot lesson teaches getting out.',''); return; }
   if(!player.alive) return;
+  if(titanOn()){ banner('Stay in the rover!','You would be squashed flat. This fight is rover against Titan.',''); return; }
   if(S.exitLockT>S.time){ sfx('deny'); floatText(player.x,H(player.x,player.z)+4,player.z,'Commander recovering: '+Math.ceil(S.exitLockT-S.time)+' s',COL.hostile); return; }
   aim.y=camYaw; aim.p=-0.05; placeCmdBeside(player); cmd.alive=true; cmd.lastHit=99; weapKey=''; showWeaponVM();
   S.ctrl='foot'; S.ctrlObj=null; setBuild(null); select(null); setUnitSel([]); S.aiming=false; setFpsView(true); sfx('order');
@@ -8213,6 +8297,7 @@ function updateCamera(dt){
   if(S.mode==='menu'){ camYawT+=dt*0.06; if(hq) focus.set(hq.x,0,hq.z); }
   else if(S.look){ const k=1-Math.exp(-dt*5); focus.x+=(S.look.x-focus.x)*k; focus.z+=(S.look.z-focus.z)*k; }
   else if(S.petCam&&S.mode==='inter'){ const pets=roos.filter(q=>q.pet), q=pets[S.petCam.i]; if(q){ const k=1-Math.exp(-dt*5); focus.x+=(q.x-focus.x)*k; focus.z+=(q.z-focus.z)*k; } else { camDistT=S.petCam.d0; S.petCam=null; } }
+  else if(titanOn()&&TT&&TT.e&&!TT.e.dead&&player.alive){ const k=1-Math.exp(-dt*7), ax=TT.e.x-player.x, az=TT.e.z-player.z, q=Math.min(0.62,20/(Math.hypot(ax,az)||1)); focus.x+=(player.x+ax*q-focus.x)*k; focus.z+=(player.z+az*q-focus.z)*k; }
   else if(player.alive){ const k=1-Math.exp(-dt*8); focus.x+=(player.x-focus.x)*k; focus.z+=(player.z-focus.z)*k; }
   focus.y=H(focus.x,focus.z);
   const d=S.mode==='menu'?95:camDist, p=S.mode==='menu'?0.62:camPitch;
@@ -8381,7 +8466,7 @@ function drawMinimap(){
   c.fillStyle='#ffb040'; for(const m of foeMines){ if(!m.g.visible) continue; c.fillRect(X(m.x)-1.5,Z(m.z)-1.5,3,3); }
   if(vanTow){ c.fillStyle='#ff9a30'; c.fillRect(X(vanTow.x)-3.5,Z(vanTow.z)-3.5,7,7); } for(const h of hives) if(h.cd<=0){ c.fillStyle='#ffd040'; c.beginPath(); c.arc(X(h.x),Z(h.z),2.4,0,7); c.fill(); }
   if(bigThing){ c.fillStyle='#ff9ad8'; c.fillRect(X(bigThing.x)-4,Z(bigThing.z)-4,8,8); } for(const q of sheep){ c.fillStyle='#ffffff'; c.beginPath(); c.arc(X(q.x),Z(q.z),q.home?2.4:3.6,0,7); c.fill(); if(!q.home){ c.strokeStyle='#20242c'; c.lineWidth=1.2; c.stroke(); } } if(bunyip){ c.fillStyle='#ffe25a'; c.beginPath(); c.arc(X(bunyip.p.x),Z(bunyip.p.z),4,0,7); c.fill(); }
-  for(const e of enemies){ if(e.cloaked) continue; const r=e.type==='tyrant'?10:e.type==='aegis'?4:(e.type==='colossus'||e.type==='coalking')?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; if(e.lrT>0){ c.strokeStyle='#ff4a2a'; c.lineWidth=1.5; c.beginPath(); c.arc(X(e.x),Z(e.z),7+Math.sin(S.time*8)*1.5,0,TAU); c.stroke(); } c.fillStyle=e.type==='convoy'?'#f0b23a':e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='herald'?'#ff4a2a':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
+  for(const e of enemies){ if(e.cloaked) continue; const r=e.titan?13:e.type==='tyrant'?10:e.type==='aegis'?4:(e.type==='colossus'||e.type==='coalking')?8:e.def.big||e.type==='juggernaut'?6:(e.type==='brute'||e.type==='brood')?4.5:e.type==='mite'?2.2:3.2; if(e.lrT>0){ c.strokeStyle='#ff4a2a'; c.lineWidth=1.5; c.beginPath(); c.arc(X(e.x),Z(e.z),7+Math.sin(S.time*8)*1.5,0,TAU); c.stroke(); } c.fillStyle=e.type==='convoy'?'#f0b23a':e.def.fly?'#ff9ac0':e.type==='warden'?'#c58cff':e.type==='herald'?'#ff4a2a':e.type==='mender'?'#7dffa0':'#e3623f'; c.beginPath(); c.arc(X(e.x),Z(e.z),r,0,TAU); c.fill(); }
   for(const q of coins){ c.fillStyle='#ffd040'; c.fillRect(X(q.x)-1.5,Z(q.z)-1.5,3,3); }
   for(const w of willies){ if(w.t>30) continue; c.strokeStyle='#e8c890'; c.lineWidth=1.6; c.beginPath(); for(let k=0;k<=22;k++){ const a=k*0.6+S.time*4, r=k*0.28; c.lineTo(X(w.x)+Math.cos(a)*r,Z(w.z)+Math.sin(a)*r); } c.stroke(); }
   if(medkit){ c.fillStyle='#fff'; c.fillRect(X(medkit.x)-5,Z(medkit.z)-5,10,10); c.fillStyle='#e02a2a'; c.fillRect(X(medkit.x)-4,Z(medkit.z)-1.5,8,3); c.fillRect(X(medkit.x)-1.5,Z(medkit.z)-4,3,8); }
@@ -8470,7 +8555,7 @@ function buildSiteList(){
   const mk=(boxId,set,key)=>{ const box=$(boxId); for(const k in set){ const b=document.createElement('button'); b.type='button'; b.dataset.k=k; b.dataset.req=set[k][2]||1; b.className='sw'+(OPT.paint[key]===k?' on':''); b.innerHTML='<i style="background:#'+set[k][1].toString(16).padStart(6,'0')+'"></i>'+set[k][0]+'<em></em>';
     b.addEventListener('click',()=>{ const rq=set[k][2]||1; if(!paintOK(rq)){ sfx('deny'); return; } OPT.paint[key]=k; saveOpt(); applyPaint(); box.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b)); sfx('order'); }); box.appendChild(b); } };
   mk('swHull',PAINT_HULL,'hull'); mk('swAcc',PAINT_ACC,'acc');
-  const lockPaint=()=>{ const r=rankOf(PROG.xp||0); document.querySelectorAll('#garage .sw').forEach(b=>{ const q=b.dataset.req, lk=!paintOK(q); b.classList.toggle('locked',lk); b.querySelector('em').textContent=lk?(q==='fest'?' · Play in the festive season':q==='st1'?' · Finish story part one':q==='st2'?' · Finish story part two':' · Rank '+q):''; }); };
+  const lockPaint=()=>{ const r=rankOf(PROG.xp||0); document.querySelectorAll('#garage .sw').forEach(b=>{ const q=b.dataset.req, lk=!paintOK(q); b.classList.toggle('locked',lk); b.querySelector('em').textContent=lk?(q==='fest'?' · Play in the festive season':q==='ti'?' · Beat the Iron Titan':q==='st1'?' · Finish story part one':q==='st2'?' · Finish story part two':' · Rank '+q):''; }); };
   const renderPets=()=>{ const el=$('petList'); if(!el) return; const L=PROG.petPals||[]; const tr=treatsTick(); const jar='<div style="margin-bottom:8px">Treat jar: <b>'+'\u{1F36A}'.repeat(tr)+'</b>'+(tr?' '+tr+' treat'+(tr===1?'':'s')+' to give':' empty, come back tomorrow for another treat')+'</div>'; const tk=PROG.tamedKinds||{}; const coll='<div style="margin-bottom:8px">Critter collection: '+[['roo','Kangaroo'],['wombat','Wombat'],['echidna','Echidna'],['emu','Emu'],['koala','Koala'],['platypus','Platypus (rescue only!)'],['possum','Possum (night only!)']].map(([k,n])=>'<span style="display:inline-block;margin-right:10px;'+(tk[k]?'color:#8fe0a8':'opacity:.5')+'">'+(tk[k]?'\u2713 ':'\u25cb ')+n+'</span>').join('')+'</div>'; el.innerHTML=coll+(L.length?jar:'')+(L.length?L.map((q,i)=>'<span style="display:inline-flex;gap:6px;align-items:center;margin:0 10px 6px 0"><span style="font-size:20px" aria-hidden="true">'+(PET_ICON[q.kind]||'')+(q.gold?'\u2728':'')+'</span><button type="button" class="mini" data-fav="'+i+'" title="'+(q.fav?'Your favourite pet':'Make this your favourite pet')+'" aria-pressed="'+(q.fav?'true':'false')+'" style="padding:2px 6px'+(q.fav?'':';opacity:.45')+'">\u2B50</button><input class="vsin" data-ren="'+i+'" maxlength="12" value="'+q.name.replace(/["<&]/g,'')+'" aria-label="Pet name" style="width:110px;padding:3px 6px"> the '+(q.gold?'golden ':'')+({roo:'kangaroo'}[q.kind]||q.kind)+(q.wins?' <small style="opacity:.7">('+q.wins+' win'+(q.wins===1?'':'s')+' together)</small>':'')+' <small style="opacity:.7">('+({roo:'kicks raiders',wombat:'digs up supplies',echidna:'slows enemies',emu:'speeds up your rover',koala:'mends the hull and throws gumnuts',platypus:'heals you after each wave',possum:'finds shiny supply'}[q.kind]||'')+')</small> <span style="color:#ff8ab0">'+'\u2665'.repeat(Math.min(5,1+Math.floor((q.xp||0)/2)))+'\u2661'.repeat(5-Math.min(5,1+Math.floor((q.xp||0)/2)))+'</span> <button type="button" class="mini" data-treat="'+i+'"'+(treatsTick()?'':' disabled')+'>Give treat</button> <select class="mini" data-hat="'+i+'" aria-label="Hat">'+PET_HATS.map(([v,n])=>'<option value="'+v+'"'+((q.hat||'auto')===v?' selected':'')+((v==='crown'&&Math.min(5,1+Math.floor((q.xp||0)/2))<5)||(v==='tin'&&!PROG.tinhead)||(v==='top'&&!storyDone('st17'))?' disabled':'')+'>'+n+(v==='crown'?' (5 \u2665)':v==='tin'&&!PROG.tinhead?' (beat Tin-Head Ted)':v==='top'&&!storyDone('st17')?' (finish story chapter 17)':'')+'</option>').join('')+'</select> <button type="button" class="mini" data-letgo="'+i+'">Let go</button></span>').join(''):'No pets yet. Tap a kangaroo, wombat, echidna, emu or koala three times in battle to tame it.'); el.querySelectorAll('[data-ren]').forEach(inp=>{ inp.addEventListener('keydown',e=>e.stopPropagation()); inp.addEventListener('input',()=>{ const v=inp.value.replace(/[^\w .'-]/g,'').slice(0,12); if(v!==inp.value) inp.value=v; const t=v.trim(); if(t){ PROG.petPals[+inp.dataset.ren].name=t; saveProg(); } }); }); el.querySelectorAll('[data-fav]').forEach(b=>b.addEventListener('click',()=>{ const i=+b.dataset.fav, q=PROG.petPals[i], was=!!q.fav; PROG.petPals.forEach(x=>delete x.fav); if(!was){ q.fav=true; PROG.petPals.splice(i,1); PROG.petPals.unshift(q); } saveProg(); renderPets(); }));
   el.querySelectorAll('[data-treat]').forEach(b=>b.addEventListener('click',()=>{ if(!treatsTick()) return; const q=PROG.petPals[+b.dataset.treat]; const h0=Math.min(5,1+Math.floor((q.xp||0)/2)); q.xp=(q.xp||0)+1; PROG.treats--; PROG.treatsGiven=(PROG.treatsGiven||0)+1; saveProg(); try{ sfx('pickup'); }catch(e){} if(PROG.treatsGiven>=10) award('spoiled'); renderPets(); const h1=Math.min(5,1+Math.floor(q.xp/2)); const note=document.createElement('div'); note.textContent=q.name+(h1>h0?' loved it and gained a friendship heart! \u2665':' munches happily. Yum!'); note.style.cssText='color:#ffb070;margin-top:4px'; el.appendChild(note); }));
   el.querySelectorAll('[data-hat]').forEach(sl=>{ sl.addEventListener('keydown',e=>e.stopPropagation()); sl.addEventListener('change',()=>{ PROG.petPals[+sl.dataset.hat].hat=sl.value; saveProg(); sfx('order'); if(sl.value!=='auto'&&sl.value!=='none') award('fashion'); }); }); el.querySelectorAll('[data-letgo]').forEach(b=>b.addEventListener('click',()=>{ PROG.petPals.splice(+b.dataset.letgo,1); saveProg(); renderPets(); sfx('order'); })); };
@@ -8677,25 +8762,26 @@ $('sbStampede').addEventListener('click',e=>{ e.currentTarget.blur(); if(stamped
 })();
 function updateBossBar(){
   const bb=$('bossBar'); if(!bb) return;
-  let b=null; for(const e of enemies){ if(e.dead||!e.def.big) continue; if(!b||e.type==='tyrant'||(b.type==='boss'&&e.type==='colossus')) b=e; }
+  let b=null; for(const e of enemies){ if(e.dead||!e.def.big) continue; if(!b||e.titan||e.type==='tyrant'||(b.type==='boss'&&e.type==='colossus')) b=e; }
   bb.hidden=!b; if(!b) return;
   const nm=(FOE_NAMES[b.type]||[b.type])[0]; setText('bossName',b.proxy?'Rival HQ':b.type==='boss'?'Warlord':(b.type==='rival'||b.type==='aicmd')?(S.rivalName||'Rival commander'):nm);
   const ae=b.shieldOn?enemies.filter(a=>a.master===b&&!a.dead).length:0;
   setText('bossPhase',(b.type==='rival'||b.type==='aicmd')?(b.retreat?'Retreating to repair · ':'')+Math.ceil(b.hp/b.maxHp*100)+'%':b.type!=='tyrant'?Math.ceil(b.hp/b.maxHp*100)+'%':b.shieldOn?'Shielded: '+ae+' Aegis drone'+(ae===1?'':'s')+' left':b.enraged?'Phase 3: enraged':b.ph2?'Phase 2':'Phase 1: advancing');
+  if(b.titan&&TT) setText('bossPhase',hearts(TT.lives)+' \u00b7 '+(TT.open>0?'CORE OPEN!':'Phase '+TT.ph+' of 3')+' \u00b7 '+Math.ceil(b.hp/b.maxHp*100)+'%');
   $('bossFill').style.width=(Math.max(0,b.hp/b.maxHp)*100).toFixed(1)+'%';
   bb.classList.toggle('shield',!!b.shieldOn); bb.classList.toggle('rage',!!b.enraged);
 }
 function updateHud(){
   showUndo();
-  { const wl=$('waveLbl'), want=S.vs==='duel'?'Time':'Wave'; if(wl&&wl.textContent!==want) wl.textContent=want; }
+  { const wl=$('waveLbl'), want=S.vs==='duel'?'Time':titanOn()?'Lives':'Wave'; if(wl&&wl.textContent!==want) wl.textContent=want; }
   if(S.sandbox&&S.sbInf) S.supply=Math.max(S.supply,99999);
   updateBossBar();
   if((helpChkT=(helpChkT+1)%45)===0) fitHelp();
   const L=LV();
-  setText('lvlName',L.name+(OPT.clock&&!S.vs?' · '+fmtTime(S.time||0):'')); setText('lvlNo',(S.sandbox?'Sandbox':S.chal?(S.chal.c.story?(S.chal.c.holiday?'Story · Holiday special':'Story · Chapter '+S.chal.c.ch):S.chal.c.custom?'Your map':'Challenge'):S.rush?'Boss Rush':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
+  setText('lvlName',L.name+(OPT.clock&&!S.vs?' · '+fmtTime(S.time||0):'')); setText('lvlNo',(S.sandbox?'Sandbox':S.chal?(S.chal.c.story?(S.chal.c.holiday?'Story · Holiday special':'Story · Chapter '+S.chal.c.ch):S.chal.c.custom?'Your map':S.chal.c.titan?'Level 13':'Challenge'):S.rush?'Boss Rush':S.endless?'Endless':'Level '+(S.lvl+1))+(!S.sandbox&&!S.vs&&OPT.diff!=='regular'?' \u00b7 '+OPT.diff.charAt(0).toUpperCase()+OPT.diff.slice(1):''));
   { const wp=$('waveProg'), fin=!S.sandbox&&!S.vs&&!S.training&&!L.endless&&L.waves!==Infinity; if(wp.hidden===fin) wp.hidden=!fin;
     if(fin){ const done=Math.max(0,S.mode==='wave'?S.wave-1:S.wave), w=Math.round(done/L.waves*100)+'%'; if(wp.firstChild.style.width!==w) wp.firstChild.style.width=w; } }
-  setText('waveNum',S.sandbox?String(S.wave):L.endless?S.wave+(PROG.endlessBest?' \u00b7 best '+PROG.endlessBest:''):L.waves===Infinity?String(S.wave):S.wave+' / '+L.waves);
+  setText('waveNum',titanOn()&&TT?hearts(TT.lives):S.sandbox?String(S.wave):L.endless?S.wave+(PROG.endlessBest?' \u00b7 best '+PROG.endlessBest:''):L.waves===Infinity?String(S.wave):S.wave+' / '+L.waves);
   let held=0;
   for(const r of siteRows){
     const s=r.s, f=s.alive?s.hp/s.maxHp:0; if(s.alive) held++;
@@ -8716,7 +8802,7 @@ function updateHud(){
   setText('income','+'+(1.0+pumpIncome+derrickIncome()).toFixed(1)+'/s');
   setText('unitCount','Units '+armyCount()+'/'+unitCap());
   const lb=$('launchBtn');
-  $('foeTxt').parentElement.parentElement.hidden=!!(S.vs||S.training||(S.sandbox&&!foeCore));
+  $('foeTxt').parentElement.parentElement.hidden=!!(titanOn()||S.vs||S.training||(S.sandbox&&!foeCore));
   if(S.training){ setText('lvlNo','Training'); setText('waveNum',(trIdx+1)+' / '+curList.length); setText('statusTxt','Follow the training card at the top.'); lb.hidden=true; }
   else if(S.vs==='duel'){
     { const wc=$('waveChips'); if(wc&&wc.innerHTML) wc.innerHTML=''; const wa=$('waveAdvice'); if(wa) wa.hidden=true; }
@@ -8734,6 +8820,7 @@ function updateHud(){
     const tg=S.nextSpawns.map(sp=>targetName(sp)).filter((v,i,a)=>a.indexOf(v)===i).join(', ');
     if(S.sandbox&&!S.sbWaves) setText('statusTxt','Sandbox: waves are off. Use the tools, or Launch now for a wave.'); else setText('statusTxt','Wave '+(S.wave+1)+' in '+Math.ceil(S.inter)+' s'+(OPT.auto&&S.wave>=1?' (auto in '+Math.max(0,Math.ceil(8-(S.interT||0)))+' s)':'')+'.'+timeLeftTxt()+' Targets: '+tg+'.'+(S.wave>=1?' About +'+Math.round((1.0+pumpIncome+derrickIncome())*S.inter)+' supply before it starts.':'')+(LV().endless?' Best on this map: wave '+((PROG.endMapBest||{})['m'+endlessMapIdx()]||0)+'.':'')); renderWaveChips(); lb.hidden=false; setText('launchBtn','Launch now \u00b7 +'+Math.ceil(S.inter)*2);
   }
+  else if(S.mode==='wave'&&titanOn()&&TT){ setText('statusTxt',TT.open>0?'Core open! Fire everything!':TT.ph>1?'Dodge! Green boxes repair you.':'Dodge the red zones until the core opens.'); lb.hidden=true; }
   else if(S.mode==='wave'){ setText('statusTxt','Hostiles remaining: '+(enemies.filter(e=>!e.guard).length+S.queue.length)); lb.hidden=true; renderWaveChips(true); }
   refreshTray(); if(S.sel) refreshSel(false); refreshUnitPanel(false); refreshAbil(); refreshPlaceBar(); updateTutorial();
 }
