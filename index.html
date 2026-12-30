@@ -1349,6 +1349,7 @@ body.lefty #app #joy{left:auto;right:calc(14px + var(--sr,0px))}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="raceMenuBtn" type="button">&#x1F3C1; Rover races</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>No more floating</b>: every rover now drives on real wheels, tanks and rovers lean with the hills, and artillery is bolted firmly to the sides.</li>
           <li><b>Ten artillery weapons</b>: every rover and tank can now fit a Pea shooter, Howitzer, Flak gun, Frost cannon, Flame cannon, Zap coil, Rocket rack, Laser beam, Cluster launcher and Sonic boomer. Buy them with points in its workshop.</li>
           <li><b>Workshop parts in races</b>: the parts on your rover now help in rover races, and you can see them on it. Online, the host can turn parts off so every rover is the same.</li>
           <li><b>A workshop for every rover and tank</b>: open the Garage, tap Workshops and pick any of the 17 rovers or 4 tanks. Fit armour, a bigger engine, stronger guns and one special part, and see them on it in battle.</li>
@@ -2723,8 +2724,8 @@ function artTick(o,L,f,dt,src){ if(!L||!L.length) return; const T=o.artT||(o.art
 function artRover(dt){ if(!RT||!RT.art||!RT.art.length||!wsOn()||!player.alive||S.ctrl==='foot'||!(S.mode==='wave'||S.mode==='inter')) return; artTick(player,RT.art,0.6+0.08*RT.mk,dt,player); }
 // little guns for the model, joined into one piece so they are cheap to draw
 const artMods={};
-function artModel(rov,mk,L){ const key=(rov?'r':'t')+mk+L.join(); if(!artMods[key]){ const h=new THREE.Group(), k=rov?(mk>5?1.42:[1,1,1.12,1.25,1.34,1.42][mk]):[1,1,1.15,1.32,1.45][mk], st=std(0x8a96a2,{metalness:0.4,roughness:0.4}), dk=std(0x2a3038), X=(rov?2.02:2.12)*k, Y=(rov?1.38:1.08)*k, c=(x,o)=>std(x,o||{}), gl=x=>std(x,{emissive:x,emissiveIntensity:1.3});
-    for(const sd of [-1,1]) if(ARTY.some((a,i)=>(i%2?1:-1)===sd&&L.includes(a.id))) part(G.box,dk,0.62*k,0.12*k,4.0*k,sd*X,Y-0.06*k,0,h);
+function artModel(rov,mk,L){ const key=(rov?'r':'t')+mk+L.join()+OPT.paint.hull; if(!artMods[key]){ const h=new THREE.Group(), k=rov?(mk>5?1.42:[1,1,1.12,1.25,1.34,1.42][mk]):[1,1,1.15,1.32,1.45][mk], st=std(0x8a96a2,{metalness:0.4,roughness:0.4}), dk=std(0x2a3038), X=(rov?1.72:1.78)*k, Y=(rov?1.36:1.0)*k, hu=M.hull, y0=(rov?0.62:0.5)*k, c=(x,o)=>std(x,o||{}), gl=x=>std(x,{emissive:x,emissiveIntensity:1.3});
+    for(const sd of [-1,1]) if(ARTY.some((a,i)=>(i%2?1:-1)===sd&&L.includes(a.id))) { const x0=1.15*k, x1=X+0.3*k; part(G.box,hu,x1-x0,Y-y0-0.1*k,3.9*k,sd*(x0+x1)/2,(Y+y0)/2-0.05*k,0,h); part(G.box,dk,0.66*k,0.12*k,4.0*k,sd*X,Y-0.06*k,0,h); part(G.box,dk,0.06*k,0.12*k,3.9*k,sd*(x1+0.01*k),y0+0.1*k,0,h); for(const z of [-1.5,-0.5,0.5,1.5]) part(G.box,st,0.08*k,(Y-y0)*0.8,0.16*k,sd*(x1+0.02*k),(Y+y0)/2,z*k,h); }
     ARTY.forEach((a,i)=>{ if(!L.includes(a.id)) return; const g=new THREE.Group(); g.position.set((i%2?1:-1)*X,Y,(Math.floor(i/2)-2)*0.79*k); g.scale.setScalar(k*0.95); h.add(g); const B=(m,x,y,z,px,py,pz)=>part(G.box,m,x,y,z,px||0,py||0,pz||0,g), C=(m,r,l,px,py,pz,rx)=>{ const q=part(G.cyl,m,r,l,r,px||0,py||0,pz||0,g); q.rotation.x=rx===undefined?Math.PI/2:rx; return q; }, O=(m,r,px,py,pz)=>part(G.ico1,m,r,r,r,px||0,py||0,pz||0,g);
       B(st,0.42,0.16,0.5,0,0.08,0);
       if(a.id==='pea'){ O(c(0x58c840),0.27,0,0.42,0.05); C(c(0x3f9a30),0.12,0.55,0,0.44,-0.38); C(c(0x7de060),0.17,0.12,0,0.44,-0.64); }
@@ -3080,9 +3081,8 @@ function modelRover(mk){
   else for(const sd of [-1,1]) part(G.box,M.steel,0.22,0.22,2.0,sd*0.32,0.05,-1.5,head);
   if(mk>=4){ part(G.box,HU,0.9,0.6,1.0,-0.95*k,0.15,0.2,head); for(const [x,y] of [[-0.2,0.08],[0.2,0.08],[-0.2,-0.18],[0.2,-0.18]]) part(G.cyl,M.foeDark,0.16,0.1,0.16,-0.95*k+x,0.15+y,-0.32,head).rotation.x=Math.PI/2; }
   if(mk>=3){ part(G.box,HU,0.9,0.6,1.0,0.95*k,0.15,0.2,head); for(const [x,y] of [[-0.2,0.08],[0.2,0.08],[-0.2,-0.18],[0.2,-0.18]]) part(G.cyl,M.foeDark,0.16,0.1,0.16,0.95*k+x,0.15+y,-0.32,head).rotation.x=Math.PI/2; }
-  const glow=new THREE.Mesh(new THREE.CircleGeometry(2.2,16),new THREE.MeshBasicMaterial({color:COL.ally,transparent:true,opacity:0.22,depthWrite:false}));
-  glow.rotation.x=-Math.PI/2; glow.position.y=0.05; g.add(glow);
-  const out={g,head,body}; if(mk>5) out.rv={mk,fx:giantRoverModel(mk,body,head,k),cd:2,act:0,clk:0,sh:0,shots:[],bombs:[],tmp:[],up:[]};
+  const wheels=[], wr=0.5*Math.min(k,1.25), tyre=std(0x1d2126,{roughness:0.95}); for(const sd of [-1,1]) for(const z of [-1.32,0,1.32]){ const w=new THREE.Group(); w.position.set(sd*1.58*k,wr,z*k); part(G.cyl,tyre,wr,0.5*k,wr,0,0,0,w).rotation.z=Math.PI/2; part(G.cyl,M.steel,wr*0.52,0.54*k,wr*0.52,0,0,0,w).rotation.z=Math.PI/2; part(G.box,M.hullDark,0.57*k,wr*0.75,wr*0.2,0,0,0,w); g.add(w); wheels.push(w); }
+  const out={g,head,body,wheels,wr}; if(mk>5) out.rv={mk,fx:giantRoverModel(mk,body,head,k),cd:2,act:0,clk:0,sh:0,shots:[],bombs:[],tmp:[],up:[]};
   return out;
 }
 function modelFoe(type){
@@ -5880,6 +5880,7 @@ function unitsInBox(b){
   const x0=Math.min(b.x0,b.x1), x1=Math.max(b.x0,b.x1), y0=Math.min(b.y0,b.y1), y1=Math.max(b.y0,b.y1);
   return units.filter(u=>{ const p=proj(u.x,H(u.x,u.z)+(u.def.fly?FLY_H+1:1),u.z); return p&&p.x>=x0&&p.x<=x1&&p.y>=y0&&p.y<=y1; });
 }
+function tiltVeh(g,u){ const d=u.def; if(!d.veh||d.fly||u.type==='strider') return; const e=1.8, f=-Math.sin(u.yaw), h=-Math.cos(u.yaw), sx=(H(u.x+f*e,u.z+h*e)-H(u.x-f*e,u.z-h*e))/(2*e), sr=(H(u.x-h*e,u.z+f*e)-H(u.x+h*e,u.z-f*e))/(2*e); g.position.y-=0.06; g.rotation.order='YXZ'; g.rotation.x=Math.atan(sx); g.rotation.z=Math.atan(sr); }
 function updateUnits(dt){
   for(const u of units){
     if(!u.alive) continue;
@@ -5986,7 +5987,7 @@ function updateUnits(dt){
         if(Math.random()<dt*8) tracer(u.x,y+2.4,u.z,b.x,H(b.x,b.z)+1.5,b.z,COL.ok);
       }
     }
-    u.g.position.set(u.x,y+(d.fly?FLY_H+1+Math.sin(S.time*2+u.x)*0.3:(moving&&u.type==='trooper'?Math.abs(Math.sin(S.time*11))*0.12:0)),u.z); u.g.rotation.y=u.yaw;
+    u.g.position.set(u.x,y+(d.fly?FLY_H+1+Math.sin(S.time*2+u.x)*0.3:(moving&&u.type==='trooper'?Math.abs(Math.sin(S.time*11))*0.12:0)),u.z); u.g.rotation.y=u.yaw; tiltVeh(u.g,u);
     if(u.g.userData.rotor) u.g.userData.rotor.rotation.y+=dt*28;
     const rs=1+0.07*(u.rank-1); if(u.hit>0){u.hit-=dt; u.g.scale.setScalar(rs*1.08);} else u.g.scale.setScalar(rs);
   }
@@ -7741,7 +7742,7 @@ function nearestEnemy(x,z,range,minRange,mode){
 function buildSiegeLegs(){
   const g=new THREE.Group(); const mat=new THREE.MeshStandardMaterial({color:0x3a3f44,roughness:0.8,metalness:0.4});
   for(const [x,z] of [[1.5,1.3],[-1.5,1.3],[1.5,-1.3],[-1.5,-1.3]]){ const leg=new THREE.Mesh(new THREE.BoxGeometry(0.28,1.1,0.28),mat); leg.position.set(x,-0.2,z); leg.rotation.z=x>0?-0.5:0.5; g.add(leg); const pad=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.12,10),mat); pad.position.set(x*1.25,-0.68,z); g.add(pad); }
-  g.visible=false; rover.g.add(g); rover.legs=g;
+  g.visible=false; g.position.y=0.55; rover.g.add(g); rover.legs=g;
 }
 function siegeOn(){ return !!(S.siege&&S.siegeT>=1); }
 function applySiegeReach(){ BUILD_R=RT.reach+(siegeOn()?8:0); }
@@ -7782,12 +7783,12 @@ function updatePlayer(dt){
   if(sp>1.5) player.yaw=angLerp(player.yaw,yawTo(player.vx,player.vz),dt*8);
   S.odo=(S.odo||0)+sp*dt; if(sp>2&&!(player.def&&player.def.fly)){ S.trackT=(S.trackT||0)-dt; if(S.trackT<=0){ S.trackT=0.11; dropTrack(player.x,player.z,player.yaw); } if(sp>11&&OPT.gfx!=='low'&&curWeather!=='rain'&&curWeather!=='snow'){ S.dustT=(S.dustT||0)-dt; if(S.dustT<=0){ S.dustT=0.09; const bx=player.x+Math.sin(player.yaw)*2.2+rand(-0.8,0.8), bz=player.z+Math.cos(player.yaw)*2.2+rand(-0.8,0.8); smoke(bx,H(bx,bz)+0.4,bz,false); } } }
   const y=H(player.x,player.z);
-  rover.g.position.set(player.x,y+0.55+(S.airY||0)+(S.siege?-0.25*S.siegeT:(S.airY?0:Math.sin(S.time*3)*0.12)),player.z); if(rover.g.rotation.order!=='YXZ') rover.g.rotation.order='YXZ'; rover.g.rotation.x=S.airY?Math.max(-0.35,Math.min(0.35,-(S.airV||0)*0.03)):0;
+  rover.g.position.set(player.x,y+(S.airY||0),player.z); if(rover.g.rotation.order!=='YXZ') rover.g.rotation.order='YXZ'; if(!S.airY) for(const w of rover.wheels) w.rotation.x-=sp*dt/rover.wr;
   if(S.twirl>0) S.twirl=Math.max(0,S.twirl-dt); rover.g.rotation.y=player.yaw+(S.twirl>0?(1.5-S.twirl)/1.5*TAU*2:0);
   // tilt to slope
   const e=1.5, sx=(H(player.x+e,player.z)-H(player.x-e,player.z))/(2*e), sz=(H(player.x,player.z+e)-H(player.x,player.z-e))/(2*e);
   const c=Math.cos(player.yaw), s=Math.sin(player.yaw);
-  rover.body.rotation.x=Math.atan(-(sx*-s+sz*-c))*-1; rover.body.rotation.z=Math.atan(sx*c-sz*s);
+  rover.g.rotation.x=S.airY?Math.max(-0.35,Math.min(0.35,-(S.airV||0)*0.03)):Math.atan(-(sx*-s+sz*-c))*-1; rover.g.rotation.z=S.airY?0:Math.atan(sx*c-sz*s);
   // regen
   player.lastHit+=dt; if(player.lastHit>4) player.hp=Math.min(player.maxHp,player.hp+RT.regen*dt);
   // gun
@@ -9034,7 +9035,7 @@ function updateCtrl(dt){
     if(!o.def.fly){ for(const st of structures){ if(!st.alive) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } }
     for(const st of foeStructs){ if(st.dead) continue; const c=cpoint(st,o.x,o.z); if(c.d<o.radius){ const p=o.radius-c.d; o.x+=c.nx*p; o.z+=c.nz*p; } } pushObs(o,o.radius,sp); }
     o.yaw=angLerp(o.yaw,aim.y,dt*8); o.head.rotation.y=angLerp(o.head.rotation.y,aim.y-o.yaw,dt*14);
-    o.g.position.set(o.x,H(o.x,o.z)+(o.def.fly?FLY_H+1+Math.sin(S.time*2)*0.2:0),o.z); o.g.rotation.y=o.yaw; if(o.g.userData.rotors) for(const r of o.g.userData.rotors) r.rotation.y+=dt*40; o.postX=o.x; o.postZ=o.z;
+    o.g.position.set(o.x,H(o.x,o.z)+(o.def.fly?FLY_H+1+Math.sin(S.time*2)*0.2:0),o.z); o.g.rotation.y=o.yaw; tiltVeh(o.g,o); if(o.g.userData.rotors) for(const r of o.g.userData.rotors) r.rotation.y+=dt*40; o.postX=o.x; o.postZ=o.z;
     o.lastHit+=dt; if(o.spCd>0) o.spCd-=dt; if(o.ocT>0) o.ocT-=dt; if(o.fortT>0) o.fortT-=dt;
   } else if(S.ctrl==='tur'){ if(o.head) o.head.rotation.y=aim.y; }
   if(fireHold) manualFire();
@@ -10314,7 +10315,7 @@ function rrAI(r,dt){ const T=RR.T; let c=0; for(let k=2;k<9;k+=3) c=Math.max(c,M
   for(const o of RR.R) if(o!==r&&Math.abs(o.d-r.d)<8&&Math.abs(o.l-r.l)<5) r.tl=clamp(r.tl+(r.l>=o.l?1:-1)*dt*14,-9.5,9.5);
   const l0=r.l; r.l+=clamp(r.tl-r.l,-6*dt,6*dt)*(r.v>8?1:0.3); r.d+=r.v*dt; rrPlace(r,dt,l0); if(r.item&&!r.pl){ r.it-=dt; if(r.it<=0) rrUse(r); } }
 function rrPlace(r,dt,l0){ const T=RR.T, L=T.n*RR_STEP, u=(((r.d%L)+L)%L)/RR_STEP, i=Math.floor(u), k=u-i, a=T.q[i%T.n], b=T.q[(i+1)%T.n]; r.idx=i%T.n; const nx=a.nx+(b.nx-a.nx)*k, nz=a.nz+(b.nz-a.nz)*k; r.x=a.x+(b.x-a.x)*k+nx*r.l; r.z=a.z+(b.z-a.z)*k+nz*r.l; const dl=(r.l-l0)/Math.max(0.001,r.v*dt); r.yaw=angLerp(r.yaw,yawTo(a.dx+(b.dx-a.dx)*k+nx*dl,a.dz+(b.dz-a.dz)*k+nz*dl),Math.min(1,dt*8)); r.vx=-Math.sin(r.yaw)*r.v; r.vz=-Math.cos(r.yaw)*r.v; }
-function rrPose(r,dt){ const g=r.m.g, y=H(r.x,r.z), e=1.8, f=-Math.sin(r.yaw), h=-Math.cos(r.yaw), sx=(H(r.x+f*e,r.z+h*e)-H(r.x-f*e,r.z-h*e))/(2*e), sr=(H(r.x-h*e,r.z+f*e)-H(r.x+h*e,r.z-f*e))/(2*e); r.pit=(r.pit||0)+((r.air>0?clamp(r.av*0.035,-0.35,0.35):Math.atan(sx))-(r.pit||0))*Math.min(1,dt*10); r.rol=(r.rol||0)+((r.air>0?0:Math.atan(sr))-(r.st||0)*0.09*clamp(r.v/30,0,1)-(r.rol||0))*Math.min(1,dt*9); if(r.land>0) r.land-=dt; g.rotation.order='YXZ'; g.position.set(r.x,y+0.75+Math.max(0,r.air)+Math.sin(RR.clk*22+r.ph)*0.035*clamp(r.v/20,0,1),r.z); g.rotation.set(r.pit,r.yaw+(r.spin>0?r.spin/(r.pl?1:1.35)*TAU*2:0),r.rol); r.beeG.visible=r.bees>0; if(r.bees>0){ r.beeG.rotation.y+=dt*4; r.beeG.children.forEach((b,i)=>b.position.y=2.2+Math.sin(RR.clk*9+i*2)*0.4); } if(r.star>0||r.stc){ r.stc=r.star>0; for(const q of r.bk) if(q.material.emissive){ if(r.stc) q.material.emissive.setHSL((RR.clk*0.7)%1,1,0.42); else q.material.emissive.setHex(0); } if(r.stc&&Math.random()<dt*16) boom(r.x+rand(-2.5,2.5),y+rand(0.5,3.5),r.z+rand(-2.5,2.5),0.9,[0xff5a7a,0xffd040,0x60e080,0x60b0ff,0xc080ff][Math.floor(Math.random()*5)],0.4); } for(const q of ['mega','ghost','frz','star','tiny','bees','ink']) if(r[q]>0) r[q]-=dt; r.sz=(r.sz||1)+((r.mega>0?1.75:r.tiny>0?0.55:1)-(r.sz||1))*Math.min(1,dt*7); g.position.y+=(r.sz-1)*0.5; g.scale.set(r.sz,r.sz*(r.land>0?1-Math.sin(r.land/0.25*Math.PI)*0.16:1),r.sz); r.ice.visible=r.frz>0; const gh=r.ghost>0; if(gh!==!!r.gh){ r.gh=gh; for(const q of r.bk){ q.material.transparent=gh; q.material.opacity=gh?0.32:1; q.material.needsUpdate=true; q.castShadow=!gh&&!q.material.isMeshBasicMaterial; } } r.bub.visible=r.sh>0; if(r.tag) r.tag.visible=(r.x-camera.position.x)*(RR.me.x-camera.position.x)+(r.z-camera.position.z)*(RR.me.z-camera.position.z)>0&&Math.hypot(r.x-camera.position.x,r.z-camera.position.z)>13; if(r.sh>0) r.sh-=dt;
+function rrPose(r,dt){ const g=r.m.g, y=H(r.x,r.z), e=1.8, f=-Math.sin(r.yaw), h=-Math.cos(r.yaw), sx=(H(r.x+f*e,r.z+h*e)-H(r.x-f*e,r.z-h*e))/(2*e), sr=(H(r.x-h*e,r.z+f*e)-H(r.x+h*e,r.z-f*e))/(2*e); r.pit=(r.pit||0)+((r.air>0?clamp(r.av*0.035,-0.35,0.35):Math.atan(sx))-(r.pit||0))*Math.min(1,dt*10); r.rol=(r.rol||0)+((r.air>0?0:Math.atan(sr))-(r.st||0)*0.09*clamp(r.v/30,0,1)-(r.rol||0))*Math.min(1,dt*9); if(r.land>0) r.land-=dt; g.rotation.order='YXZ'; g.position.set(r.x,y+0.03+Math.max(0,r.air)+Math.sin(RR.clk*22+r.ph)*0.035*clamp(r.v/20,0,1),r.z); g.rotation.set(r.pit,r.yaw+(r.spin>0?r.spin/(r.pl?1:1.35)*TAU*2:0),r.rol); r.beeG.visible=r.bees>0; if(r.bees>0){ r.beeG.rotation.y+=dt*4; r.beeG.children.forEach((b,i)=>b.position.y=2.2+Math.sin(RR.clk*9+i*2)*0.4); } if(r.star>0||r.stc){ r.stc=r.star>0; for(const q of r.bk) if(q.material.emissive){ if(r.stc) q.material.emissive.setHSL((RR.clk*0.7)%1,1,0.42); else q.material.emissive.setHex(0); } if(r.stc&&Math.random()<dt*16) boom(r.x+rand(-2.5,2.5),y+rand(0.5,3.5),r.z+rand(-2.5,2.5),0.9,[0xff5a7a,0xffd040,0x60e080,0x60b0ff,0xc080ff][Math.floor(Math.random()*5)],0.4); } for(const q of ['mega','ghost','frz','star','tiny','bees','ink']) if(r[q]>0) r[q]-=dt; r.sz=(r.sz||1)+((r.mega>0?1.75:r.tiny>0?0.55:1)-(r.sz||1))*Math.min(1,dt*7); g.position.y+=(r.sz-1)*0.5; g.scale.set(r.sz,r.sz*(r.land>0?1-Math.sin(r.land/0.25*Math.PI)*0.16:1),r.sz); r.ice.visible=r.frz>0; const gh=r.ghost>0; if(gh!==!!r.gh){ r.gh=gh; for(const q of r.bk){ q.material.transparent=gh; q.material.opacity=gh?0.32:1; q.material.needsUpdate=true; q.castShadow=!gh&&!q.material.isMeshBasicMaterial; } } r.bub.visible=r.sh>0; if(r.tag) r.tag.visible=(r.x-camera.position.x)*(RR.me.x-camera.position.x)+(r.z-camera.position.z)*(RR.me.z-camera.position.z)>0&&Math.hypot(r.x-camera.position.x,r.z-camera.position.z)>13; if(r.sh>0) r.sh-=dt;
   if(r.fx){ const F=r.fx, t=RR.clk+r.ph; for(const o of F.spin) o.rotation.y+=dt*2.4; for(const w of F.flap) w.rotation.z=w.userData.sd*(0.25+Math.sin(t*(r.boost>0?16:5))*0.24); for(const j of F.claw) j.rotation.y=-j.userData.sd*(0.3+Math.sin(t*5)*0.22); for(const q of F.arms||[]) q.rotation.z=q.userData.sd*(0.12+Math.sin(t*4+q.userData.i)*0.2); if(F.jaw){ const q=0.18+Math.sin(t*4)*0.14; F.jaw[0].rotation.x=q; F.jaw[1].rotation.x=-q*0.6; } }
   if(r.boost>0){ r.ft=(r.ft||0)-dt; if(r.ft<=0){ r.ft=0.045; const bx=r.x+Math.sin(r.yaw)*3.6, bz=r.z+Math.cos(r.yaw)*3.6; boom(bx+rand(-0.8,0.8),y+1.3+Math.max(0,r.air),bz+rand(-0.8,0.8),1.4,Math.random()<0.5?0xffb040:0xff6a2a,0.25); } } }
 function rrStep(dt){ RR.clk+=dt; const t0=RR.t; if(RR.net){ rnStep(dt); if(!RR) return; } else RR.t+=dt; { const h=RR.R.filter(r=>r.hu&&!r.gone); RR.ref=h.reduce((a,r)=>a+r.d,0)/(h.length||1); } if(RR.t<0){ const c=Math.ceil(-RR.t); if(c<=3&&c<RR.beep){ RR.beep=c; rrMsg(String(c),0.9); rrTone(440,0.18,'square',0.06); } } else if(t0<0){ rrMsg('GO!',1); rrTone(880,0.5,'square',0.07); for(const r of RR.R) if(r.ai&&rrMine(r)) r.v=rand(0,6); }
