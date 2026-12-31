@@ -535,6 +535,7 @@ body.titan #waveNum{color:#ff5a5a;font-size:24px;letter-spacing:.08em}
 .seg button{background:transparent;border:0;border-right:1px solid var(--line);padding:7px 12px;font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--mute)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:rgba(95,209,193,.16);color:var(--ally)}
+#vhBox{display:grid;gap:10px;margin:12px 0}#vhChips{display:flex;flex-wrap:wrap;gap:6px;max-height:190px;overflow-y:auto}#vhChips button{background:transparent;border:1px solid var(--line);border-radius:5px;min-height:40px;padding:6px 10px;color:var(--mute);font-size:13px}#vhChips button.on{background:rgba(95,209,193,.16);border-color:var(--ally);color:var(--ally)}#vhNote{margin:0;font-size:13px}#vhSum{margin:0;font-size:13px;color:var(--signal)}.vsp{flex-wrap:wrap}.vhL{color:var(--mute);font-size:12px}
 #diffNote{font-size:12.5px;color:var(--mute)}
 #contBtn{background:var(--signal);color:#1c1406}
 #specRow{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
@@ -1417,6 +1418,7 @@ body.lefty #app #joy{left:auto;right:calc(14px + var(--sr,0px))}
       <div class="btnRow"><button class="go" id="contBtn" type="button" hidden>Continue</button><button class="go alt" id="againQuick" type="button" hidden>Play again</button><button class="go" id="storyBtn" type="button">Story</button><button class="go" id="raceMenuBtn" type="button">&#x1F3C1; Races</button><button class="go" id="arMenuBtn" type="button">&#x1F4A5; Tank battle</button><button class="go" id="pbMenuBtn" type="button">&#x2708;&#xFE0F; Plane battle</button><button class="go" id="makerBtn" type="button">Map maker</button><button class="go" id="vsBtn" type="button">Versus</button><button class="go alt" id="sandboxBtn" type="button">Sandbox</button><button class="go alt" id="rushBtn" type="button">Boss rush</button><button class="go alt" id="chalBtn" type="button">Challenges</button><button class="go alt" id="skBtn" type="button">Skirmish</button><button class="go alt" id="garageBtn" type="button">Garage &amp; armoury</button><button class="go alt" id="petsBtn" type="button">&#x1F998; Pets</button><button class="go alt" id="arcadeBtn" type="button">&#x1F579;&#xFE0F; Mini games</button><button class="go alt" id="santaBtn" type="button" hidden>&#9993; Letter to Santa</button><button class="go alt" id="guideBtn" type="button">How to play</button><button class="go alt" id="manualBtn" type="button">Field manual</button><button class="go alt" id="medalsBtn" type="button">Medals</button></div>
       <details id="newsCard"><summary><span class="eyebrow">What's new</span> On foot in first person, sandbox, side ops, ranks and more</summary>
         <ul>
+          <li><b>Your vehicles in Versus</b>: pick any rover, tank and plane before an online match, even your home-made ones. In a Showdown your rival sees them rolling and flying across the field! Every rover, tank and plane has the same hull and guns as others of its kind, so it stays fair.</li>
           <li><b>Giant boss battles</b>: take on a giant with three friends from the game! Nine giants wait in the arenas, like Captain Crunch, Dreadwing and Emperor Zog. Press Tank battle or Plane battle, then Giant boss.</li>
           <li><b>Star grab</b>: a new way to play every arena. First to 20 gold stars wins, and anyone knocked out drops some of theirs. The leader wears a floating crown!</li>
           <li><b>Longer artillery</b>: every artillery weapon on your rovers, tanks and planes now reaches 50% further, in battles, races and arenas. That is all sixty of them, plus the Paladin&rsquo;s Mortar battery, Missile salvo and Rail lance.</li>
@@ -1584,7 +1586,7 @@ body.lefty #app #joy{left:auto;right:calc(14px + var(--sr,0px))}
           <li><b>Christmas and handy bits</b>: on 24 to 26 December the Map of the day becomes a snowy Christmas map with extra presents; a Show ranges button draws every tower's reach on the ground; and each rover in the hangar has a Test drive button that drops you into Sandbox to try it.</li>
           <li><b>Names and lights</b>: name your rover in the Garage and see it on the hull bar; the glowing teal lights on your towers and vehicles shine brighter at night; finished story chapters have a Watch scenes button to replay the talking; and saved maps get a Copy button.</li>
           <li><b>Batch, Christmas Eve</b>: a fifth Paladin upgrade, the Repair drone, that circles your rover fixing nearby towers and squads; a Test drive medal for driving every rover; story chapter cards show who you will meet; and the Map maker gives every map a difficulty rating out of five stars.</li>
-          <li><b>Pick your rover</b>: once you have unlocked a rover, the Rover hangar in the Garage lets you drive it on every map, including the Mk V Paladin with all its artillery. Choose Best for each map to go back to the automatic choice. Versus still uses the Mk II.</li>
+          <li><b>Pick your rover</b>: once you have unlocked a rover, the Rover hangar in the Garage lets you drive it on every map, including the Mk V Paladin with all its artillery. Choose Best for each map to go back to the automatic choice. Versus has its own vehicle picker.</li>
           <li><b>Map maker extras</b>: a Map of the day that changes every day (win it for the Explorer medal), four example maps to play or remix, and little picture previews on every map card. The Rover hangar now lists the artillery fitted to your Paladin.</li>
           <li><b>Paladin workshop</b>: once you have unlocked the Mk V Paladin Rover, the Garage lets you spend points fitting it with extra artillery: a Mortar battery, a homing Missile salvo, a Rail lance and Twin rocket pods, three levels each. They bolt on to the rover where you can see them. Max them all for the War machine medal.</li>
           <li><b>Even more map tools</b>: raider gates to choose where attacks come from, enemy gun nests, oil wells to capture, a rover start point and landmines. New Weather, Time of day and Enemy types settings (infantry swarm, air raid or heavy armour), plus Undo and a Random map button.</li>
@@ -1775,6 +1777,9 @@ body.lefty #app #joy{left:auto;right:calc(14px + var(--sr,0px))}
       </div>
       <p><b>Showdown</b>: you and your rival face each other on one battlefield with only your HQs. Build towers, raise an army and send it across to destroy their HQ before they destroy yours. <b>Raids</b>: two commanders, two identical sectors. Both of you face the same neutral waves, every 45 s and growing. Spend supply on <b>raids</b> that land in your rival's sector, and every raid you send permanently raises your income. The first HQ to fall, or the first to lose both outposts, loses.</p>
       <div id="vsMapRow" style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center"><span class="lbl" id="vsMapLbl">Showdown battlefield</span><div class="seg" id="vsMapSeg"><button type="button" data-v="plains">Plains</button><button type="button" data-v="glacier">Glacier</button><button type="button" data-v="ashfall">Ashfall night</button></div></div>
+      <div class="gcard" id="vhBox"><h4>Your vehicles</h4><p style="margin:0">Pick a rover, a tank and a plane. You can borrow any of them, and all rovers, tanks and planes have the same hull and guns here, so it is always fair. Home-made ones bring their weapons too, turned down a bit and for a little more supply.</p>
+        <div class="seg" id="vhTabs"><button type="button" data-v="R">Rover</button><button type="button" data-v="T">Tank</button><button type="button" data-v="P">Plane</button></div>
+        <div id="vhChips"></div><p id="vhNote"></p><p id="vhSum"></p></div>
       <div class="gcols" id="vsPick">
         <div class="gcard">
           <h4>Online match</h4>
@@ -2528,7 +2533,7 @@ const TANK_TIERS=[
   {mk:3,name:'Titan Tank',cost:260,hp:1560,speed:8.8,range:31,dmg:40,rate:1.2,splash:4,radius:2.3,barY:4,twin:true,coax:{range:20,dmg:7,rate:0.25},blurb:'Mk III. Twin long guns plus a machine gun that also hits flyers.'},
   {mk:4,name:'Mammoth Tank',cost:320,hp:2200,speed:8.6,range:34,dmg:52,rate:1.1,splash:4.6,radius:2.6,barY:4.4,twin:true,coax:{range:24,dmg:10,rate:0.2},blurb:'Mk IV. The heaviest tank: huge twin guns, thick side armour and a faster machine gun that also hits flyers.'},
 ];
-// Rover marks: the rover improves as the campaign goes on. Level index 0-2: Mk I, 3-5: Mk II, 6-7: Mk III, 8-9: Mk IV, 10+: Mk V. Endless: Mk III, Mk IV from wave 15, Mk V from wave 30. Versus uses Mk II.
+// Rover marks: the rover improves as the campaign goes on. Level index 0-2: Mk I, 3-5: Mk II, 6-7: Mk III, 8-9: Mk IV, 10+: Mk V. Endless: Mk III, Mk IV from wave 15, Mk V from wave 30. In Versus each player picks one (vhRover).
 const ROVER_TIERS=[
   {mk:1,name:'Scout Rover',hp:220,speed:24,boost:38,range:20,dmg:8,rate:0.22,twin:false,regen:3,reach:22,respawn:7,rocket:null,lv:'Level 1',blurb:'Light and quick. One machine gun.'},
   {mk:2,name:'Ranger Rover',hp:340,speed:26,boost:41,range:23,dmg:8,rate:0.2,twin:true,regen:5,reach:25,respawn:6,rocket:null,lv:'Level 4',blurb:'Twin machine guns, more armour, faster repairs and a wider build ring.'},
@@ -2578,7 +2583,7 @@ const rvStun=t=>e=>{ if(!e.dead&&!e.titan) e.stunT=Math.max(e.stunT||0,e.def.big
 function rvNear(x,z,r,n){ return enemies.filter(e=>!e.dead&&!e.burrowed&&!e.cloaked&&Math.hypot(e.x-x,e.z-z)<r+e.def.r).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).slice(0,n); }
 function rvShot(R,t,o){ const m=new THREE.Mesh(o.geo||G.ico1,std(o.col,{emissive:o.col,emissiveIntensity:1.2})); m.scale.set(o.s[0],o.s[1],o.s[2]); m.position.set(rvO.x+(o.dx||0),H(rvO.x,rvO.z)+(R.fy||0)+3.2,rvO.z); terrainGroup.add(m); R.shots.push({m,t,o,l:3,sp:o.sp,v:o.up?new THREE.Vector3(rand(-6,6),14,rand(-6,6)):null}); }
 function rvSay(R,t,c){ if(R.said) return; R.said=1; floatText(rvO.x,H(rvO.x,rvO.z)+(R.fy||0)+5,rvO.z,t,c); }
-function rvGuard(dmg){ if(RT.cr&&RT.pw===5&&!S.vs) dmg*=0.85; if(RT.mk===5&&RT.ws&&!S.vs) dmg*=1-0.06*RT.ws; const R=rover&&rover.rv; if(!R||S.vs) return dmg; if(R.mk===9) return dmg*0.85; if(R.mk===17&&R.sh<=0&&dmg>12){ R.sh=12; pulse(player.x,player.z,9,0xc080ff); floatText(player.x,H(player.x,player.z)+5,player.z,'BLOCKED!',0xd0a0ff); sfx('shot',player.x,player.z); return 0; } return dmg; }
+function rvGuard(dmg){ if(RT.cr&&RT.pw===5||S.vs&&RT.vg) dmg*=0.85; if(RT.mk===5&&RT.ws&&!S.vs) dmg*=1-0.06*RT.ws; const R=rover&&rover.rv; if(!R) return dmg; if(R.mk===9) return dmg*0.85; if(R.mk===17&&R.sh<=0&&dmg>12){ R.sh=12; pulse(player.x,player.z,9,0xc080ff); floatText(player.x,H(player.x,player.z)+5,player.z,'BLOCKED!',0xd0a0ff); sfx('shot',player.x,player.z); return 0; } return dmg; }
 function updateGiantRover(dt){ const R=rover&&rover.rv; if(!R) return; rvO=player; rvM=rover; rvLv=RT.cr?RT.pwL||0:RT.ws||0; try{ rvRun(dt,R); }finally{ rvO=rvM=null; } }
 function rvRun(dt,R){ const mk=R.mk, F=R.fx, x=rvO.x, z=rvO.z, y=H(x,z)+(R.fy||0); R.clk+=dt; R.act=Math.max(0,R.act-dt); R.sh-=dt;
   for(const o of F.spin) o.rotation.y+=dt*1.8; for(const w of F.flap) w.rotation.z=w.userData.sd*(0.25+Math.sin(R.clk*(R.act>0?14:3))*0.22); for(const j of F.claw) j.rotation.y=-j.userData.sd*(R.act>0?-0.15:0.35+Math.sin(R.clk*3)*0.1); if(F.jaw){ const g=R.act>0?Math.abs(Math.sin(R.act*12))*0.55:0.12+Math.sin(R.clk*2)*0.05; F.jaw[0].rotation.x=g; F.jaw[1].rotation.x=-g*0.6; } if(F.cape) F.cape.rotation.x=0.45+Math.sin(R.clk*4)*0.08; if(F.shield) F.shield.visible=R.sh<=0; for(const t of F.arms) t.rotation.z=t.userData.sd*(0.12+Math.sin(R.clk*(R.act>0?16:2.4)+t.userData.i)*(R.act>0?0.4:0.16));
@@ -2605,8 +2610,8 @@ function rvRun(dt,R){ const mk=R.mk, F=R.fx, x=rvO.x, z=rvO.z, y=H(x,z)+(R.fy||0
   else if(mk===17){ if(nearestEnemy(x,z,24)){ wait(3.6); R.act=0.4; R.a0=(R.a0||0)+0.35; const hit=new Set(); curSrc=rvO; for(let i=0;i<6;i++){ const q=R.a0+i/6*TAU, ex=x-Math.sin(q)*26, ez=z-Math.cos(q)*26; for(let j=0;j<3;j++) tracer(x,y+3,z,ex+rand(-0.4,0.4),H(ex,ez)+1.5,ez+rand(-0.4,0.4),j?0xff70e0:0xffffff); for(let r=5;r<26;r+=5) boom(x-Math.sin(q)*r,y+2,z-Math.cos(q)*r,1.3,0xff70e0,0.3); for(const e of enemies.slice()){ if(e.dead||e.burrowed||hit.has(e)) continue; const dx=e.x-x, dz=e.z-z, al=-dx*Math.sin(q)-dz*Math.cos(q), sd=Math.abs(dx*Math.cos(q)-dz*Math.sin(q)); if(al>0&&al<26&&sd<2.2+e.def.r){ hit.add(e); hurtEnemy(e,110,true); } } } curSrc=null; sfx('shot',x,z); rvSay(R,'BOW DOWN!',0xff90e8); } } }
 // a giant beaten for the first time hands over its rover
 // home-made tanks with a giant's power. A lost tank finishes what it started, so nobody is left up in the air
-function tkPowers(dt){ const L=terrainGroup.tkPow; if(!L||!L.length) return; for(let i=L.length-1;i>=0;i--){ const u=L[i], R=u.rv; if(!u.alive&&!R.shots.length&&!R.bombs.length&&!R.tmp.length&&!R.up.length){ L.splice(i,1); continue; } if(u.lifted) continue; rvO=u; rvM=u; rvLv=wsOn()?wsRaw('r'+R.mk,'p'):0; wsPow=0.6*(1+0.2*rvLv); try{ rvRun(dt,R); }finally{ rvO=rvM=null; wsPow=1; } } }
-function tkPowOn(u){ const k=crPw(u.cr); if(k<6||S.vs||S.training) return; const fx={spin:[],claw:[],flap:[],arms:[]}; if(k===17) fx.shield=crBubble(u.g,u.pln?5.4:4.2); u.rv={mk:k,tk:1,fy:u.pln?3.4:0,fx,cd:rand(1,3),act:0,clk:0,sh:0,shots:[],bombs:[],tmp:[],up:[]}; (terrainGroup.tkPow=terrainGroup.tkPow||[]).push(u); }
+function tkPowers(dt){ const L=terrainGroup.tkPow; if(!L||!L.length) return; for(let i=L.length-1;i>=0;i--){ const u=L[i], R=u.rv; if(!u.alive&&!R.shots.length&&!R.bombs.length&&!R.tmp.length&&!R.up.length){ L.splice(i,1); continue; } if(u.lifted) continue; rvO=u; rvM=u; rvLv=wsOn()?wsRaw('r'+R.mk,'p'):0; wsPow=(S.vs?VH_W[2]:0.6)*(1+0.2*rvLv); try{ rvRun(dt,R); }finally{ rvO=rvM=null; wsPow=1; } } }
+function tkPowOn(u){ const k=crPw(u.cr); if(k<6||S.training) return; const fx={spin:[],claw:[],flap:[],arms:[]}; if(k===17) fx.shield=crBubble(u.g,u.pln?5.4:4.2); u.rv={mk:k,tk:1,fy:u.pln?3.4:0,fx,cd:rand(1,3),act:0,clk:0,sh:0,shots:[],bombs:[],tmp:[],up:[]}; (terrainGroup.tkPow=terrainGroup.tkPow||[]).push(u); }
 function tkGuard(u,dmg){ const R=u.rv; if(R.mk===9) return dmg*0.85; if(R.mk===17&&R.sh<=0&&dmg>12){ R.sh=12; pulse(u.x,u.z,8,0xc080ff); floatText(u.x,H(u.x,u.z)+5,u.z,'BLOCKED!',0xd0a0ff); return 0; } return dmg; }
 function roverWon(st){ const t=ROVER_TIERS.find(q=>q.st===st); if(!t) return; award('giantrover'); if(GIANT_ROVERS.every(g=>(PROG[g.st]||0)>0)) award('allrovers'); const el=$('wNote'), o=$('roverNote'); if(o) o.remove(); const d=document.createElement('p'); d.id='roverNote'; d.style.cssText='margin-top:8px;color:#ffd86a;font-size:15px;font-weight:600'; d.textContent='New rover won: Mk '+MK_NAMES[t.mk-1]+' '+t.name+'! '; const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='Drive it from now on'; b.style.cssText='display:block;margin-top:8px;padding:11px 18px;font-size:15px;font-weight:700;border:0;border-radius:6px;background:#5fd1c5;color:#0b1118'; b.addEventListener('click',()=>{ OPT.roverPick=t.mk; saveOpt(); b.disabled=true; b.textContent='You are driving it \u2713'; sfx('build'); }); d.appendChild(b); el.after(d); }
 // Rover workshop: upgrades bought with supply during a battle, three levels each. They last until the battle ends.
@@ -2650,12 +2655,12 @@ let RT=ROVER_TIERS[0];
 function roverUnlocked(mk){ const t=ROVER_TIERS[mk-1]; if(t&&t.st) return (PROG[t.st]||0)>0; return !!t&&(PROG.unlocked||1)>=(+(t.lv.replace(/\D/g,''))||1); }
 let testDriveMk=0, testDriveTk=null;
 function roverPick(){ if(S.sandbox&&testDriveMk) return testDriveMk; const m=+OPT.roverPick||0; return m&&roverUnlocked(m)?m:0; }
-function roverTier(){ if(S.training) return ROVER_TIERS[0]; if(S.vs) return ROVER_TIERS[1]; { const c=crActive(); if(c) return Object.assign({},ROVER_TIERS[4],{cr:c}); } if(roverPick()) return ROVER_TIERS[roverPick()-1]; if(S.chal&&S.chal.c.story&&S.chal.c.part>=2) return ROVER_TIERS[S.chal.c.ch>=13?4:3]; if(S.sandbox) return ROVER_TIERS[4]; if(S.vs) return ROVER_TIERS[1]; if(S.endless) return ROVER_TIERS[(S.wave||0)>=30?4:(S.wave||0)>=15?3:2]; return S.lvl>=10?ROVER_TIERS[4]:S.lvl>=8?ROVER_TIERS[3]:S.lvl>=6?ROVER_TIERS[2]:S.lvl>=3?ROVER_TIERS[1]:ROVER_TIERS[0]; }
+function roverTier(){ if(S.training) return ROVER_TIERS[0]; if(S.vs) return vhRover(); { const c=crActive(); if(c) return Object.assign({},ROVER_TIERS[4],{cr:c}); } if(roverPick()) return ROVER_TIERS[roverPick()-1]; if(S.chal&&S.chal.c.story&&S.chal.c.part>=2) return ROVER_TIERS[S.chal.c.ch>=13?4:3]; if(S.sandbox) return ROVER_TIERS[4]; if(S.vs) return ROVER_TIERS[1]; if(S.endless) return ROVER_TIERS[(S.wave||0)>=30?4:(S.wave||0)>=15?3:2]; return S.lvl>=10?ROVER_TIERS[4]:S.lvl>=8?ROVER_TIERS[3]:S.lvl>=6?ROVER_TIERS[2]:S.lvl>=3?ROVER_TIERS[1]:ROVER_TIERS[0]; }
 const TANK_UNLOCK={4:'Bulwark Tank (Mk II)',6:'Titan Tank (Mk III)',9:'Mammoth Tank (Mk IV)'};
-function tankTier(){ if(crTank()) return TANK_TIERS[3]; if(S.sandbox||(S.chal&&S.chal.c.story&&S.chal.c.part>=2)) return TANK_TIERS[3]; if(S.endless) return TANK_TIERS[(S.wave||0)>=20?3:2]; return S.lvl>=9?TANK_TIERS[3]:S.lvl>=6?TANK_TIERS[2]:S.lvl>=4?TANK_TIERS[1]:TANK_TIERS[0]; }
+function tankTier(){ if(S.vs) return vhTank(); if(crTank()) return TANK_TIERS[3]; if(S.sandbox||(S.chal&&S.chal.c.story&&S.chal.c.part>=2)) return TANK_TIERS[3]; if(S.endless) return TANK_TIERS[(S.wave||0)>=20?3:2]; return S.lvl>=9?TANK_TIERS[3]:S.lvl>=6?TANK_TIERS[2]:S.lvl>=4?TANK_TIERS[1]:TANK_TIERS[0]; }
 function applyTankTier(){ applyPlane();
-  const t=tankTier(), cr=crTank(), wk=t.mk+JSON.stringify(wsLevels('t'+t.mk,wl))+(cr?JSON.stringify(cr):''); if(BUILD.tank.wk===wk) return; 
-  delete BUILD.tank.twin; delete BUILD.tank.coax; Object.assign(BUILD.tank,t,{wk,cr}); wsTank();
+  const t=tankTier(), cr=crTank(), wk=t.mk+JSON.stringify(wsLevels('t'+t.mk,wl))+(cr?JSON.stringify(cr):'')+(S.vs?'vs'+(t.vmk||0):''); if(BUILD.tank.wk===wk) return; 
+  delete BUILD.tank.twin; delete BUILD.tank.vmk; delete BUILD.tank.coax; Object.assign(BUILD.tank,t,{wk,cr}); wsTank();
   if(ghosts.tank){ scene.remove(ghosts.tank); delete ghosts.tank; }
   const card=document.querySelector('.card[data-type="tank"] .nm'); if(card) card.textContent=cr?cr.n:t.name;
 }
@@ -3713,7 +3718,7 @@ function modelLongTom(){
   part(G.box,M.hull,1.8,1.2,2.2,0,0.3,0.3,head); const b=part(G.cyl6,M.steel,0.42,5.2,0.42,0,1.6,-1.6,head); b.rotation.x=-1.05; part(G.box,M.ally,1.82,0.12,0.5,0,0.9,0.9,head);
   return {g,head};
 }
-const MODEL={wingman:()=>{ const tier=(S.wing&&S.wing.tier)||1, second=!!S.wingBuilding; const m=modelRover(tier>=3?3:2); if(tier>=4){ for(const sx of [-0.75,0.75]){ const pod=part(G.box,M.steel,0.42,0.42,1.3,sx,2.15,-0.4,m.g); pod.rotation.x=-0.25; } } const flag=part(G.box,std(second?0xffc24a:0x6ab8ff,{emissive:second?0xc08a1a:0x3a88ff,emissiveIntensity:0.8}),0.7,0.4,0.04,-0.9,3.1,0.9,m.g); flag.castShadow=false; part(G.box,M.steel,0.06,1.6,0.06,-1.25,2.4,0.9,m.g); return {g:m.g,head:m.head||null}; },buddy:modelBuddy,thunder:modelThunder,post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:()=>BUILD.gunship.cr?modelPlane(BUILD.gunship.cr):modelGunship(),rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:modelTank};
+const MODEL={wingman:()=>{ const tier=(S.wing&&S.wing.tier)||1, second=!!S.wingBuilding; const m=modelRover(tier>=3?3:2); if(tier>=4){ for(const sx of [-0.75,0.75]){ const pod=part(G.box,M.steel,0.42,0.42,1.3,sx,2.15,-0.4,m.g); pod.rotation.x=-0.25; } } const flag=part(G.box,std(second?0xffc24a:0x6ab8ff,{emissive:second?0xc08a1a:0x3a88ff,emissiveIntensity:0.8}),0.7,0.4,0.04,-0.9,3.1,0.9,m.g); flag.castShadow=false; part(G.box,M.steel,0.06,1.6,0.06,-1.25,2.4,0.9,m.g); return {g:m.g,head:m.head||null}; },buddy:modelBuddy,thunder:modelThunder,post:modelPost,fence:modelFence,barracks:modelBarracks,hangar:modelHangar,bunker:modelBunker,escort:()=>modelJammer(),longtom:modelLongTom,decoy:modelDecoy,mine:modelMine,quad:modelQuad,repair:modelRepair,radar:modelRadar,silo:modelSilo,stinger:modelStinger,commando:modelCommando,jammer:modelJammer,spear:modelSpear,mortarcrew:modelMortarCrew,shock:modelShock,demo:modelDemo,strider:modelStrider,bulwark:modelBulwark,sniper:modelSniper,pyro:modelPyro,drone:modelDrone,shield:modelShield,gunship:()=>BUILD.gunship.vmk?vhPlaneM({mk:BUILD.gunship.vmk}):BUILD.gunship.cr?modelPlane(BUILD.gunship.cr):modelGunship(),rail:modelRail,rocket:modelRocket,sentry:modelSentry,mortar:modelMortar,frost:modelFrost,wall:modelWall,pump:modelPump,tesla:modelTesla,flak:modelFlak,trooper:modelTrooper,engineer:modelEngineer,tank:()=>BUILD.tank.vmk?vhTankM({mk:BUILD.tank.vmk}):modelTank()};
 
 // ---------------------------------------------------------------- ground-hugging rings
 function makeRing(color,opacity){
@@ -5145,6 +5150,7 @@ const MEDALS=[
   ['company','Full company','Command 12 units at once.'],
   ['titan','Heavy metal','Deploy a Titan Tank.'],
   ['duelist','Duelist','Win a Versus match.'],
+  ['vsgarage','Show and tell','Win a Versus match with a home-made rover, tank or plane.'],
   ['showdown','High noon','Win an online Showdown.'],
   ['siegebreaker','Siege breaker','Win Showdown vs AI.'],
   ['holdout','Holdout','Reach wave 10 in Endless.'],
@@ -6163,9 +6169,9 @@ function addUnit(type,x,z){
   const ring=new THREE.Mesh(selRingGeo,selRingMat); ring.scale.setScalar(def.radius/1.1); ring.position.y=0.15; ring.visible=false; mdl.g.add(ring);
   const u={type,def,rank:1,isUnit:true,g:mdl.g,head:mdl.head,ring,x,z,yaw:camYaw+Math.PI,hp:Math.round(def.hp*(1+0.06*au('drill'))),maxHp:Math.round(def.hp*(1+0.06*au('drill'))),radius:def.radius,alive:true,cd:rand(0,0.3),tgt:null,chase:null,scan:0,
     mode:'guard',postX:x,postZ:z,slot:0,slotN:1,lastHit:99,hit:0,spent:def.cost,healT:0,healTgt:null};
-  u.cr=ucr; if(ucr){ u.pln=ucr.tk===2; u.body=mdl.body||mdl.g; tkPowOn(u); } units.push(u);
+  u.cr=ucr; if(ucr){ u.pln=ucr.tk===2; u.body=mdl.body||mdl.g; tkPowOn(u); } else if(type==='gunship'&&def.vmk) u.pln=true; units.push(u);
   if(pk('drill')&&!restoring){ u.rank=2; u.maxHp=u.hp=Math.round(def.hp*1.3); }
-  if(!restoring&&!S.training){ if(new Set(units.map(o=>o.type)).size>=6) award('combined'); if(units.length>=12) award('company'); if(type==='tank'&&BUILD.tank.mk>=3) award('titan'); }
+  if(!restoring&&!S.training){ if(new Set(units.map(o=>o.type)).size>=6) award('combined'); if(units.length>=12) award('company'); if(type==='tank'&&BUILD.tank.mk>=3&&!S.vs) award('titan'); }
   return u;
 }
 function killUnit(u){
@@ -7064,7 +7070,7 @@ function renderVsPick(){
     :'This view could not connect to claude.ai multiplayer. Open the game on claude.ai in a desktop web browser (Chrome, Edge, Safari or Firefox) while signed in, then reload the page. The mobile app and public links do not support online play. Vs AI works right here.';
   ['vsCreate','vsJoin','vsCode'].forEach(id=>$(id).disabled=!ok);
 }
-function openVs(){ renderVsMode(); $('menu').hidden=true; $('vs').hidden=false; $('vsPick').hidden=!!MATCH; $('vsMapRow').hidden=!!MATCH; $('vsLobby').hidden=!MATCH; renderVsPick(); renderLobby(); }
+function openVs(){ renderVsMode(); renderVh(); $('menu').hidden=true; $('vs').hidden=false; $('vsPick').hidden=!!MATCH; $('vsMapRow').hidden=!!MATCH; $('vsLobby').hidden=!MATCH; renderVsPick(); renderLobby(); }
 $('vsBtn').addEventListener('click',()=>{ initAudio(); openVs(); });
 $('contBtn').addEventListener('click',()=>{ initAudio(); continueGame(); });
 $('medalsBtn').addEventListener('click',()=>{ const got=PROG.medals||{}, seen=PROG.seenMed||{}; renderMedals.fresh=new Set(Object.keys(got).filter(k=>!seen[k])); PROG.seenMed=Object.assign({},Object.fromEntries(Object.keys(got).map(k=>[k,1]))); saveProg(); updateMedalBtn(); renderMedals(); $('menu').hidden=true; $('medals').hidden=false; });
@@ -7083,7 +7089,7 @@ async function joinMatch(code,created){
     const room=await ROOM.join('ifv-vs-'+code);
     MATCH={room,code,created:!!created,mode:created?(OPT.vsMode||'duel'):null,map:created?(OPT.showMap||'plains'):'plains',round:1,ready:false,raids:[],raidSeq:0,seen:new Set(),opp:null,goneT:0,unsub:null,running:false};
     MATCH.unsub=room.onPeers(onVsPeers,()=>{ $('vsLobbyMsg').textContent='The match connection dropped. Leave and join again.'; });
-    await room.presence({v:1,nick:vsNick(),ready:false,round:1,lost:null,raids:[],hp:1,sites:3,st:3,wave:0,mode:MATCH.mode,map:MATCH.map,host:MATCH.created?1:0});
+    await room.presence({v:1,...vhSend(),nick:vsNick(),ready:false,round:1,lost:null,raids:[],hp:1,sites:3,st:3,wave:0,mode:MATCH.mode,map:MATCH.map,host:MATCH.created?1:0});
     openVs();
   }catch(e){ MATCH=null; $('vsRoomMsg').textContent=e&&e.code==='limit_reached'?'Too many open matches. Try again shortly.':(ROOM&&ROOM.relay?'Could not connect to the match. Check your internet connection and the code, then try again. A match holds two players.':'Could not join the match. Check the code and try again.'); }
 }
@@ -7097,15 +7103,15 @@ function renderLobby(){
   if(!MATCH) return;
   $('vsCodeShow').textContent=MATCH.code.toUpperCase()+(MATCH.mode?' · '+(MATCH.mode==='duel'?'Showdown, '+SHOW_MAPS[showMapIdx(MATCH.map)].name:'Raids'):'');
   const opp=MATCH.opp, op=opp?opp.presence:null;
-  const row=(nick,ready,you)=>'<div class="vsp"><b></b><span class="st'+(ready?' ok':'')+'">'+(ready?'Ready':'Not ready')+(you?' · you':'')+'</span></div>';
+  const row=(nick,ready,you)=>'<div class="vsp"><b></b><small class="vhL"></small><span class="st'+(ready?' ok':'')+'">'+(ready?'Ready':'Not ready')+(you?' · you':'')+'</span></div>';
   const box=$('vsPlayers'); box.innerHTML=row(vsNick(),MATCH.ready,true)+(op?row(op.nick,op.ready&&op.round>=MATCH.round,false):'<div class="vsp"><span class="st">Waiting for a rival to join with the code</span></div>');
-  const names=box.querySelectorAll('b'); names[0].textContent=vsNick(); if(op&&names[1]) names[1].textContent=String(op.nick||'Rival').slice(0,16);
+  const names=box.querySelectorAll('b'); names[0].textContent=vsNick(); { const l=box.querySelectorAll('.vhL'); l[0].textContent=vhLine(vhMine()); if(op&&l[1]) l[1].textContent=MATCH.look?vhLine(MATCH.look):''; } renderVh(); if(op&&names[1]) names[1].textContent=String(op.nick||'Rival').slice(0,16);
   $('vsReady').textContent=MATCH.ready?'Not ready':'Ready';
   $('vsLobbyMsg').textContent=!op?'Send this code to your friend. They open this page, choose Versus, and join with it.':(op.round>MATCH.round&&op.ready?'Your rival wants a rematch. Press Ready to accept.':(MATCH.ready?'Waiting for your rival to press Ready.':'Press Ready when you are set. The match starts when both of you are ready.'));
 }
 function onVsPeers(){
   if(!MATCH) return;
-  const opp=findOpp(); MATCH.opp=opp;
+  const opp=findOpp(); MATCH.opp=opp; if(opp) vhSee(opp.presence);
   if(opp&&!MATCH.created&&opp.presence.host&&opp.presence.map&&MATCH.map!==opp.presence.map){ MATCH.map=SHOW_MAPS[showMapIdx(opp.presence.map)].id; MATCH.room.presence({map:MATCH.map}).catch(()=>{}); }
   if(opp&&!MATCH.created&&opp.presence.host&&opp.presence.mode&&MATCH.mode!==opp.presence.mode){ MATCH.mode=opp.presence.mode==='raids'?'raids':'duel'; MATCH.room.presence({mode:MATCH.mode}).catch(()=>{}); }
   if(opp&&opp.presence.round>MATCH.round&&!MATCH.running&&!MATCH.ready){ /* rival asked for a rematch */ }
@@ -7128,6 +7134,34 @@ function tryStartOnline(){
   if(op.round>MATCH.round&&op.ready&&MATCH.ready){ MATCH.round=op.round; MATCH.room.presence({round:MATCH.round}).catch(()=>{}); }
   if(MATCH.ready&&op.ready&&op.round===MATCH.round){ MATCH.running=true; if(MATCH.mode==='duel') startDuel(); else startVersus('online'); }
 }
+// ---------------------------------------------------------------- pick your own rover, tank and plane for Versus
+// Every vehicle can be borrowed, and each kind shares the same hull and guns, so nobody starts ahead. Powers and home-made weapons still count.
+const VH_ST={hp:480,range:20,dmg:13,rate:0.32,cost:200}, VH_OWN=60, VH_W=[0.1,0.05,0.15], VH_NM={R:'rover',T:'tank',P:'plane'};
+let vhTab='R';
+function vhOk(k,mk){ return k==='R'?mk>=1&&mk<=17:k==='T'?mk>20&&mk<33:mk===0||(mk>40&&mk<53); }
+function vhPick(k){ const v=OPT['vh'+k], d=typeof v==='string'?crFind(v):null; if(d&&(d.tk|0)===(k==='R'?0:k==='T'?1:2)) return {mk:k==='R'?5:k==='T'?24:41,cr:d}; const n=Math.floor(+v); return {mk:v!==undefined&&v!==null&&vhOk(k,n)?n:k==='R'?2:k==='T'?22:0,cr:null}; }
+function vhCode(k){ const q=vhPick(k); return q.cr?'h'+crPack(q.cr):'m'+q.mk; }
+function vhRead(k,s){ if(typeof s==='string'){ if(/^m\d{1,2}$/.test(s)){ const n=+s.slice(1); if(vhOk(k,n)) return {mk:n,cr:null}; } else if(s[0]==='h'){ const d=crUnpack(s.slice(1)); if(d){ d.tk=k==='R'?0:k==='T'?1:2; return {mk:k==='R'?5:k==='T'?24:41,cr:d}; } } } return {mk:k==='R'?2:k==='T'?22:0,cr:null}; }
+function vhSend(){ return {vr:vhCode('R'),vt:vhCode('T'),vp:vhCode('P')}; }
+function vhName(k,q){ return q.cr?'Home-made '+VH_NM[k]:k==='P'&&!q.mk?'Gunship':k==='R'?ROVER_TIERS[q.mk-1].name:rrName(q.mk)+(k==='T'?' Tank':/lane$/.test(rrName(q.mk))?'':' Plane'); }
+function vhIcon(k,q){ return q.cr?'\u{1F6E0}\uFE0F':k==='P'&&!q.mk?'\u{1F681}':RR_ICON[q.mk]||'\u{1F699}'; }
+function vhLine(L){ return ['R','T','P'].map(k=>vhIcon(k,L[k])+' '+vhName(k,L[k])).join(' \u00b7 '); }
+function vhMine(){ return {R:vhPick('R'),T:vhPick('T'),P:vhPick('P')}; }
+// what the rival brought. Kept here, because the match messages are too small to carry it all the time
+function vhSee(op){ if(!MATCH||typeof op.vr!=='string') return; const key=op.vr+'|'+op.vt+'|'+op.vp; if(MATCH.lookK===key) return; MATCH.lookK=key; MATCH.look={R:vhRead('R',op.vr),T:vhRead('T',op.vt),P:vhRead('P',op.vp)}; }
+function vhRover(){ const q=vhPick('R'); return Object.assign({},ROVER_TIERS[2],{mk:q.mk,name:ROVER_TIERS[q.mk-1].name},q.cr?{cr:q.cr}:{}); }
+function vhPerk(){ const k=RT.mk; if(k===1) RT.rate/=1.25; else if(k===2) RT.range*=1.2; else if(k===3&&RT.rocket) RT.rocket.rate*=0.7; else if(k===4) RT.regen*=2; else if(k===5) RT.vg=1; }
+function vhTank(){ const q=vhPick('T'), t=Object.assign({},TANK_TIERS[1],{mk:q.cr?4:q.mk<25?q.mk-20:2,name:vhName('T',q),barY:4.4}); if(q.cr){ t.cost+=VH_OWN; if(crPw(q.cr)===3) t.coax={range:20,dmg:7,rate:0.25}; } if(q.mk>24) t.vmk=q.mk; return t; }
+function vhWrap(o,s){ const g=new THREE.Group(); o.scale.setScalar(s); g.add(o); return g; }
+function vhTankM(q){ if(q.mk>24){ const m=rrTankModel(q.mk,wsRead('')); m.lkd=0; rrLinks({m,lkd:0}); const g=vhWrap(m.g,0.82); return {g,head:m.head,body:g}; } const T=BUILD.tank, m0=T.mk, w0=T.ws; T.mk=q.cr?4:q.mk-20; T.ws=wsRead(''); try{ const m=modelTank(q.cr||null); m.body=m.g; return m; } finally{ T.mk=m0; T.ws=w0; } }
+function vhPlaneM(q){ if(q.cr||q.mk===41) return modelPlane(q.cr||null); if(!q.mk) return modelGunship(); const m=rrPlaneModel(q.mk), g=vhWrap(m.g,1.1), head=new THREE.Group(); head.position.set(0,2.35,-1.5); g.add(head); g.userData.props=m.props; return {g,head,body:g}; }
+function vhProxy(t){ const L=(MATCH&&MATCH.look)||{R:vhRead('R'),T:vhRead('T'),P:vhRead('P')}; let q,m; if(t==='rover'){ q=L.R; m=modelRover(q.mk,q.cr); if(m.rv&&m.rv.fx.shield) m.rv.fx.shield.visible=false; } else if(t==='tank'){ q=L.T; m=vhTankM(q); } else { q=L.P; m=vhPlaneM(q); }
+  if(q.cr) crBattle({head:m.head,body:m.body||m.g},q.cr); const c=new THREE.Mesh(G.cone4,M.proxyMark||(M.proxyMark=new THREE.MeshBasicMaterial({color:0xff3a2a}))); c.scale.set(0.6,1.1,0.6); c.rotation.x=Math.PI; c.position.y=t==='rover'?6.2:t==='tank'?5.8:5.4; m.g.add(c); return m; }
+function vhNote(){ const q=vhPick(vhTab); if(vhTab==='R') return q.cr?'Your own rover, with its power, its type and every weapon you put on it.':crPwN(q.mk)+': '+crPwSay(q.mk).replace(/^\w/,c=>c.toUpperCase()); if(vhTab==='T') return q.cr?'Every tank you build will be this one, with its power and weapons. It costs '+VH_OWN+' more supply.':'Every tank you build will look like this.'; return q.cr?'Every Gunship you build will be this plane, with its power and weapons. It costs '+VH_OWN+' more supply.':q.mk?'Every Gunship you build will be this plane. It swoops in circles over the enemy.':'The usual helicopter. It hovers in one spot.'; }
+function renderVh(){ const box=$('vhChips'); if(!box) return; const q=vhPick(vhTab), nums=vhTab==='R'?ROVER_TIERS.map(t=>t.mk):vhTab==='T'?RR_TANKS.map((t,i)=>21+i):[0].concat(RR_PLANES.map((t,i)=>41+i)), own=vhTab==='R'?crRov():vhTab==='T'?crTks():crPls(); document.querySelectorAll('#vhTabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===vhTab)); box.innerHTML='';
+  for(const [v,c] of own.map(d=>[d.id,{mk:0,cr:d}]).concat(nums.map(n=>[n,{mk:n,cr:null}]))){ const b=document.createElement('button'); b.type='button'; b.textContent=vhIcon(vhTab,c)+' '+(c.cr?c.cr.n||'My '+VH_NM[vhTab]:vhTab==='P'&&!v?'Gunship':vhTab==='R'?ROVER_TIERS[v-1].name.replace(' Rover',''):rrName(v)); const on=c.cr?q.cr===c.cr:!q.cr&&q.mk===v; b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(on)); b.addEventListener('click',()=>{ OPT['vh'+vhTab]=v; saveOpt(); renderVh(); if(MATCH&&!MATCH.running){ MATCH.room.presence(vhSend()).catch(()=>{}); renderLobby(); } }); box.appendChild(b); }
+  $('vhNote').textContent=vhNote(); $('vhSum').textContent=vhLine(vhMine()); }
+document.querySelectorAll('#vhTabs button').forEach(b=>b.addEventListener('click',()=>{ b.blur(); vhTab=b.dataset.v; renderVh(); }));
 // ---------------------------------------------------------------- Showdown: both HQs on one field
 // Each player's game runs its own forces. The rival's forces appear here as red copies ("proxies") in the enemy list,
 // so towers and squads attack them as normal. Hits on a copy are summed and sent back; the owner applies them.
@@ -7139,13 +7173,14 @@ function tintFoe(g){ g.traverse(o=>{ if(!o.isMesh) return; if(o.material===M.hul
 function makeProxy(id,t,x,z){
   let mdl, r=1.2, barY=2.4, fly=false, big=false;
   if(t==='hq'){ mdl=modelHQ(); r=HQDEF.radius; barY=HQDEF.barY; big=true; }
-  else if(t==='rover'){ mdl=modelRover(2); r=1.8; barY=3; }
+  else if(t==='rover'){ mdl=vhProxy(t); r=2.2; barY=4.6; }
+  else if(t==='tank'||t==='gunship'){ const d=BUILD[t]; mdl=vhProxy(t); r=t==='tank'?2:1.9; barY=t==='tank'?4.4:4; fly=!!d.fly; }
   else if(t==='cmd'){ mdl=MODEL.trooper(); mdl.g.scale.setScalar(0.6); r=0.6; barY=1.8; }
   else { const d=BUILD[t]; if(!d||!MODEL[t]) return null; mdl=MODEL[t](); r=d.radius||1.2; barY=d.barY||2.4; fly=!!d.fly; }
   const g=mdl.g; tintFoe(g); g.position.set(x,H(x,z)+(fly?FLY_H:0),z); scene.add(g);
   if(!M.proxyRing) M.proxyRing=new THREE.MeshBasicMaterial({color:0xff4a2a,transparent:true,opacity:0.6,side:THREE.DoubleSide,depthWrite:false});
   const ring=new THREE.Mesh(new THREE.RingGeometry(r*1.05,r*1.3,20),M.proxyRing); ring.rotation.x=-Math.PI/2; ring.position.y=fly?-FLY_H+0.12:0.12; g.add(ring);
-  const e={proxy:true,pid:id,ptype:t,type:'proxy',def:{hp:100,r,barY,fly,big,reward:0,speed:0,rate:1,range:0,atk:'none'},g,body:g,x,z,px:x,pz:z,tx:x,tz:z,yaw:0,tyaw:0,hp:100,maxHp:100,dead:false,cloaked:false,cd:0,vx:0,vz:0,slowT:0,slowMul:1,flash:0,bob:0,walking:false,retarget:9,home:null,msgT:0};
+  const e={proxy:true,props:g.userData.props,pid:id,ptype:t,type:'proxy',def:{hp:100,r,barY,fly,big,reward:0,speed:0,rate:1,range:0,atk:'none'},g,body:g,x,z,px:x,pz:z,tx:x,tz:z,yaw:0,tyaw:0,hp:100,maxHp:100,dead:false,cloaked:false,cd:0,vx:0,vz:0,slowT:0,slowMul:1,flash:0,bob:0,walking:false,retarget:9,home:null,msgT:0};
   enemies.push(e); return e;
 }
 function removeProxy(p,blast){ p.dead=true; scene.remove(p.g); if(blast){ const y=H(p.x,p.z); boom(p.x,y+(p.def.fly?FLY_H:1),p.z,p.def.big?18:p.def.r*2.4,0xff8a4a,p.def.big?1.2:0.4); sfx(p.def.big?'boom':'die',p.x,p.z); } }
@@ -7153,6 +7188,7 @@ function proxyPose(e,dt){
   e.px=e.x; e.pz=e.z; const k=Math.min(1,dt*6); e.x+=(e.tx-e.x)*k; e.z+=(e.tz-e.z)*k; e.yaw=angLerp(e.yaw,e.tyaw,dt*8);
   e.vx=(e.x-e.px)/Math.max(dt,1e-4); e.vz=(e.z-e.pz)/Math.max(dt,1e-4);
   const y=H(e.x,e.z); e.g.position.set(e.x,y+(e.def.fly?FLY_H:0),e.z); if(e.ptype!=='hq') e.g.rotation.y=e.yaw;
+  if(e.props) for(const p of e.props) p.rotation.z+=dt*26;
   if(e.flash>0){ e.flash-=dt; e.g.scale.setScalar((e.ptype==='cmd'?0.6:1)*1.08); } else e.g.scale.setScalar(e.ptype==='cmd'?0.6:1);
 }
 function duelEncode(){
@@ -7205,13 +7241,14 @@ function startDuel(){
   MATCH.room.presence({lost:null,raids:[],hp:1,inMatch:true,s:'',d:''}).catch(()=>{});
   $('raidPanel').hidden=true;
   const nm=String(MATCH.opp&&MATCH.opp.presence.nick||'Rival').slice(0,16);
-  banner('Showdown: '+nm,'Their HQ is '+(DUEL_Z*2)+' m '+(side<0?'north':'south')+'. A '+DUEL_CEASE+' s ceasefire lets you both build first. Then destroy their HQ before they destroy yours.','');
+  banner('Showdown: '+nm,(MATCH.look?'They drive the '+vhName('R',MATCH.look.R).replace(/^Home/,'home')+'. ':'')+'Their HQ is '+(DUEL_Z*2)+' m '+(side<0?'north':'south')+'. A '+DUEL_CEASE+' s ceasefire lets you both build first. Then destroy their HQ before they destroy yours.','');
 }
 function updateDuel(dt){
   S.vsClock+=dt;
   if(!duel||!MATCH) return;
   S.supply+=DUEL_INC*dt;
   if(duel.cease>0){ duel.cease-=dt; if(duel.cease<=0){ banner('Ceasefire over','Weapons free. Their HQ is '+(DUEL_Z*2)+' m '+(duel.side<0?'north':'south')+'.','hostile'); sfx('alarm'); } }
+  if(!duel.lc&&S.vsClock>4){ duel.lc=1; MATCH.room.presence({vr:null,vt:null,vp:null}).catch(()=>{}); }
   duel.sync-=dt;
   if(duel.sync<=0){ duel.sync=0.25; MATCH.room.presence({s:duelEncode(),d:duelDmgEncode(),hp:Math.round((hq&&hq.alive?hq.hp/hq.maxHp:0)*100)/100}).catch(()=>{}); }
   if(!MATCH.opp){ duel.goneT+=dt; if(duel.goneT>12) vsEnd(true,'Your rival left the match.'); } else duel.goneT=0;
@@ -7222,7 +7259,7 @@ function startVersus(kind){
   const seed=kind==='online'?seedFrom(MATCH.code+'#'+MATCH.round):Math.floor(Math.random()*1e9);
   Object.assign(S,{vsT:30,vsClock:0,vsInc:0,incoming:[],spawnInterval:0.35,mode:'wave',vsSync:0,vsRng:mulberry(seed),vsSent:0,vsRecv:0,
     ai:kind==='ai'?{hp:1,sup:90,def:0.2,nextIn:40,sent:0}:null});
-  if(kind==='online'){ MATCH.seen=new Set(); MATCH.raids=[]; MATCH.goneT=0; MATCH.room.presence({lost:null,raids:[],hp:1,inMatch:true}).catch(()=>{}); }
+  if(kind==='online'){ MATCH.seen=new Set(); MATCH.raids=[]; MATCH.goneT=0; MATCH.room.presence({lost:null,raids:[],hp:1,inMatch:true,vr:null,vt:null,vp:null}).catch(()=>{}); }
   $('raidPanel').hidden=false; $('raidPanel').classList.toggle('collapsed',phoneMQ.matches);
   buildRaidList();
   banner(kind==='ai'?'Versus: AI commander':'Versus: '+String(MATCH.opp&&MATCH.opp.presence.nick||'Rival').slice(0,16),'First neutral wave in 30 s. Build up, then tap Send raid.','');
@@ -7303,7 +7340,7 @@ function updateAI(dt){
 function vsEnd(won,why){
   if(S.mode==='won'||S.mode==='over') return;
   S.mode=won?'won':'over'; setBuild(null); select(null); sfx(won?'clear':'lost');
-  if(won){ award('duelist'); if(S.vs==='duel') award('showdown'); }
+  if(won){ award('duelist'); if(['R','T','P'].some(k=>vhPick(k).cr)) award('vsgarage'); if(S.vs==='duel') award('showdown'); }
   $('wReport').innerHTML=reportHtml(); $('oReport').innerHTML=reportHtml();
   if(MATCH&&(S.vs==='online'||S.vs==='duel')){ MATCH.running=false; MATCH.ready=false; MATCH.room.presence({lost:won?null:true,ready:false,inMatch:false}).catch(()=>{}); }
   if(S.vs==='duel'){ for(const pr of (duel?duel.proxies.values():[])) if(!pr.dead) removeProxy(pr,false); }
@@ -7329,7 +7366,7 @@ function vsRematch(){
   const oppRound=MATCH.opp?MATCH.opp.presence.round|0:0;
   MATCH.round=Math.max(MATCH.round+1,oppRound); MATCH.ready=true; MATCH.running=false;
   S.mode='menu'; $('hud').hidden=true; openVs();
-  MATCH.room.presence({round:MATCH.round,ready:true,lost:null,raids:[]}).catch(()=>{});
+  MATCH.room.presence({round:MATCH.round,ready:true,lost:null,raids:[],s:'',d:'',...vhSend()}).catch(()=>{});
   tryStartOnline();
 }
 
@@ -11733,9 +11770,9 @@ function crList(){ if(!Array.isArray(PROG.cr)) PROG.cr=[]; return PROG.cr; }
 const PL_DEF={name:'Falcon Plane',cost:280,hp:760,speed:21,range:24,dmg:18,rate:0.28,radius:2.3,barY:4.6,blurb:'Your own plane. It circles and swoops over raiders, and hits ground and air. Hostiles with swords and claws cannot reach it.'};
 let PL_OLD=null;
 function crPls(){ return crList().filter(q=>q.tk===2); }
-function crPlane(){ if(S.vs||S.training) return null; const d=crFind(S.sandbox&&testDriveTk||OPT.myPl); return d&&d.tk===2?d:null; }
-function applyPlane(){ const T=BUILD.gunship, d=crPlane(), key=d?JSON.stringify(d):''; if(!PL_OLD) PL_OLD=Object.assign({},T); if((T.pk||'')===key) return; for(const k of Object.keys(T)) if(!(k in PL_OLD)) delete T[k]; Object.assign(T,PL_OLD);
-  if(d){ Object.assign(T,PL_DEF,{cr:d,pk:key}); const k=crPw(d); if(k===1) T.rate/=1.25; else if(k===2){ T.range*=1.2; T.spot=26; } if(d.ty==='s') T.speed*=1.3; else if(d.ty==='d') T.hp=Math.round(T.hp*1.3); }
+function crPlane(){ if(S.training) return null; if(S.vs) return vhPick('P').cr; const d=crFind(S.sandbox&&testDriveTk||OPT.myPl); return d&&d.tk===2?d:null; }
+function applyPlane(){ const T=BUILD.gunship, d=crPlane(), vp=S.vs?vhPick('P').mk:0, key=(d?JSON.stringify(d):vp?'m'+vp:'')+(S.vs&&vp?'vs':''); if(!PL_OLD) PL_OLD=Object.assign({},T); if((T.pk||'')===key) return; for(const k of Object.keys(T)) if(!(k in PL_OLD)) delete T[k]; Object.assign(T,PL_OLD);
+  if(vp&&!d) Object.assign(T,PL_DEF,VH_ST,{name:vhName('P',{mk:vp}),vmk:vp,pk:key}); if(d){ Object.assign(T,PL_DEF,S.vs?Object.assign({},VH_ST,{cost:VH_ST.cost+VH_OWN}):{},{cr:d,pk:key}); const k=crPw(d); if(k===1) T.rate/=1.25; else if(k===2){ T.range*=1.2; T.spot=26; } if(d.ty==='s') T.speed*=1.3; else if(d.ty==='d') T.hp=Math.round(T.hp*1.3); }
   if(ghosts.gunship){ scene.remove(ghosts.gunship); delete ghosts.gunship; } const c=document.querySelector('.card[data-type="gunship"]'); if(c){ c.querySelector('.nm').textContent=d?d.n:T.name; c.querySelector('.cost').textContent=T.cost; } }
 function modelPlane(d){ const g=new THREE.Group(), body=new THREE.Group(), head=new THREE.Group(); g.add(body); head.position.set(0,2.35,1.15); g.add(head); const col=d&&CR_COL[d.c]&&CR_COL[d.c][0], HU=col!==null&&col!==undefined&&d?std(col):M.hull, st=M.steel, dk=M.hullDark, P=(ge,m,a,b,c,x,y,z,par,rx,ry,rz)=>{ const q=part(ge,m,a,b,c,x,y,z,par||body); q.rotation.set(rx||0,ry||0,rz||0); return q; };
   P(G.box,HU,1.7,1.5,4.4,0,1.45,-0.3); P(G.box,HU,1.25,1.1,2.4,0,1.6,2.9); P(G.box,dk,1.45,0.3,4.0,0,0.62,-0.2); P(G.cyl,dk,0.82,0.7,0.82,0,1.45,-2.8,0,Math.PI/2); P(G.cone6,M.amber,0.42,0.9,0.42,0,1.45,-3.5,0,-Math.PI/2);
@@ -11750,7 +11787,7 @@ function planeFly(u,gx,gz,dt){ let R=11; const t=u.tgt; if(u.mode==='follow') R=
   const sp=u.def.speed*(t?0.8:Math.hypot(u.x-gx,u.z-gz)>26?1.25:0.7), a=Math.atan2(u.x-gx,u.z-gz)+(u.pdir=u.pdir||(Math.random()<0.5?1:-1))*0.75; let w=yawTo(gx+Math.sin(a)*R-u.x,gz+Math.cos(a)*R-u.z)-u.yaw; w=((w+Math.PI)%TAU+TAU)%TAU-Math.PI; const m=2.5*Math.max(1,sp/17), q=clamp(w*4,-m,m); u.yaw+=q*dt; u.bank=(u.bank||0)+(q*0.26-(u.bank||0))*Math.min(1,dt*5); u.x-=Math.sin(u.yaw)*sp*dt; u.z-=Math.cos(u.yaw)*sp*dt; }
 // every frame, also while you fly it yourself
 function updatePlanes(dt){ for(const u of units){ if(!u.pln||!u.alive||u.lifted) continue; const me=u===S.ctrlObj; if(me){ let w=u.yaw-(u.yaw0===undefined?u.yaw:u.yaw0); w=((w+Math.PI)%TAU+TAU)%TAU-Math.PI; u.bank=(u.bank||0)+(clamp(w/Math.max(dt,0.001)*0.3,-0.7,0.7)-(u.bank||0))*Math.min(1,dt*5); } u.yaw0=u.yaw; u.g.position.y-=1.6; u.g.rotation.order='YXZ'; u.g.rotation.z=u.bank||0; for(const p of u.g.userData.props||[]) p.rotation.z+=dt*26;
-    if(!(S.mode==='wave'||S.mode==='inter')) continue; const k=crPw(u.cr); if(k===3){ if(u.hp<u.maxHp) u.hp=Math.min(u.maxHp,u.hp+u.maxHp*0.025*dt); } else if(k===4){ u.bT=(u.bT===undefined?1:u.bT)-dt; if(u.bT<=0){ const e=enemies.filter(e=>!e.dead&&!e.burrowed&&!e.cloaked&&!e.def.fly&&Math.hypot(e.x-u.x,e.z-u.z)<13).sort((a,b)=>Math.hypot(a.x-u.x,a.z-u.z)-Math.hypot(b.x-u.x,b.z-u.z))[0]; if(e){ u.bT=2.4; for(let i=0;i<3;i++) fireShell(u.x,H(u.x,u.z)+FLY_H,u.z,e.x+(e.vx||0)*0.5+(i-1)*1.8,e.z+(e.vz||0)*0.5+(i%2?0:1.2),0.5+i*0.12,0.4,'ally',{dmg:70,splash:4.5,src:u}); if(!u.bSay){ u.bSay=1; floatText(u.x,H(u.x,u.z)+10,u.z,'Bombs away!',0xffd070); } } else u.bT=0.2; } } } }
+    if(!(S.mode==='wave'||S.mode==='inter')) continue; const k=u.cr?crPw(u.cr):0; if(k===3){ if(u.hp<u.maxHp) u.hp=Math.min(u.maxHp,u.hp+u.maxHp*0.025*dt); } else if(k===4){ u.bT=(u.bT===undefined?1:u.bT)-dt; if(u.bT<=0){ const e=enemies.filter(e=>!e.dead&&!e.burrowed&&!e.cloaked&&!e.def.fly&&Math.hypot(e.x-u.x,e.z-u.z)<13).sort((a,b)=>Math.hypot(a.x-u.x,a.z-u.z)-Math.hypot(b.x-u.x,b.z-u.z))[0]; if(e){ u.bT=2.4; for(let i=0;i<3;i++) fireShell(u.x,H(u.x,u.z)+FLY_H,u.z,e.x+(e.vx||0)*0.5+(i-1)*1.8,e.z+(e.vz||0)*0.5+(i%2?0:1.2),0.5+i*0.12,0.4,'ally',{dmg:70,splash:4.5,src:u}); if(!u.bSay){ u.bSay=1; floatText(u.x,H(u.x,u.z)+10,u.z,'Bombs away!',0xffd070); } } else u.bT=0.2; } } } }
 // a home-made rover also gets a type, and one power taken from any rover you have unlocked
 const CR_TY={a:['\u2694\uFE0F','Attack','30% more damage','Attack type! Your guns, rockets, artillery and power all hit 30% harder.'],s:['\u{1F4A8}','Swift','30% faster','Swift type! It moves 30% faster, and boosts 30% faster too.'],d:['\u{1F6E1}\uFE0F','Defence','30% more hull','Defence type! It has 30% more hull, so it lasts longer.']};
 const CR_PW=[null,['\u23F1\uFE0F','Quick trigger','The machine guns fire 25% faster.'],['\u{1F52D}','Long barrels','The guns reach 20% further.'],['\u{1F680}','Rapid rockets','Rockets reload 30% faster.'],['\u{1F527}','Super repair','It fixes itself twice as fast.'],['\u2728','Knight shield','It blocks 15% of all damage.'],['\u{1F463}'],['\u2744\uFE0F'],['\u{1F4A3}'],['\u{1F980}'],['\u26A1'],['\u{1F52E}'],['\u{1F328}\uFE0F'],['\u{1F419}'],['\u{1F996}'],['\u{1F6F8}'],['\u{1F989}'],['\u{1F31F}']];
@@ -11761,7 +11798,7 @@ const crPwN=(k,t)=>crPwI(k,t)[1]||GIANT_ROVERS[k-6].pw, crPwSay=(k,t)=>t?crPwI(k
 function crPw(d){ const k=d.pw|0; return k>0&&k<18&&crPwOpen(k,d.tk)?k:d.tk?4:5; }
 function crTyW(w,d){ return d&&CR_TY[d.ty]?Object.assign({},w,d.ty==='a'?{g:w.g+2}:d.ty==='s'?{e:w.e+3}:{a:w.a+2}):w; }
 // called each time the rover's numbers are worked out
-function crStats(){ const d=RT.cr; if(!d) return; const k=crPw(d); RT.pw=k; RT.ty=d.ty; RT.pwL=k>5?wsLevels('r'+k,wl).p:0; if(k===1) RT.rate/=1.25; else if(k===2) RT.range*=1.2; else if(k===3&&RT.rocket) RT.rocket.rate*=0.7; else if(k===4) RT.regen*=2; if(d.ty==='s'){ RT.speed*=1.3; RT.boost*=1.3; } else if(d.ty==='d') RT.hp*=1.3; }
+function crStats(){ const d=RT.cr; if(!d){ if(S.vs) vhPerk(); return; } const k=crPw(d); RT.pw=k; RT.ty=d.ty; RT.pwL=k>5?wsLevels('r'+k,wl).p:0; if(k===1) RT.rate/=1.25; else if(k===2) RT.range*=1.2; else if(k===3&&RT.rocket) RT.rocket.rate*=0.7; else if(k===4) RT.regen*=2; if(d.ty==='s'){ RT.speed*=1.3; RT.boost*=1.3; } else if(d.ty==='d') RT.hp*=1.3; }
 function crBubble(g,z){ const q=new THREE.Mesh(new THREE.IcosahedronGeometry(z,1),new THREE.MeshBasicMaterial({color:0xc080ff,transparent:true,opacity:0.13,depthWrite:false})); q.position.y=1.4; g.add(q); return q; }
 function crSrcT(){ if(!curSrc) return false; if(curSrc===player) return !!(RT&&RT.cr&&RT.ty==='a'&&S.ctrl!=='foot'); return !!(curSrc.isUnit&&curSrc.cr&&curSrc.cr.ty==='a'); }
 function crStatsT(T){ const d=T.cr; if(!d) return; const k=crPw(d); if(k===1) T.rate/=1.25; else if(k===2) T.range*=1.2; else if(k===3&&T.coax) T.coax.dmg*=2; else if(k===4) T.splash*=1.4; if(d.ty==='s') T.speed*=1.3; else if(d.ty==='d') T.hp=Math.round(T.hp*1.3); }
@@ -11771,8 +11808,8 @@ function crSpent(){ return CR_COST*crList().length; }
 let testDriveCr=null;
 function crRov(){ return crList().filter(q=>!q.tk); }
 function crTks(){ return crList().filter(q=>q.tk===1); }
-function crTank(){ if(S.vs||S.training) return null; const d=crFind(S.sandbox&&testDriveTk||OPT.myTk); return d&&d.tk===1?d:null; }
-function crActive(){ if(S.vs||S.training) return null; if(S.sandbox&&testDriveMk) return testDriveMk===5?crFind(testDriveCr):null; return +OPT.roverPick===5&&roverUnlocked(5)?crFind(OPT.myRv):null; }
+function crTank(){ if(S.training) return null; if(S.vs) return vhPick('T').cr; const d=crFind(S.sandbox&&testDriveTk||OPT.myTk); return d&&d.tk===1?d:null; }
+function crActive(){ if(S.training) return null; if(S.vs) return vhPick('R').cr; if(S.sandbox&&testDriveMk) return testDriveMk===5?crFind(testDriveCr):null; return +OPT.roverPick===5&&roverUnlocked(5)?crFind(OPT.myRv):null; }
 function crRaceP(){ const d=crFind(rrOpt().cp); return d&&d.tk===2?d:null; }
 function crRace(){ const o=rrOpt(); return o.tk===2?crRaceP():o.tk?crRaceT():crFind(o.cr); }
 function crRaceT(){ const d=crFind(rrOpt().ct); return d&&d.tk===1?d:null; }
@@ -11823,7 +11860,7 @@ function crDress(m,d){ if(!d) return m; for(const [w,L] of [[1,d.w],[0,d.d]]) L.
 function crBattle(m,d){ const H0=new THREE.Group(), B0=new THREE.Group(); crDress({head:H0,body:B0},d); for(const [g,t] of [[H0,m.head],[B0,m.body]]) if(g.children.length){ rrBake({g}); t.add(g); } }
 function crModel(d){ if(d.tk===2) return modelPlane(d); if(d.tk){ const T=BUILD.tank, m0=T.mk, w0=T.ws; T.mk=4; T.ws=Object.assign(wsLevels('t4',wsRaw),{art:[]}); try{ const m=modelTank(d); m.body=m.g; return m; } finally{ T.mk=m0; T.ws=w0; } } const m=modelRover(5,d); wsLooks(m.g,true,5,Object.assign(wsLevels('r5',wsRaw),{art:[]})); palLooks(m.g,id=>(PROG.arm||{})[id]||0); return m; }
 // every weapon on your own rover fires from the spot where you put it. More copies of the same kind each hit a bit less hard
-function crShoot(o,d,head,body,f,dt){ if(!d.w.length||!(wsOn()||S.sandbox)||!(S.mode==='wave'||S.mode==='inter')) return; const T=o.crT&&o.crT.d===d?o.crT:(o.crT={d,t:[]}), P=crShoot.v||(crShoot.v=new THREE.Vector3()), nth={}; for(let i=0;i<d.w.length&&i<CR_CAP;i++){ const q=d.w[i], a=CRA[q[0]]; if(!a) continue; const c=nth[a.id]=(nth[a.id]||0)+1; if(T.t[i]===undefined) T.t[i]=a.id==='sonic'?0.5:rand(0.1,0.9); T.t[i]-=dt; if(T.t[i]>0) continue; const v=crLv(q[0],d.tk), k=f*ART_MUL[v]*Math.pow(c,-0.75); P.set(q[2]+q[5]*0.4,q[3]+0.6,q[4]+q[7]*0.4); (q[1]?head:body).localToWorld(P); const was=curSrc; curSrc=o; let n=0; try{ n=a.s?crFire(a,o,P.x,P.y,P.z,k,v):artFire(a.id,o,P.x,P.y,P.z,k,v); }finally{ curSrc=was; } T.t[i]=n?a.cd:0.3; } }
+function crShoot(o,d,head,body,f,dt){ if(!d.w.length||!(wsOn()||S.sandbox||S.vs)||!(S.mode==='wave'||S.mode==='inter')) return; const T=o.crT&&o.crT.d===d?o.crT:(o.crT={d,t:[]}), P=crShoot.v||(crShoot.v=new THREE.Vector3()), nth={}; for(let i=0;i<d.w.length&&i<CR_CAP;i++){ const q=d.w[i], a=CRA[q[0]]; if(!a) continue; const c=nth[a.id]=(nth[a.id]||0)+1; if(T.t[i]===undefined) T.t[i]=a.id==='sonic'?0.5:rand(0.1,0.9); T.t[i]-=dt; if(T.t[i]>0) continue; const v=S.vs?1:crLv(q[0],d.tk), k=(S.vs?o===player?VH_W[0]:VH_W[1]:1)*f*ART_MUL[v]*Math.pow(c,-0.75); P.set(q[2]+q[5]*0.4,q[3]+0.6,q[4]+q[7]*0.4); (q[1]?head:body).localToWorld(P); const was=curSrc; curSrc=o; let n=0; try{ n=a.s?crFire(a,o,P.x,P.y,P.z,k,v):artFire(a.id,o,P.x,P.y,P.z,k,v); }finally{ curSrc=was; } T.t[i]=n?a.cd:0.3; } }
 function crTick(dt){ if(RT.cr&&rover&&player.alive&&S.ctrl!=='foot') crShoot(player,RT.cr,rover.head,rover.body,1,dt); }
 // ---- the builder
 let RM=null; const crKd=d=>d.tk===2?'plane':d.tk?'tank':'rover', crKC=d=>{ const n=crKd(d); return n[0].toUpperCase()+n.slice(1); }; const rmN=()=>RM?crKd(RM.d):'rover'; const rmSay=(m,bad)=>{ const e=$('rmMsg'); e.textContent=m; e.classList.toggle('bad',!!bad); };
